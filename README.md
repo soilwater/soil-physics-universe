@@ -47,6 +47,8 @@ The [guide](docs/GUIDE.md) has more examples, the tests, and the known limits.
 
 ## Cite and reuse
 
+By Andres Patrignani ([ORCID](https://orcid.org/0000-0001-5955-5877)), Soil Water Processes, Department of Agronomy, Kansas State University.
+
 Cite this collection with [`CITATION.cff`](CITATION.cff), and the original publication of each equation and soil table you use, which is listed in
 its record. This work is dedicated to the public domain ([CC0 1.0](LICENSE)). The data of others in `universe/data/` keep their own terms: GSHP is
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (Gupta et al., 2022) and requires attribution; UNSODA is in the public domain.

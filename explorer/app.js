@@ -258,8 +258,8 @@ window.addEventListener("resize", drawWeb);
 
 function route() {
   const [, view, id] = location.hash.split("/");
-  const name = ["soils", "variables", "web", "map"].includes(view) ? view : "equations";
-  for (const v of ["equations", "soils", "variables", "web", "map"]) $(v).hidden = v !== name;
+  const name = ["soils", "variables", "web", "map", "about"].includes(view) ? view : "equations";
+  for (const v of ["equations", "soils", "variables", "web", "map", "about"]) $(v).hidden = v !== name;
   window.scrollTo(0, 0);
   $("detail").scrollTop = 0;
   document.querySelectorAll("nav a").forEach(a => a.dataset.view === name ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
@@ -267,6 +267,7 @@ function route() {
   else if (name === "variables") renderVariables(id);
   else if (name === "web") { $("web").scrollTop = 0; renderWeb(id); }
   else if (name === "map") renderMap(id);
+  else if (name === "about") document.title = "About | Soil Physics Universe";
   else {
     const chosen = EQUATIONS[id] ? id : "richards_mixed";
     document.body.classList.toggle("reading", Boolean(EQUATIONS[id]));
@@ -276,6 +277,7 @@ function route() {
 }
 
 $("version").textContent = `v${UNIVERSE.version}`;
+$("cite-version").textContent = UNIVERSE.version;
 options($("filter-domain"), "All domains", [...new Set(UNIVERSE.equations.flatMap(e => e.domains))].map(d => [d, capital(d)]));
 options($("filter-layer"), "All layers", Object.entries(LAYERS));
 options($("filter-basis"), "All kinds of claim", Object.entries(BASES));

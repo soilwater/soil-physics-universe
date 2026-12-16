@@ -39620,7 +39620,7 @@
     "scott2013"
    ],
    "fitted_to": "Oklahoma Mesonet",
-   "note": "Table 1 of Scott et al. (2013). The water contents of silt loam and silty clay loam are exchanged here: the printed table gives them to each other's class (0.31 and 0.17 for silt loam with 19% clay, 0.28 and 0.10 for silty clay loam with 34% clay), and the later database (Wyatt et al., 2021) shows that they were swapped. Loamy sand and sandy clay rest on 6 samples.",
+   "note": "Table 1 of Scott et al. (2013), with a correction: bulk density and both water contents of silt loam and silty clay loam are exchanged here, because the printed table gives them to each other's class. It lists 1.48, 0.31, and 0.17 for silt loam (19% clay), and 1.45, 0.28, and 0.10 for silty clay loam (34% clay). In the later database (Wyatt et al., 2021) the means and standard deviations are the other way around, and those of the other classes agree. Loamy sand and sandy clay rest on 6 samples.",
    "columns": {
     "f_sand": "%",
     "f_clay": "%",
@@ -39653,7 +39653,7 @@
     "silt loam": [
      21.1,
      18.7,
-     1.48,
+     1.45,
      0.28,
      0.1
     ],
@@ -39674,7 +39674,7 @@
     "silty clay loam": [
      13.2,
      33.9,
-     1.45,
+     1.48,
      0.31,
      0.17
     ],
@@ -39725,7 +39725,7 @@
     "silt loam": [
      7.6,
      4.6,
-     0.18,
+     0.2,
      0.05,
      0.03
     ],
@@ -39746,7 +39746,7 @@
     "silty clay loam": [
      4.7,
      3.7,
-     0.2,
+     0.18,
      0.05,
      0.05
     ],

@@ -171,18 +171,18 @@ oklahoma_mesonet:
   source: scott2013
   fitted_to: Oklahoma Mesonet
   note: >-
-    Table 1 of Scott et al. (2013). The water contents of silt loam and silty clay loam are exchanged here: the printed table gives them to each other's
-    class (0.31 and 0.17 for silt loam with 19% clay, 0.28 and 0.10 for silty clay loam with 34% clay), and the later database (Wyatt et al., 2021) shows
-    that they were swapped. Loamy sand and sandy clay rest on 6 samples.
+    Table 1 of Scott et al. (2013), with a correction: bulk density and both water contents of silt loam and silty clay loam are exchanged here, because the printed table
+    gives them to each other's class. It lists 1.48, 0.31, and 0.17 for silt loam (19% clay), and 1.45, 0.28, and 0.10 for silty clay loam (34% clay). In the later database
+    (Wyatt et al., 2021) the means and standard deviations are the other way around, and those of the other classes agree. Loamy sand and sandy clay rest on 6 samples.
   columns: {f_sand: '%', f_clay: '%', rho_b: g cm-3, theta_33: '1', theta_1500: '1'}
   soils:
     loamy sand: [81.7, 6.9, 1.49, 0.09, 0.02]
     sandy loam: [66.5, 12.8, 1.51, 0.16, 0.06]
     loam: [41.1, 20.7, 1.46, 0.23, 0.09]
-    silt loam: [21.1, 18.7, 1.48, 0.28, 0.1]
+    silt loam: [21.1, 18.7, 1.45, 0.28, 0.1]
     sandy clay loam: [55.7, 25.8, 1.57, 0.22, 0.12]
     clay loam: [30.6, 32.9, 1.51, 0.28, 0.15]
-    silty clay loam: [13.2, 33.9, 1.45, 0.31, 0.17]
+    silty clay loam: [13.2, 33.9, 1.48, 0.31, 0.17]
     sandy clay: [53.7, 40.5, 1.67, 0.34, 0.21]
     silty clay: [9.9, 45.3, 1.58, 0.38, 0.25]
     clay: [17.4, 52.8, 1.52, 0.38, 0.25]
@@ -190,10 +190,10 @@ oklahoma_mesonet:
     loamy sand: [3.8, 2.9, 0.21, 0.02, 0.01]
     sandy loam: [9.5, 3.9, 0.21, 0.05, 0.02]
     loam: [6, 4.2, 0.15, 0.05, 0.03]
-    silt loam: [7.6, 4.6, 0.18, 0.05, 0.03]
+    silt loam: [7.6, 4.6, 0.2, 0.05, 0.03]
     sandy clay loam: [7.4, 4.1, 0.19, 0.05, 0.04]
     clay loam: [6.3, 3.7, 0.15, 0.05, 0.04]
-    silty clay loam: [4.7, 3.7, 0.2, 0.05, 0.05]
+    silty clay loam: [4.7, 3.7, 0.18, 0.05, 0.05]
     sandy clay: [4.6, 5.8, 0.15, 0.03, 0.03]
     silty clay: [4.3, 3.6, 0.13, 0.05, 0.05]
     clay: [9.4, 8.6, 0.16, 0.06, 0.05]

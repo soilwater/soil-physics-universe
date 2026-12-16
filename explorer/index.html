@@ -15,6 +15,7 @@
     <a href="#/web" data-view="web">Web</a>
     <a href="#/map" data-view="map">Map</a>
     <a href="#/soils" data-view="soils">Soil data</a>
+    <a href="#/about" data-view="about">About</a>
   </nav>
   <span class="version" id="version"></span>
 </header>
@@ -37,6 +38,28 @@
 <main id="web" class="page" hidden></main>
 <main id="map" hidden></main>
 <main id="soils" class="page" hidden></main>
+<main id="about" class="page" hidden>
+  <h1>About</h1>
+  <p class="lead">Soil Physics Universe is a machine-readable collection of soil physics equations and soil data for the storage and transport of water, heat, gases, and solutes, built for researchers and AI models.</p>
+  <p>Each equation is a record with its units, assumptions, limits, source, and tests, and is linked to the others through the variables they share. The records are building blocks that can be combined to solve problems in soil physics and vadose zone hydrology.</p>
+  <section>
+    <h2>Author</h2>
+    <p>Andres Patrignani<br>Soil Water Processes, Department of Agronomy, Kansas State University<br>ORCID <a href="https://orcid.org/0000-0001-5955-5877" rel="noopener">0000-0001-5955-5877</a></p>
+  </section>
+  <section>
+    <h2>How it was made</h2>
+    <p>The records were written with AI assistance and pass automated tests, but no record has been signed off by a person yet. If you find an error, please <a href="https://github.com/soilwater/soil-physics-universe/issues" rel="noopener">report it</a>.</p>
+  </section>
+  <section>
+    <h2>Use it with an AI model or in Python</h2>
+    <p>Give an AI model <a href="https://soilwater.github.io/soil-physics-universe/llms.txt">llms.txt</a>, which holds the instructions, every equation, and every variable. The code and the Python package are on <a href="https://github.com/soilwater/soil-physics-universe" rel="noopener">GitHub</a>.</p>
+  </section>
+  <section>
+    <h2>Cite and reuse</h2>
+    <p class="reference">Patrignani, A. 2026. Soil Physics Universe, version <span id="cite-version"></span>. https://github.com/soilwater/soil-physics-universe</p>
+    <p>Please also cite the original publication of each equation and soil table you use. This work is dedicated to the public domain (CC0 1.0). The GSHP soil data are CC BY 4.0 (Gupta et al., 2022) and require attribution.</p>
+  </section>
+</main>
 
 <noscript>This explorer needs JavaScript. The same records are in universe.json.</noscript>
 <script src="data.js"></script>

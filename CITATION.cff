@@ -5,7 +5,10 @@ type: dataset
 version: 0.1.0
 date-released: 2026-12-15
 authors:
-  - name: "Soil Physics Universe contributors"
+  - family-names: Patrignani
+    given-names: Andres
+    affiliation: "Soil Water Processes, Department of Agronomy, Kansas State University"
+    orcid: https://orcid.org/0000-0001-5955-5877
 url: https://soilwater.github.io/soil-physics-universe/
 repository-code: https://github.com/soilwater/soil-physics-universe
 keywords:
