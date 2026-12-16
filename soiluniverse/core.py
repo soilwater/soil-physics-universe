@@ -5,8 +5,10 @@ import ast
 import csv
 import difflib
 import functools
+import inspect
 import keyword
 import re
+import textwrap
 from dataclasses import dataclass, field, replace
 from functools import cached_property
 from pathlib import Path
@@ -47,7 +49,7 @@ def _one_minus_pow(x, m, lib=np):
 def _numpy_namespace():
     from scipy.special import erfc, exp1, k0, k1
     return {"exp": np.exp, "log": np.log, "log10": np.log10, "sqrt": np.sqrt, "abs": np.abs,
-            "sin": np.sin, "cos": np.cos, "erfc": erfc, "E1": exp1, "K0": k0, "K1": k1, "max": np.maximum, "min": np.minimum,
+            "sin": np.sin, "cos": np.cos, "tan": np.tan, "acos": np.arccos, "erfc": erfc, "E1": exp1, "K0": k0, "K1": k1, "max": np.maximum, "min": np.minimum,
             "where": np.where, "one_minus_pow": _one_minus_pow}
 
 
@@ -59,7 +61,7 @@ def _torch_namespace():
         kind = next((v.dtype for v in values if torch.is_tensor(v) and v.is_floating_point()), torch.float64)
         return [v if torch.is_tensor(v) else torch.as_tensor(v, dtype=kind) for v in values]
 
-    names = {n: (lambda x, f=getattr(torch, n): f(*tensors(x))) for n in ("exp", "log", "log10", "sqrt", "abs", "sin", "cos", "erfc")}
+    names = {n: (lambda x, f=getattr(torch, n): f(*tensors(x))) for n in ("exp", "log", "log10", "sqrt", "abs", "sin", "cos", "tan", "acos", "erfc")}
 
     def where(c, a, b):
         return torch.where(torch.as_tensor(c), *tensors(a, b))
@@ -254,12 +256,25 @@ class Equation:
         want = want or self.output
         expression = self.rhs if want == self.output else self.inverse[want]
         args = self.inputs if want == self.output else [v for v in self.variables if v != want]
-        fixed = {v: self.universe.variables[v].value for v in args if self.universe.variables[v].value is not None}
-        args = [v for v in args if v not in fixed] + [f"{v}={float(self._convert(v, x))!r}" for v, x in fixed.items()]
-        lines = [f"def {self.id}({', '.join(args)}):"]
+        known = self.universe.variables
+        fixed = {v: known[v].default if known[v].value is None else known[v].value for v in args}      # optional inputs, then constants
+        fixed = {v: fixed[v] for v in sorted(args, key=lambda v: known[v].value is not None) if fixed[v] is not None}
+        lines = [f"def {self.id}({', '.join([v for v in args if v not in fixed] + [f'{v}={float(self._convert(v, x))!r}' for v, x in fixed.items()])}):",
+                 *self._docstring(want, [*(v for v in args if v not in fixed), *fixed], self.units)]
         if want == self.output:
             lines += [f"    {k} = {e.python()}" for k, e in self.where.items()]
         return "\n".join([*lines, f"    return {expression.python()}"])
+
+    def _docstring(self, want, args, units):
+        def describe(v):
+            return f"{v}: {self.universe.variables[v].name} [{units.get(v, self.universe.variables[v].unit)}]"
+        parts = [f"{self.name}.", f"Gives {describe(want)}", *(f"  {describe(v)}" for v in args)]
+        parts += [f"Only for: {self.conditions}"] if self.conditions else []
+        parts += [" ".join(self.note.split())] if self.note else []
+        parts += [f"Source: {', '.join(self.source)}"]
+        wrapped = [line for part in parts for line in textwrap.wrap(part, 110, subsequent_indent="    " if part.startswith("  ") else "")]
+        text = "\n".join(f"    {line}" for line in wrapped).strip().replace("\\", "\\\\")
+        return f'    """{text}\n    """'.split("\n")
 
     def function(self, want=None, backend="numpy"):
         """Compiled function of SI values that returns SI. It checks no limits. backend='torch' keeps gradients."""
@@ -272,6 +287,9 @@ class Equation:
         def function(*args, **given):
             given = {**dict(zip(names, args)), **given}
             return self._convert(want, native(**{k: self._convert(k, v) for k, v in given.items()}), back=True)
+        function.__doc__ = "\n".join(self._docstring(want, names, {})).strip().strip('"')                # this one takes and returns SI
+        function.__signature__ = inspect.Signature([p if p.default is p.empty else p.replace(default=float(self._convert(k, p.default, back=True)))
+                                                    for k, p in inspect.signature(native).parameters.items()])
         return function
 
     def _native(self, want=None, backend="numpy"):
@@ -347,7 +365,10 @@ class Equation:
         for name, d in defaults.items():
             unit = uni.variables[name].unit
             warnings.append(f"{name} was not given; used the default {d:g}" + (f" {unit}" if unit != "1" else ""))
-        if self.layer == "estimation":
+        if self.layer == "estimation" and self.topic in ("Weather data", "Water balance"):
+            if self.basis != "theory":
+                warnings.append(f"{self.id} is an empirical estimate; check it against local measurements")
+        elif self.layer == "estimation":
             warnings.append(f"{self.id} is a fit to a limited set of soils")
         step = {"equation": self.id, "gives": want, "value": value, "unit": uni.variables[want].unit,
                 "from": {k: v for k, v in si.items()}}
@@ -450,6 +471,7 @@ class Universe:
         self.soils = load("soils.yaml")
         for table in self.soils.values():
             table["source"] = [table["source"]] if isinstance(table["source"], str) else table["source"]
+        self.texture_classes = load("texture_classes.yaml")
         self.datasets = load("datasets.yaml")
         self.benchmarks = load("benchmarks.yaml")
         self.equations: dict[str, Equation] = {}
@@ -509,6 +531,15 @@ class Universe:
             raise UniverseError("UNKNOWN_SOIL", f"No soil '{soil}' in {set_id}.", f"Available: {', '.join(table['soils'])}.")
         return {name: un.to_si(float(value), unit) for (name, unit), value
                 in zip(table["columns"].items(), table["soils"][soil])}
+
+    def texture_class(self, f_sand, f_clay) -> str:
+        """The USDA texture class of a soil from its mass fractions of sand and clay, for example texture_class(0.40, 0.20)."""
+        sand, clay = (round(100 * self.quantity(k, x), 9) for k, x in (("f_sand", f_sand), ("f_clay", f_clay)))
+        if sand < 0 or clay < 0 or sand + clay > 100:
+            raise UniverseError("OUT_OF_RANGE", f"Sand {sand:g}% and clay {clay:g}% are not a texture.", "Give fractions between 0 and 1 that add up to 1 at most.")
+        known = {"sand": sand, "clay": clay, "silt": round(100 - sand - clay, 9)}
+        return next(name for name, ways in self.texture_classes.items()
+                    if any(all(eval(limit, {"__builtins__": {}}, known) for limit in way) for way in ways))
 
     def dataset(self, name, need=(), **match) -> dict:
         """Measured soils as arrays in SI, one per column, ready to pass to evaluate and compute.

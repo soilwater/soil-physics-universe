@@ -336,3 +336,48 @@ def test_the_file_for_ai_models_is_enough_without_python(universe):
     for table in universe.soils.values():
         for soil, row in [*table["soils"].items(), *table.get("sd", {}).items()]:
             assert f"{soil}: {', '.join('-' if x is None else str(x) for x in row)}" in text
+
+
+def test_texture_classes_cover_the_triangle_once(universe):
+    """Every whole percentage of sand and clay belongs to exactly one class."""
+    for sand in range(101):
+        for clay in range(101 - sand):
+            known = {"sand": sand, "clay": clay, "silt": 100 - sand - clay}
+            found = [name for name, ways in universe.texture_classes.items() if any(all(eval(x, {}, known) for x in way) for way in ways)]
+            assert len(found) == 1, (sand, clay, found)
+    assert [universe.texture_class(*x) for x in ((0.92, 0.05), (0.40, 0.20), ("20 %", "15 %"), (0.10, 0.35), (0.20, 0.60))] == [
+        "sand", "loam", "silt loam", "silty clay loam", "clay"]
+    assert set(universe.texture_classes) == set(universe.soils["rosetta_2001"]["soils"])
+
+
+def test_fao56_from_a_weather_station(universe):
+    """FAO-56, example 18 (Brussels, 6 July), from what a station measures to the printed 3.88 mm per day."""
+    station = {"T_max": "21.5 degC", "T_min": "12.3 degC"}
+    sun = universe.compute("R_so", J_d=187, phi_L="50.8 deg", z_el="100 m").value
+    e_a = universe.evaluate("vapor_pressure_from_humidity", RH_max="84 %", RH_min="63 %", **station).value
+    radiation = universe.compute("R_n", R_s="22.07 MJ m-2 d-1", R_so=sun, e_a=e_a, a_sf=0.23, using="net_radiation_fao56", **station)
+    assert radiation.to("MJ m-2 d-1").value == pytest.approx(13.28, abs=0.03)
+    air = universe.evaluate("air_pressure_elevation", z_el="100 m").value
+    wind = universe.evaluate("wind_speed_2m", u_a="10 km h-1", z_u="10 m").value
+    e_s = universe.evaluate("mean_saturation_vapor_pressure", **station).value
+    result = universe.evaluate("fao56_reference_et", T="16.9 degC", R_n=radiation.value, G_0=0.0, u_2=wind, e_s=e_s, e_a=e_a,
+                               s_e=universe.compute("s_e", T="16.9 degC").value, gamma_p=universe.compute("gamma_p", T="16.9 degC", P_a=air).value)
+    assert result.to("mm d-1").value == pytest.approx(3.88, abs=0.02)
+
+
+def test_generated_functions_show_defaults_and_a_docstring(universe):
+    """Optional inputs have their default in the signature, and the docstring names the inputs, their units, and the note."""
+    runoff = universe["curve_number_runoff"]
+    assert "def curve_number_runoff(CN, P_r, f_ia=0.2):" in runoff.python()
+    text = " ".join(runoff.function().__doc__.split())
+    assert "f_ia = 0.05" in text and "P_r: Precipitation [m]" in text
+    assert runoff.function()(CN=75, P_r=0.06) == pytest.approx(runoff.evaluate(CN=75, P_r=0.06).value, rel=1e-12)
+    assert universe["vg_mualem"].function()(K_s=1.0, Se=0.5, m_vg=0.5) == pytest.approx(universe.evaluate("vg_mualem", K_s=1.0, Se=0.5, m_vg=0.5).value, rel=1e-12)
+    for equation in universe.equations.values():
+        if not equation.is_field:
+            for want in (None, *equation.inverse):
+                assert equation.function(want).__doc__.startswith(equation.name)
+    import inspect
+    fixed_units = universe["groenevelt_grant_retention"]                            # written in cm, but function() takes SI
+    assert "oven dryness [cm]" in fixed_units.python() and "oven dryness [m]" in fixed_units.function().__doc__
+    assert inspect.signature(fixed_units.function()).parameters["h_ov"].default == pytest.approx(79432.82, rel=1e-6)

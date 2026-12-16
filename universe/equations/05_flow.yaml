@@ -138,14 +138,44 @@
   requires: ['P_r > 0', 'CN <= 100']
   valid: ['CN >= 30']
   conditions: The total of one storm on a small catchment, not a daily mean, a month, or a year.
-  source: [ponce1996, scs1986]
+  source: [ponce1996, scs1986, woodward2003]
   note: >-
     An empirical method of hydrology for catchments, without the intensity or the duration of the rain. CN comes from tables by soil group, cover, and wetness, not from soil
-    hydraulic properties. The tables belong to f_ia = 0.2; with 0.05, the retention S_cn must be converted first. For a soil with known hydraulic properties prefer an infiltration
+    hydraulic properties. The usual tables belong to f_ia = 0.2, the default. The alternative is f_ia = 0.05, which
+    gives more runoff in small storms and needs another CN: 1000/(10 + 1.33*(1000/CN - 10)**1.15), with the CN of the tables. For a soil with known hydraulic properties prefer an infiltration
     equation together with infiltration_from_rain.
   tests:
     - {given: {P_r: 81.28 mm, CN: 78, f_ia: 0.2}, expect: 32.34325429 mm, kind: hand, why: "Calculated in inches"}
+    - {given: {P_r: 60 mm, CN: 65.3132561189, f_ia: 0.05}, expect: 15.07370452 mm, kind: hand, why: "CN 75 of the tables, converted; calculated in inches"}
     - {given: {P_r: 5 mm, CN: 70, f_ia: 0.2}, expect: 0 mm, kind: exact}
+
+- id: antecedent_precipitation_index
+  name: Antecedent precipitation index
+  layer: estimation
+  basis: semi_empirical
+  topic: Water balance
+  domains: [water]
+  expr: 'API = k_A*API_0 + P_r'
+  inverse: {P_r: 'API - k_A*API_0'}
+  source: [saxton1967]
+  note: One step in time, usually a day; repeat it through the record. k_A stands for all the losses and belongs to the length of the step. It is often made to vary with the season. An index of wetness, not a water balance.
+  tests:
+    - {given: {k_A: 0.9, API_0: 40 mm, P_r: 12 mm}, expect: 48 mm, kind: exact}
+
+- id: soil_moisture_drydown
+  name: Exponential soil moisture drydown
+  layer: estimation
+  basis: semi_empirical
+  topic: Water balance
+  domains: [water]
+  expr: 'theta = theta_dd + (theta_i - theta_dd)*exp(-t/tau_d)'
+  inverse: {t: '-tau_d*log((theta - theta_dd)/(theta_i - theta_dd))', tau_d: '-t/log((theta - theta_dd)/(theta_i - theta_dd))'}
+  requires: ['theta_i > theta_dd']
+  conditions: A period without rain or irrigation, after the fast drainage.
+  source: [mccoll2017]
+  note: Fitted to a series of measurements; tau_d depends on the depth of soil, the season, and the length of the drydowns. Losses proportional to the remaining water give this form.
+  tests:
+    - {given: {theta_dd: 0.10, theta_i: 0.35, t: 12 d, tau_d: 8 d}, expect: 0.155782540037, kind: hand}
 
 - id: richards_mixed
   name: Richards' equation, mixed form

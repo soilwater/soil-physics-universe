@@ -319,3 +319,14 @@
   note: The limits are conventions, not soil constants. Field capacity depends on the drainage rate that is considered negligible.
   tests:
     - {given: {theta_fc: 0.3, theta_1500: 0.15, L_z: 1 m}, expect: 150 mm, kind: exact}
+
+- id: integral_energy
+  name: Integral energy of plant-available water
+  layer: definition
+  basis: definition
+  topic: Water content
+  domains: [soil, water]
+  expr: 'E_I = -g*Integral(h(theta), theta, theta_1500, theta_fc)/(theta_fc - theta_1500)'
+  derived_from: [available_water_capacity]
+  source: [minasny2003]
+  note: Integrate h(theta) of a retention curve numerically, for example from the inverse of vg_retention. It is the mean work per mass of water to take the available water out of the soil. Two soils with the same available water can differ widely. Osmotic potential and slow flow to the roots are not included.

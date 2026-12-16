@@ -83,6 +83,8 @@ theta_f: {name: Volumetric water content of the fine earth, latex: '\theta_{f}',
 theta_fc: {name: Water content at field capacity, latex: '\theta_{fc}', unit: m3 m-3, kind: parameter, state_of: theta, range: [0, 1]}
 theta_10: {name: Water content at 10 kPa suction, latex: '\theta_{10}', unit: m3 m-3, kind: state, state_of: theta, range: [0, 1]}
 theta_33: {name: Water content at 33 kPa suction, latex: '\theta_{33}', unit: m3 m-3, kind: state, state_of: theta, range: [0, 1]}
+theta_33d: {name: 'Water content at 33 kPa suction, corrected for bulk density', latex: '\theta_{33,d}', unit: m3 m-3, kind: state, state_of: theta, range: [0, 1]}
+theta_dd: {name: Water content that a drydown approaches, latex: '\theta_{w}', unit: m3 m-3, kind: parameter, state_of: theta, range: [0, 1]}
 theta_1500: {name: Water content at 1500 kPa suction, latex: '\theta_{1500}', unit: m3 m-3, kind: state, state_of: theta, range: [0, 1]}
 theta_vap: {name: Water vapor content as liquid volume, latex: '\theta_{v}', unit: m3 m-3, kind: state, range: [0, 1]}
 eps_a:  {name: Air-filled porosity, latex: '\varepsilon_{a}', unit: m3 m-3, kind: state, range: [0, 1]}
@@ -214,7 +216,16 @@ D_r:    {name: Net drainage below the profile, latex: 'D_{r}', unit: m, kind: st
 K_c:    {name: Crop coefficient, latex: 'K_{c}', unit: '1', kind: parameter, range: [0, 2]}
 K_st:   {name: Water stress coefficient of transpiration, latex: 'K_{st}', unit: '1', kind: state, range: [0, 1], default: 1.0}
 CN:     {name: Runoff curve number, latex: '\mathrm{CN}', unit: '1', kind: parameter, range: [0, 100]}
-f_ia:   {name: Initial abstraction as a fraction of the retention, latex: '\lambda', unit: '1', kind: parameter, range: [0, 1], default: 0.2}
+f_ia:   {name: Initial abstraction as a fraction of the retention (0.2 for the usual CN tables), latex: '\lambda', unit: '1', kind: parameter, range: [0, 1], default: 0.2}
+API:    {name: Antecedent precipitation index, latex: 'A_{p}', unit: m, kind: state, range: [0, null], show: mm}
+API_0:   {name: Antecedent precipitation index one step before, latex: 'A_{p,0}', unit: m, kind: state, range: [0, null], show: mm}
+k_A:    {name: Loss coefficient of the antecedent precipitation index, latex: 'k_{A}', unit: '1', kind: parameter, range: [0, 1]}
+tau_d:  {name: Time scale of a soil moisture drydown, latex: '\tau_{d}', unit: s, kind: parameter, range: [0, null], show: d}
+E_I:    {name: Integral energy of the available water, latex: 'E_{I}', unit: J kg-1, kind: state}
+k1_gg:  {name: Groenevelt-Grant scale parameter, latex: 'k_{1}', unit: '1', kind: parameter, range: [0, null]}
+k0_gg:  {name: Groenevelt-Grant parameter k0 (for suction in cm), latex: 'k_{0}', unit: '1', kind: parameter, range: [0, null]}
+n_gg:   {name: Groenevelt-Grant exponent, latex: 'n', unit: '1', kind: parameter, range: [0, null]}
+h_ov:   {name: Suction head at oven dryness, latex: 'h_{od}', unit: m, kind: parameter, range: [0, null], default: 79432.82347}
 L_d:    {name: Drain spacing, latex: 'L_{d}', unit: m, kind: parameter, range: [0, null]}
 q_dr:   {name: Design drainage rate, latex: 'q_{d}', unit: m s-1, kind: parameter, range: [0, null], show: mm d-1}
 d_e:    {name: Equivalent depth of the aquifer below drains, latex: 'd_{e}', unit: m, kind: parameter, range: [0, null]}
@@ -275,6 +286,19 @@ q_fc:   {name: Drainage rate that defines field capacity, latex: 'q_{fc}', unit:
 # ---- surface energy balance ------------------------------------------------------------------------
 ET_0:   {name: Reference evapotranspiration, latex: '\mathrm{ET}_{0}', unit: m s-1, kind: state, show: mm d-1}
 u_2:    {name: Wind speed at 2 m height, latex: 'u_{2}', unit: m s-1, kind: state, range: [0, null]}
+z_el:   {name: Elevation above sea level, latex: 'z_{e}', unit: m, kind: parameter}
+J_d:    {name: Day of the year, latex: 'J', unit: '1', kind: coordinate, range: [1, 366]}
+phi_L:  {name: Latitude (north positive), latex: '\varphi_{L}', unit: '1', kind: parameter, range: [-1.5707963268, 1.5707963268], note: 'In radians, or with a unit: "39.2 deg".'}
+delta_s: {name: Solar declination, latex: '\delta', unit: '1', kind: state, range: [-0.41, 0.41], note: 'In radians.'}
+omega_ss: {name: Sunset hour angle, latex: '\omega_{s}', unit: '1', kind: state, range: [0, 3.1415926536], note: 'In radians.'}
+G_sc:   {name: Solar constant (value of FAO-56), latex: 'G_{sc}', unit: W m-2, kind: constant, value: 1366.6666667}
+R_a:    {name: Extraterrestrial solar radiation (daily mean), latex: 'R_{a}', unit: W m-2, kind: state, range: [0, null]}
+R_so:   {name: Solar radiation below a clear sky (daily mean), latex: 'R_{so}', unit: W m-2, kind: state, range: [0, null]}
+R_nl:   {name: Net outgoing longwave radiation (daily mean), latex: 'R_{nl}', unit: W m-2, kind: state}
+T_max:  {name: Daily maximum air temperature, latex: 'T_{max}', unit: K, kind: state, range: [173.15, 373.15], show: degC}
+T_min:  {name: Daily minimum air temperature, latex: 'T_{min}', unit: K, kind: state, range: [173.15, 373.15], show: degC}
+RH_max: {name: Daily maximum relative humidity, latex: '\mathrm{RH}_{max}', unit: '1', kind: state, range: [0, 1]}
+RH_min: {name: Daily minimum relative humidity, latex: '\mathrm{RH}_{min}', unit: '1', kind: state, range: [0, 1]}
 LE:     {name: Latent heat flux, latex: '\lambda E', unit: W m-2, kind: state}
 R_n:    {name: Net radiation, latex: 'R_{n}', unit: W m-2, kind: state}
 G_0:    {name: Soil heat flux at the surface (positive downward), latex: 'G', unit: W m-2, kind: state}

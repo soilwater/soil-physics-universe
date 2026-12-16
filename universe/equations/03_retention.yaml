@@ -134,6 +134,25 @@
   tests:
     - {given: {h: -1 m, alpha_G: 1 m-1}, expect: 0.36787944, kind: exact}
 
+- id: groenevelt_grant_retention
+  name: Groenevelt-Grant retention
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water]
+  model: groenevelt_grant
+  expr: 'theta = k1_gg*(exp(-k0_gg/h_ov**n_gg) - Piecewise((exp(-k0_gg/(-h)**n_gg), h < 0), (0, True)))'
+  units: {theta: '1', k1_gg: '1', k0_gg: '1', h_ov: cm, n_gg: '1', h: cm}
+  inverse: {h: '-(-k0_gg/log(exp(-k0_gg/h_ov**n_gg) - theta/k1_gg))**(1/n_gg)'}
+  assumptions: [local_equilibrium, no_hysteresis, rigid_matrix]
+  source: [groenevelt2004]
+  note: >-
+    Fixed at zero water content at oven dryness, 10**6.9 cm, so it needs no residual water content. The saturated water content is not a parameter: it is
+    k1_gg*exp(-k0_gg/h_ov**n_gg). k0_gg depends on the unit of h; this record is for cm, so convert a k0_gg fitted to kPa by multiplying by 10.2**n_gg.
+  tests:
+    - {given: {h: -1000 cm, k1_gg: 0.5, k0_gg: 12, n_gg: 0.35}, expect: 0.305859035149, rtol: 1.0e-6, kind: hand}
+    - {given: {h: 0 m, k1_gg: 0.5, k0_gg: 12, n_gg: 0.35}, expect: 0.47744887426, rtol: 1.0e-6, kind: hand}
+
 - id: kosugi_retention
   name: Kosugi lognormal retention
   layer: constitutive

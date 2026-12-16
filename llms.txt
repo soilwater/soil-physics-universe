@@ -29,8 +29,10 @@ Install it with `pip install git+https://github.com/soilwater/soil-physics-unive
     u.routes("K", ["h", "K_s", "alpha_vg", "n_vg"])                     # the chains it would consider
     u.compute("d_T", theta=0.2, using="lu2014_conductivity", ...)       # chooses one of several rival models
     soil = u.soil("carsel_parrish_1988", "loam")  # published parameters, SI; see Soil data
+    u.texture_class(0.40, 0.20)                   # 'loam': the USDA class from the fractions of sand and clay
     s = u.dataset("gshp", need=["K_s", "f_clay"], texture="loam")       # measured soils as SI arrays, by variable ID; pass only the columns you need
     u["vg_retention"].function()                  # NumPy function, SI in and out, no checks of limits; backend="torch" is differentiable
+    help(u["curve_number_runoff"].function())     # the inputs with units, the defaults of optional inputs, and the note with alternatives
     u["vg_retention"].sympy()                     # SymPy equation, in the fixed units of the record if it has `units`
 
     from soiluniverse.laplace import invert                             # for solutions in the Laplace domain; read help(invert)
@@ -104,6 +106,7 @@ E1 is the exponential integral, erfc the complementary error function, and K0 an
 - water_storage_profile: Soil water storage of a profile [soil, water]. `W = Integral(theta(z), z, -L_z, 0)` (hillel1998)
 - water_storage_layer: Soil water storage of a uniform layer [soil, water]. `W = theta*L_z` (hillel1998)
 - available_water_capacity: Plant-available water capacity [soil, water]. `W_p = (theta_fc - theta_1500)*L_z` (hillel1998)
+- integral_energy: Integral energy of plant-available water [soil, water]. `E_I = -g*Integral(h(theta), theta, theta_1500, theta_fc)/(theta_fc - theta_1500)` (minasny2003)
 ### Water potential
 - hydraulic_head: Hydraulic head [water]. `H = h + z` (hillel1998)
 - total_potential: Total water potential [water, solute]. `psi_t = psi_p + psi_g + psi_o` (hillel1998)
@@ -127,6 +130,7 @@ E1 is the exponential integral, erfc the complementary error function, and K0 an
 - campbell_retention: Campbell retention [water; campbell]. `theta = Piecewise((theta_s*(-h_e/h)**(1/b_c), h < -h_e), (theta_s, True))` (campbell1974)
 - haverkamp_retention: Haverkamp retention [water; haverkamp]. `Se = Piecewise((1/(1 + (-h/h_A)**beta_h), h < 0), (1, True))` (haverkamp1977)
 - gardner_retention: Exponential retention (linear soil) [water; gardner]. `Se = Piecewise((exp(alpha_G*h), h < 0), (1, True))` (srivastava1991)
+- groenevelt_grant_retention: Groenevelt-Grant retention [water; groenevelt_grant]. `theta = k1_gg*(exp(-k0_gg/h_ov**n_gg) - Piecewise((exp(-k0_gg/(-h)**n_gg), h < 0), (0, True)))` Fixed units: theta 1, k1_gg 1, k0_gg 1, h_ov cm, n_gg 1, h cm. (groenevelt2004)
 - kosugi_retention: Kosugi lognormal retention [water; kosugi]. `Se = Piecewise((1/2*erfc(log(-h/h_med)/(sqrt(2)*sigma_k)), h < 0), (1, True))` (kosugi1996)
 - fredlund_xing_retention: Fredlund-Xing retention [water; fredlund_xing]. `theta = Piecewise((theta_s*C_r/log(exp(1) + (-h/a_fx)**n_fx)**m_fx, h < 0), (theta_s, True))` where `C_r = 1 - log(1 - h/h_rfx)/log(1 + h_dry/h_rfx)` (fredlund1994)
 - durner_retention: Durner bimodal retention [water; durner]. `Se = Piecewise((w_1*S_1 + (1 - w_1)*S_2, h < 0), (1, True))` where `S_1 = (1 + (-alpha_1*h)**n_1)**(1/n_1 - 1); S_2 = (1 + (-alpha_2*h)**n_2)**(1/n_2 - 1)` (durner1994)
@@ -181,7 +185,9 @@ E1 is the exponential integral, erfc the complementary error function, and K0 an
 - infiltration_from_rain: Infiltration from precipitation, irrigation, and runoff [water]. `I_c = P_r + I_r - R_o` Only for: The surface holds no ponded water at the end of the period. (hillel1998)
 - crop_evapotranspiration: Evapotranspiration of a crop from the reference rate (FAO-56) [water]. `ET = K_st*K_c*ET_0*t` (allen1998)
 - drainage_from_rate: Drainage below the profile from a drainage rate [water]. `D_r = q_d*t` (hillel1998)
-- curve_number_runoff: Runoff from a storm (curve number method) [water]. `R_o = max(P_r - f_ia*S_cn, 0)**2/(P_r + (1 - f_ia)*S_cn)` where `S_cn = 0.0254*(1000/CN - 10)` Fixed units: R_o m, P_r m, f_ia 1, CN 1. Only for: The total of one storm on a small catchment, not a daily mean, a month, or a year. (ponce1996, scs1986)
+- curve_number_runoff: Runoff from a storm (curve number method) [water]. `R_o = max(P_r - f_ia*S_cn, 0)**2/(P_r + (1 - f_ia)*S_cn)` where `S_cn = 0.0254*(1000/CN - 10)` Fixed units: R_o m, P_r m, f_ia 1, CN 1. Only for: The total of one storm on a small catchment, not a daily mean, a month, or a year. (ponce1996, scs1986, woodward2003)
+- antecedent_precipitation_index: Antecedent precipitation index [water]. `API = k_A*API_0 + P_r` (saxton1967)
+- soil_moisture_drydown: Exponential soil moisture drydown [water]. `theta = theta_dd + (theta_i - theta_dd)*exp(-t/tau_d)` Only for: A period without rain or irrigation, after the fast drainage. (mccoll2017)
 ### Richards' equation
 - richards_mixed: Richards' equation, mixed form [water]. `D(theta, t) = D(K(h)*(D(h, z) + 1), z) - S_r` (richards1931, celia1990)
 - richards_head: Richards' equation, head form [water]. `C_h(h)*D(h, t) = D(K(h)*(D(h, z) + 1), z) - S_r` (richards1931)
@@ -267,6 +273,18 @@ E1 is the exponential integral, erfc the complementary error function, and K0 an
 - surface_vapor_flux: Vapor flux from the soil surface to the air [water, heat, gas]. `E_r = (rho_v0 - rho_va)/(rho_w*(r_a + r_s))` (saito2006, vandegriend1994)
 - aerodynamic_resistance: Aerodynamic resistance from wind speed and roughness [heat, gas, water]. `r_a = log((z_u - d_0)/z_0m)*log((z_a - d_0)/z_0h)/(k_K**2*u_a)` Only for: Neutral air, so that the surface is about as warm as the air, or the wind is strong. (allen1998)
 - soil_surface_resistance: Resistance of a drying soil surface to evaporation (van de Griend-Owe) [water, gas, soil]. `r_s = 10*exp(35.63*max(0.15 - theta_top, 0))` Fixed units: r_s s m-1, theta_top 1. (vandegriend1994)
+### Weather data
+- air_pressure_elevation: Air pressure at an elevation (FAO-56) [water, heat, gas]. `P_a = 101.3*((293 - 0.0065*z_el)/293)**5.26` Fixed units: P_a kPa, z_el m. (allen1998)
+- wind_speed_2m: Wind speed at 2 m from another height (FAO-56) [water, heat]. `u_2 = u_a*4.87/log(67.8*z_u - 5.42)` Fixed units: u_2 m s-1, u_a m s-1, z_u m. Only for: Measured above short grass. (allen1998)
+- mean_saturation_vapor_pressure: Mean saturation vapor pressure of a day (FAO-56) [water, heat, gas]. `e_s = 0.6108*(exp(17.27*T_max/(T_max + 237.3)) + exp(17.27*T_min/(T_min + 237.3)))/2` Fixed units: e_s kPa, T_max degC, T_min degC. Only for: The mean of a day, for daily evapotranspiration. (allen1998)
+- vapor_pressure_from_humidity: Vapor pressure from daily relative humidity (FAO-56) [water, heat, gas]. `e_a = 0.6108*(exp(17.27*T_min/(T_min + 237.3))*RH_max + exp(17.27*T_max/(T_max + 237.3))*RH_min)/2` Fixed units: e_a kPa, T_max degC, T_min degC, RH_max 1, RH_min 1. (allen1998)
+- solar_declination: Solar declination (FAO-56) [heat]. `delta_s = 0.409*sin(2*pi*J_d/365 - 1.39)` (allen1998)
+- sunset_hour_angle: Sunset hour angle [heat]. `omega_ss = acos(min(max(-tan(phi_L)*tan(delta_s), -1), 1))` (allen1998)
+- extraterrestrial_radiation: Daily mean solar radiation above the atmosphere (FAO-56) [heat]. `R_a = G_sc/pi*(1 + 0.033*cos(2*pi*J_d/365))*(omega_ss*sin(phi_L)*sin(delta_s) + cos(phi_L)*cos(delta_s)*sin(omega_ss))` (allen1998)
+- clear_sky_solar_radiation: Daily mean solar radiation below a clear sky (FAO-56) [heat]. `R_so = (0.75 + 2e-5*z_el)*R_a` Fixed units: R_so W m-2, R_a W m-2, z_el m. (allen1998)
+- net_longwave_fao56: Daily mean net outgoing longwave radiation (FAO-56) [heat]. `R_nl = sigma_SB*(T_max**4 + T_min**4)/2*(0.34 - 0.14*sqrt(e_a))*(1.35*min(R_s/R_so, 1) - 0.35)` Fixed units: R_nl W m-2, sigma_SB W m-2 K-4, T_max K, T_min K, e_a kPa, R_s W m-2, R_so W m-2. (allen1998)
+- net_radiation_fao56: Daily mean net radiation (FAO-56) [heat]. `R_n = (1 - a_sf)*R_s - R_nl` (allen1998)
+- hargreaves_et: Reference evapotranspiration from temperature (Hargreaves) [water, heat]. `ET_0 = 0.0023*0.408*R_a*(T_air + 17.8)*sqrt(T_max - T_min)` Fixed units: ET_0 mm d-1, R_a MJ m-2 d-1, T_air degC, T_max degC, T_min degC. Only for: Stations that measure only temperature; means of a day or longer, checked against fao56_reference_et in the region. (hargreaves1985, allen1998)
 ### Properties of water
 - water_density: Density of water [water, heat]. `rho_w = 1000*(1 - (T + 288.9414)/(508929.2*(T + 68.12963))*(T - 3.9863)**2)` Fixed units: rho_w kg m-3, T degC. (mccutcheon1993)
 - water_viscosity: Viscosity of water [water, heat]. `mu_w = 1.002e-3*10**((20 - T)/(T + 96)*(1.2364 - 1.37e-3*(20 - T) + 5.7e-6*(20 - T)**2))` Fixed units: mu_w Pa s, T degC. (kestin1978)
@@ -322,6 +340,7 @@ E1 is the exponential integral, erfc the complementary error function, and K0 an
 - saxton_rawls_b: Slope of the log-log retention curve (Saxton-Rawls) [water, soil; campbell]. `b_c = log(1500/33)/log(theta_33/theta_1500)` (saxton2006)
 - saxton_rawls_air_entry: Campbell air-entry suction that goes with the slope of Saxton-Rawls [water, soil; campbell]. `h_e = 33000/(rho_w*g)*(theta_33/theta_s)**b_c` Fixed units: h_e m, rho_w kg m-3, g m s-2, theta_33 1, theta_s 1, b_c 1. (saxton2006)
 - saxton_rawls_ks: Saturated conductivity (Saxton-Rawls) [water, soil; campbell]. `K_s = 1930*(theta_s - theta_33)**(3 - 1/b_c)` Fixed units: K_s mm h-1. (saxton2006)
+- saxton_rawls_33_density: Water content at 33 kPa for a known bulk density (Saxton-Rawls) [water, soil; campbell]. `theta_33d = theta_33 - 0.2*(theta_s - (1 - rho_b/rho_s))` (saxton2006)
 - wosten_theta_s: Saturated water content from texture and bulk density (Wösten et al., 1999) [water, soil; van_genuchten]. `theta_s = 0.7919 + 0.001691*f_clay - 0.29619*rho_b - 0.000001491*f_silt**2 + 0.0000821*f_om**2 + 0.02427/f_clay + 0.01113/f_silt + 0.01472*log(f_silt) - 0.0000733*f_om*f_clay - 0.000619*rho_b*f_clay - 0.001183*rho_b*f_om - 0.0001664*topsoil*f_silt` Fixed units: f_clay %, f_silt %, f_om %, rho_b g cm-3. (wosten1999)
 - wosten_alpha: van Genuchten α from texture and bulk density (Wösten et al., 1999) [water, soil; van_genuchten]. `alpha_vg = exp(-14.96 + 0.03135*f_clay + 0.0351*f_silt + 0.646*f_om + 15.29*rho_b - 0.192*topsoil - 4.671*rho_b**2 - 0.000781*f_clay**2 - 0.00687*f_om**2 + 0.0449/f_om + 0.0663*log(f_silt) + 0.1482*log(f_om) - 0.04546*rho_b*f_silt - 0.4852*rho_b*f_om + 0.00673*topsoil*f_clay)` Fixed units: alpha_vg cm-1, f_clay %, f_silt %, f_om %, rho_b g cm-3. (wosten1999)
 - wosten_n: van Genuchten n from texture and bulk density (Wösten et al., 1999) [water, soil; van_genuchten]. `n_vg = 1 + exp(-25.23 - 0.02195*f_clay + 0.0074*f_silt - 0.1940*f_om + 45.5*rho_b - 7.24*rho_b**2 + 0.0003658*f_clay**2 + 0.002885*f_om**2 - 12.81/rho_b - 0.1524/f_silt - 0.01958/f_om - 0.2876*log(f_silt) - 0.0709*log(f_om) - 44.6*log(rho_b) - 0.02264*rho_b*f_clay + 0.0896*rho_b*f_om + 0.00718*topsoil*f_clay)` Fixed units: f_clay %, f_silt %, f_om %, rho_b g cm-3. (wosten1999)
@@ -508,6 +527,21 @@ Published parameter sets. u.soil(set, soil) returns them in SI; the values below
 - kansas_mesonet_vg: van Genuchten parameters by USDA texture class, Kansas (parker2022). Columns: theta_r [1], theta_s [1], alpha_vg [cm-1], n_vg [1], K_s [cm d-1]. Values: sandy loam: 0.03, 0.34, 0.0196, 1.41, 47.1; loam: 0.07, 0.4, 0.0108, 1.6, 41; silt loam: 0.06, 0.44, 0.0147, 1.41, 13.9; sandy clay loam: 0.03, 0.37, 0.00294, 1.25, 0.46; clay loam: 0.08, 0.43, 0.0186, 1.26, 18.7; silty clay loam: 0.08, 0.46, 0.0226, 1.31, 32.1; silty clay: 0.1, 0.47, 0.0235, 1.2, 1.5; clay: 0.1, 0.46, 0.0049, 1.15, 0.52. Tables 1 and 3 of Parker et al. (2022), with alpha converted from kPa-1. Means of the parameters fitted to each sample, and the median of the measured K_s, which includes the flow through cracks and earthworm channels; its standard deviation says little because a few values are enormous. Curves drawn with these means are drier than the measured class means of kansas_mesonet, on average by 0.03 at 10 kPa, 0.05 at 33 kPa, and 0.04 at 1500 kPa, because the mean of alpha is ruled by a few large values. Prefer kansas_mesonet for water contents. Use m = 1 - 1/n. Standard deviations, in the same order: sandy loam: 0.03, 0.04, 0.0206, 0.35, 119; loam: 0.05, 0.06, 0.0108, 0.5, 70; silt loam: 0.07, 0.05, 0.0226, 0.3, 709; sandy clay loam: 0.02, 0.05, 0.00294, 0.1, 0.49; clay loam: 0.09, 0.04, 0.0245, 0.14, 172; silty clay loam: 0.08, 0.05, 0.0304, 0.4, 2845; silty clay: 0.1, 0.04, 0.0343, 0.11, 7211; clay: 0.09, 0.05, 0.00686, 0.05, 308.
 - uscrn_depths: Measured soil properties by depth, United States (wilson2016). Columns: f_sand [%], f_clay [%], rho_b [g cm-3], theta_33 [%], theta_1500 [%]. Values: 5 cm: 46.7, 18.8, 1.31, 19.9, 9.5; 10 cm: 47.5, 19, 1.33, 18.6, 8.9; 20 cm: 43.2, 22.3, 1.42, 20.3, 9.3; 50 cm: 41.4, 27.2, 1.42, 22.1, 10.7; 100 cm: 39, 27.6, 1.4, 23.9, 11.4. Table 2 of Wilson et al. (2016). Means over about 70 stations across the country, all textures together, so the standard deviations show how much soils differ, not how well the mean is known. The paper has no averages by texture class. Standard deviations, in the same order: 5 cm: 28.9, 11.7, 0.24, 10.7, 6.4; 10 cm: 29.2, 11.8, 0.23, 9.9, 5.4; 20 cm: 29.3, 12.4, 0.2, 9.6, 4.9; 50 cm: 28.5, 14.2, 0.19, 10.2, 5.5; 100 cm: 28.3, 15.2, 0.2, 10.5, 5.6.
 
+USDA texture classes, u.texture_class(f_sand, f_clay). Limits in percent by mass (benham2009); use them to find the row of a table:
+
+- sand: silt + 1.5*clay < 15
+- loamy sand: silt + 1.5*clay >= 15 and silt + 2*clay < 30
+- sandy loam: clay >= 7 and clay < 20 and sand > 52 and silt + 2*clay >= 30; or clay < 7 and silt < 50 and silt + 2*clay >= 30
+- loam: clay >= 7 and clay < 27 and silt >= 28 and silt < 50 and sand <= 52
+- silt loam: silt >= 50 and clay >= 12 and clay < 27; or silt >= 50 and silt < 80 and clay < 12
+- silt: silt >= 80 and clay < 12
+- sandy clay loam: clay >= 20 and clay < 35 and silt < 28 and sand > 45
+- clay loam: clay >= 27 and clay < 40 and sand > 20 and sand <= 45
+- silty clay loam: clay >= 27 and clay < 40 and sand <= 20
+- sandy clay: clay >= 35 and sand > 45
+- silty clay: clay >= 40 and silt >= 40
+- clay: clay >= 40 and sand <= 45 and silt < 40
+
 Measured soils, u.dataset(name, need=[...], column=value). Missing numbers are NaN; list what you use in need.
 
 - gshp: Global database of soil hydraulic properties (van Genuchten parameters of 11,705 soil samples). Fits to measured retention curves; use m = 1 - 1/n. Only the curves that the authors rate as good estimates are kept. Not a random sample of the world: half of the samples are from Florida, mostly sand. K_s is measured, not fitted. Changes to the original: conductivities from Florida were converted from cm/h as its authors instruct, and texture that does not add up to 100% was removed. 179 samples are also in unsoda: the id UNSODA1010 here is 1010 there; for 37 of them the sand contents differ by more than 5 points. In 3,046 of the 11,592 samples with bulk density, theta_s exceeds the porosity 1 - rho_b/2.65 (446 by more than 0.05), so equations that need an air content refuse them: filter first. Variables: f_sand, f_silt, f_clay, f_oc, rho_b, K_s, theta_r, theta_s, alpha_vg, n_vg. Other columns: id, texture, climate, database, reference, latitude, longitude, top_cm, bottom_cm. CC BY 4.0, https://doi.org/10.5281/zenodo.6640246
@@ -599,6 +633,8 @@ Format: id [SI unit]: name
 - theta_fc [m3 m-3]: Water content at field capacity
 - theta_10 [m3 m-3]: Water content at 10 kPa suction
 - theta_33 [m3 m-3]: Water content at 33 kPa suction
+- theta_33d [m3 m-3]: Water content at 33 kPa suction, corrected for bulk density
+- theta_dd [m3 m-3]: Water content that a drydown approaches
 - theta_1500 [m3 m-3]: Water content at 1500 kPa suction
 - theta_vap [m3 m-3]: Water vapor content as liquid volume
 - eps_a [m3 m-3]: Air-filled porosity
@@ -722,7 +758,16 @@ Format: id [SI unit]: name
 - K_c [1]: Crop coefficient
 - K_st [1]: Water stress coefficient of transpiration, default 1
 - CN [1]: Runoff curve number
-- f_ia [1]: Initial abstraction as a fraction of the retention, default 0.2
+- f_ia [1]: Initial abstraction as a fraction of the retention (0.2 for the usual CN tables), default 0.2
+- API [m]: Antecedent precipitation index
+- API_0 [m]: Antecedent precipitation index one step before
+- k_A [1]: Loss coefficient of the antecedent precipitation index
+- tau_d [s]: Time scale of a soil moisture drydown
+- E_I [J kg-1]: Integral energy of the available water
+- k1_gg [1]: Groenevelt-Grant scale parameter
+- k0_gg [1]: Groenevelt-Grant parameter k0 (for suction in cm)
+- n_gg [1]: Groenevelt-Grant exponent
+- h_ov [m]: Suction head at oven dryness, default 79432.8
 - L_d [m]: Drain spacing
 - q_dr [m s-1]: Design drainage rate
 - d_e [m]: Equivalent depth of the aquifer below drains
@@ -777,6 +822,19 @@ Format: id [SI unit]: name
 - q_fc [m s-1]: Drainage rate that defines field capacity, default 1.15741e-09
 - ET_0 [m s-1]: Reference evapotranspiration
 - u_2 [m s-1]: Wind speed at 2 m height
+- z_el [m]: Elevation above sea level
+- J_d [1]: Day of the year
+- phi_L [1]: Latitude (north positive)
+- delta_s [1]: Solar declination
+- omega_ss [1]: Sunset hour angle
+- G_sc [W m-2]: Solar constant (value of FAO-56) = 1366.6666667
+- R_a [W m-2]: Extraterrestrial solar radiation (daily mean)
+- R_so [W m-2]: Solar radiation below a clear sky (daily mean)
+- R_nl [W m-2]: Net outgoing longwave radiation (daily mean)
+- T_max [K]: Daily maximum air temperature
+- T_min [K]: Daily minimum air temperature
+- RH_max [1]: Daily maximum relative humidity
+- RH_min [1]: Daily minimum relative humidity
 - LE [W m-2]: Latent heat flux
 - R_n [W m-2]: Net radiation
 - G_0 [W m-2]: Soil heat flux at the surface (positive downward)
@@ -1208,5 +1266,12 @@ Format: id [SI unit]: name
 - schaap2001: Schaap, M.G., Leij, F.J., van Genuchten, M.Th. 2001. Rosetta: a computer program for estimating soil hydraulic parameters with hierarchical pedotransfer functions. Journal of Hydrology 251:163-176. doi:10.1016/S0022-1694(01)00466-8
 - ponce1996: Ponce, V.M., Hawkins, R.H. 1996. Runoff curve number: Has it reached maturity?. Journal of Hydrologic Engineering 1:11-19. doi:10.1061/(ASCE)1084-0699(1996)1:1(11)
 - scs1986: Soil Conservation Service 1986. Urban hydrology for small watersheds. Technical Release 55, 2nd edition, USDA, Washington, DC.
+- hargreaves1985: Hargreaves, G.H., Samani, Z.A. 1985. Reference crop evapotranspiration from temperature. Applied Engineering in Agriculture 1:96-99. doi:10.13031/2013.26773
+- groenevelt2004: Groenevelt, P.H., Grant, C.D. 2004. A new model for the soil-water retention curve that solves the problem of residual water contents. European Journal of Soil Science 55:479-485. doi:10.1111/j.1365-2389.2004.00617.x
+- minasny2003: Minasny, B., McBratney, A.B. 2003. Integral energy as a measure of soil-water availability. Plant and Soil 249:253-262. doi:10.1023/A:1022825732324
+- woodward2003: Woodward, D.E., Hawkins, R.H., Jiang, R., Hjelmfelt, A.T., Van Mullem, J.A., Quan, Q.D. 2003. Runoff curve number method: Examination of the initial abstraction ratio. World Water and Environmental Resources Congress 2003, ASCE. doi:10.1061/40685(2003)308
+- saxton1967: Saxton, K.E., Lenz, A.T. 1967. Antecedent retention indexes predict soil moisture. Journal of the Hydraulics Division 93:223-244. doi:10.1061/jyceaj.0001647
+- mccoll2017: McColl, K.A., Wang, W., Peng, B., Akbar, R., Short Gianotti, D.J., Lu, H., Pan, M., Entekhabi, D. 2017. Global characterization of surface soil moisture drydowns. Geophysical Research Letters 44:3682-3690. doi:10.1002/2017GL072819
+- benham2009: Benham, E., Ahrens, R.J., Nettleton, W.D. 2009. Clarification of soil texture class boundaries. National Soil Survey Center, USDA-NRCS, Lincoln, Nebraska.
 
 End of file

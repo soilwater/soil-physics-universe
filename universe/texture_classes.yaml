@@ -1,0 +1,14 @@
+# The 12 USDA texture classes as limits in percent. Conditions in one line hold together; a soil is in the class if any one line holds.
+# Sand is 0.05 to 2 mm, silt 0.002 to 0.05 mm, and clay below 0.002 mm. Source: benham2009.
+sand: [[silt + 1.5*clay < 15]]
+loamy sand: [[silt + 1.5*clay >= 15, silt + 2*clay < 30]]
+sandy loam: [[clay >= 7, clay < 20, sand > 52, silt + 2*clay >= 30], [clay < 7, silt < 50, silt + 2*clay >= 30]]
+loam: [[clay >= 7, clay < 27, silt >= 28, silt < 50, sand <= 52]]
+silt loam: [[silt >= 50, clay >= 12, clay < 27], [silt >= 50, silt < 80, clay < 12]]
+silt: [[silt >= 80, clay < 12]]
+sandy clay loam: [[clay >= 20, clay < 35, silt < 28, sand > 45]]
+clay loam: [[clay >= 27, clay < 40, sand > 20, sand <= 45]]
+silty clay loam: [[clay >= 27, clay < 40, sand <= 20]]
+sandy clay: [[clay >= 35, sand > 45]]
+silty clay: [[clay >= 40, silt >= 40]]
+clay: [[clay >= 40, sand <= 45, silt < 40]]

@@ -70,7 +70,7 @@ function renderEquation(id) {
   host.append(element("section", {}, element("h2", {}, "Variables"), element("div", { class: "scroll" }, element("table", {},
     element("thead", {}, element("tr", {}, ...["Symbol", "Name", "SI unit", "ID"].map(t => element("th", {}, t)))),
     element("tbody", {}, ...e.variables.map(v => element("tr", {}, element("td", {}, symbol(v)),
-      element("td", {}, V[v].name + (V[v].value !== undefined ? ` (${V[v].value})` : "")),
+      element("td", {}, V[v].name + (V[v].value !== undefined ? ` (${V[v].value})` : V[v].default !== undefined && v !== result(e) ? `; optional, default ${V[v].default}` : "")),
       element("td", {}, plainUnit(V[v].unit) || "1"),
       element("td", {}, element("a", { href: `#/variables/${v}` }, element("code", {}, v))))))))));
 
@@ -139,6 +139,10 @@ function renderSoils() {
           ...row.map((x, i) => element("td", {}, String(x), set.sd ? element("small", { class: "fitted" }, spread(set, soil, i)) : "")),
           ...counts(set).map(c => element("td", {}, String(set[c][soil])))))))),
       element("p", { class: "quiet" }, set.note), ...set.source.map(s => element("p", { class: "reference" }, ...citation(s))))),
+    element("section", {}, element("h2", {}, "USDA texture classes"), element("p", {}, "Limits in percent by mass, to find the row of a soil in the tables above."),
+      element("div", { class: "scroll" }, element("table", {}, element("tbody", {}, ...Object.entries(UNIVERSE.texture_classes).map(([name, ways]) => element("tr", {}, element("td", {}, capital(name)),
+        element("td", {}, ways.map(way => way.join(" and ").replace(/(\d)\*/g, "$1 × ").replaceAll(">=", "≥").replaceAll("<=", "≤")).join("; or "))))))),
+      element("p", { class: "reference" }, ...citation("benham2009"))),
     element("h1", {}, "Measured soils"),
     element("p", { class: "lead" }, "Tables with one row per sample or measurement, in universe/data. Load them in Python with universe.dataset(name)."),
     ...Object.entries(UNIVERSE.datasets).map(([id, set]) => element("section", {}, element("h2", {}, ...nameOf(set)), element("p", {}, element("code", {}, id)),

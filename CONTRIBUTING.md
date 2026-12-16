@@ -54,7 +54,7 @@ Open an issue with the ID of the record, what is wrong, and the page or equation
 1. Add a record to the file of its topic in `universe/equations/`. Copy a similar record and edit it.
 2. Use the IDs in `universe/variables.yaml`. Add a variable only if the quantity is new. A parameter that
    belongs to one model gets its own ID, even if papers print the same symbol.
-3. Write the expression with `+ - * / **`, the functions `exp log log10 sqrt abs sin cos erfc E1 K0 K1 max min`, and
+3. Write the expression with `+ - * / **`, the functions `exp log log10 sqrt abs sin cos tan acos erfc E1 K0 K1 max min`, and
    `Piecewise((value, condition), ..., (value, True))`. Derivatives are `D(y, x)`, integrals
    `Integral(f, x, a, b)`, and unspecified functions `K(h)`.
 4. Give at least one test whose expected value does not come from this code. `kind` is `published`, `exact`

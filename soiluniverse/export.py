@@ -43,7 +43,8 @@ def universe_json(universe) -> dict:
         },
         "review_status": "Records without reviewed_by passed the automated tests but were not yet confirmed by a person.",
         "variables": variables, "equations": equations, "assumptions": universe.assumptions,
-        "references": universe.references, "soils": universe.soils, "datasets": universe.datasets,
+        "references": universe.references, "soils": universe.soils, "texture_classes": universe.texture_classes,
+        "datasets": universe.datasets,
         "benchmarks": universe.benchmarks,
     }
 
@@ -106,8 +107,10 @@ Install it with `pip install git+https://github.com/soilwater/soil-physics-unive
     u.routes("K", ["h", "K_s", "alpha_vg", "n_vg"])                     # the chains it would consider
     u.compute("d_T", theta=0.2, using="lu2014_conductivity", ...)       # chooses one of several rival models
     soil = u.soil("carsel_parrish_1988", "loam")  # published parameters, SI; see Soil data
+    u.texture_class(0.40, 0.20)                   # 'loam': the USDA class from the fractions of sand and clay
     s = u.dataset("gshp", need=["K_s", "f_clay"], texture="loam")       # measured soils as SI arrays, by variable ID; pass only the columns you need
     u["vg_retention"].function()                  # NumPy function, SI in and out, no checks of limits; backend="torch" is differentiable
+    help(u["curve_number_runoff"].function())     # the inputs with units, the defaults of optional inputs, and the note with alternatives
     u["vg_retention"].sympy()                     # SymPy equation, in the fixed units of the record if it has `units`
 
     from soiluniverse.laplace import invert                             # for solutions in the Laplace domain; read help(invert)
@@ -174,6 +177,9 @@ def llms_txt(universe) -> str:
                      + (f" {' '.join(s['note'].split())}" if s.get("note") else "")
                      + (" Standard deviations, in the same order: " + "; ".join(f"{soil}: {', '.join('-' if x is None else str(x) for x in row)}" for soil, row in s["sd"].items()) + "." if "sd" in s else "")
                      + (f" Those of {', '.join(s['log10_sd'])} are of the log10 value." if "log10_sd" in s else ""))
+    lines += ["", "USDA texture classes, u.texture_class(f_sand, f_clay). Limits in percent by mass (benham2009); use them to find the row of a table:", ""]
+    for name, ways in universe.texture_classes.items():
+        lines.append(f"- {name}: " + "; or ".join(" and ".join(way) for way in ways))
     lines += ["", "Measured soils, u.dataset(name, need=[...], column=value). Missing numbers are NaN; list what you use in need.", ""]
     for key, d in universe.datasets.items():
         lines.append(f"- {key}: {d['name']}. {d['note']} Variables: {', '.join(d['columns'])}. "

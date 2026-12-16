@@ -149,6 +149,20 @@
   tests:
     - {given: {theta_s: 0.4594783, theta_33: 0.2796102, b_c: 5.350838}, expect: 15.5 mm h-1, rtol: 0.005, kind: published, why: Table of the paper for loam}
 
+- id: saxton_rawls_33_density
+  name: Water content at 33 kPa for a known bulk density (Saxton-Rawls)
+  layer: estimation
+  basis: regression
+  topic: Pedotransfer functions
+  domains: [water, soil]
+  model: campbell
+  fitted_to: Saxton and Rawls, 2006
+  expr: 'theta_33d = theta_33 - 0.2*(theta_s - (1 - rho_b/rho_s))'
+  source: [saxton2006]
+  note: theta_33 and theta_s are the values of saxton_rawls_33 and saxton_rawls_theta_s, which hold for the normal density of the texture. The saturated water content at the known density is 1 - rho_b/rho_s. The authors use a particle density of 2650 kg m-3.
+  tests:
+    - {given: {theta_33: 0.28, theta_s: 0.46, rho_b: 1590 kg m-3, rho_s: 2650 kg m-3}, expect: 0.268, kind: exact}
+
 # ---- Wösten et al. (1999), HYPRES: van Genuchten parameters -------------------------------------------
 
 - id: wosten_theta_s

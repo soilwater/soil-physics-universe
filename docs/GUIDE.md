@@ -36,6 +36,16 @@ print(np.quantile(depth.to("cm").value, [0.05, 0.5, 0.95]), "cm")        # dampi
 
 Several models give the thermal conductivity, and `using` picks one. Without it, `compute` lists how far they disagree.
 
+What is the net radiation at a weather station? The equations of FAO-56 lead from its daily measurements to the terms of reference
+evapotranspiration:
+
+```python
+station = {"T_max": "21.5 degC", "T_min": "12.3 degC", "RH_max": "84 %", "RH_min": "63 %", "R_s": "22.07 MJ m-2 d-1"}
+place = {"J_d": 187, "phi_L": "50.8 deg", "z_el": "100 m", "a_sf": 0.23}     # day of the year, latitude, elevation, albedo of grass
+radiation = universe.compute("R_n", **station, **place)
+print(radiation.to("MJ m-2 d-1"), [step["equation"] for step in radiation.steps])     # FAO-56, example 18, prints 13.28
+```
+
 Every result carries the equations used, their conditions and assumptions, the warnings, and the references. If several valid
 chains disagree, `compute` raises an error that lists them instead of choosing one.
 
