@@ -670,7 +670,7 @@
   conditions: Sinusoidal surface temperature that has lasted many periods.
   derived_from: [heat_diffusion]
   source: [jury2004, horton1983]
-  note: Add one term per harmonic for real surface temperatures.
+  note: If the surface is coldest at time t_0 (for example, January 15 in the annual wave), phi_T = -(pi/2 + omega_T*t_0). Add one term per harmonic for real surface temperatures.
   tests:
     - {given: {T_m: 293.15 K, A_T: 10 K, z: -0.1 m, d_T: 0.1 m, omega_T: 1 s-1, t: 1.5707963268 s, phi_T: 0}, expect: 21.9876611 degC, kind: hand}
     - {given: {T_m: 293.15 K, A_T: 10 K, z: -0.1 m, d_T: 0.12 m, omega_T: 7.2722e-5 s-1, t: 5 h, phi_T: 0.3}, expect: 296.1930103 K, kind: hand}

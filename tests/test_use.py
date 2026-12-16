@@ -624,3 +624,18 @@ def test_chamber_flux_as_published(universe):
     """Equation 4 of Widanagamage et al. (2025), which uses the molar volume of an ideal gas at 0 degrees Celsius."""
     ours = universe.evaluate("chamber_flux_fraction", H_c=0.2, xdot_c=0.4e-6, P_a="98 kPa", T="22 degC").value
     assert ours * 1e6 == pytest.approx(0.4 * 980 / 1013 * 273 / (273 + 22) / 22.414 * 0.2 * 1e3, rel=1e-3)
+
+
+def test_phase_from_the_coldest_day(universe):
+    """The annual model of PyNotes (depth positive downward, time lag of 15 days) is sinusoidal_temperature with the phase in its note."""
+    day = 86400
+    omega, t_0 = 2 * np.pi / (365 * day), 15 * day
+    d = universe.evaluate("damping_depth", D_T=0.203e-6, omega_T=omega).value
+    assert d == pytest.approx(1.4275, abs=1e-3)
+    t = np.arange(1, 366) * day
+    for depth in (0, 0.5, 2):
+        ours = universe.evaluate("sinusoidal_temperature", T_m="25 degC", A_T=10, z=-depth, d_T=d, omega_T=omega, t=t, phi_T=-(np.pi / 2 + omega * t_0)).value
+        pynotes = 25 + 10 * np.exp(-depth / d) * np.sin(omega * t - depth / d - (np.pi / 2 + omega * t_0))
+        assert np.allclose(ours - 273.15, pynotes)
+        if depth == 0:
+            assert t[ours.argmin()] == t_0

@@ -35013,7 +35013,7 @@
     "t"
    ],
    "inverse": {},
-   "python": "def sinusoidal_temperature(T_m, A_T, z, d_T, omega_T, t, phi_T=0.0):\n    \"\"\"Soil temperature below a sinusoidal surface temperature.\n    Gives T: Temperature [K]\n      T_m: Mean temperature [K]\n      A_T: Amplitude of the surface temperature [K]\n      z: Vertical coordinate (positive upward) [m]\n      d_T: Damping depth [m]\n      omega_T: Angular frequency of the temperature wave [s-1]\n      t: Time [s]\n      phi_T: Phase of the surface temperature [1]\n    Only for: Sinusoidal surface temperature that has lasted many periods.\n    Add one term per harmonic for real surface temperatures.\n    Source: jury2004, horton1983\n    \"\"\"\n    return (T_m + ((A_T * exp((z / d_T))) * sin((((omega_T * t) + (z / d_T)) + phi_T))))",
+   "python": "def sinusoidal_temperature(T_m, A_T, z, d_T, omega_T, t, phi_T=0.0):\n    \"\"\"Soil temperature below a sinusoidal surface temperature.\n    Gives T: Temperature [K]\n      T_m: Mean temperature [K]\n      A_T: Amplitude of the surface temperature [K]\n      z: Vertical coordinate (positive upward) [m]\n      d_T: Damping depth [m]\n      omega_T: Angular frequency of the temperature wave [s-1]\n      t: Time [s]\n      phi_T: Phase of the surface temperature [1]\n    Only for: Sinusoidal surface temperature that has lasted many periods.\n    If the surface is coldest at time t_0 (for example, January 15 in the annual wave), phi_T = -(pi/2 +\n    omega_T*t_0). Add one term per harmonic for real surface temperatures.\n    Source: jury2004, horton1983\n    \"\"\"\n    return (T_m + ((A_T * exp((z / d_T))) * sin((((omega_T * t) + (z / d_T)) + phi_T))))",
    "fixed_units": {},
    "requires": [
     "z <= 0"
@@ -35025,7 +35025,7 @@
     "semi_infinite"
    ],
    "conditions": "Sinusoidal surface temperature that has lasted many periods.",
-   "note": "Add one term per harmonic for real surface temperatures.",
+   "note": "If the surface is coldest at time t_0 (for example, January 15 in the annual wave), phi_T = -(pi/2 + omega_T*t_0). Add one term per harmonic for real surface temperatures.",
    "fitted_to": null,
    "solver": null,
    "solutions": [],
