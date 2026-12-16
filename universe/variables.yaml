@@ -438,6 +438,7 @@ G_l:    {name: Soil heat flux at the bottom of a layer (positive downward), late
 E_l:    {name: Evaporation rate within a soil layer, latex: 'E', unit: m s-1, kind: state, show: mm d-1}
 dT_h:   {name: Temperature rise after a heat pulse, latex: '\Delta T', unit: K, kind: state, range: [0, null], difference: true}
 dT_max: {name: Maximum temperature rise after a heat pulse, latex: '\Delta T_{max}', unit: K, kind: state, range: [0, null], difference: true}
+dT_ref: {name: Normalized temperature rise of a heat dissipation sensor, latex: '\Delta T_{ref}', unit: K, kind: state, range: [0, null], difference: true}
 t_max:  {name: Time of the maximum temperature rise, latex: 't_{max}', unit: s, kind: state, range: [0, null]}
 t_a:    {name: Time of the first reading, latex: 't_{1}', unit: s, kind: state, range: [0, null]}
 t_b:    {name: Time of the second reading, latex: 't_{2}', unit: s, kind: state, range: [0, null]}

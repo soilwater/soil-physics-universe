@@ -4880,6 +4880,18 @@
    "unless": [],
    "difference": true
   },
+  "dT_ref": {
+   "name": "Normalized temperature rise of a heat dissipation sensor",
+   "latex": "\\Delta T_{ref}",
+   "unit": "K",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": true
+  },
   "t_max": {
    "name": "Time of the maximum temperature rise",
    "latex": "t_{max}",
@@ -9980,6 +9992,156 @@
      "vapor_flux",
      "liquid_flux_nonisothermal",
      "philip_de_vries"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "heat_dissipation_matric",
+   "name": "Matric potential from a heat dissipation sensor (Oklahoma Mesonet)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Heat dissipation sensing",
+   "domains": [
+    "water",
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "psi_p = -2083/(1 + exp(-3.35*(dT_ref - 3.17)))",
+   "where": {},
+   "latex": "\\psi_{p} = - \\frac{2083}{1 + \\exp \\left( - 3.35 \\, \\left( \\Delta T_{ref} - 3.17 \\right) \\right)}",
+   "variables": [
+    "psi_p",
+    "dT_ref"
+   ],
+   "gives": [
+    "psi_p",
+    "dT_ref"
+   ],
+   "inputs": [
+    "dT_ref"
+   ],
+   "inverse": {
+    "dT_ref": "3.17 - log(-2083/psi_p - 1)/3.35"
+   },
+   "python": "def heat_dissipation_matric(dT_ref):\n    \"\"\"Matric potential from a heat dissipation sensor (Oklahoma Mesonet).\n    Gives psi_p: Pressure (matric) potential per volume [kPa]\n      dT_ref: Normalized temperature rise of a heat dissipation sensor [K]\n    For the model 229 sensor of Campbell Scientific. The sensor heats a porous ceramic that is in equilibrium with\n    the soil. Dry ceramic conducts heat poorly, so its temperature rises more. dT_ref is the temperature rise\n    after normalization to a reference sensor, as the Oklahoma Mesonet reports it, not the raw rise of one sensor.\n    The calibration belongs to the ceramic, not to the soil; a retention curve of the soil then gives its water\n    content. The authors recommend it for past and future data instead of heat_dissipation_matric_2008, with an\n    error of 34 kPa (root mean square) in their calibration.\n    Source: zhang2019\n    \"\"\"\n    return ((-2083.0) / (1.0 + exp(((-3.35) * (dT_ref - 3.17)))))",
+   "fixed_units": {
+    "psi_p": "kPa",
+    "dT_ref": "K"
+   },
+   "requires": [],
+   "valid": [
+    "dT_ref >= 1.38",
+    "dT_ref <= 3.98"
+   ],
+   "assumptions": [],
+   "conditions": "",
+   "note": "For the model 229 sensor of Campbell Scientific. The sensor heats a porous ceramic that is in equilibrium with the soil. Dry ceramic conducts heat poorly, so its temperature rises more. dT_ref is the temperature rise after normalization to a reference sensor, as the Oklahoma Mesonet reports it, not the raw rise of one sensor. The calibration belongs to the ceramic, not to the soil; a retention curve of the soil then gives its water content. The authors recommend it for past and future data instead of heat_dissipation_matric_2008, with an error of 34 kPa (root mean square) in their calibration.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "zhang2019"
+   ],
+   "tests": [
+    {
+     "given": {
+      "dT_ref": "3.17 K"
+     },
+     "expect": "-1041.5 kPa",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "dT_ref": "2.5 K"
+     },
+     "expect": "-199.6033513 kPa",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "heat_dissipation_matric_2008"
+    ],
+    "output_used_by": [
+     "total_potential",
+     "kelvin"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "heat_dissipation_matric_2008",
+   "name": "Matric potential from a heat dissipation sensor (Oklahoma Mesonet, calibration of 2008)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Heat dissipation sensing",
+   "domains": [
+    "water",
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "psi_p = -0.717*exp(1.788*dT_ref)",
+   "where": {},
+   "latex": "\\psi_{p} = - 0.717 \\, \\exp \\left( 1.788 \\, \\Delta T_{ref} \\right)",
+   "variables": [
+    "psi_p",
+    "dT_ref"
+   ],
+   "gives": [
+    "psi_p",
+    "dT_ref"
+   ],
+   "inputs": [
+    "dT_ref"
+   ],
+   "inverse": {
+    "dT_ref": "log(-psi_p/0.717)/1.788"
+   },
+   "python": "def heat_dissipation_matric_2008(dT_ref):\n    \"\"\"Matric potential from a heat dissipation sensor (Oklahoma Mesonet, calibration of 2008).\n    Gives psi_p: Pressure (matric) potential per volume [kPa]\n      dT_ref: Normalized temperature rise of a heat dissipation sensor [K]\n    Only for: Reproducing results that used the calibration of 2008, such as those of Scott et al. (2013).\n    For the model 229 sensor of Campbell Scientific, with the same normalized temperature rise as\n    heat_dissipation_matric, which replaces this calibration.\n    Source: illston2008, scott2013\n    \"\"\"\n    return ((-0.717) * exp((1.788 * dT_ref)))",
+   "fixed_units": {
+    "psi_p": "kPa",
+    "dT_ref": "K"
+   },
+   "requires": [],
+   "valid": [
+    "dT_ref >= 1.38",
+    "dT_ref <= 3.98"
+   ],
+   "assumptions": [],
+   "conditions": "Reproducing results that used the calibration of 2008, such as those of Scott et al. (2013).",
+   "note": "For the model 229 sensor of Campbell Scientific, with the same normalized temperature rise as heat_dissipation_matric, which replaces this calibration.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "illston2008",
+    "scott2013"
+   ],
+   "tests": [
+    {
+     "given": {
+      "dT_ref": "2 K"
+     },
+     "expect": "-25.61864897 kPa",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "heat_dissipation_matric"
+    ],
+    "output_used_by": [
+     "total_potential",
+     "kelvin"
     ],
     "same_form": []
    }
@@ -41749,6 +41911,20 @@
    "title": "Estimation of soil water properties",
    "where": "Transactions of the ASAE 25:1316-1320",
    "doi": "10.13031/2013.33720"
+  },
+  "illston2008": {
+   "authors": "Illston, B.G., Basara, J.B., Fiebrich, C.A., Crawford, K.C., Hunt, E., Fisher, D.K., Elliott, R., Humes, K.",
+   "year": 2008,
+   "title": "Mesoscale monitoring of soil moisture across a statewide network",
+   "where": "Journal of Atmospheric and Oceanic Technology 25:167-182",
+   "doi": "10.1175/2007JTECHA993.1"
+  },
+  "zhang2019": {
+   "authors": "Zhang, Y., Ochsner, T.E., Fiebrich, C.A., Illston, B.G.",
+   "year": 2019,
+   "title": "Recalibration of sensors in one of the world's longest running automated soil moisture monitoring networks",
+   "where": "Soil Science Society of America Journal 83:1003-1011",
+   "doi": "10.2136/sssaj2018.12.0481"
   }
  },
  "soils": {

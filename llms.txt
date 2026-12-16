@@ -124,6 +124,9 @@ E1 is the exponential integral, erfc the complementary error function, and K0 an
 - adsorbed_film: Thickness of an adsorbed water film [water]. `delta_f = (A_H/(6*pi*rho_w*mu_p))**(1/3)` (tuller1999)
 - hydrostatic_profile: Hydrostatic pressure head profile [water]. `h = z_wt - z` Only for: No flow; h = 0 at the water table. (hillel1998)
 - tensiometer: Pressure head from a tensiometer [water]. `h = P_g/(rho_w*g) + dz_g` (hillel1998)
+### Heat dissipation sensing
+- heat_dissipation_matric: Matric potential from a heat dissipation sensor (Oklahoma Mesonet) [water, heat]. `psi_p = -2083/(1 + exp(-3.35*(dT_ref - 3.17)))` Fixed units: psi_p kPa, dT_ref K. (zhang2019)
+- heat_dissipation_matric_2008: Matric potential from a heat dissipation sensor (Oklahoma Mesonet, calibration of 2008) [water, heat]. `psi_p = -0.717*exp(1.788*dT_ref)` Fixed units: psi_p kPa, dT_ref K. Only for: Reproducing results that used the calibration of 2008, such as those of Scott et al. (2013). (illston2008, scott2013)
 ### Water retention
 - vg_retention: van Genuchten retention [water; van_genuchten]. `Se = Piecewise(((1 + (-alpha_vg*h)**n_vg)**(-m_vg), h < 0), (1, True))` (vangenuchten1980)
 - vg_mualem_constraint: van Genuchten m for the Mualem conductivity model [water]. `m_vg = 1 - 1/n_vg` (vangenuchten1980)
@@ -977,6 +980,7 @@ Format: id [SI unit]: name
 - E_l [m s-1]: Evaporation rate within a soil layer
 - dT_h [K]: Temperature rise after a heat pulse
 - dT_max [K]: Maximum temperature rise after a heat pulse
+- dT_ref [K]: Normalized temperature rise of a heat dissipation sensor
 - t_max [s]: Time of the maximum temperature rise
 - t_a [s]: Time of the first reading
 - t_b [s]: Time of the second reading
@@ -1298,5 +1302,7 @@ Format: id [SI unit]: name
 - cernusak2007: Cernusak, L.A., Winter, K., Aranda, J., Turner, B.L., Marshall, J.D. 2007. Transpiration efficiency of a tropical pioneer tree (Ficus insipida) in relation to soil fertility. Journal of Experimental Botany 58:3549-3566. doi:10.1093/jxb/erm201
 - tiesinga2021: Tiesinga, E., Mohr, P.J., Newell, D.B., Taylor, B.N. 2021. CODATA recommended values of the fundamental physical constants: 2018. Reviews of Modern Physics 93:025010. doi:10.1103/RevModPhys.93.025010
 - rawls1982: Rawls, W.J., Brakensiek, D.L., Saxton, K.E. 1982. Estimation of soil water properties. Transactions of the ASAE 25:1316-1320. doi:10.13031/2013.33720
+- illston2008: Illston, B.G., Basara, J.B., Fiebrich, C.A., Crawford, K.C., Hunt, E., Fisher, D.K., Elliott, R., Humes, K. 2008. Mesoscale monitoring of soil moisture across a statewide network. Journal of Atmospheric and Oceanic Technology 25:167-182. doi:10.1175/2007JTECHA993.1
+- zhang2019: Zhang, Y., Ochsner, T.E., Fiebrich, C.A., Illston, B.G. 2019. Recalibration of sensors in one of the world's longest running automated soil moisture monitoring networks. Soil Science Society of America Journal 83:1003-1011. doi:10.2136/sssaj2018.12.0481
 
 End of file

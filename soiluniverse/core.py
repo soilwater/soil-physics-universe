@@ -368,6 +368,8 @@ class Equation:
         if self.layer == "estimation" and self.topic in ("Weather data", "Water balance"):
             if self.basis != "theory":
                 warnings.append(f"{self.id} is an empirical estimate; check it against local measurements")
+        elif self.topic == "Heat dissipation sensing":
+            warnings.append(f"{self.id} is the calibration of one type of sensor")
         elif self.layer == "estimation":
             warnings.append(f"{self.id} is a fit to a limited set of soils")
         step = {"equation": self.id, "gives": want, "value": value, "unit": uni.variables[want].unit,

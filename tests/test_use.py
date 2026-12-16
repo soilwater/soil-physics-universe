@@ -419,3 +419,14 @@ def test_pressure_follows_elevation(universe):
 def test_brooks_corey_table(universe):
     loam = universe.soil("rawls_1982", "loam")
     assert universe.evaluate("bc_retention", h="-330 cm", **loam).value == pytest.approx((11.2 / 330) ** 0.220, rel=1e-9)
+
+
+def test_heat_dissipation_sensor_leads_to_water_content(universe):
+    """From the temperature rise of the sensor to the water content of the soil, with the recommended calibration unless the other is named."""
+    soil = {k: v for k, v in universe.soil("oklahoma_mesonet_vg", "silt loam").items() if k != "K_s"}
+    result = universe.compute("theta", dT_ref="2.5 K", model="van_genuchten", **soil)
+    assert "heat_dissipation_matric" in [s["equation"] for s in result.steps]
+    h = -2083 / (1 + np.exp(-3.35 * (2.5 - 3.17))) / 9.80665
+    n = soil["n_vg"]
+    by_hand = soil["theta_r"] + (soil["theta_s"] - soil["theta_r"]) * (1 + (soil["alpha_vg"] * -h) ** n) ** (1 / n - 1)
+    assert result.value == pytest.approx(by_hand, rel=1e-6)
