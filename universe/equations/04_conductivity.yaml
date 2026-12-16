@@ -30,6 +30,21 @@
   tests:
     - {given: {r_p: 0.1 mm, rho_w: 998.2 kg m-3, dH: 1 m, mu_w: 1.002e-3 Pa s, L_c: 1 m}, expect: 3.836456e-4 cm3 s-1, kind: hand}
 
+- id: tube_velocity
+  name: Velocity of water across a cylindrical tube (parabolic profile)
+  layer: solution
+  basis: theory
+  topic: Saturated conductivity
+  domains: [water]
+  expr: 'u_r = rho_w*g*dH*(r_p**2 - r**2)/(4*mu_w*L_c)'
+  requires: ['r <= r_p']
+  assumptions: [laminar_flow]
+  source: [bear1972]
+  note: The velocity is zero at the wall and largest at the center, where it is twice the mean. Its integral over the cross section is poiseuille.
+  tests:
+    - {given: {rho_w: 1000 kg m-3, dH: 1 m, r_p: 0.1 mm, r: 0.05 mm, mu_w: 1.0e-3 Pa s, L_c: 2 m}, expect: 0.009193734375 m s-1, kind: hand}
+    - {given: {rho_w: 1000 kg m-3, dH: 1 m, r_p: 0.1 mm, r: 0.1 mm, mu_w: 1.0e-3 Pa s, L_c: 2 m}, expect: 0 m s-1, kind: exact}
+
 - id: kozeny_carman
   name: Kozeny-Carman permeability
   layer: constitutive
@@ -78,14 +93,17 @@
   basis: theory
   topic: Saturated conductivity
   domains: [water]
-  expr: 'K_s = A_t*L_c/(A_c*t)*log(H_a/H_e)'
+  expr: 'K_s = A_t*L_c/A_c*(log(H_a/H_e)/t + E_x/sqrt(H_a*H_e))'
   requires: ['H_a > H_e']
   assumptions: [rigid_matrix]
   conditions: Saturated column; the head difference falls from Ha to He in time t.
+  note: >-
+    E_x is the rate at which evaporation slows the fall of the water level, 0 by default. It matters only in slowly permeable samples that need hours or days; 0.0864 cm/d is the value used in the Soil Physics Toolbox.
   derived_from: [darcy]
-  source: [jury2004]
+  source: [jury2004, patrignani2013]
   tests:
-    - {given: {A_t: 1 cm2, L_c: 10 cm, A_c: 50 cm2, t: 1 h, H_a: 271.8281828 cm, H_e: 100 cm}, expect: 0.2 cm h-1, kind: exact}
+    - {given: {A_t: 1 cm2, L_c: 10 cm, A_c: 50 cm2, t: 1 h, H_a: 271.8281828 cm, H_e: 100 cm, E_x: 0 cm d-1}, expect: 0.2 cm h-1, kind: exact}
+    - {given: {A_t: 50 cm2, L_c: 5 cm, A_c: 50 cm2, t: 1 d, H_a: 2 cm, H_e: 1.8 cm, E_x: 0.0864 cm d-1}, expect: 0.7544865698 cm d-1, kind: hand}
 
 - id: layers_in_series
   name: Effective conductivity across two layers
@@ -117,6 +135,61 @@
     - {given: {L_1: 50 cm, K_1: 10 cm d-1, L_2: 50 cm, K_2: 1 cm d-1}, expect: 5.5 cm d-1, kind: hand}
 
 # ---- unsaturated: statistical models ------------------------------------------------------------
+
+- id: capillary_bundle_conductivity
+  name: Conductivity of a bundle of capillary tubes
+  layer: constitutive
+  basis: theory
+  topic: Capillary bundle
+  domains: [water]
+  expr: 'K = tau_cb*rho_w*g/(8*mu_w)*sum(dtheta_cl*r_cl**2)'
+  requires: ['r_cl >= 0', 'dtheta_cl >= 0']
+  assumptions: [capillary_bundle, laminar_flow]
+  derived_from: [poiseuille]
+  source: [jury2004]
+  note: >-
+    Give r_cl and dtheta_cl as lists, one value per pore size class, and only for the classes that are full of water. A retention curve gives the classes: the radius of a pore that empties at a pressure head h is
+    r = 2*sigma_w/(rho_w*g*abs(h)), from capillary_rise. The tubes are continuous from end to end, so this is an upper limit for a real soil; marshall_conductivity and millington_quirk_conductivity let large pores
+    meet small ones. Usually only the shape of the curve is used, scaled to a measured conductivity.
+  tests:
+    - {given: {rho_w: 998.2 kg m-3, mu_w: 1.002e-3 Pa s, tau_cb: 0.5, dtheta_cl: [0.1, 0.15, 0.05], r_cl: [[30, 10, 3], um]}, expect: 6.438684146e-05 m s-1, kind: hand}
+
+- id: marshall_conductivity
+  name: Conductivity from the pore size distribution (Marshall)
+  layer: constitutive
+  basis: theory
+  topic: Capillary bundle
+  domains: [water]
+  expr: 'K = rho_w*g*theta**2/(8*mu_w*count(r_cl)**2)*sum((2*rank(r_cl) - 1)*r_cl**2)'
+  requires: ['r_cl >= 0']
+  assumptions: [capillary_bundle, laminar_flow, rigid_matrix]
+  derived_from: [poiseuille]
+  source: [marshall1958]
+  note: >-
+    r_cl is a list with the mean radius of each class of water-filled pores. All classes must hold the same volume of water, theta/n. Take the radii from a retention curve at the middle of each class, with
+    r = 2*sigma_w/(rho_w*g*abs(h)). At saturation theta is the porosity; in drier soil leave out the empty classes. Where two pores meet, the smaller one controls the flow, which gives the factors 1, 3, 5, and so on.
+    Structure and clay make real soils differ by an order of magnitude or more, so match it to a measured value when there is one.
+  tests:
+    - {given: {theta: 0.416, rho_w: 998.2 kg m-3, mu_w: 1.002e-3 Pa s, r_cl: [[117.188, 62.5, 54.1516, 48.7013, 45.4545, 43.4783, 41.6667, 39.7878, 37.594, 35.2941, 32.4675, 28.8462, 0, 0], um]}, expect: 0.000244236 m s-1, rtol: 0.03, kind: published, why: "Marshall (1958), Table 1, fine sand, 2.5e-7 cm2"}
+    - {given: {theta: 0.327, rho_w: 998.2 kg m-3, mu_w: 1.002e-3 Pa s, r_cl: [[48.7013, 45.4545, 43.4783, 41.6667, 39.7878, 37.594, 35.2941, 32.4675, 28.8462, 0, 0], um]}, expect: 0.000112349 m s-1, rtol: 0.03, kind: published, why: "Marshall (1958), page 7, the same sand when the three largest classes are empty"}
+    - {given: {theta: 0.416, rho_w: 998.2 kg m-3, mu_w: 1.002e-3 Pa s, r_cl: [[117.188, 62.5, 54.1516, 48.7013, 45.4545, 43.4783, 41.6667, 39.7878, 37.594, 35.2941, 32.4675, 28.8462, 0, 0], um]}, expect: 0.0002494916841 m s-1, kind: hand}
+
+- id: millington_quirk_conductivity
+  name: Conductivity from the pore size distribution (Millington-Quirk)
+  layer: constitutive
+  basis: theory
+  topic: Capillary bundle
+  domains: [water]
+  expr: 'K = rho_w*g*theta**(4/3)/(8*mu_w*n_cl**2)*sum((2*rank(r_cl) - 1)*r_cl**2)'
+  requires: ['r_cl >= 0', 'n_cl >= 1']
+  assumptions: [capillary_bundle, laminar_flow, rigid_matrix]
+  derived_from: [poiseuille]
+  source: [millington1959]
+  note: >-
+    Like marshall_conductivity, with another estimate of the area where pores meet. n_cl is the number of equal classes into which the whole porosity was divided and does not change as the soil dries, while r_cl lists only
+    the classes that still hold water. At saturation it gives theta**(-2/3) times the value of Marshall, about 1.8 times for a porosity of 0.4.
+  tests:
+    - {given: {theta: 0.416, rho_w: 998.2 kg m-3, mu_w: 1.002e-3 Pa s, n_cl: 14, r_cl: [[117.188, 62.5, 54.1516, 48.7013, 45.4545, 43.4783, 41.6667, 39.7878, 37.594, 35.2941, 32.4675, 28.8462, 0, 0], um]}, expect: 0.0004477069684 m s-1, kind: hand}
 
 - id: mualem_model
   name: Mualem conductivity model

@@ -328,7 +328,7 @@ def test_from_weather_and_soil_to_the_water_balance(universe):
 def test_the_file_for_ai_models_is_enough_without_python(universe):
     """A chat that has only llms.txt finds every equation with its conditions, every table value, and the mark that shows that the file is whole."""
     text = (ROOT / "llms.txt").read_text(encoding="utf-8")
-    assert text.endswith("\nEnd of file\n") and len(text.encode()) < 170_000
+    assert text.endswith("\nEnd of file\n") and len(text.encode()) < 180_000
     for equation in universe.equations.values():
         assert f"- {equation.id}: " in text and equation.record["expr"] in text
     for key in universe.references:
@@ -430,3 +430,160 @@ def test_heat_dissipation_sensor_leads_to_water_content(universe):
     n = soil["n_vg"]
     by_hand = soil["theta_r"] + (soil["theta_s"] - soil["theta_r"]) * (1 + (soil["alpha_vg"] * -h) ** n) ** (1 / n - 1)
     assert result.value == pytest.approx(by_hand, rel=1e-6)
+
+
+def test_capillary_bundles(universe):
+    """From a retention curve to pore classes and to conductivity, the way of the Soil Physics Toolbox, and the relations between the three models."""
+    soil = {k: v for k, v in universe.soil("rosetta_2001", "loamy sand").items() if k != "K_s"}
+    m, n_classes = 1 - 1 / soil["n_vg"], 200
+    water = {"rho_w": 998.2, "mu_w": 1.002e-3}
+
+    def classes(theta_top):
+        """Radii (m) at the middle of equal classes of water content between theta_r and theta_top."""
+        width = (soil["theta_s"] - soil["theta_r"]) / n_classes
+        middle = np.arange(theta_top - width / 2, soil["theta_r"], -width)
+        se = (middle - soil["theta_r"]) / (soil["theta_s"] - soil["theta_r"])
+        h = universe.evaluate("vg_retention", "h", Se=se, alpha_vg=soil["alpha_vg"], n_vg=soil["n_vg"], m_vg=m).value
+        return universe.evaluate("capillary_rise", "r_p", h_c=-h, sigma_w=0.0728, rho_w=998.2).value, np.full(middle.size, width)
+
+    r, width = classes(soil["theta_s"])
+    theta = soil["theta_s"]
+    marshall = universe.evaluate("marshall_conductivity", theta=theta, r_cl=r, **water).value
+    assert universe.evaluate("marshall_conductivity", theta=theta, r_cl=r[::-1], **water).value == pytest.approx(marshall, rel=1e-12)     # the order does not matter
+    smaller_of_two = np.minimum.outer(r, r) ** 2                                       # the derivation: every class meets every class
+    assert marshall == pytest.approx(998.2 * 9.80665 / (8 * 1.002e-3) * theta**2 * smaller_of_two.mean(), rel=1e-9)
+    quirk = universe.evaluate("millington_quirk_conductivity", theta=theta, n_cl=r.size, r_cl=r, **water).value
+    assert quirk == pytest.approx(marshall * theta ** (-2 / 3), rel=1e-12)
+    bundle = universe.evaluate("capillary_bundle_conductivity", r_cl=r, dtheta_cl=width, **water).value
+    by_suction = 0.0728**2 * width[0] / (2 * 1.002e-3 * 998.2 * 9.80665) * np.sum(1 / (2 * 0.0728 / (998.2 * 9.80665 * r)) ** 2)          # the toolbox sums 1/h**2
+    assert bundle == pytest.approx(by_suction, rel=1e-9) and bundle > quirk > marshall
+    drier, _ = classes(0.2)
+    assert universe.evaluate("marshall_conductivity", theta=0.2, r_cl=drier, **water).value < marshall / 10
+
+    import sympy
+    i = sympy.Symbol("n_classes", integer=True, positive=True)
+    symbolic = universe["marshall_conductivity"].sympy().rhs.subs({sympy.Symbol("theta", real=True): 0.4, sympy.Symbol("rho_w", real=True): 1000.0, sympy.Symbol("mu_w", real=True): 1e-3,
+                                                                  sympy.Symbol("g", real=True): 9.80665}).subs(i, 2).doit().subs({sympy.Indexed("r_cl", 1): 3e-5, sympy.Indexed("r_cl", 2): 1e-5})
+    assert float(symbolic) == pytest.approx(universe.evaluate("marshall_conductivity", theta=0.4, rho_w=1000.0, mu_w=1e-3, r_cl=[3e-5, 1e-5]).value, rel=1e-12)
+
+
+def toolbox_devries(theta, T, ice, rho_b, P, dg, lambda_s, q0, gs):
+    """devries.m of the Soil Physics Toolbox (T.E. Ochsner, 2006), line by line, with the boiling point of water corrected from 375.15 to 373.15 K."""
+    vs = rho_b / 2650
+    porosity, vg = 1 - vs, 1 - vs - theta - ice
+    c = T - 273.15
+    water, air, frozen = 0.554 + 2.24e-3 * c - 9.87e-6 * c**2, 0.024 + 7.73e-5 * c - 2.6e-8 * c**2, 2.16 - 1.01e-2 * c + 5.28e-5 * c**2
+    latent, q, xw0 = 45144 - 48 * c, q0 * (T / 303) ** 2, 0.267 * dg**-0.2
+    fw = 1 / (1 + (theta / xw0) ** -q)
+    density, diffusivity = 44.65 * (P / 101325) * (273.15 / T), 2.12e-5 * (101325 / P) * (T / 273.15) ** 1.75
+    t = 1 - 373.15 / T
+    e = 101325 * np.exp(13.3016 * t - 2.042 * t**2 + 0.26 * t**3 + 2.69 * t**4)
+    slope = 373.15 * e * (13.3016 - 4.082 * t + 0.78 * t**2 + 10.76 * t**3) / T**2
+    gas = air + latent * fw * density * diffusivity * slope / (P - e)
+    medium = water if theta > 0.2 * porosity else frozen if ice > vg else gas
+    k = lambda value, g: 2 / 3 / (1 + (value / medium - 1) * g) + 1 / 3 / (1 + (value / medium - 1) * (1 - 2 * g))
+    gg = 1 / 3 if theta > xw0 else theta / xw0 / 3
+    parts = [(k(water, gs) * theta, water), (k(frozen, gg) * ice, frozen), (k(lambda_s, gs) * vs, lambda_s), (k(gas, gg) * vg, gas)]
+    return sum(w * v for w, v in parts) / sum(w for w, _ in parts), gas, frozen
+
+
+def test_devries_family_agrees_with_the_toolbox(universe):
+    for theta, T, ice in ((0.3, 293.15, 0), (0.12, 293.15, 0), (0.05, 293.15, 0), (0.25, 323.15, 0), (0.06, 270.15, 0.1), (0.06, 268.15, 0.3)):
+        expected, gas, frozen = toolbox_devries(theta, T, ice, 1400.0, 95000.0, 60.0, 4.0, 4.0, 0.125)
+        x = universe.evaluate("recirculation_water_content", d_g="60 um").value
+        f = universe.evaluate("liquid_recirculation", theta=theta, x_w0=x, q_0r=4, T=T).value
+        e = universe.evaluate("saturation_vapor_pressure", T=T).value
+        air = universe.evaluate("moist_air_thermal_conductivity", lambda_ai=universe.evaluate("air_thermal_conductivity", T=T).value, f_wr=f, L_v=universe.evaluate("latent_heat_vaporization", T=T).value,
+                                h_r=1, P_a=95000.0, D_va=2.12e-5 * 101325 / 95000 * (T / 273.15) ** 1.75, s_e=universe.evaluate("vapor_pressure_slope", T=T, e_s=e).value, T=T, e_s=e).value
+        assert air == pytest.approx(gas, rel=0.02)                                     # our equations for vapor pressure and latent heat are others
+        got = universe.evaluate("devries_four_phase_conductivity", theta=theta, theta_ice=ice, phi=1 - 1400 / 2650, lambda_wa=universe["water_thermal_conductivity"].function()(T=T),
+                                lambda_ic=frozen, lambda_so=4.0, lambda_ga=gas, g_so=0.125, x_w0=x).value
+        assert got == pytest.approx(expected, rel=1e-9)
+
+
+def test_devries_versions_meet(universe):
+    """With water as the continuous phase the three versions are one model."""
+    soil = dict(theta=0.25, phi=0.45, lambda_wa=0.594, lambda_so=4.0, g_so=0.125)
+    water = universe.evaluate("devries_conductivity", lambda_ai=0.06, g_ai=0.125, **soil).value
+    assert universe.evaluate("campbell1994_conductivity", lambda_ga=0.06, f_wr=1.0, **soil).value == pytest.approx(water, rel=1e-12)
+    four = universe.evaluate("devries_four_phase_conductivity", lambda_ga=0.06, x_w0=0.1, theta_ice=0.0, **soil).value
+    assert four == pytest.approx(universe.evaluate("devries_conductivity", lambda_ai=0.06, g_ai=1 / 3, **soil).value, rel=1e-12)
+
+
+def test_dual_crop_coefficient_fao56_example_35(universe):
+    """Ten days of a sandy loam after irrigation, with rain on day 6. FAO-56 prints two digits; its 2.8 mm on day 3 is a misprint (0.62 times 3.9 is 2.4)."""
+    f = {k: universe[k].function() for k in ("exposed_wetted_fraction", "evaporation_reduction", "soil_evaporation_coefficient", "evaporation_depletion", "dual_crop_evapotranspiration")}
+    mm, day = 1e-3, 86400.0
+    tew = universe.evaluate("total_evaporable_water", theta_fc=0.23, theta_1500=0.10, Z_e="0.1 m").value
+    kc_max = universe.evaluate("maximum_crop_coefficient", u_2=1.6, RH_min="35 %", h_cr=0.3, K_cb=0.3).value
+    et0 = [4.5, 5.0, 3.9, 4.2, 4.8, 2.7, 5.8, 5.1, 4.7, 5.2]
+    kcb = [0.30, 0.31, 0.32, 0.33, 0.34, 0.36, 0.37, 0.38, 0.39, 0.40]
+    exposed = [0.92, 0.91, 0.91, 0.90, 0.89, 0.89, 0.88, 0.87, 0.87, 0.86]
+    printed_ke = [0.91, 0.90, 0.62, 0.35, 0.18, 0.64, 0.45, 0.17, 0.08, 0.04]
+    printed_de = [5, 11, 14, 16, 17, 13, 16, 17, 18, 18]
+    printed_et = [5.5, 6.1, 4.0, 2.9, 2.5, 2.7, 4.7, 2.8, 2.2, 2.3]
+    depletion = tew
+    for i in range(10):
+        rain, irrigation, wet = 6 * mm * (i == 5), 40 * mm * (i == 0), 0.8 if i < 5 else 1.0
+        few = f["exposed_wetted_fraction"](f_cv=1 - exposed[i], f_wt=wet)
+        kr = f["evaporation_reduction"](TEW=tew, REW=8 * mm, D_ev=max(0.0, depletion - rain - irrigation / wet))
+        ke = f["soil_evaporation_coefficient"](K_re=kr, K_cmax=kc_max, K_cb=kcb[i], f_ew=few)
+        depletion = f["evaporation_depletion"](TEW=tew, D_ev0=depletion, P_r=rain, R_o=0.0, I_r=irrigation, f_wt=wet, K_ev=ke, ET_0=et0[i] * mm / day, t=day, f_ew=few)
+        et = f["dual_crop_evapotranspiration"](K_st=1.0, K_cb=kcb[i], K_ev=ke, ET_0=et0[i] * mm / day, t=day) / mm
+        assert ke == pytest.approx(printed_ke[i], abs=0.05) and depletion / mm == pytest.approx(printed_de[i], abs=0.75) and et == pytest.approx(printed_et[i], abs=0.3)
+
+
+def test_initial_crop_coefficient_is_the_mean_of_two_stage_drying(universe):
+    """The formula of Annex 7 of FAO-56 against small steps of evaporation_reduction."""
+    tew, rew, wet, et0, days = 20.0, 9.0, 1.15, 5.0, 7.0
+    kr, depletion, step = universe["evaporation_reduction"].function(), 0.0, 1e-3
+    for _ in range(round(days / step)):
+        half = depletion + step / 2 * wet * et0 * kr(TEW=tew, REW=rew, D_ev=depletion)
+        depletion += step * wet * et0 * kr(TEW=tew, REW=rew, D_ev=half)
+    formula = universe.evaluate("initial_crop_coefficient", TEW=f"{tew} mm", REW=f"{rew} mm", t_wet=f"{days} d", ET_0=f"{et0} mm d-1").value
+    assert formula == pytest.approx(depletion / (days * et0), rel=1e-5)
+
+
+def test_shao_horton_is_consistent(universe):
+    """The assumed profile holds the infiltrated water, and Darcy's law at the inlet gives the observed rate."""
+    s, d, ks, ts, ti, tr = 0.1, 0.5, 1.0, 0.45, 0.10, 0.05                              # cm and hours
+    n = universe.evaluate("shao_horton_n", S_p=f"{s} cm h-0.5", d_wf=f"{d} cm h-0.5", theta_s=ts, theta_i=ti).value
+    alpha = universe.evaluate("shao_horton_alpha", S_p=f"{s} cm h-0.5", d_wf=f"{d} cm h-0.5", theta_s=ts, theta_i=ti, theta_r=tr, K_s=f"{ks} cm h-1", n_vg=n, m_vg=1 - 1 / n).to("cm-1").value
+    x = (np.arange(100000) + 0.5) / 100000                                              # distance relative to the front
+    assert d * np.mean((ts - ti) * (1 - x**n)) == pytest.approx(s, rel=1e-6)
+    suction_at_front = ((ts - ti) / ((1 - 1 / n) * (ts - tr))) ** (1 / n) / alpha         # where 1 - m*(alpha*h)**n reaches theta_i
+    assert ks * suction_at_front / d == pytest.approx(s / 2, rel=1e-9)
+
+
+def test_falling_head_with_evaporation(universe):
+    """Against small steps of the falling level: dh/dt = -K*h/L + E."""
+    k, length, evaporation, h, step = 0.3, 5.0, 0.0864, 3.0, 1e-4                        # cm and days
+    for _ in range(10000):
+        middle = h + step / 2 * (-k * h / length + evaporation)
+        h += step * (-k * middle / length + evaporation)
+    got = universe.evaluate("falling_head", A_t="50 cm2", A_c="50 cm2", L_c="5 cm", t="1 d", H_a="3 cm", H_e=f"{h!r} cm", E_x="0.0864 cm d-1").to("cm d-1").value
+    assert got == pytest.approx(k, rel=1e-3)
+
+
+def test_depletion_drives_the_stress_coefficient(universe):
+    result = universe.compute("K_st", D_rz="67 mm", W_p="160 mm", p_d=0.4)
+    assert result.value == pytest.approx(0.97, abs=0.005)
+
+
+def test_green_ampt_storm(universe):
+    """The storm of Tarboton (2003) on a sandy loam, as solved in PyNotes in Agriscience: ponding begins within the fourth interval and 0.8 cm run off."""
+    soil = universe.soil("rawls_1983", "sandy loam")
+    known = {"K_s": soil["K_s"], "h_f": soil["h_f"], "theta_s": soil["phi"], "theta_i": 0.259, "h_0": 0.0}
+    step, cm, total, runoff = 900.0, 0.01, 0.0, []
+    for rain in (0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.4, 0.6, 0.6):
+        rate = rain * cm / step
+        ponding = universe.evaluate("ponding_infiltration", r_r=rate, **{k: v for k, v in known.items() if k != "h_0"}).value if rate > known["K_s"] else np.inf
+        start = max(total, ponding)                                          # ponded from the beginning, or later, or never
+        if total + rain * cm <= start:
+            after = total + rain * cm
+        else:
+            after = universe.evaluate("green_ampt_time", "I_c", t=step - (start - total) / rate, I_p0=start, **known).value
+        runoff.append((total + rain * cm - after) / cm)
+        total = after
+    assert np.allclose(runoff, [0, 0, 0, 0.00008, 0.14641, 0.30342, 0, 0.15964, 0.17822], atol=2e-5)
+    assert total / cm == pytest.approx(4.11224, abs=2e-5)

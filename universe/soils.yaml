@@ -97,6 +97,26 @@ rawls_1982:
     silty clay: [34.2, 0.127]
     clay: [37.3, 0.131]
 
+rawls_1983:
+  name: Green-Ampt parameters by USDA texture class
+  source: rawls1983
+  note: >-
+    Taken from the Soil Physics Toolbox (Patrignani and Ochsner, 2013). K_s is the conductivity for the Green-Ampt equation, half of the saturated conductivity because air stays trapped behind the wetting front, so do not use it as a
+    saturated conductivity elsewhere. h_f is a geometric mean with a wide spread. Silt is not listed.
+  columns: {phi: '1', theta_e: '1', h_f: cm, K_s: cm h-1}
+  soils:
+    sand: [0.437, 0.417, 4.95, 11.78]
+    loamy sand: [0.437, 0.401, 6.13, 2.99]
+    sandy loam: [0.453, 0.412, 11.01, 1.09]
+    loam: [0.463, 0.434, 8.89, 0.34]
+    silt loam: [0.501, 0.486, 16.68, 0.65]
+    sandy clay loam: [0.398, 0.330, 21.85, 0.15]
+    clay loam: [0.464, 0.309, 20.88, 0.10]
+    silty clay loam: [0.471, 0.432, 27.30, 0.10]
+    sandy clay: [0.430, 0.321, 23.90, 0.06]
+    silty clay: [0.479, 0.423, 29.22, 0.05]
+    clay: [0.475, 0.385, 31.63, 0.03]
+
 clapp_hornberger_1978:
   name: Campbell parameters by USDA texture class
   model: campbell

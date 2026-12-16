@@ -144,7 +144,7 @@ Values are numbers in SI, strings with units ("-100 cm"), or arrays in SI. A res
   numerically, and search the literature before calling a result new.
 - If a needed equation is missing, say so, and say where your substitute comes from. Do not present it as part of this
   collection.
-- sum(x) adds up the classes of inputs given as lists of the same length.
+- sum(x) adds up the classes of inputs given as lists of the same length; rank(x) is the place of a class (1 for the largest x) and count(x) the number of classes.
 - No record has been confirmed by a person unless it has reviewed_by.
 
 ## Equations

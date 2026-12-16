@@ -118,6 +118,25 @@
     - {given: {z: -1 m, t: 1 h, theta_s: 0.4, b_c: 4, K_s: 4 cm h-1}, expect: 0.396206, kind: hand}
     - {given: {z: -1 m, t: 1 min, theta_s: 0.4, b_c: 4, K_s: 4 cm h-1}, expect: 0.4, kind: exact, why: The drainage front has not arrived}
 
+- id: field_capacity_nachabe
+  name: Field capacity from a drainage rate (Nachabe)
+  layer: solution
+  basis: theory
+  topic: Drainage
+  domains: [water]
+  model: brooks_corey
+  expr: 'theta_fc = theta_r + (theta_s - theta_r)*(q_fc/K_s)**(1/(3 + 2/lambda_bc))'
+  requires: ['theta_s > theta_r', 'q_fc <= K_s']
+  assumptions: [homogeneous]
+  derived_from: [bc_burdine, unit_gradient_drainage]
+  source: [nachabe1998, krueger2024]
+  note: >-
+    The water content at which gravity drainage of a Brooks-Corey soil has slowed to q_fc. Nachabe takes 0.05 mm per day, which comes close to the water content at 33 kPa; the default here is 0.1 mm per day. Field measurements can be wetter:
+    in Oklahoma the matric potential at field capacity was about -7 kPa (Krueger and Ochsner, 2024).
+  tests:
+    - {given: {theta_r: 0.027, theta_s: 0.463, K_s: 16.3 mm d-1, lambda_bc: 0.25188917, q_fc: 0.05 mm d-1}, expect: 0.284, rtol: 0.003, kind: published, why: "Nachabe (1998), Table 1, loam"}
+    - {given: {theta_r: 0.02, theta_s: 0.437, K_s: 504 mm d-1, lambda_bc: 0.69444444, q_fc: 0.05 mm d-1}, expect: 0.107, rtol: 0.004, kind: published, why: "Nachabe (1998), Table 1, sand"}
+
 - id: field_capacity_flux
   name: Flux-based field capacity (Twarakavi)
   layer: estimation
@@ -289,6 +308,34 @@
   tests:
     - {given: {s_e: 145 Pa K-1, R_n: 400 W m-2, G_0: 40 W m-2, rho_a: 1.2 kg m-3, c_p: 1005 J kg-1 K-1, e_s: 2339 Pa, e_a: 1339 Pa, r_a: 100 s m-1, gamma_p: 66 Pa K-1, r_s: 0}, expect: 304.5498 W m-2, kind: hand}
     - {given: {s_e: 145 Pa K-1, R_n: 400 W m-2, G_0: 40 W m-2, rho_a: 1.2 kg m-3, c_p: 1005 J kg-1 K-1, e_s: 2339 Pa, e_a: 1339 Pa, r_a: 100 s m-1, gamma_p: 66 Pa K-1, r_s: 70 s m-1}, expect: 249.844479 W m-2, kind: hand}
+
+- id: priestley_taylor
+  name: Evaporation from a wet surface (Priestley-Taylor)
+  layer: estimation
+  basis: semi_empirical
+  topic: Surface energy balance
+  domains: [water, heat, gas]
+  expr: 'LE = alpha_PT*s_e/(s_e + gamma_p)*(R_n - G_0)'
+  conditions: A large, wet surface without dry air from around it.
+  derived_from: [penman_monteith]
+  source: [priestley1972]
+  note: The radiation part of the Penman equation, raised by 26% for the drying power of the air. It needs no wind or humidity. Too low in dry, windy climates.
+  tests:
+    - {given: {alpha_PT: 1.26, s_e: 145 Pa K-1, gamma_p: 66 Pa K-1, R_n: 150 W m-2, G_0: 10 W m-2}, expect: 121.2227488 W m-2, kind: hand}
+
+- id: makkink_et
+  name: Reference evapotranspiration from solar radiation (Makkink)
+  layer: estimation
+  basis: regression
+  topic: Weather data
+  domains: [water, heat]
+  expr: 'ET_0 = max(0, 0.61*s_e/(s_e + gamma_p)*R_s/2.45 - 0.12)'
+  units: {ET_0: mm d-1, s_e: kPa K-1, gamma_p: kPa K-1, R_s: MJ m-2 d-1}
+  conditions: Humid climates, where solar radiation and temperature are known but not humidity and wind.
+  source: [makkink1957]
+  note: Fitted in the Netherlands. Too low in dry or windy climates; check it against fao56_reference_et.
+  tests:
+    - {given: {s_e: 0.122 kPa K-1, gamma_p: 0.0666 kPa K-1, R_s: 22.07 MJ m-2 d-1}, expect: 3.434546714 mm d-1, kind: hand}
 
 - id: fao56_reference_et
   name: Daily reference evapotranspiration (FAO-56)

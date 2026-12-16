@@ -123,7 +123,7 @@ def test_sympy_agrees(eq):
     """The symbolic form gives the same number as the compiled function."""
     import sympy
     if "sum(" in eq.record["expr"]:
-        pytest.skip("a sum over lists; see test_sum_over_classes")
+        pytest.skip("a sum over lists; see test_sum_over_classes and test_capillary_bundles")
     case = eq.tests[-1]
     given = {k: U.quantity(k, v) for k, v in case["given"].items()}
     for v in eq.inputs:

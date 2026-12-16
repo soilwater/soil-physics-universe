@@ -46,6 +46,20 @@ radiation = universe.compute("R_n", **station, **place)
 print(radiation.to("MJ m-2 d-1"), [step["equation"] for step in radiation.steps])     # FAO-56, example 18, prints 13.28
 ```
 
+The soil as a bundle of capillaries: a retention curve gives the radii of the pores, and the radii give a conductivity. Some inputs are lists, with one
+value per class of pores:
+
+```python
+import numpy as np
+
+sand = universe.soil("rosetta_2001", "sand")
+Se = (np.arange(100) + 0.5) / 100                                            # the middle of 100 equal classes of pores
+h = universe.compute("h", Se=Se, alpha_vg=sand["alpha_vg"], n_vg=sand["n_vg"], model="van_genuchten").value
+r = universe.evaluate("capillary_rise", "r_p", h_c=-h, sigma_w="72.8 mN m-1", rho_w=998.2).value
+K = universe.evaluate("marshall_conductivity", theta=sand["theta_s"], r_cl=r, rho_w=998.2, mu_w=1.002e-3)
+print(K.to("cm d-1"))                                                        # to compare with the measured mean, sand["K_s"]
+```
+
 Every result carries the equations used, their conditions and assumptions, the warnings, and the references. If several valid
 chains disagree, `compute` raises an error that lists them instead of choosing one.
 

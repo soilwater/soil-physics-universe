@@ -116,6 +116,236 @@
     - {given: {f_aw: -0.1, p_d: 0.5}, expect: 0, kind: exact}
     - {given: {f_aw: 0.3, p_d: 0.4}, expect: 0.5, kind: exact}
 
+- id: depletion_fraction
+  name: Fraction of available water that a crop can use without stress, adjusted to the demand (FAO-56)
+  layer: estimation
+  basis: regression
+  topic: Water balance
+  domains: [water]
+  expr: 'p_d = max(0.1, min(0.8, p_t + 0.04*(5 - ET_cr)))'
+  units: {p_d: '1', p_t: '1', ET_cr: mm d-1}
+  source: [allen1998]
+  note: p_t is the value of Table 22 of FAO-56, for an evapotranspiration of 5 mm per day. Under a higher demand the stress begins earlier.
+  tests:
+    - {given: {p_t: 0.5, ET_cr: 8 mm d-1}, expect: 0.38, kind: hand}
+    - {given: {p_t: 0.7, ET_cr: 1 mm d-1}, expect: 0.8, kind: exact}
+
+- id: available_water_from_depletion
+  name: Fraction of available water from the depletion of the root zone
+  layer: definition
+  basis: definition
+  topic: Water balance
+  domains: [water]
+  expr: 'f_aw = 1 - D_rz/W_p'
+  inverse: {D_rz: 'W_p*(1 - f_aw)'}
+  requires: ['W_p > 0']
+  source: [allen1998]
+  note: W_p is the total available water of the root zone (TAW in FAO-56).
+  tests:
+    - {given: {D_rz: 67 mm, W_p: 160 mm}, expect: 0.58125, kind: hand, why: "FAO-56, example 37, day 3"}
+
+- id: root_zone_depletion
+  name: Depletion of the root zone after one day (FAO-56)
+  layer: balance
+  basis: theory
+  topic: Water balance
+  domains: [water]
+  expr: 'D_rz = max(0, D_rz0 - (P_r - R_o) - I_r - W_up + ET)'
+  derived_from: [profile_water_balance]
+  source: [allen1998]
+  note: >-
+    One step of a daily balance; use the result as D_rz0 of the next day. The depletion is the water missing to field capacity. It cannot be negative: the excess drains below the roots on the same day.
+    As roots grow, the new layer brings its own water, which this equation does not include.
+  tests:
+    - {given: {D_rz0: 55 mm, P_r: 12 mm, R_o: 2 mm, I_r: 20 mm, W_up: 1 mm, ET: 6 mm}, expect: 30 mm, kind: exact}
+    - {given: {D_rz0: 5 mm, P_r: 30 mm, R_o: 0 mm, I_r: 0 mm, W_up: 0 mm, ET: 6 mm}, expect: 0 mm, kind: exact}
+
+- id: basal_coefficient_climate
+  name: Basal crop coefficient adjusted to the climate (FAO-56)
+  layer: estimation
+  basis: regression
+  topic: Dual crop coefficient
+  domains: [water]
+  expr: 'K_cb = K_cbt + (0.04*(u_2 - 2) - 0.004*(RH_min - 45))*(h_cr/3)**0.3'
+  units: {K_cb: '1', K_cbt: '1', u_2: m s-1, RH_min: '%', h_cr: m}
+  valid: ['K_cbt > 0.45', 'u_2 >= 1', 'u_2 <= 6', 'RH_min >= 20', 'RH_min <= 80']
+  source: [allen1998]
+  note: >-
+    For the values of the mid-season and the end of the season in Table 17 of FAO-56, which belong to a minimum relative humidity of 45% and a wind speed of 2 m/s. Use means over the stage, not values of single days. Values of 0.45 or less
+    are not adjusted.
+  tests:
+    - {given: {K_cbt: 1.15, u_2: 3 m s-1, RH_min: 20 %, h_cr: 2 m}, expect: 1.273965449, kind: hand}
+
+- id: maximum_crop_coefficient
+  name: Largest crop coefficient after wetting (FAO-56)
+  layer: estimation
+  basis: regression
+  topic: Dual crop coefficient
+  domains: [water]
+  expr: 'K_cmax = max(1.2 + (0.04*(u_2 - 2) - 0.004*(RH_min - 45))*(h_cr/3)**0.3, K_cb + 0.05)'
+  units: {K_cmax: '1', K_cb: '1', u_2: m s-1, RH_min: '%', h_cr: m}
+  valid: ['u_2 >= 1', 'u_2 <= 6', 'RH_min >= 20', 'RH_min <= 80']
+  source: [allen1998]
+  note: The limit that the available energy sets to evaporation plus transpiration. Where the soil is wetted every day or two, 1.1 fits better than 1.2.
+  tests:
+    - {given: {u_2: 1.6 m s-1, RH_min: 35 %, h_cr: 0.3 m, K_cb: 0.3}, expect: 1.21, rtol: 0.003, kind: published, why: "FAO-56, example 35"}
+    - {given: {u_2: 3 m s-1, RH_min: 20 %, h_cr: 1 m, K_cb: 0.9}, expect: 1.300691233, kind: hand}
+    - {given: {u_2: 2 m s-1, RH_min: 45 %, h_cr: 1 m, K_cb: 1.2}, expect: 1.25, kind: exact}
+
+- id: cover_from_basal_coefficient
+  name: Ground cover from the basal crop coefficient (FAO-56)
+  layer: estimation
+  basis: regression
+  topic: Dual crop coefficient
+  domains: [water]
+  expr: 'f_cv = min(0.99, (max(K_cb - K_cmin, 0)/(K_cmax - K_cmin))**(1 + 0.5*h_cr))'
+  units: {f_cv: '1', K_cb: '1', K_cmin: '1', K_cmax: '1', h_cr: m}
+  requires: ['K_cmax > K_cmin']
+  source: [allen1998]
+  note: Only for when the ground cover was not measured; a photograph from above gives a better value. FAO-56 asks to use it with caution. With h_cr = 0 the relation is a straight line, which agrees better with some row crops.
+  tests:
+    - {given: {K_cb: 0.9, K_cmin: 0.15, K_cmax: 1.3, h_cr: 1 m}, expect: 0.53, rtol: 0.01, kind: published, why: "FAO-56, example 32"}
+    - {given: {K_cb: 0.1, K_cmin: 0.15, K_cmax: 1.2, h_cr: 1 m}, expect: 0, kind: exact}
+
+- id: exposed_wetted_fraction
+  name: Fraction of the soil surface that is exposed and wet (FAO-56)
+  layer: estimation
+  basis: theory
+  topic: Dual crop coefficient
+  domains: [water]
+  expr: 'f_ew = min(1 - f_cv, f_wt)'
+  requires: ['f_cv < 1']
+  source: [allen1998]
+  note: f_wt is 1 after rain or sprinklers and about 0.3 to 0.6 for drip and furrows (Table 20 of FAO-56). For drip lines below the canopy multiply it by 1 - (2/3)*f_cv.
+  tests:
+    - {given: {f_cv: 0.53, f_wt: 1}, expect: 0.47, kind: published, why: "FAO-56, example 32"}
+    - {given: {f_cv: 0.53, f_wt: 0.3}, expect: 0.3, kind: published, why: "FAO-56, example 33"}
+
+- id: total_evaporable_water
+  name: Water that can evaporate from the surface layer (FAO-56)
+  layer: estimation
+  basis: semi_empirical
+  topic: Dual crop coefficient
+  domains: [water, soil]
+  expr: 'TEW = (theta_fc - 0.5*theta_1500)*Z_e'
+  requires: ['theta_fc > 0.5*theta_1500']
+  source: [allen1998]
+  note: The surface layer can dry to half of the water content at the wilting point. Z_e is 0.10 m for coarse soil to 0.15 m for fine soil.
+  tests:
+    - {given: {theta_fc: 0.23, theta_1500: 0.10, Z_e: 0.1 m}, expect: 18 mm, kind: published, why: "FAO-56, example 35"}
+
+- id: readily_evaporable_water
+  name: Readily evaporable water from texture
+  layer: estimation
+  basis: regression
+  topic: Dual crop coefficient
+  domains: [water, soil]
+  expr: 'REW = Piecewise((20 - 0.15*f_sand, f_sand >= 80), (11 - 0.06*f_clay, f_clay >= 50), (8 + 0.08*f_clay, True))'
+  units: {REW: mm, f_sand: '%', f_clay: '%'}
+  source: [allen2005, patrignani2013]
+  note: The water that evaporates at the full rate before the surface looks dry. It cannot be more than TEW. Table 19 of FAO-56 gives 2 to 7 mm for sand and 8 to 12 mm for silt loam to clay.
+  tests:
+    - {given: {f_sand: 90 %, f_clay: 5 %}, expect: 6.5 mm, kind: hand}
+    - {given: {f_sand: 20 %, f_clay: 60 %}, expect: 7.4 mm, kind: hand}
+    - {given: {f_sand: 40 %, f_clay: 20 %}, expect: 9.6 mm, kind: hand}
+
+- id: evaporation_reduction
+  name: Reduction of soil evaporation as the surface dries (FAO-56)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Dual crop coefficient
+  domains: [water]
+  expr: 'K_re = max(0, min(1, (TEW - D_ev)/(TEW - REW)))'
+  requires: ['TEW > REW']
+  source: [allen1998]
+  note: D_ev is the water lost from the surface layer since it was last at field capacity, at the start of the day and after the rain and irrigation of that day.
+  tests:
+    - {given: {TEW: 20 mm, REW: 9 mm, D_ev: 13.98 mm}, expect: 0.55, rtol: 0.006, kind: published, why: "FAO-56, example 31, day 4"}
+    - {given: {TEW: 20 mm, REW: 9 mm, D_ev: 4.73 mm}, expect: 1, kind: exact}
+    - {given: {TEW: 18 mm, REW: 8 mm, D_ev: 13 mm}, expect: 0.5, kind: exact}
+
+- id: soil_evaporation_coefficient
+  name: Soil evaporation coefficient (FAO-56)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Dual crop coefficient
+  domains: [water]
+  expr: 'K_ev = (1 - 0.5*f_rm)*max(0, min(K_re*(K_cmax - K_cb), f_ew*K_cmax))'
+  source: [allen1998]
+  note: >-
+    The first limit is the energy left by the crop, the second the energy that reaches the exposed wet soil. f_rm is the fraction of the surface under crop residue, 0 by default; FAO-56 lowers evaporation by 5% for each 10% of cover.
+  tests:
+    - {given: {K_re: 1, K_cmax: 1.3, K_cb: 0.9, f_ew: 0.47, f_rm: 0}, expect: 0.4, kind: published, why: "FAO-56, example 32, sprinklers"}
+    - {given: {K_re: 1, K_cmax: 1.3, K_cb: 0.9, f_ew: 0.3, f_rm: 0}, expect: 0.39, kind: published, why: "FAO-56, example 33, furrows"}
+    - {given: {K_re: 1, K_cmax: 1.3, K_cb: 0.9, f_ew: 0.19, f_rm: 0}, expect: 0.25, rtol: 0.015, kind: published, why: "FAO-56, example 34, drip"}
+    - {given: {K_re: 0.5, K_cmax: 1.2, K_cb: 0.4, f_ew: 0.6, f_rm: 0.5}, expect: 0.3, kind: exact}
+
+- id: evaporation_depletion
+  name: Depletion of the surface layer after one day (FAO-56)
+  layer: balance
+  basis: theory
+  topic: Dual crop coefficient
+  domains: [water]
+  expr: 'D_ev = min(TEW, max(0, D_ev0 - (P_r - R_o) - I_r/f_wt) + K_ev*ET_0*t/f_ew)'
+  requires: ['f_wt > 0', 'f_ew > 0']
+  source: [allen1998]
+  note: >-
+    One step of a daily balance; use the result as D_ev0 of the next day. Rain and irrigation come at the start of the day, and what exceeds field capacity drains from the layer. Get K_ev from the depletion after the rain and irrigation,
+    max(0, D_ev0 - (P_r - R_o) - I_r/f_wt). Transpiration from the surface layer is left out, as in the examples of FAO-56.
+  tests:
+    - {given: {TEW: 18 mm, D_ev0: 18 mm, P_r: 0 mm, R_o: 0 mm, I_r: 40 mm, f_wt: 0.8, K_ev: 0.91, ET_0: 4.5 mm d-1, t: 1 d, f_ew: 0.8}, expect: 5.11875 mm, kind: hand, why: "FAO-56, example 35, day 1"}
+    - {given: {TEW: 18 mm, D_ev0: 17 mm, P_r: 7 mm, R_o: 1 mm, I_r: 0 mm, f_wt: 1, K_ev: 0.64, ET_0: 2.7 mm d-1, t: 1 d, f_ew: 0.89}, expect: 12.94157303 mm, kind: hand, why: "FAO-56, example 35, day 6"}
+    - {given: {TEW: 18 mm, D_ev0: 17.9 mm, P_r: 0 mm, R_o: 0 mm, I_r: 0 mm, f_wt: 1, K_ev: 0.2, ET_0: 5 mm d-1, t: 1 d, f_ew: 0.5}, expect: 18 mm, kind: exact}
+    - {given: {TEW: 18 mm, D_ev0: 16 mm, P_r: 2 mm, R_o: 0.5 mm, I_r: 2 mm, f_wt: 0.5, K_ev: 0.3, ET_0: 4 mm d-1, t: 1 d, f_ew: 0.5}, expect: 12.9 mm, kind: exact}
+
+- id: dual_crop_evapotranspiration
+  name: Evapotranspiration of a crop with the dual crop coefficient (FAO-56)
+  layer: estimation
+  basis: semi_empirical
+  topic: Dual crop coefficient
+  domains: [water]
+  expr: 'ET = (K_st*K_cb + K_ev)*ET_0*t'
+  source: [allen1998]
+  note: >-
+    Transpiration is K_st*K_cb*ET_0*t and soil evaporation K_ev*ET_0*t. Better than crop_evapotranspiration when the soil is often wet and partly bare; it needs a daily balance of the surface layer (evaporation_depletion) and of the
+    root zone (root_zone_depletion).
+  tests:
+    - {given: {K_st: 1, K_cb: 0.3, K_ev: 0.91, ET_0: 4.5 mm d-1, t: 1 d}, expect: 5.5 mm, rtol: 0.011, kind: published, why: "FAO-56, example 35, day 1"}
+    - {given: {K_st: 0.6, K_cb: 1.1, K_ev: 0.05, ET_0: 6 mm d-1, t: 2 d}, expect: 8.52 mm, kind: hand}
+
+- id: initial_crop_coefficient
+  name: Crop coefficient of the initial period, mostly bare soil (FAO-56)
+  layer: solution
+  basis: semi_empirical
+  topic: Water balance
+  domains: [water]
+  expr: 'K_c = Piecewise((K_cw, t_wet*K_cw*ET_0 <= REW), ((TEW - (TEW - REW)*exp(-(t_wet*K_cw*ET_0 - REW)/(TEW - REW)))/(t_wet*ET_0), True))'
+  requires: ['TEW > REW', 't_wet > 0']
+  conditions: The mean of the period between sowing and about 10% ground cover.
+  derived_from: [evaporation_reduction]
+  source: [allen1998, allen2005]
+  note: >-
+    evaporation_reduction integrated over the mean interval t_wet between wettings that refill the layer. Multiply by the wetted fraction under drip or furrows. For ET_0 below 5 mm per day FAO-56 (Annex 7) multiplies TEW by sqrt(ET_0/5); Allen et al. (2005)
+    also reduce TEW and REW when the rains are light.
+  tests:
+    - {given: {K_cw: 1.15, t_wet: 7 d, ET_0: 5 mm d-1, TEW: 20 mm, REW: 9 mm}, expect: 0.5530829047, kind: hand}
+    - {given: {K_cw: 1.15, t_wet: 1 d, ET_0: 5 mm d-1, TEW: 20 mm, REW: 9 mm}, expect: 1.15, kind: exact}
+
+- id: yield_response
+  name: Relative yield under water shortage
+  layer: estimation
+  basis: regression
+  topic: Water balance
+  domains: [water]
+  expr: 'Y_rel = max(0, 1 - K_y*(1 - ET_rel))'
+  source: [allen1998]
+  conditions: The whole season of one crop.
+  note: >-
+    From FAO Irrigation and Drainage Paper 33. ET_rel is the actual evapotranspiration of the season divided by that without stress; some models use transpiration instead. K_y is 1.25 for maize, 0.9 for sorghum, 0.85 for soybean, and 1.05 for winter
+    wheat (Table 24 of FAO-56).
+  tests:
+    - {given: {K_y: 1.25, ET_rel: 0.8}, expect: 0.75, kind: exact}
+
 - id: crop_evapotranspiration
   name: Evapotranspiration of a crop from the reference rate (FAO-56)
   layer: estimation

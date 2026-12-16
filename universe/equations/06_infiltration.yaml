@@ -23,18 +23,21 @@
   basis: theory
   topic: Infiltration
   domains: [water]
-  expr: 't = (I_c - a*log(1 + I_c/a))/K_s'
+  expr: 't = (I_c - I_p0 - a*log((I_c + a)/(I_p0 + a)))/K_s'
   where: {a: '(h_0 + h_f)*(theta_s - theta_i)'}
   solve_for: {I_c: [1.0e-7, 100]}
-  requires: ['theta_s > theta_i', 'h_0 >= 0', 'h_0 + h_f > 0']
+  requires: ['theta_s > theta_i', 'h_0 >= 0', 'h_0 + h_f > 0', 'I_c >= I_p0']
   assumptions: [vertical_1d, sharp_front, uniform_initial, constant_surface_head, homogeneous, semi_infinite, atmospheric_air]
-  conditions: Ponded surface from t = 0; uniform initial water content.
+  conditions: Ponded surface during the whole time t; uniform initial water content.
   derived_from: [green_ampt_rate]
   source: [green1911]
-  note: Implicit in I; ask for I_c and it is found numerically.
+  note: >-
+    Implicit in I; ask for I_c and it is found numerically. I_p0 is the water that had already infiltrated when ponding began, 0 by default, and t counts from that moment. For a storm with changing intensity, go step by step: while
+    green_ampt_rate at the current I_c is above the rain, all of it infiltrates; ponding begins at ponding_infiltration; from there this equation gives I_c, and the rest of the rain is runoff.
   tests:
     - {given: {I_c: 3 cm, h_0: 0, h_f: 10 cm, theta_s: 0.4, theta_i: 0.1, K_s: 1 cm h-1}, expect: 0.9205585 h, kind: hand}
     - {given: {I_c: 3 cm, h_0: 5 cm, h_f: 10 cm, theta_s: 0.4, theta_i: 0.1, K_s: 2 cm h-1}, expect: 0.3506423465 h, kind: hand}
+    - {given: {I_c: 3 cm, I_p0: 1 cm, h_0: 0, h_f: 10 cm, theta_s: 0.4, theta_i: 0.1, K_s: 1 cm h-1}, expect: 0.7836046757 h, kind: hand}
 
 - id: green_ampt_sorptivity
   name: Sorptivity of a Green-Ampt soil
@@ -68,6 +71,23 @@
   note: Below Ks the soil never ponds, so there is no ponding time.
   tests:
     - {given: {K_s: 1 cm h-1, h_f: 10 cm, theta_s: 0.4, theta_i: 0.1, r_r: 2 cm h-1}, expect: 1.5 h, kind: exact}
+
+- id: ponding_infiltration
+  name: Infiltration until ponding (Mein-Larson)
+  layer: solution
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  expr: 'I_p0 = K_s*h_f*(theta_s - theta_i)/(r_r - K_s)'
+  requires: ['r_r > K_s', 'theta_s >= theta_i']
+  assumptions: [vertical_1d, sharp_front, uniform_initial, homogeneous, semi_infinite]
+  conditions: Rainfall rate greater than Ks; uniform initial water content.
+  derived_from: [green_ampt_rate, ponding_time]
+  source: [mein1973]
+  note: >-
+    Ponding begins when green_ampt_rate falls to the rainfall rate. Unlike ponding_time it also holds when the rain changes, with the rate at that moment, as long as all the earlier rain infiltrated.
+  tests:
+    - {given: {K_s: 1 cm h-1, h_f: 10 cm, theta_s: 0.4, theta_i: 0.1, r_r: 2 cm h-1}, expect: 3 cm, kind: exact}
 
 - id: philip_absorption
   name: Horizontal absorption (Philip)
@@ -159,6 +179,39 @@
   note: In horizontal absorption, water content depends on this variable alone.
   tests:
     - {given: {x: 10 cm, t: 4 h}, expect: 5 cm h-0.5, kind: exact}
+
+- id: shao_horton_n
+  name: van Genuchten n from horizontal infiltration (Shao-Horton)
+  layer: solution
+  basis: semi_empirical
+  topic: Infiltration
+  domains: [water]
+  model: van_genuchten
+  expr: 'n_vg = S_p/(d_wf*(theta_s - theta_i) - S_p)'
+  requires: ['theta_s > theta_i', 'd_wf*(theta_s - theta_i) > S_p']
+  assumptions: [homogeneous, no_hysteresis]
+  source: [shao1998]
+  note: >-
+    d_wf is the distance of the wetting front divided by the square root of time. The integral method assumes a suction that rises linearly from the inlet to the front, so that the water content falls from saturation with the power n of the
+    distance. A value of 1 or less means that the assumption or the data fail. Use it with shao_horton_alpha.
+  tests:
+    - {given: {S_p: 0.1 cm h-0.5, d_wf: 0.5 cm h-0.5, theta_s: 0.45, theta_i: 0.10}, expect: 1.333333333, kind: hand}
+
+- id: shao_horton_alpha
+  name: van Genuchten α from horizontal infiltration (Shao-Horton)
+  layer: solution
+  basis: semi_empirical
+  topic: Infiltration
+  domains: [water]
+  model: van_genuchten
+  expr: 'alpha_vg = 2*K_s/(S_p*d_wf)*((theta_s - theta_i)/(m_vg*(theta_s - theta_r)))**(1/n_vg)'
+  requires: ['theta_s > theta_i', 'theta_i >= theta_r', 'n_vg > 1']
+  assumptions: [homogeneous, no_hysteresis]
+  derived_from: [shao_horton_n]
+  source: [shao1998]
+  note: From Darcy's law at the inlet, where the soil is saturated, with the suction profile of shao_horton_n and the van Genuchten curve close to saturation. Use m_vg = 1 - 1/n_vg.
+  tests:
+    - {given: {K_s: 1 cm h-1, S_p: 0.1 cm h-0.5, d_wf: 0.5 cm h-0.5, theta_s: 0.45, theta_i: 0.10, theta_r: 0.05, n_vg: 1.3333333333, m_vg: 0.2500000000}, expect: 102.3554624 cm-1, kind: hand}
 
 - id: bruce_klute
   name: Diffusivity from a horizontal infiltration profile (Bruce-Klute)

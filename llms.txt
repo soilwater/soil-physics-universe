@@ -66,7 +66,7 @@ Values are numbers in SI, strings with units ("-100 cm"), or arrays in SI. A res
   numerically, and search the literature before calling a result new.
 - If a needed equation is missing, say so, and say where your substitute comes from. Do not present it as part of this
   collection.
-- sum(x) adds up the classes of inputs given as lists of the same length.
+- sum(x) adds up the classes of inputs given as lists of the same length; rank(x) is the place of a class (1 for the largest x) and count(x) the number of classes.
 - No record has been confirmed by a person unless it has reviewed_by.
 
 ## Equations
@@ -153,12 +153,17 @@ E1 is the exponential integral, erfc the complementary error function, and K0 an
 ### Saturated conductivity
 - permeability: Saturated conductivity from intrinsic permeability [water]. `K_s = k*rho_w*g/mu_w` (bear1972)
 - poiseuille: Flow in a cylindrical tube (Hagen-Poiseuille) [water]. `Q_t = pi*r_p**4*rho_w*g*dH/(8*mu_w*L_c)` (bear1972)
+- tube_velocity: Velocity of water across a cylindrical tube (parabolic profile) [water]. `u_r = rho_w*g*dH*(r_p**2 - r**2)/(4*mu_w*L_c)` (bear1972)
 - kozeny_carman: Kozeny-Carman permeability [water, soil]. `k = d_p**2*phi**3/(180*(1 - phi)**2)` (bear1972, carrier2003)
 - hazen: Hazen conductivity of filter sand [water, soil]. `K_s = 100*d_10**2` Fixed units: K_s cm s-1, d_10 cm. (carrier2003)
 - constant_head: Saturated conductivity from a constant-head test [water]. `K_s = V_out*L_c/(A_c*t*dH)` Only for: Saturated column with constant heads at both ends. (jury2004)
-- falling_head: Saturated conductivity from a falling-head test [water]. `K_s = A_t*L_c/(A_c*t)*log(H_a/H_e)` Only for: Saturated column; the head difference falls from Ha to He in time t. (jury2004)
+- falling_head: Saturated conductivity from a falling-head test [water]. `K_s = A_t*L_c/A_c*(log(H_a/H_e)/t + E_x/sqrt(H_a*H_e))` Only for: Saturated column; the head difference falls from Ha to He in time t. (jury2004, patrignani2013)
 - layers_in_series: Effective conductivity across two layers [water]. `K_perp = (L_1 + L_2)/(L_1/K_1 + L_2/K_2)` Only for: Saturated steady flow normal to the layers. (jury2004)
 - layers_in_parallel: Effective conductivity along two layers [water]. `K_par = (L_1*K_1 + L_2*K_2)/(L_1 + L_2)` Only for: Saturated steady flow parallel to the layers. (jury2004)
+### Capillary bundle
+- capillary_bundle_conductivity: Conductivity of a bundle of capillary tubes [water]. `K = tau_cb*rho_w*g/(8*mu_w)*sum(dtheta_cl*r_cl**2)` (jury2004)
+- marshall_conductivity: Conductivity from the pore size distribution (Marshall) [water]. `K = rho_w*g*theta**2/(8*mu_w*count(r_cl)**2)*sum((2*rank(r_cl) - 1)*r_cl**2)` (marshall1958)
+- millington_quirk_conductivity: Conductivity from the pore size distribution (Millington-Quirk) [water]. `K = rho_w*g*theta**(4/3)/(8*mu_w*n_cl**2)*sum((2*rank(r_cl) - 1)*r_cl**2)` (millington1959)
 ### Unsaturated conductivity
 - mualem_model: Mualem conductivity model [water]. `K = K_s*Se**l_p*(Integral(1/h(x_S), x_S, 0, Se)/Integral(1/h(x_S), x_S, 0, 1))**2` (mualem1976)
 - burdine_model: Burdine conductivity model [water]. `K = K_s*Se**2*(Integral(1/h(x_S)**2, x_S, 0, Se)/Integral(1/h(x_S)**2, x_S, 0, 1))` (burdine1953)
@@ -190,11 +195,27 @@ E1 is the exponential integral, erfc the complementary error function, and K0 an
 - profile_water_balance: Water balance of a soil profile [water]. `dW = P_r + I_r - ET - R_o - D_r` (hillel1998)
 - infiltration_from_rain: Infiltration from precipitation, irrigation, and runoff [water]. `I_c = P_r + I_r - R_o` Only for: The surface holds no ponded water at the end of the period. (hillel1998)
 - water_stress_coefficient: Water stress coefficient of a crop (FAO-56) [water]. `K_st = max(0, min(1, f_aw/(1 - p_d)))` (allen1998)
+- depletion_fraction: Fraction of available water that a crop can use without stress, adjusted to the demand (FAO-56) [water]. `p_d = max(0.1, min(0.8, p_t + 0.04*(5 - ET_cr)))` Fixed units: p_d 1, p_t 1, ET_cr mm d-1. (allen1998)
+- available_water_from_depletion: Fraction of available water from the depletion of the root zone [water]. `f_aw = 1 - D_rz/W_p` (allen1998)
+- root_zone_depletion: Depletion of the root zone after one day (FAO-56) [water]. `D_rz = max(0, D_rz0 - (P_r - R_o) - I_r - W_up + ET)` (allen1998)
+- initial_crop_coefficient: Crop coefficient of the initial period, mostly bare soil (FAO-56) [water]. `K_c = Piecewise((K_cw, t_wet*K_cw*ET_0 <= REW), ((TEW - (TEW - REW)*exp(-(t_wet*K_cw*ET_0 - REW)/(TEW - REW)))/(t_wet*ET_0), True))` Only for: The mean of the period between sowing and about 10% ground cover. (allen1998, allen2005)
+- yield_response: Relative yield under water shortage [water]. `Y_rel = max(0, 1 - K_y*(1 - ET_rel))` Only for: The whole season of one crop. (allen1998)
 - crop_evapotranspiration: Evapotranspiration of a crop from the reference rate (FAO-56) [water]. `ET = K_st*K_c*ET_0*t` (allen1998)
 - drainage_from_rate: Drainage below the profile from a drainage rate [water]. `D_r = q_d*t` (hillel1998)
 - curve_number_runoff: Runoff from a storm (curve number method) [water]. `R_o = max(P_r - f_ia*S_cn, 0)**2/(P_r + (1 - f_ia)*S_cn)` where `S_cn = 0.0254*(1000/CN - 10)` Fixed units: R_o m, P_r m, f_ia 1, CN 1. Only for: The total of one storm on a small catchment, not a daily mean, a month, or a year. (ponce1996, scs1986, woodward2003)
 - antecedent_precipitation_index: Antecedent precipitation index [water]. `API = k_A*API_0 + P_r` (saxton1967)
 - soil_moisture_drydown: Exponential soil moisture drydown [water]. `theta = theta_dd + (theta_i - theta_dd)*exp(-t/tau_d)` Only for: A period without rain or irrigation, after the fast drainage. (mccoll2017)
+### Dual crop coefficient
+- basal_coefficient_climate: Basal crop coefficient adjusted to the climate (FAO-56) [water]. `K_cb = K_cbt + (0.04*(u_2 - 2) - 0.004*(RH_min - 45))*(h_cr/3)**0.3` Fixed units: K_cb 1, K_cbt 1, u_2 m s-1, RH_min %, h_cr m. (allen1998)
+- maximum_crop_coefficient: Largest crop coefficient after wetting (FAO-56) [water]. `K_cmax = max(1.2 + (0.04*(u_2 - 2) - 0.004*(RH_min - 45))*(h_cr/3)**0.3, K_cb + 0.05)` Fixed units: K_cmax 1, K_cb 1, u_2 m s-1, RH_min %, h_cr m. (allen1998)
+- cover_from_basal_coefficient: Ground cover from the basal crop coefficient (FAO-56) [water]. `f_cv = min(0.99, (max(K_cb - K_cmin, 0)/(K_cmax - K_cmin))**(1 + 0.5*h_cr))` Fixed units: f_cv 1, K_cb 1, K_cmin 1, K_cmax 1, h_cr m. (allen1998)
+- exposed_wetted_fraction: Fraction of the soil surface that is exposed and wet (FAO-56) [water]. `f_ew = min(1 - f_cv, f_wt)` (allen1998)
+- total_evaporable_water: Water that can evaporate from the surface layer (FAO-56) [water, soil]. `TEW = (theta_fc - 0.5*theta_1500)*Z_e` (allen1998)
+- readily_evaporable_water: Readily evaporable water from texture [water, soil]. `REW = Piecewise((20 - 0.15*f_sand, f_sand >= 80), (11 - 0.06*f_clay, f_clay >= 50), (8 + 0.08*f_clay, True))` Fixed units: REW mm, f_sand %, f_clay %. (allen2005, patrignani2013)
+- evaporation_reduction: Reduction of soil evaporation as the surface dries (FAO-56) [water]. `K_re = max(0, min(1, (TEW - D_ev)/(TEW - REW)))` (allen1998)
+- soil_evaporation_coefficient: Soil evaporation coefficient (FAO-56) [water]. `K_ev = (1 - 0.5*f_rm)*max(0, min(K_re*(K_cmax - K_cb), f_ew*K_cmax))` (allen1998)
+- evaporation_depletion: Depletion of the surface layer after one day (FAO-56) [water]. `D_ev = min(TEW, max(0, D_ev0 - (P_r - R_o) - I_r/f_wt) + K_ev*ET_0*t/f_ew)` (allen1998)
+- dual_crop_evapotranspiration: Evapotranspiration of a crop with the dual crop coefficient (FAO-56) [water]. `ET = (K_st*K_cb + K_ev)*ET_0*t` (allen1998)
 ### Richards' equation
 - richards_mixed: Richards' equation, mixed form [water]. `D(theta, t) = D(K(h)*(D(h, z) + 1), z) - S_r` (richards1931, celia1990)
 - richards_head: Richards' equation, head form [water]. `C_h(h)*D(h, t) = D(K(h)*(D(h, z) + 1), z) - S_r` (richards1931)
@@ -225,15 +246,18 @@ E1 is the exponential integral, erfc the complementary error function, and K0 an
 - log_conductivity_slope: Slope of ln K with pressure head [water]. `a_lnK = k_th/D_w` (jury2004)
 ### Infiltration
 - green_ampt_rate: Green-Ampt infiltration rate [water]. `i_r = K_s*(1 + (h_0 + h_f)*(theta_s - theta_i)/I_c)` Only for: Ponded surface from t = 0; uniform initial water content. (green1911)
-- green_ampt_time: Green-Ampt cumulative infiltration [water]. `t = (I_c - a*log(1 + I_c/a))/K_s` where `a = (h_0 + h_f)*(theta_s - theta_i)` Only for: Ponded surface from t = 0; uniform initial water content. (green1911)
+- green_ampt_time: Green-Ampt cumulative infiltration [water]. `t = (I_c - I_p0 - a*log((I_c + a)/(I_p0 + a)))/K_s` where `a = (h_0 + h_f)*(theta_s - theta_i)` Only for: Ponded surface during the whole time t; uniform initial water content. (green1911)
 - green_ampt_sorptivity: Sorptivity of a Green-Ampt soil [water]. `S_p = sqrt(2*K_s*(h_0 + h_f)*(theta_s - theta_i))` Only for: Early time, or horizontal flow. (philip1957)
 - ponding_time: Time to ponding (Mein-Larson) [water]. `t_p = K_s*h_f*(theta_s - theta_i)/(r_r*(r_r - K_s))` Only for: Constant rainfall rate greater than Ks; uniform initial water content. (mein1973)
+- ponding_infiltration: Infiltration until ponding (Mein-Larson) [water]. `I_p0 = K_s*h_f*(theta_s - theta_i)/(r_r - K_s)` Only for: Rainfall rate greater than Ks; uniform initial water content. (mein1973)
 - philip_absorption: Horizontal absorption (Philip) [water]. `I_h = S_p*sqrt(t)` Only for: Constant head at x = 0; uniform initial water content. Exact for horizontal flow. (philip1957)
 - philip_infiltration: Philip two-term cumulative infiltration [water]. `I_c = S_p*sqrt(t) + A_p*t` Only for: Constant head at the surface; uniform initial water content; short to intermediate times. (philip1957)
 - philip_rate: Philip two-term infiltration rate [water]. `i_r = S_p/(2*sqrt(t)) + A_p` Only for: Constant head at the surface; uniform initial water content; short to intermediate times. (philip1957)
 - gravity_time: Gravity time of infiltration [water]. `t_g = (S_p/(K_0 - K_i))**2` (philip1969)
 - sorptivity_parlange: Sorptivity from diffusivity (Parlange) [water]. `S_p = sqrt(Integral((theta + theta_0 - 2*theta_i)*D_w(theta), theta, theta_i, theta_0))` Only for: Constant water content at x = 0; uniform initial water content. (parlange1975)
 - boltzmann_transform: Boltzmann transform [water]. `phi_B = x/sqrt(t)` (bruce1956)
+- shao_horton_n: van Genuchten n from horizontal infiltration (Shao-Horton) [water; van_genuchten]. `n_vg = S_p/(d_wf*(theta_s - theta_i) - S_p)` (shao1998)
+- shao_horton_alpha: van Genuchten α from horizontal infiltration (Shao-Horton) [water; van_genuchten]. `alpha_vg = 2*K_s/(S_p*d_wf)*((theta_s - theta_i)/(m_vg*(theta_s - theta_r)))**(1/n_vg)` (shao1998)
 - bruce_klute: Diffusivity from a horizontal infiltration profile (Bruce-Klute) [water]. `D_w = -1/2*Dt(phi_B, theta)*Integral(phi_B(theta), theta, theta_i, theta)` Only for: Profile measured at one time during horizontal absorption. (bruce1956)
 - capillary_length_sorptivity: Capillary length from sorptivity (White-Sully) [water]. `lambda_c = b_w*S_p**2/((theta_0 - theta_i)*(K_0 - K_i))` (white1987)
 - wooding: Steady infiltration from a disc (Wooding) [water]. `q_st = K_0 + 4*Phi_m/(pi*r_d)` Only for: Circular disc at constant head on uniform soil; steady flow. Derived for an exponential K(h); approximate otherwise. (wooding1968)
@@ -255,6 +279,7 @@ E1 is the exponential integral, erfc the complementary error function, and K0 an
 - unit_gradient_drainage: Drainage under a unit gradient [water]. `q_d = K` Only for: Deep, uniform, wet soil without nearby water table. (black1969)
 - drainage_characteristic: Redistribution of a draining profile (Sisson) [water]. `z/t = -Dt(K(theta), theta)` Only for: Initially saturated soil; no flow at the surface after t = 0. (sisson1980)
 - campbell_drainage: Water content of a draining Campbell soil [water; campbell]. `theta = theta_s*min((-z*theta_s/((2*b_c + 3)*K_s*t))**(1/(2*b_c + 2)), 1)` Only for: Initially saturated, deep soil; no flow at the surface after t = 0. (sisson1980)
+- field_capacity_nachabe: Field capacity from a drainage rate (Nachabe) [water; brooks_corey]. `theta_fc = theta_r + (theta_s - theta_r)*(q_fc/K_s)**(1/(3 + 2/lambda_bc))` (nachabe1998, krueger2024)
 - field_capacity_flux: Flux-based field capacity (Twarakavi) [water; van_genuchten]. `theta_fc = theta_r + (theta_s - theta_r)*n_vg**(0.6*log10(q_fc/K_s))` (twarakavi2009)
 ### Root water uptake
 - leaf_water_use_efficiency: Water use efficiency of a leaf [water, gas]. `WUE_l = c_dr*p_CO2/(1.6*(e_l - e_a))` (cernusak2007, sinclair1984)
@@ -268,6 +293,7 @@ E1 is the exponential integral, erfc the complementary error function, and K0 an
 - actual_transpiration: Actual transpiration [water]. `T_a = Integral(S_r(z), z, -L_z, 0)` (feddes1978)
 ### Surface energy balance
 - penman_monteith: Evaporation from a surface (Penman-Monteith) [water, heat, gas]. `LE = (s_e*(R_n - G_0) + rho_a*c_p*(e_s - e_a)/r_a)/(s_e + gamma_p*(1 + r_s/r_a))` Only for: Steady energy balance of a surface that behaves as one layer. (penman1948, monteith1965)
+- priestley_taylor: Evaporation from a wet surface (Priestley-Taylor) [water, heat, gas]. `LE = alpha_PT*s_e/(s_e + gamma_p)*(R_n - G_0)` Only for: A large, wet surface without dry air from around it. (priestley1972)
 - fao56_reference_et: Daily reference evapotranspiration (FAO-56) [water, heat, gas]. `ET_0 = (0.408*s_e*(R_n - G_0) + gamma_p*900/(T + 273)*u_2*(e_s - e_a))/(s_e + gamma_p*(1 + 0.34*u_2))` Fixed units: ET_0 mm d-1, s_e kPa K-1, R_n MJ m-2 d-1, G_0 MJ m-2 d-1, gamma_p kPa K-1, T degC, u_2 m s-1, e_s kPa, e_a kPa. Only for: Daily means over a well-watered grass surface 0.12 m high. (allen1998)
 - evaporation_from_latent_heat: Evaporation rate from latent heat flux [water, heat]. `E_r = LE/(rho_w*L_v)` (allen1998)
 - psychrometric_constant: Psychrometric constant [water, heat, gas]. `gamma_p = c_p*P_a/(0.622*L_v)` (allen1998)
@@ -283,6 +309,7 @@ E1 is the exponential integral, erfc the complementary error function, and K0 an
 - aerodynamic_resistance: Aerodynamic resistance from wind speed and roughness [heat, gas, water]. `r_a = log((z_u - d_0)/z_0m)*log((z_a - d_0)/z_0h)/(k_K**2*u_a)` Only for: Neutral air, so that the surface is about as warm as the air, or the wind is strong. (allen1998)
 - soil_surface_resistance: Resistance of a drying soil surface to evaporation (van de Griend-Owe) [water, gas, soil]. `r_s = 10*exp(35.63*max(0.15 - theta_top, 0))` Fixed units: r_s s m-1, theta_top 1. (vandegriend1994)
 ### Weather data
+- makkink_et: Reference evapotranspiration from solar radiation (Makkink) [water, heat]. `ET_0 = max(0, 0.61*s_e/(s_e + gamma_p)*R_s/2.45 - 0.12)` Fixed units: ET_0 mm d-1, s_e kPa K-1, gamma_p kPa K-1, R_s MJ m-2 d-1. Only for: Humid climates, where solar radiation and temperature are known but not humidity and wind. (makkink1957)
 - air_pressure_elevation: Air pressure at an elevation (FAO-56) [water, heat, gas]. `P_a = 101.3*((293 - 0.0065*z_el)/293)**5.26` Fixed units: P_a kPa, z_el m. (allen1998)
 - wind_speed_2m: Wind speed at 2 m from another height (FAO-56) [water, heat]. `u_2 = u_a*4.87/log(67.8*z_u - 5.42)` Fixed units: u_2 m s-1, u_a m s-1, z_u m. Only for: Measured above short grass. (allen1998)
 - mean_saturation_vapor_pressure: Mean saturation vapor pressure of a day (FAO-56) [water, heat, gas]. `e_s = 0.6108*(exp(17.27*T_max/(T_max + 237.3)) + exp(17.27*T_min/(T_min + 237.3)))/2` Fixed units: e_s kPa, T_max degC, T_min degC. Only for: The mean of a day, for daily evapotranspiration. (allen1998)
@@ -303,6 +330,7 @@ E1 is the exponential integral, erfc the complementary error function, and K0 an
 - vapor_pressure_slope: Slope of the saturation vapor pressure curve [water, heat, gas]. `s_e = e_s*4217.457/(T + 240.97)**2` Fixed units: s_e Pa K-1, e_s Pa, T degC. (buck1981)
 - saturated_vapor_density: Saturated vapor density [water, heat, gas]. `rho_vs = e_s*M_H2O/(R_gas*T)` (philip1957devries)
 - vapor_density_slope: Slope of saturated vapor density [water, heat, gas]. `s_rho = rho_vs*(4217.457/(T - 32.18)**2 - 1/T)` Fixed units: s_rho kg m-3 K-1, rho_vs kg m-3, T K. (philip1957devries)
+- water_thermal_conductivity: Thermal conductivity of water [water, heat]. `lambda_wa = 0.554 + 2.24e-3*T - 9.87e-6*T**2` Fixed units: lambda_wa W m-1 K-1, T degC. (campbell1994, patrignani2013)
 ### Vapor flow
 - vapor_density: Vapor density in soil air [water, gas]. `rho_v = h_r*rho_vs` (philip1957devries)
 - vapor_water_content: Water vapor content as liquid volume [water, gas]. `theta_vap = rho_v*eps_a/rho_w` (saito2006)
@@ -371,6 +399,12 @@ E1 is the exponential integral, erfc the complementary error function, and K0 an
 - chung_horton_conductivity: Thermal conductivity as a function of water content (Chung-Horton) [heat, water]. `lambda_T = b_1 + b_2*theta + b_3*sqrt(theta)` (chung1987, saito2006)
 - sigmoidal_conductivity: Thermal conductivity as a sigmoidal function of water content [heat, water]. `lambda_T = K_sg/(1 + A_sg*exp(-B_sg*theta))` (sepaskhah2024)
 - devries_conductivity: Thermal conductivity of soil with water as the continuous phase (de Vries) [heat, water, gas, soil]. `lambda_T = (theta*lambda_wa + k_s*(1 - phi)*lambda_so + k_a*(phi - theta)*lambda_ai)/(theta + k_s*(1 - phi) + k_a*(phi - theta))` where `k_s = (2/(1 + (lambda_so/lambda_wa - 1)*g_so) + 1/(1 + (lambda_so/lambda_wa - 1)*(1 - 2*g_so)))/3; k_a = (2/(1 + (lambda_ai/lambda_wa - 1)*g_ai) + 1/(1 + (lambda_ai/lambda_wa - 1)*(1 - 2*g_ai)))/3` (devries1963)
+- devries_four_phase_conductivity: Thermal conductivity of moist, dry, or frozen soil (de Vries) [heat, water, gas, soil]. `lambda_T = (k_w*theta*lambda_wa + k_i*theta_ice*lambda_ic + k_s*(1 - phi)*lambda_so + k_g*v_gas*lambda_ga)/(k_w*theta + k_i*theta_ice + k_s*(1 - phi) + k_g*v_gas)` where `v_gas = phi - theta - theta_ice; l_0 = Piecewise((lambda_wa, theta > 0.2*phi), (lambda_ic, theta_ice > v_gas), (lambda_ga, True)); g_g = min(theta/x_w0, 1)/3; k_w = (2/(1 + (lambda_wa/l_0 - 1)*g_so) + 1/(1 + (lambda_wa/l_0 - 1)*(1 - 2*g_so)))/3; k_i = (2/(1 + (lambda_ic/l_0 - 1)*g_g) + 1/(1 + (lambda_ic/l_0 - 1)*(1 - 2*g_g)))/3; k_s = (2/(1 + (lambda_so/l_0 - 1)*g_so) + 1/(1 + (lambda_so/l_0 - 1)*(1 - 2*g_so)))/3; k_g = (2/(1 + (lambda_ga/l_0 - 1)*g_g) + 1/(1 + (lambda_ga/l_0 - 1)*(1 - 2*g_g)))/3` (devries1963, patrignani2013)
+- campbell1994_conductivity: Thermal conductivity of soil with a gradual change of the continuous phase (Campbell et al., 1994) [heat, water, gas, soil]. `lambda_T = (k_w*theta*lambda_wa + k_g*(phi - theta)*lambda_ga + k_s*(1 - phi)*lambda_so)/(k_w*theta + k_g*(phi - theta) + k_s*(1 - phi))` where `l_f = lambda_ga + f_wr*(lambda_wa - lambda_ga); k_w = (2/(1 + (lambda_wa/l_f - 1)*g_so) + 1/(1 + (lambda_wa/l_f - 1)*(1 - 2*g_so)))/3; k_g = (2/(1 + (lambda_ga/l_f - 1)*g_so) + 1/(1 + (lambda_ga/l_f - 1)*(1 - 2*g_so)))/3; k_s = (2/(1 + (lambda_so/l_f - 1)*g_so) + 1/(1 + (lambda_so/l_f - 1)*(1 - 2*g_so)))/3` (campbell1994)
+- liquid_recirculation: Share of liquid water in the continuous phase (Campbell et al., 1994) [heat, water, gas]. `f_wr = s_q/(1 + s_q)` where `s_q = (theta/x_w0)**(q_0r*(T/303)**2)` Fixed units: f_wr 1, theta 1, x_w0 1, q_0r 1, T K. (campbell1994)
+- recirculation_water_content: Water content where liquid recirculation begins (Campbell et al., 1994) [heat, water, soil]. `x_w0 = 0.267*d_g**(-0.2)` Fixed units: x_w0 1, d_g um. (campbell1994, patrignani2013)
+- moist_air_thermal_conductivity: Apparent thermal conductivity of moist soil air [heat, water, gas]. `lambda_ga = lambda_ai + f_wr*L_v*M_H2O*h_r*P_a*D_va*s_e/(R_gas*T*(P_a - h_r*e_s))` (devries1963, campbell1994, patrignani2013)
+- air_thermal_conductivity: Thermal conductivity of dry air [gas, heat]. `lambda_ai = 0.024 + 7.73e-5*T - 2.6e-8*T**2` Fixed units: lambda_ai W m-1 K-1, T degC. (campbell1994, patrignani2013)
 - dispersive_thermal_conductivity: Apparent thermal conductivity with dispersion [heat, water]. `lambda_app = lambda_T + beta_T*rho_w*c_w*abs(q)` (simunek2013)
 ### Heat flow
 - fourier: Heat conduction (Fourier) [heat]. `q_H = -lambda_T*D(T, z)` (jury2004)
@@ -524,6 +558,7 @@ Published parameter sets. u.soil(set, soil) returns them in SI; the values below
 - carsel_parrish_1988: van Genuchten parameters by USDA texture class (carsel1988). Columns: theta_r [1], theta_s [1], alpha_vg [cm-1], n_vg [1], K_s [cm d-1]. Values: sand: 0.045, 0.43, 0.145, 2.68, 712.8; loamy sand: 0.057, 0.41, 0.124, 2.28, 350.2; sandy loam: 0.065, 0.41, 0.075, 1.89, 106.1; loam: 0.078, 0.43, 0.036, 1.56, 24.96; silt: 0.034, 0.46, 0.016, 1.37, 6.0; silt loam: 0.067, 0.45, 0.02, 1.41, 10.8; sandy clay loam: 0.1, 0.39, 0.059, 1.48, 31.44; clay loam: 0.095, 0.41, 0.019, 1.31, 6.24; silty clay loam: 0.089, 0.43, 0.01, 1.23, 1.68; sandy clay: 0.1, 0.38, 0.027, 1.23, 2.88; silty clay: 0.07, 0.36, 0.005, 1.09, 0.48; clay: 0.068, 0.38, 0.008, 1.09, 4.8. Class averages estimated with regression equations from texture and bulk density, not direct measurements. Use m = 1 - 1/n and a pore-connectivity parameter of 0.5.
 - rosetta_2001: van Genuchten parameters by USDA texture class, averages of fitted curves (schaap2001). Columns: theta_r [1], theta_s [1], alpha_vg [cm-1], n_vg [1], K_s [cm d-1]. Values: sand: 0.053, 0.375, 0.03524, 3.177, 642.7; loamy sand: 0.049, 0.39, 0.03475, 1.746, 105.2; sandy loam: 0.039, 0.387, 0.02667, 1.449, 38.28; loam: 0.061, 0.399, 0.01112, 1.472, 12.05; silt: 0.05, 0.489, 0.006577, 1.679, 43.75; silt loam: 0.065, 0.439, 0.005058, 1.663, 18.24; sandy clay loam: 0.063, 0.384, 0.02109, 1.33, 13.18; clay loam: 0.079, 0.442, 0.01581, 1.416, 8.185; silty clay loam: 0.09, 0.482, 0.008395, 1.521, 11.12; sandy clay: 0.117, 0.385, 0.03342, 1.208, 11.35; silty clay: 0.111, 0.481, 0.01622, 1.321, 9.616; clay: 0.098, 0.459, 0.01496, 1.253, 14.76. Averages of curves fitted to measured soils. alpha, n, and K_s are 10 to the power of the published mean of their log10 values, and their standard deviations are those of the log10 values. Silt and sandy clay rest on few soils. Use m = 1 - 1/n and a pore-connectivity parameter of 0.5 with this K_s. For K below saturation Rosetta also lists a matching point K_0 and another exponent, which its authors call not very reliable; they are not included here. For a soil with known sand, silt, and clay, the Rosetta program itself (Python package rosetta-soil) is more accurate than these averages. Standard deviations, in the same order: sand: 0.029, 0.055, 0.25, 0.18, 0.59; loamy sand: 0.042, 0.07, 0.47, 0.16, 0.64; sandy loam: 0.054, 0.085, 0.56, 0.11, 0.66; loam: 0.073, 0.098, 0.73, 0.13, 0.92; silt: 0.041, 0.078, 0.3, 0.13, 0.27; silt loam: 0.073, 0.093, 0.57, 0.14, 0.74; sandy clay loam: 0.078, 0.061, 0.71, 0.12, 0.85; clay loam: 0.076, 0.079, 0.69, 0.12, 1.09; silty clay loam: 0.082, 0.086, 0.59, 0.13, 0.76; sandy clay: 0.114, 0.046, 0.57, 0.06, 0.89; silty clay: 0.119, 0.08, 0.64, 0.1, 0.57; clay: 0.107, 0.079, 0.68, 0.07, 0.92. Those of alpha_vg, n_vg, K_s are of the log10 value.
 - rawls_1982: Brooks-Corey parameters by USDA texture class (rawls1982). Columns: h_b [cm], lambda_bc [1]. Values: sand: 7.26, 0.592; loamy sand: 8.69, 0.474; sandy loam: 14.7, 0.322; loam: 11.2, 0.22; silt loam: 20.8, 0.211; sandy clay loam: 28.1, 0.25; clay loam: 25.9, 0.194; silty clay loam: 32.6, 0.151; sandy clay: 29.2, 0.168; silty clay: 34.2, 0.127; clay: 37.3, 0.131. Geometric means of measured soils, taken from two later publications that agree, not from the paper itself. Silt is not listed. Add the saturated and residual water contents of your soil, or those of another table for the same class. The means of h_b hide a wide spread within each class.
+- rawls_1983: Green-Ampt parameters by USDA texture class (rawls1983). Columns: phi [1], theta_e [1], h_f [cm], K_s [cm h-1]. Values: sand: 0.437, 0.417, 4.95, 11.78; loamy sand: 0.437, 0.401, 6.13, 2.99; sandy loam: 0.453, 0.412, 11.01, 1.09; loam: 0.463, 0.434, 8.89, 0.34; silt loam: 0.501, 0.486, 16.68, 0.65; sandy clay loam: 0.398, 0.33, 21.85, 0.15; clay loam: 0.464, 0.309, 20.88, 0.1; silty clay loam: 0.471, 0.432, 27.3, 0.1; sandy clay: 0.43, 0.321, 23.9, 0.06; silty clay: 0.479, 0.423, 29.22, 0.05; clay: 0.475, 0.385, 31.63, 0.03. Taken from the Soil Physics Toolbox (Patrignani and Ochsner, 2013). K_s is the conductivity for the Green-Ampt equation, half of the saturated conductivity because air stays trapped behind the wetting front, so do not use it as a saturated conductivity elsewhere. h_f is a geometric mean with a wide spread. Silt is not listed.
 - clapp_hornberger_1978: Campbell parameters by USDA texture class (clapp1978). Columns: b_c [1], h_e [cm], theta_s [1], K_s [cm min-1]. Values: sand: 4.05, 12.1, 0.395, 1.056; loamy sand: 4.38, 9.0, 0.41, 0.938; sandy loam: 4.9, 21.8, 0.435, 0.208; silt loam: 5.3, 78.6, 0.485, 0.0432; loam: 5.39, 47.8, 0.451, 0.0417; sandy clay loam: 7.12, 29.9, 0.42, 0.0378; silty clay loam: 7.75, 35.6, 0.477, 0.0102; clay loam: 8.52, 63.0, 0.476, 0.0147; sandy clay: 10.4, 15.3, 0.426, 0.013; silty clay: 10.4, 49.0, 0.492, 0.0062; clay: 11.4, 40.5, 0.482, 0.0077. Means of measured soils. The air-entry suction is the arithmetic mean, which is much larger than the log mean also listed in the paper (loam: 14.6 cm instead of 47.8 cm); near saturation K depends strongly on this choice. The original paper adds a parabola near saturation that is not included in the Campbell record.
 - cote_konrad_2005: Côté-Konrad thermal parameters by soil type (unfrozen) (cote2005). Columns: kappa_ck [1], chi_ck [W m-1 K-1], eta_ck [1]. Values: gravel: 4.6, 1.7, 1.8; coarse sand: 4.6, 0.75, 1.2; medium and fine sand: 3.55, 0.75, 1.2; silt and clay: 1.9, 0.75, 1.2; peat: 0.6, 0.3, 0.87. Taken from the tables in Bertermann et al. (2024). The values for frozen soil were not found in an open source.
 - lu_2007: Texture parameter of the model of Lu et al. (2007) (lu2007). Columns: alpha_lu [1]. Values: coarse: 0.96; fine: 0.27. Taken from Sepaskhah and Mazaheri-Tehrani (2024).
@@ -644,6 +679,7 @@ Format: id [SI unit]: name
 - theta_0 [m3 m-3]: Water content at the soil surface
 - theta_f [m3 m-3]: Volumetric water content of the fine earth
 - theta_fc [m3 m-3]: Water content at field capacity
+- theta_e [m3 m-3]: Effective porosity (porosity minus residual water content)
 - theta_10 [m3 m-3]: Water content at 10 kPa suction
 - theta_33 [m3 m-3]: Water content at 33 kPa suction
 - theta_33d [m3 m-3]: Water content at 33 kPa suction, corrected for bulk density
@@ -684,6 +720,11 @@ Format: id [SI unit]: name
 - nu_i [1]: Ions per formula unit times osmotic coefficient
 - EC_w [S m-1]: Electrical conductivity of the soil solution
 - r_p [m]: Pore radius
+- r_cl [m]: Mean radius of a pore size class
+- dtheta_cl [m3 m-3]: Volume of the pores of a size class per volume of soil
+- n_cl [1]: Number of equal classes of the whole pore space
+- tau_cb [1]: Tortuosity factor of capillary tubes (1 for straight tubes), default 1
+- u_r [m s-1]: Velocity of water at a distance from the axis of a tube
 - gamma_c [rad]: Contact angle, default 0
 - A_H [J]: Hamaker constant for solid-vapor through liquid (negative)
 - delta_f [m]: Thickness of an adsorbed water film
@@ -770,8 +811,36 @@ Format: id [SI unit]: name
 - R_o [m]: Runoff
 - D_r [m]: Net drainage below the profile
 - K_c [1]: Crop coefficient
-- K_st [1]: Water stress coefficient of transpiration, default 1 unless theta_1500 or f_aw is given
-- p_d [1]: Fraction of available water that a crop can use without stress, default 0.5
+- K_cw [1]: Crop coefficient of wet bare soil, default 1.15
+- K_cb [1]: Basal crop coefficient (transpiration, dry soil surface)
+- K_cbt [1]: Basal crop coefficient of the table
+- K_cmax [1]: Largest crop coefficient after wetting
+- K_cmin [1]: Crop coefficient of dry bare soil, default 0.15
+- K_ev [1]: Soil evaporation coefficient
+- K_re [1]: Reduction factor of soil evaporation
+- h_cr [m]: Height of the crop
+- f_cv [1]: Fraction of the soil covered by plants
+- f_wt [1]: Fraction of the soil surface wetted by rain or irrigation, default 1
+- f_ew [1]: Fraction of the soil surface that is exposed and wet
+- f_rm [1]: Fraction of the soil surface covered by crop residue, default 0
+- Z_e [m]: Depth of the surface layer that dries by evaporation
+- TEW [m]: Total evaporable water of the surface layer
+- REW [m]: Readily evaporable water of the surface layer
+- D_ev [m]: Water lost from the surface layer since field capacity
+- D_ev0 [m]: Water lost from the surface layer at the end of the previous day
+- D_rz [m]: Water missing in the root zone to field capacity
+- D_rz0 [m]: Water missing in the root zone at the end of the previous day
+- W_up [m]: Capillary rise into the root zone, default 0
+- ET_cr [m s-1]: Evapotranspiration rate of the crop without stress
+- p_t [1]: Table value of the fraction of available water used without stress
+- t_wet [s]: Mean time between wettings
+- K_y [1]: Yield response factor
+- ET_rel [1]: Evapotranspiration of the season relative to that without stress
+- alpha_PT [1]: Priestley-Taylor coefficient, default 1.26
+- d_wf [m s-0.5]: Distance of the wetting front per square root of time
+- E_x [m s-1]: Evaporation from the water of the permeameter, default 0
+- K_st [1]: Water stress coefficient of transpiration, default 1 unless theta_1500 or f_aw or D_rz is given
+- p_d [1]: Fraction of available water that a crop can use without stress, default 0.5 unless p_t is given
 - WUE_l [1]: Water use efficiency of a leaf (moles of carbon dioxide per mole of water)
 - c_dr [1]: Relative drop of carbon dioxide from the air to the inside of the leaf
 - p_CO2 [Pa]: Partial pressure of carbon dioxide in the air
@@ -793,6 +862,7 @@ Format: id [SI unit]: name
 - m_d [m]: Height of the water table above drains at midspan
 - i_r [m s-1]: Infiltration rate (positive downward)
 - I_c [m]: Cumulative infiltration
+- I_p0 [m]: Water that had infiltrated when ponding began, default 0
 - I_h [m]: Cumulative horizontal absorption
 - S_p [m s-0.5]: Sorptivity
 - A_p [m s-1]: Philip A
@@ -916,6 +986,10 @@ Format: id [SI unit]: name
 - lambda_sat [W m-1 K-1]: Thermal conductivity of saturated soil
 - lambda_wa [W m-1 K-1]: Thermal conductivity of water, default 0.594
 - lambda_ai [W m-1 K-1]: Thermal conductivity of soil air, default 0.025
+- lambda_ga [W m-1 K-1]: Apparent thermal conductivity of moist soil air
+- f_wr [1]: Share of liquid water in the continuous phase
+- x_w0 [m3 m-3]: Water content where liquid recirculation begins
+- q_0r [1]: Exponent of the liquid recirculation function
 - f_q [kg kg-1]: Mass fraction of quartz in the solids
 - kappa_ck [1]: Côté-Konrad effect of saturation
 - chi_ck [W m-1 K-1]: Côté-Konrad dry conductivity at zero porosity
@@ -1304,5 +1378,16 @@ Format: id [SI unit]: name
 - rawls1982: Rawls, W.J., Brakensiek, D.L., Saxton, K.E. 1982. Estimation of soil water properties. Transactions of the ASAE 25:1316-1320. doi:10.13031/2013.33720
 - illston2008: Illston, B.G., Basara, J.B., Fiebrich, C.A., Crawford, K.C., Hunt, E., Fisher, D.K., Elliott, R., Humes, K. 2008. Mesoscale monitoring of soil moisture across a statewide network. Journal of Atmospheric and Oceanic Technology 25:167-182. doi:10.1175/2007JTECHA993.1
 - zhang2019: Zhang, Y., Ochsner, T.E., Fiebrich, C.A., Illston, B.G. 2019. Recalibration of sensors in one of the world's longest running automated soil moisture monitoring networks. Soil Science Society of America Journal 83:1003-1011. doi:10.2136/sssaj2018.12.0481
+- marshall1958: Marshall, T.J. 1958. A relation between permeability and size distribution of pores. Journal of Soil Science 9:1-8. doi:10.1111/j.1365-2389.1958.tb01892.x
+- millington1959: Millington, R.J., Quirk, J.P. 1959. Permeability of porous media. Nature 183:387-388. doi:10.1038/183387a0
+- campbell1994: Campbell, G.S., Jungbauer, J.D., Bidlake, W.R., Hungerford, R.D. 1994. Predicting the effect of temperature on soil thermal conductivity. Soil Science 158:307-313. doi:10.1097/00010694-199411000-00001
+- patrignani2013: Patrignani, A., Ochsner, T.E. 2013. Soil Physics Toolbox (Matlab). Oklahoma State University, https://github.com/andpatrig/Soil-Physics-Toolbox.
+- rawls1983: Rawls, W.J., Brakensiek, D.L., Miller, N. 1983. Green-Ampt infiltration parameters from soils data. Journal of Hydraulic Engineering 109:62-70. doi:10.1061/(asce)0733-9429(1983)109:1(62)
+- allen2005: Allen, R.G., Pruitt, W.O., Raes, D., Smith, M., Pereira, L.S. 2005. Estimating evaporation from bare soil and the crop coefficient for the initial period using common soils information. Journal of Irrigation and Drainage Engineering 131:14-23. doi:10.1061/(asce)0733-9437(2005)131:1(14)
+- nachabe1998: Nachabe, M.H. 1998. Refining the definition of field capacity in the literature. Journal of Irrigation and Drainage Engineering 124:230-232. doi:10.1061/(ASCE)0733-9437(1998)124:4(230)
+- priestley1972: Priestley, C.H.B., Taylor, R.J. 1972. On the assessment of surface heat flux and evaporation using large-scale parameters. Monthly Weather Review 100:81-92. doi:10.1175/1520-0493(1972)100<0081:otaosh>2.3.co;2
+- makkink1957: Makkink, G.F. 1957. Testing the Penman formula by means of lysimeters. Journal of the Institution of Water Engineers 11:277-288.
+- shao1998: Shao, M., Horton, R. 1998. Integral method for estimating soil hydraulic properties. Soil Science Society of America Journal 62:585-592. doi:10.2136/sssaj1998.03615995006200030005x
+- krueger2024: Krueger, E.S., Ochsner, T.E. 2024. Traditional matric potential thresholds underestimate soil moisture at field capacity across Oklahoma. Soil Science Society of America Journal. doi:10.1002/saj2.20733
 
 End of file

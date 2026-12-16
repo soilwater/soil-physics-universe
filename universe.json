@@ -792,6 +792,18 @@
    "difference": false,
    "state_of": "theta"
   },
+  "theta_e": {
+   "name": "Effective porosity (porosity minus residual water content)",
+   "latex": "\\theta_{e}",
+   "unit": "m3 m-3",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
   "theta_10": {
    "name": "Water content at 10 kPa suction",
    "latex": "\\theta_{10}",
@@ -1236,6 +1248,64 @@
    "unless": [],
    "difference": false,
    "show": "um"
+  },
+  "r_cl": {
+   "name": "Mean radius of a pore size class",
+   "latex": "r_{i}",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "um"
+  },
+  "dtheta_cl": {
+   "name": "Volume of the pores of a size class per volume of soil",
+   "latex": "\\Delta\\theta_{i}",
+   "unit": "m3 m-3",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "n_cl": {
+   "name": "Number of equal classes of the whole pore space",
+   "latex": "m",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    1,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "tau_cb": {
+   "name": "Tortuosity factor of capillary tubes (1 for straight tubes)",
+   "latex": "\\tau",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "default": 1.0,
+   "unless": [],
+   "difference": false
+  },
+  "u_r": {
+   "name": "Velocity of water at a distance from the axis of a tube",
+   "latex": "u",
+   "unit": "m s-1",
+   "kind": "state",
+   "unless": [],
+   "difference": false
   },
   "gamma_c": {
    "name": "Contact angle",
@@ -2331,6 +2401,363 @@
    "unless": [],
    "difference": false
   },
+  "K_cw": {
+   "name": "Crop coefficient of wet bare soil",
+   "latex": "K_{cw}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    2
+   ],
+   "default": 1.15,
+   "unless": [],
+   "difference": false
+  },
+  "K_cb": {
+   "name": "Basal crop coefficient (transpiration, dry soil surface)",
+   "latex": "K_{cb}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    2
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "K_cbt": {
+   "name": "Basal crop coefficient of the table",
+   "latex": "K_{cb,t}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    2
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "K_cmax": {
+   "name": "Largest crop coefficient after wetting",
+   "latex": "K_{c,max}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    2
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "K_cmin": {
+   "name": "Crop coefficient of dry bare soil",
+   "latex": "K_{c,min}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "default": 0.15,
+   "unless": [],
+   "difference": false
+  },
+  "K_ev": {
+   "name": "Soil evaporation coefficient",
+   "latex": "K_{e}",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    2
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "K_re": {
+   "name": "Reduction factor of soil evaporation",
+   "latex": "K_{r}",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "h_cr": {
+   "name": "Height of the crop",
+   "latex": "h_{cr}",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "f_cv": {
+   "name": "Fraction of the soil covered by plants",
+   "latex": "f_{c}",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "f_wt": {
+   "name": "Fraction of the soil surface wetted by rain or irrigation",
+   "latex": "f_{w}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "default": 1.0,
+   "unless": [],
+   "difference": false
+  },
+  "f_ew": {
+   "name": "Fraction of the soil surface that is exposed and wet",
+   "latex": "f_{ew}",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "f_rm": {
+   "name": "Fraction of the soil surface covered by crop residue",
+   "latex": "f_{m}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "default": 0.0,
+   "unless": [],
+   "difference": false
+  },
+  "Z_e": {
+   "name": "Depth of the surface layer that dries by evaporation",
+   "latex": "Z_{e}",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "cm"
+  },
+  "TEW": {
+   "name": "Total evaporable water of the surface layer",
+   "latex": "\\mathrm{TEW}",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "REW": {
+   "name": "Readily evaporable water of the surface layer",
+   "latex": "\\mathrm{REW}",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "D_ev": {
+   "name": "Water lost from the surface layer since field capacity",
+   "latex": "D_{e}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "D_ev0": {
+   "name": "Water lost from the surface layer at the end of the previous day",
+   "latex": "D_{e,0}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm",
+   "state_of": "D_ev"
+  },
+  "D_rz": {
+   "name": "Water missing in the root zone to field capacity",
+   "latex": "D_{rz}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "D_rz0": {
+   "name": "Water missing in the root zone at the end of the previous day",
+   "latex": "D_{rz,0}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm",
+   "state_of": "D_rz"
+  },
+  "W_up": {
+   "name": "Capillary rise into the root zone",
+   "latex": "C_{up}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "default": 0.0,
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "ET_cr": {
+   "name": "Evapotranspiration rate of the crop without stress",
+   "latex": "\\mathrm{ET}_{c}",
+   "unit": "m s-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm d-1"
+  },
+  "p_t": {
+   "name": "Table value of the fraction of available water used without stress",
+   "latex": "p_{t}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "t_wet": {
+   "name": "Mean time between wettings",
+   "latex": "t_{w}",
+   "unit": "s",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "d"
+  },
+  "K_y": {
+   "name": "Yield response factor",
+   "latex": "K_{y}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "ET_rel": {
+   "name": "Evapotranspiration of the season relative to that without stress",
+   "latex": "\\mathrm{ET}_{r}",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "alpha_PT": {
+   "name": "Priestley-Taylor coefficient",
+   "latex": "\\alpha_{PT}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    3
+   ],
+   "default": 1.26,
+   "unless": [],
+   "difference": false
+  },
+  "d_wf": {
+   "name": "Distance of the wetting front per square root of time",
+   "latex": "d",
+   "unit": "m s-0.5",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "cm h-0.5"
+  },
+  "E_x": {
+   "name": "Evaporation from the water of the permeameter",
+   "latex": "E_{x}",
+   "unit": "m s-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 0.0,
+   "unless": [],
+   "difference": false,
+   "show": "mm d-1"
+  },
   "K_st": {
    "name": "Water stress coefficient of transpiration",
    "latex": "K_{st}",
@@ -2343,7 +2770,8 @@
    "default": 1.0,
    "unless": [
     "theta_1500",
-    "f_aw"
+    "f_aw",
+    "D_rz"
    ],
    "difference": false
   },
@@ -2357,7 +2785,9 @@
     1
    ],
    "default": 0.5,
-   "unless": [],
+   "unless": [
+    "p_t"
+   ],
    "difference": false
   },
   "WUE_l": {
@@ -2616,6 +3046,21 @@
    "unless": [],
    "difference": false,
    "show": "cm"
+  },
+  "I_p0": {
+   "name": "Water that had infiltrated when ponding began",
+   "latex": "I_{p}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "default": 0.0,
+   "unless": [],
+   "difference": false,
+   "show": "cm",
+   "state_of": "I_c"
   },
   "I_h": {
    "name": "Cumulative horizontal absorption",
@@ -4116,6 +4561,54 @@
    "unless": [],
    "difference": false,
    "note": "The default is for dry air. Vapor flow raises it several times in moist soil."
+  },
+  "lambda_ga": {
+   "name": "Apparent thermal conductivity of moist soil air",
+   "latex": "\\lambda_{g}",
+   "unit": "W m-1 K-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "f_wr": {
+   "name": "Share of liquid water in the continuous phase",
+   "latex": "f_{w}",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "x_w0": {
+   "name": "Water content where liquid recirculation begins",
+   "latex": "\\theta_{c}",
+   "unit": "m3 m-3",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "q_0r": {
+   "name": "Exponent of the liquid recirculation function",
+   "latex": "q_{0}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
   },
   "f_q": {
    "name": "Mass fraction of quartz in the solids",
@@ -7157,6 +7650,8 @@
      "lu2007_conductivity",
      "lu2014_conductivity",
      "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
      "millington_quirk_1960_gas",
      "millington_quirk_gas",
      "wlr_marshall_gas",
@@ -7245,12 +7740,16 @@
      "lu2007_conductivity",
      "lu2014_conductivity",
      "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
      "millington_quirk_1960_gas",
      "millington_quirk_gas",
      "wlr_marshall_gas",
      "swlr_gas"
     ],
-    "same_form": []
+    "same_form": [
+     "available_water_from_depletion"
+    ]
    }
   },
   {
@@ -7727,7 +8226,9 @@
     "derived_from": [],
     "leads_to": [],
     "alternatives": [],
-    "output_used_by": [],
+    "output_used_by": [
+     "recirculation_water_content"
+    ],
     "same_form": []
    }
   },
@@ -7961,6 +8462,8 @@
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
      "campbell_conductivity",
      "pore_water_velocity",
      "continuity",
@@ -7989,6 +8492,9 @@
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
      "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
+     "liquid_recirculation",
      "gas_capacity",
      "gas_continuity",
      "walker_moisture_factor",
@@ -8104,6 +8610,8 @@
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
      "campbell_conductivity",
      "pore_water_velocity",
      "continuity",
@@ -8132,6 +8640,9 @@
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
      "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
+     "liquid_recirculation",
      "gas_capacity",
      "gas_continuity",
      "walker_moisture_factor",
@@ -8560,6 +9071,8 @@
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
      "campbell_conductivity",
      "pore_water_velocity",
      "continuity",
@@ -8588,6 +9101,9 @@
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
      "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
+     "liquid_recirculation",
      "gas_capacity",
      "gas_continuity",
      "walker_moisture_factor",
@@ -8812,7 +9328,9 @@
      "integral_energy"
     ],
     "alternatives": [],
-    "output_used_by": [],
+    "output_used_by": [
+     "available_water_from_depletion"
+    ],
     "same_form": [
      "water_transfer_dual"
     ]
@@ -9692,7 +10210,8 @@
     "output_used_by": [
      "vapor_density",
      "isothermal_vapor_conductivity",
-     "thermal_vapor_conductivity"
+     "thermal_vapor_conductivity",
+     "moist_air_thermal_conductivity"
     ],
     "same_form": []
    }
@@ -10345,6 +10864,7 @@
      "vg_mualem",
      "vg_burdine",
      "vg_air_entry_mualem",
+     "shao_horton_alpha",
      "air_relative_permeability_vg"
     ],
     "same_form": []
@@ -10419,6 +10939,7 @@
      "vg_mualem",
      "vg_burdine",
      "vg_air_entry_mualem",
+     "shao_horton_alpha",
      "air_relative_permeability_vg"
     ],
     "same_form": []
@@ -10739,6 +11260,8 @@
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
      "campbell_conductivity",
      "pore_water_velocity",
      "continuity",
@@ -10767,6 +11290,9 @@
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
      "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
+     "liquid_recirculation",
      "gas_capacity",
      "gas_continuity",
      "walker_moisture_factor",
@@ -11092,6 +11618,8 @@
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
      "campbell_conductivity",
      "pore_water_velocity",
      "continuity",
@@ -11120,6 +11648,9 @@
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
      "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
+     "liquid_recirculation",
      "gas_capacity",
      "gas_continuity",
      "walker_moisture_factor",
@@ -11358,6 +11889,8 @@
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
      "campbell_conductivity",
      "pore_water_velocity",
      "continuity",
@@ -11386,6 +11919,9 @@
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
      "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
+     "liquid_recirculation",
      "gas_capacity",
      "gas_continuity",
      "walker_moisture_factor",
@@ -11665,6 +12201,8 @@
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
      "campbell_conductivity",
      "pore_water_velocity",
      "continuity",
@@ -11693,6 +12231,9 @@
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
      "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
+     "liquid_recirculation",
      "gas_capacity",
      "gas_continuity",
      "walker_moisture_factor",
@@ -12319,6 +12860,8 @@
      "green_ampt_time",
      "green_ampt_sorptivity",
      "ponding_time",
+     "ponding_infiltration",
+     "shao_horton_alpha",
      "single_ring",
      "swartzendruber",
      "talsma_parlange",
@@ -12326,6 +12869,7 @@
      "linear_infiltration",
      "gardner_evaporation",
      "campbell_drainage",
+     "field_capacity_nachabe",
      "field_capacity_flux"
     ],
     "same_form": []
@@ -12402,8 +12946,100 @@
    "connections": {
     "derived_from": [],
     "leads_to": [
-     "kozeny_carman"
+     "kozeny_carman",
+     "capillary_bundle_conductivity",
+     "marshall_conductivity",
+     "millington_quirk_conductivity"
     ],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "tube_velocity",
+   "name": "Velocity of water across a cylindrical tube (parabolic profile)",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Saturated conductivity",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "u_r = rho_w*g*dH*(r_p**2 - r**2)/(4*mu_w*L_c)",
+   "where": {},
+   "latex": "u = \\frac{\\rho_{w} \\, g \\, \\Delta H \\, \\left( {r_{p}}^{2} - {r}^{2} \\right)}{4 \\, \\mu_{w} \\, L_{c}}",
+   "variables": [
+    "u_r",
+    "L_c",
+    "dH",
+    "mu_w",
+    "rho_w",
+    "g",
+    "r_p",
+    "r"
+   ],
+   "gives": [
+    "u_r"
+   ],
+   "inputs": [
+    "L_c",
+    "dH",
+    "mu_w",
+    "rho_w",
+    "g",
+    "r_p",
+    "r"
+   ],
+   "inverse": {},
+   "python": "def tube_velocity(L_c, dH, mu_w, r_p, r, rho_w=1000.0, g=9.80665):\n    \"\"\"Velocity of water across a cylindrical tube (parabolic profile).\n    Gives u_r: Velocity of water at a distance from the axis of a tube [m s-1]\n      L_c: Length of a soil column [m]\n      dH: Hydraulic head difference [m]\n      mu_w: Dynamic viscosity of water [Pa s]\n      r_p: Pore radius [m]\n      r: Radial coordinate [m]\n      rho_w: Density of liquid water [kg m-3]\n      g: Standard gravity [m s-2]\n    The velocity is zero at the wall and largest at the center, where it is twice the mean. Its integral over the\n    cross section is poiseuille.\n    Source: bear1972\n    \"\"\"\n    return ((((rho_w * g) * dH) * ((r_p ** 2.0) - (r ** 2.0))) / ((4.0 * mu_w) * L_c))",
+   "fixed_units": {},
+   "requires": [
+    "r <= r_p"
+   ],
+   "valid": [],
+   "assumptions": [
+    "laminar_flow"
+   ],
+   "conditions": "",
+   "note": "The velocity is zero at the wall and largest at the center, where it is twice the mean. Its integral over the cross section is poiseuille.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "bear1972"
+   ],
+   "tests": [
+    {
+     "given": {
+      "rho_w": "1000 kg m-3",
+      "dH": "1 m",
+      "r_p": "0.1 mm",
+      "r": "0.05 mm",
+      "mu_w": "1.0e-3 Pa s",
+      "L_c": "2 m"
+     },
+     "expect": "0.009193734375 m s-1",
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "rho_w": "1000 kg m-3",
+      "dH": "1 m",
+      "r_p": "0.1 mm",
+      "r": "0.1 mm",
+      "mu_w": "1.0e-3 Pa s",
+      "L_c": "2 m"
+     },
+     "expect": "0 m s-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
     "alternatives": [],
     "output_used_by": [],
     "same_form": []
@@ -12568,6 +13204,8 @@
      "green_ampt_time",
      "green_ampt_sorptivity",
      "ponding_time",
+     "ponding_infiltration",
+     "shao_horton_alpha",
      "single_ring",
      "swartzendruber",
      "talsma_parlange",
@@ -12575,6 +13213,7 @@
      "linear_infiltration",
      "gardner_evaporation",
      "campbell_drainage",
+     "field_capacity_nachabe",
      "field_capacity_flux"
     ],
     "same_form": []
@@ -12679,6 +13318,8 @@
      "green_ampt_time",
      "green_ampt_sorptivity",
      "ponding_time",
+     "ponding_infiltration",
+     "shao_horton_alpha",
      "single_ring",
      "swartzendruber",
      "talsma_parlange",
@@ -12686,6 +13327,7 @@
      "linear_infiltration",
      "gardner_evaporation",
      "campbell_drainage",
+     "field_capacity_nachabe",
      "field_capacity_flux"
     ],
     "same_form": []
@@ -12702,15 +13344,16 @@
    ],
    "model": null,
    "evaluable": true,
-   "expression": "K_s = A_t*L_c/(A_c*t)*log(H_a/H_e)",
+   "expression": "K_s = A_t*L_c/A_c*(log(H_a/H_e)/t + E_x/sqrt(H_a*H_e))",
    "where": {},
-   "latex": "K_{s} = \\frac{A_{t} \\, L_{c}}{A_{c} \\, t} \\, \\ln \\left( \\frac{H_{a}}{H_{e}} \\right)",
+   "latex": "K_{s} = \\frac{A_{t} \\, L_{c}}{A_{c}} \\, \\left( \\frac{\\ln \\left( \\frac{H_{a}}{H_{e}} \\right)}{t} + \\frac{E_{x}}{\\sqrt{H_{a} \\, H_{e}}} \\right)",
    "variables": [
     "K_s",
+    "A_c",
     "A_t",
     "L_c",
-    "A_c",
     "t",
+    "E_x",
     "H_a",
     "H_e"
    ],
@@ -12718,15 +13361,16 @@
     "K_s"
    ],
    "inputs": [
+    "A_c",
     "A_t",
     "L_c",
-    "A_c",
     "t",
+    "E_x",
     "H_a",
     "H_e"
    ],
    "inverse": {},
-   "python": "def falling_head(A_t, L_c, A_c, t, H_a, H_e):\n    \"\"\"Saturated conductivity from a falling-head test.\n    Gives K_s: Saturated hydraulic conductivity [m s-1]\n      A_t: Cross-sectional area of a standpipe [m2]\n      L_c: Length of a soil column [m]\n      A_c: Cross-sectional area of a soil column [m2]\n      t: Time [s]\n      H_a: Head difference at the start [m]\n      H_e: Head difference at the end [m]\n    Only for: Saturated column; the head difference falls from Ha to He in time t.\n    Source: jury2004\n    \"\"\"\n    return (((A_t * L_c) / (A_c * t)) * log((H_a / H_e)))",
+   "python": "def falling_head(A_c, A_t, L_c, t, H_a, H_e, E_x=0.0):\n    \"\"\"Saturated conductivity from a falling-head test.\n    Gives K_s: Saturated hydraulic conductivity [m s-1]\n      A_c: Cross-sectional area of a soil column [m2]\n      A_t: Cross-sectional area of a standpipe [m2]\n      L_c: Length of a soil column [m]\n      t: Time [s]\n      H_a: Head difference at the start [m]\n      H_e: Head difference at the end [m]\n      E_x: Evaporation from the water of the permeameter [m s-1]\n    Only for: Saturated column; the head difference falls from Ha to He in time t.\n    E_x is the rate at which evaporation slows the fall of the water level, 0 by default. It matters only in\n    slowly permeable samples that need hours or days; 0.0864 cm/d is the value used in the Soil Physics Toolbox.\n    Source: jury2004, patrignani2013\n    \"\"\"\n    return (((A_t * L_c) / A_c) * ((log((H_a / H_e)) / t) + (E_x / sqrt((H_a * H_e)))))",
    "fixed_units": {},
    "requires": [
     "H_a > H_e"
@@ -12736,12 +13380,13 @@
     "rigid_matrix"
    ],
    "conditions": "Saturated column; the head difference falls from Ha to He in time t.",
-   "note": "",
+   "note": "E_x is the rate at which evaporation slows the fall of the water level, 0 by default. It matters only in slowly permeable samples that need hours or days; 0.0864 cm/d is the value used in the Soil Physics Toolbox.",
    "fitted_to": null,
    "solver": null,
    "solutions": [],
    "source": [
-    "jury2004"
+    "jury2004",
+    "patrignani2013"
    ],
    "tests": [
     {
@@ -12751,10 +13396,24 @@
       "A_c": "50 cm2",
       "t": "1 h",
       "H_a": "271.8281828 cm",
-      "H_e": "100 cm"
+      "H_e": "100 cm",
+      "E_x": "0 cm d-1"
      },
      "expect": "0.2 cm h-1",
      "kind": "exact"
+    },
+    {
+     "given": {
+      "A_t": "50 cm2",
+      "L_c": "5 cm",
+      "A_c": "50 cm2",
+      "t": "1 d",
+      "H_a": "2 cm",
+      "H_e": "1.8 cm",
+      "E_x": "0.0864 cm d-1"
+     },
+     "expect": "0.7544865698 cm d-1",
+     "kind": "hand"
     }
    ],
    "reviewed_by": [],
@@ -12794,6 +13453,8 @@
      "green_ampt_time",
      "green_ampt_sorptivity",
      "ponding_time",
+     "ponding_infiltration",
+     "shao_horton_alpha",
      "single_ring",
      "swartzendruber",
      "talsma_parlange",
@@ -12801,6 +13462,7 @@
      "linear_infiltration",
      "gardner_evaporation",
      "campbell_drainage",
+     "field_capacity_nachabe",
      "field_capacity_flux"
     ],
     "same_form": []
@@ -12943,6 +13605,414 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "capillary_bundle_conductivity",
+   "name": "Conductivity of a bundle of capillary tubes",
+   "layer": "constitutive",
+   "basis": "theory",
+   "topic": "Capillary bundle",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "K = tau_cb*rho_w*g/(8*mu_w)*sum(dtheta_cl*r_cl**2)",
+   "where": {},
+   "latex": "K = \\frac{\\tau \\, \\rho_{w} \\, g}{8 \\, \\mu_{w}} \\, \\sum  \\Delta\\theta_{i} \\, {r_{i}}^{2}",
+   "variables": [
+    "K",
+    "g",
+    "mu_w",
+    "dtheta_cl",
+    "tau_cb",
+    "rho_w",
+    "r_cl"
+   ],
+   "gives": [
+    "K"
+   ],
+   "inputs": [
+    "g",
+    "mu_w",
+    "dtheta_cl",
+    "tau_cb",
+    "rho_w",
+    "r_cl"
+   ],
+   "inverse": {},
+   "python": "def capillary_bundle_conductivity(mu_w, dtheta_cl, r_cl, tau_cb=1.0, rho_w=1000.0, g=9.80665):\n    \"\"\"Conductivity of a bundle of capillary tubes.\n    Gives K: Hydraulic conductivity [m s-1]\n      mu_w: Dynamic viscosity of water [Pa s]\n      dtheta_cl: Volume of the pores of a size class per volume of soil [m3 m-3]\n      r_cl: Mean radius of a pore size class [m]\n      tau_cb: Tortuosity factor of capillary tubes (1 for straight tubes) [1]\n      rho_w: Density of liquid water [kg m-3]\n      g: Standard gravity [m s-2]\n    Give r_cl and dtheta_cl as lists, one value per pore size class, and only for the classes that are full of\n    water. A retention curve gives the classes: the radius of a pore that empties at a pressure head h is r =\n    2*sigma_w/(rho_w*g*abs(h)), from capillary_rise. The tubes are continuous from end to end, so this is an upper\n    limit for a real soil; marshall_conductivity and millington_quirk_conductivity let large pores meet small\n    ones. Usually only the shape of the curve is used, scaled to a measured conductivity.\n    Source: jury2004\n    \"\"\"\n    return ((((tau_cb * rho_w) * g) / (8.0 * mu_w)) * sum((dtheta_cl * (r_cl ** 2.0))))",
+   "fixed_units": {},
+   "requires": [
+    "r_cl >= 0",
+    "dtheta_cl >= 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "capillary_bundle",
+    "laminar_flow"
+   ],
+   "conditions": "",
+   "note": "Give r_cl and dtheta_cl as lists, one value per pore size class, and only for the classes that are full of water. A retention curve gives the classes: the radius of a pore that empties at a pressure head h is r = 2*sigma_w/(rho_w*g*abs(h)), from capillary_rise. The tubes are continuous from end to end, so this is an upper limit for a real soil; marshall_conductivity and millington_quirk_conductivity let large pores meet small ones. Usually only the shape of the curve is used, scaled to a measured conductivity.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "jury2004"
+   ],
+   "tests": [
+    {
+     "given": {
+      "rho_w": "998.2 kg m-3",
+      "mu_w": "1.002e-3 Pa s",
+      "tau_cb": 0.5,
+      "dtheta_cl": [
+       0.1,
+       0.15,
+       0.05
+      ],
+      "r_cl": [
+       [
+        30,
+        10,
+        3
+       ],
+       "um"
+      ]
+     },
+     "expect": "6.438684146e-05 m s-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "poiseuille"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "marshall_conductivity",
+     "millington_quirk_conductivity"
+    ],
+    "output_used_by": [
+     "miller_conductivity",
+     "diffusivity",
+     "matric_flux_potential",
+     "capillary_length",
+     "buckingham_darcy",
+     "richards_mixed",
+     "richards_head",
+     "richards_theta",
+     "richards_storage",
+     "richards_axisymmetric",
+     "kinematic_wave",
+     "steady_profile",
+     "buckingham_darcy_horizontal",
+     "richards_3d",
+     "unit_gradient_drainage",
+     "drainage_characteristic",
+     "thermal_liquid_conductivity",
+     "liquid_flux_nonisothermal",
+     "philip_de_vries",
+     "frozen_conductivity"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "marshall_conductivity",
+   "name": "Conductivity from the pore size distribution (Marshall)",
+   "layer": "constitutive",
+   "basis": "theory",
+   "topic": "Capillary bundle",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "K = rho_w*g*theta**2/(8*mu_w*count(r_cl)**2)*sum((2*rank(r_cl) - 1)*r_cl**2)",
+   "where": {},
+   "latex": "K = \\frac{\\rho_{w} \\, g \\, {\\theta}^{2}}{8 \\, \\mu_{w} \\, {n}^{2}} \\, \\sum  \\left( 2 \\, i - 1 \\right) \\, {r_{i}}^{2}",
+   "variables": [
+    "K",
+    "rho_w",
+    "g",
+    "theta",
+    "mu_w",
+    "r_cl"
+   ],
+   "gives": [
+    "K"
+   ],
+   "inputs": [
+    "rho_w",
+    "g",
+    "theta",
+    "mu_w",
+    "r_cl"
+   ],
+   "inverse": {},
+   "python": "def marshall_conductivity(theta, mu_w, r_cl, rho_w=1000.0, g=9.80665):\n    \"\"\"Conductivity from the pore size distribution (Marshall).\n    Gives K: Hydraulic conductivity [m s-1]\n      theta: Volumetric water content [m3 m-3]\n      mu_w: Dynamic viscosity of water [Pa s]\n      r_cl: Mean radius of a pore size class [m]\n      rho_w: Density of liquid water [kg m-3]\n      g: Standard gravity [m s-2]\n    r_cl is a list with the mean radius of each class of water-filled pores. All classes must hold the same volume\n    of water, theta/n. Take the radii from a retention curve at the middle of each class, with r =\n    2*sigma_w/(rho_w*g*abs(h)). At saturation theta is the porosity; in drier soil leave out the empty classes.\n    Where two pores meet, the smaller one controls the flow, which gives the factors 1, 3, 5, and so on. Structure\n    and clay make real soils differ by an order of magnitude or more, so match it to a measured value when there\n    is one.\n    Source: marshall1958\n    \"\"\"\n    return ((((rho_w * g) * (theta ** 2.0)) / ((8.0 * mu_w) * (count(r_cl) ** 2.0))) * sum((((2.0 * rank(r_cl)) - 1.0) * (r_cl ** 2.0))))",
+   "fixed_units": {},
+   "requires": [
+    "r_cl >= 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "capillary_bundle",
+    "laminar_flow",
+    "rigid_matrix"
+   ],
+   "conditions": "",
+   "note": "r_cl is a list with the mean radius of each class of water-filled pores. All classes must hold the same volume of water, theta/n. Take the radii from a retention curve at the middle of each class, with r = 2*sigma_w/(rho_w*g*abs(h)). At saturation theta is the porosity; in drier soil leave out the empty classes. Where two pores meet, the smaller one controls the flow, which gives the factors 1, 3, 5, and so on. Structure and clay make real soils differ by an order of magnitude or more, so match it to a measured value when there is one.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "marshall1958"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta": 0.416,
+      "rho_w": "998.2 kg m-3",
+      "mu_w": "1.002e-3 Pa s",
+      "r_cl": [
+       [
+        117.188,
+        62.5,
+        54.1516,
+        48.7013,
+        45.4545,
+        43.4783,
+        41.6667,
+        39.7878,
+        37.594,
+        35.2941,
+        32.4675,
+        28.8462,
+        0,
+        0
+       ],
+       "um"
+      ]
+     },
+     "expect": "0.000244236 m s-1",
+     "rtol": 0.03,
+     "kind": "published",
+     "why": "Marshall (1958), Table 1, fine sand, 2.5e-7 cm2"
+    },
+    {
+     "given": {
+      "theta": 0.327,
+      "rho_w": "998.2 kg m-3",
+      "mu_w": "1.002e-3 Pa s",
+      "r_cl": [
+       [
+        48.7013,
+        45.4545,
+        43.4783,
+        41.6667,
+        39.7878,
+        37.594,
+        35.2941,
+        32.4675,
+        28.8462,
+        0,
+        0
+       ],
+       "um"
+      ]
+     },
+     "expect": "0.000112349 m s-1",
+     "rtol": 0.03,
+     "kind": "published",
+     "why": "Marshall (1958), page 7, the same sand when the three largest classes are empty"
+    },
+    {
+     "given": {
+      "theta": 0.416,
+      "rho_w": "998.2 kg m-3",
+      "mu_w": "1.002e-3 Pa s",
+      "r_cl": [
+       [
+        117.188,
+        62.5,
+        54.1516,
+        48.7013,
+        45.4545,
+        43.4783,
+        41.6667,
+        39.7878,
+        37.594,
+        35.2941,
+        32.4675,
+        28.8462,
+        0,
+        0
+       ],
+       "um"
+      ]
+     },
+     "expect": "0.0002494916841 m s-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "poiseuille"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "capillary_bundle_conductivity",
+     "millington_quirk_conductivity"
+    ],
+    "output_used_by": [
+     "miller_conductivity",
+     "diffusivity",
+     "matric_flux_potential",
+     "capillary_length",
+     "buckingham_darcy",
+     "richards_mixed",
+     "richards_head",
+     "richards_theta",
+     "richards_storage",
+     "richards_axisymmetric",
+     "kinematic_wave",
+     "steady_profile",
+     "buckingham_darcy_horizontal",
+     "richards_3d",
+     "unit_gradient_drainage",
+     "drainage_characteristic",
+     "thermal_liquid_conductivity",
+     "liquid_flux_nonisothermal",
+     "philip_de_vries",
+     "frozen_conductivity"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "millington_quirk_conductivity",
+   "name": "Conductivity from the pore size distribution (Millington-Quirk)",
+   "layer": "constitutive",
+   "basis": "theory",
+   "topic": "Capillary bundle",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "K = rho_w*g*theta**(4/3)/(8*mu_w*n_cl**2)*sum((2*rank(r_cl) - 1)*r_cl**2)",
+   "where": {},
+   "latex": "K = \\frac{\\rho_{w} \\, g \\, {\\theta}^{4 / 3}}{8 \\, \\mu_{w} \\, {m}^{2}} \\, \\sum  \\left( 2 \\, i - 1 \\right) \\, {r_{i}}^{2}",
+   "variables": [
+    "K",
+    "rho_w",
+    "g",
+    "theta",
+    "mu_w",
+    "n_cl",
+    "r_cl"
+   ],
+   "gives": [
+    "K"
+   ],
+   "inputs": [
+    "rho_w",
+    "g",
+    "theta",
+    "mu_w",
+    "n_cl",
+    "r_cl"
+   ],
+   "inverse": {},
+   "python": "def millington_quirk_conductivity(theta, mu_w, n_cl, r_cl, rho_w=1000.0, g=9.80665):\n    \"\"\"Conductivity from the pore size distribution (Millington-Quirk).\n    Gives K: Hydraulic conductivity [m s-1]\n      theta: Volumetric water content [m3 m-3]\n      mu_w: Dynamic viscosity of water [Pa s]\n      n_cl: Number of equal classes of the whole pore space [1]\n      r_cl: Mean radius of a pore size class [m]\n      rho_w: Density of liquid water [kg m-3]\n      g: Standard gravity [m s-2]\n    Like marshall_conductivity, with another estimate of the area where pores meet. n_cl is the number of equal\n    classes into which the whole porosity was divided and does not change as the soil dries, while r_cl lists only\n    the classes that still hold water. At saturation it gives theta**(-2/3) times the value of Marshall, about 1.8\n    times for a porosity of 0.4.\n    Source: millington1959\n    \"\"\"\n    return ((((rho_w * g) * (theta ** (4.0 / 3.0))) / ((8.0 * mu_w) * (n_cl ** 2.0))) * sum((((2.0 * rank(r_cl)) - 1.0) * (r_cl ** 2.0))))",
+   "fixed_units": {},
+   "requires": [
+    "r_cl >= 0",
+    "n_cl >= 1"
+   ],
+   "valid": [],
+   "assumptions": [
+    "capillary_bundle",
+    "laminar_flow",
+    "rigid_matrix"
+   ],
+   "conditions": "",
+   "note": "Like marshall_conductivity, with another estimate of the area where pores meet. n_cl is the number of equal classes into which the whole porosity was divided and does not change as the soil dries, while r_cl lists only the classes that still hold water. At saturation it gives theta**(-2/3) times the value of Marshall, about 1.8 times for a porosity of 0.4.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "millington1959"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta": 0.416,
+      "rho_w": "998.2 kg m-3",
+      "mu_w": "1.002e-3 Pa s",
+      "n_cl": 14,
+      "r_cl": [
+       [
+        117.188,
+        62.5,
+        54.1516,
+        48.7013,
+        45.4545,
+        43.4783,
+        41.6667,
+        39.7878,
+        37.594,
+        35.2941,
+        32.4675,
+        28.8462,
+        0,
+        0
+       ],
+       "um"
+      ]
+     },
+     "expect": "0.0004477069684 m s-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "poiseuille"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "capillary_bundle_conductivity",
+     "marshall_conductivity"
+    ],
+    "output_used_by": [
+     "miller_conductivity",
+     "diffusivity",
+     "matric_flux_potential",
+     "capillary_length",
+     "buckingham_darcy",
+     "richards_mixed",
+     "richards_head",
+     "richards_theta",
+     "richards_storage",
+     "richards_axisymmetric",
+     "kinematic_wave",
+     "steady_profile",
+     "buckingham_darcy_horizontal",
+     "richards_3d",
+     "unit_gradient_drainage",
+     "drainage_characteristic",
+     "thermal_liquid_conductivity",
+     "liquid_flux_nonisothermal",
+     "philip_de_vries",
+     "frozen_conductivity"
+    ],
     "same_form": []
    }
   },
@@ -13637,7 +14707,9 @@
      "burdine_model",
      "bc_retention"
     ],
-    "leads_to": [],
+    "leads_to": [
+     "field_capacity_nachabe"
+    ],
     "alternatives": [
      "vg_mualem",
      "vg_burdine",
@@ -15375,7 +16447,9 @@
      "continuity",
      "water_storage_profile"
     ],
-    "leads_to": [],
+    "leads_to": [
+     "root_zone_depletion"
+    ],
     "alternatives": [],
     "output_used_by": [],
     "same_form": []
@@ -15550,8 +16624,1300 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [
+     "dual_crop_evapotranspiration",
      "crop_evapotranspiration"
     ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "depletion_fraction",
+   "name": "Fraction of available water that a crop can use without stress, adjusted to the demand (FAO-56)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Water balance",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "p_d = max(0.1, min(0.8, p_t + 0.04*(5 - ET_cr)))",
+   "where": {},
+   "latex": "p = \\max \\left( 0.1 ,\\, \\min \\left( 0.8 ,\\, p_{t} + 0.04 \\, \\left( 5 - \\mathrm{ET}_{c} \\right) \\right) \\right)",
+   "variables": [
+    "p_d",
+    "p_t",
+    "ET_cr"
+   ],
+   "gives": [
+    "p_d"
+   ],
+   "inputs": [
+    "p_t",
+    "ET_cr"
+   ],
+   "inverse": {},
+   "python": "def depletion_fraction(p_t, ET_cr):\n    \"\"\"Fraction of available water that a crop can use without stress, adjusted to the demand (FAO-56).\n    Gives p_d: Fraction of available water that a crop can use without stress [1]\n      p_t: Table value of the fraction of available water used without stress [1]\n      ET_cr: Evapotranspiration rate of the crop without stress [mm d-1]\n    p_t is the value of Table 22 of FAO-56, for an evapotranspiration of 5 mm per day. Under a higher demand the\n    stress begins earlier.\n    Source: allen1998\n    \"\"\"\n    return max(0.1, min(0.8, (p_t + (0.04 * (5.0 - ET_cr)))))",
+   "fixed_units": {
+    "p_d": "1",
+    "p_t": "1",
+    "ET_cr": "mm d-1"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "p_t is the value of Table 22 of FAO-56, for an evapotranspiration of 5 mm per day. Under a higher demand the stress begins earlier.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "p_t": 0.5,
+      "ET_cr": "8 mm d-1"
+     },
+     "expect": 0.38,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "p_t": 0.7,
+      "ET_cr": "1 mm d-1"
+     },
+     "expect": 0.8,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "water_stress_coefficient"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "available_water_from_depletion",
+   "name": "Fraction of available water from the depletion of the root zone",
+   "layer": "definition",
+   "basis": "definition",
+   "topic": "Water balance",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "f_aw = 1 - D_rz/W_p",
+   "where": {},
+   "latex": "f_{aw} = 1 - \\frac{D_{rz}}{W_{p}}",
+   "variables": [
+    "f_aw",
+    "D_rz",
+    "W_p"
+   ],
+   "gives": [
+    "f_aw",
+    "D_rz"
+   ],
+   "inputs": [
+    "D_rz",
+    "W_p"
+   ],
+   "inverse": {
+    "D_rz": "W_p*(1 - f_aw)"
+   },
+   "python": "def available_water_from_depletion(D_rz, W_p):\n    \"\"\"Fraction of available water from the depletion of the root zone.\n    Gives f_aw: Fraction of available water [1]\n      D_rz: Water missing in the root zone to field capacity [m]\n      W_p: Plant-available water capacity [m]\n    W_p is the total available water of the root zone (TAW in FAO-56).\n    Source: allen1998\n    \"\"\"\n    return (1.0 - (D_rz / W_p))",
+   "fixed_units": {},
+   "requires": [
+    "W_p > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "W_p is the total available water of the root zone (TAW in FAO-56).",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "D_rz": "67 mm",
+      "W_p": "160 mm"
+     },
+     "expect": 0.58125,
+     "kind": "hand",
+     "why": "FAO-56, example 37, day 3"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "water_stress_coefficient"
+    ],
+    "same_form": [
+     "porosity"
+    ]
+   }
+  },
+  {
+   "id": "root_zone_depletion",
+   "name": "Depletion of the root zone after one day (FAO-56)",
+   "layer": "balance",
+   "basis": "theory",
+   "topic": "Water balance",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "D_rz = max(0, D_rz0 - (P_r - R_o) - I_r - W_up + ET)",
+   "where": {},
+   "latex": "D_{rz} = \\max \\left( 0 ,\\, D_{rz,0} - \\left( P - R_{o} \\right) - I_{r} - C_{up} + \\mathrm{ET} \\right)",
+   "variables": [
+    "D_rz",
+    "ET",
+    "W_up",
+    "I_r",
+    "D_rz0",
+    "P_r",
+    "R_o"
+   ],
+   "gives": [
+    "D_rz"
+   ],
+   "inputs": [
+    "ET",
+    "W_up",
+    "I_r",
+    "D_rz0",
+    "P_r",
+    "R_o"
+   ],
+   "inverse": {},
+   "python": "def root_zone_depletion(ET, I_r, D_rz0, P_r, R_o, W_up=0.0):\n    \"\"\"Depletion of the root zone after one day (FAO-56).\n    Gives D_rz: Water missing in the root zone to field capacity [m]\n      ET: Evapotranspiration [m]\n      I_r: Irrigation [m]\n      D_rz0: Water missing in the root zone at the end of the previous day [m]\n      P_r: Precipitation [m]\n      R_o: Runoff [m]\n      W_up: Capillary rise into the root zone [m]\n    One step of a daily balance; use the result as D_rz0 of the next day. The depletion is the water missing to\n    field capacity. It cannot be negative: the excess drains below the roots on the same day. As roots grow, the\n    new layer brings its own water, which this equation does not include.\n    Source: allen1998\n    \"\"\"\n    return max(0.0, ((((D_rz0 - (P_r - R_o)) - I_r) - W_up) + ET))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "One step of a daily balance; use the result as D_rz0 of the next day. The depletion is the water missing to field capacity. It cannot be negative: the excess drains below the roots on the same day. As roots grow, the new layer brings its own water, which this equation does not include.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "D_rz0": "55 mm",
+      "P_r": "12 mm",
+      "R_o": "2 mm",
+      "I_r": "20 mm",
+      "W_up": "1 mm",
+      "ET": "6 mm"
+     },
+     "expect": "30 mm",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "D_rz0": "5 mm",
+      "P_r": "30 mm",
+      "R_o": "0 mm",
+      "I_r": "0 mm",
+      "W_up": "0 mm",
+      "ET": "6 mm"
+     },
+     "expect": "0 mm",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "profile_water_balance"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "available_water_from_depletion"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "basal_coefficient_climate",
+   "name": "Basal crop coefficient adjusted to the climate (FAO-56)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Dual crop coefficient",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "K_cb = K_cbt + (0.04*(u_2 - 2) - 0.004*(RH_min - 45))*(h_cr/3)**0.3",
+   "where": {},
+   "latex": "K_{cb} = K_{cb,t} + \\left( 0.04 \\, \\left( u_{2} - 2 \\right) - 0.004 \\, \\left( \\mathrm{RH}_{min} - 45 \\right) \\right) \\, {\\left( \\frac{h_{cr}}{3} \\right)}^{0.3}",
+   "variables": [
+    "K_cb",
+    "K_cbt",
+    "h_cr",
+    "u_2",
+    "RH_min"
+   ],
+   "gives": [
+    "K_cb"
+   ],
+   "inputs": [
+    "K_cbt",
+    "h_cr",
+    "u_2",
+    "RH_min"
+   ],
+   "inverse": {},
+   "python": "def basal_coefficient_climate(K_cbt, h_cr, u_2, RH_min):\n    \"\"\"Basal crop coefficient adjusted to the climate (FAO-56).\n    Gives K_cb: Basal crop coefficient (transpiration, dry soil surface) [1]\n      K_cbt: Basal crop coefficient of the table [1]\n      h_cr: Height of the crop [m]\n      u_2: Wind speed at 2 m height [m s-1]\n      RH_min: Daily minimum relative humidity [%]\n    For the values of the mid-season and the end of the season in Table 17 of FAO-56, which belong to a minimum\n    relative humidity of 45% and a wind speed of 2 m/s. Use means over the stage, not values of single days.\n    Values of 0.45 or less are not adjusted.\n    Source: allen1998\n    \"\"\"\n    return (K_cbt + (((0.04 * (u_2 - 2.0)) - (0.004 * (RH_min - 45.0))) * ((h_cr / 3.0) ** 0.3)))",
+   "fixed_units": {
+    "K_cb": "1",
+    "K_cbt": "1",
+    "u_2": "m s-1",
+    "RH_min": "%",
+    "h_cr": "m"
+   },
+   "requires": [],
+   "valid": [
+    "K_cbt > 0.45",
+    "u_2 >= 1",
+    "u_2 <= 6",
+    "RH_min >= 20",
+    "RH_min <= 80"
+   ],
+   "assumptions": [],
+   "conditions": "",
+   "note": "For the values of the mid-season and the end of the season in Table 17 of FAO-56, which belong to a minimum relative humidity of 45% and a wind speed of 2 m/s. Use means over the stage, not values of single days. Values of 0.45 or less are not adjusted.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "K_cbt": 1.15,
+      "u_2": "3 m s-1",
+      "RH_min": "20 %",
+      "h_cr": "2 m"
+     },
+     "expect": 1.273965449,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "maximum_crop_coefficient",
+     "cover_from_basal_coefficient",
+     "soil_evaporation_coefficient",
+     "dual_crop_evapotranspiration"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "maximum_crop_coefficient",
+   "name": "Largest crop coefficient after wetting (FAO-56)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Dual crop coefficient",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "K_cmax = max(1.2 + (0.04*(u_2 - 2) - 0.004*(RH_min - 45))*(h_cr/3)**0.3, K_cb + 0.05)",
+   "where": {},
+   "latex": "K_{c,max} = \\max \\left( 1.2 + \\left( 0.04 \\, \\left( u_{2} - 2 \\right) - 0.004 \\, \\left( \\mathrm{RH}_{min} - 45 \\right) \\right) \\, {\\left( \\frac{h_{cr}}{3} \\right)}^{0.3} ,\\, K_{cb} + 0.05 \\right)",
+   "variables": [
+    "K_cmax",
+    "K_cb",
+    "h_cr",
+    "u_2",
+    "RH_min"
+   ],
+   "gives": [
+    "K_cmax"
+   ],
+   "inputs": [
+    "K_cb",
+    "h_cr",
+    "u_2",
+    "RH_min"
+   ],
+   "inverse": {},
+   "python": "def maximum_crop_coefficient(K_cb, h_cr, u_2, RH_min):\n    \"\"\"Largest crop coefficient after wetting (FAO-56).\n    Gives K_cmax: Largest crop coefficient after wetting [1]\n      K_cb: Basal crop coefficient (transpiration, dry soil surface) [1]\n      h_cr: Height of the crop [m]\n      u_2: Wind speed at 2 m height [m s-1]\n      RH_min: Daily minimum relative humidity [%]\n    The limit that the available energy sets to evaporation plus transpiration. Where the soil is wetted every day\n    or two, 1.1 fits better than 1.2.\n    Source: allen1998\n    \"\"\"\n    return max((1.2 + (((0.04 * (u_2 - 2.0)) - (0.004 * (RH_min - 45.0))) * ((h_cr / 3.0) ** 0.3))), (K_cb + 0.05))",
+   "fixed_units": {
+    "K_cmax": "1",
+    "K_cb": "1",
+    "u_2": "m s-1",
+    "RH_min": "%",
+    "h_cr": "m"
+   },
+   "requires": [],
+   "valid": [
+    "u_2 >= 1",
+    "u_2 <= 6",
+    "RH_min >= 20",
+    "RH_min <= 80"
+   ],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The limit that the available energy sets to evaporation plus transpiration. Where the soil is wetted every day or two, 1.1 fits better than 1.2.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "u_2": "1.6 m s-1",
+      "RH_min": "35 %",
+      "h_cr": "0.3 m",
+      "K_cb": 0.3
+     },
+     "expect": 1.21,
+     "rtol": 0.003,
+     "kind": "published",
+     "why": "FAO-56, example 35"
+    },
+    {
+     "given": {
+      "u_2": "3 m s-1",
+      "RH_min": "20 %",
+      "h_cr": "1 m",
+      "K_cb": 0.9
+     },
+     "expect": 1.300691233,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "u_2": "2 m s-1",
+      "RH_min": "45 %",
+      "h_cr": "1 m",
+      "K_cb": 1.2
+     },
+     "expect": 1.25,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "cover_from_basal_coefficient",
+     "soil_evaporation_coefficient"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "cover_from_basal_coefficient",
+   "name": "Ground cover from the basal crop coefficient (FAO-56)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Dual crop coefficient",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "f_cv = min(0.99, (max(K_cb - K_cmin, 0)/(K_cmax - K_cmin))**(1 + 0.5*h_cr))",
+   "where": {},
+   "latex": "f_{c} = \\min \\left( 0.99 ,\\, {\\left( \\frac{\\max \\left( K_{cb} - K_{c,min} ,\\, 0 \\right)}{K_{c,max} - K_{c,min}} \\right)}^{1 + 0.5 \\, h_{cr}} \\right)",
+   "variables": [
+    "f_cv",
+    "K_cmax",
+    "K_cmin",
+    "h_cr",
+    "K_cb"
+   ],
+   "gives": [
+    "f_cv"
+   ],
+   "inputs": [
+    "K_cmax",
+    "K_cmin",
+    "h_cr",
+    "K_cb"
+   ],
+   "inverse": {},
+   "python": "def cover_from_basal_coefficient(K_cmax, h_cr, K_cb, K_cmin=0.15):\n    \"\"\"Ground cover from the basal crop coefficient (FAO-56).\n    Gives f_cv: Fraction of the soil covered by plants [1]\n      K_cmax: Largest crop coefficient after wetting [1]\n      h_cr: Height of the crop [m]\n      K_cb: Basal crop coefficient (transpiration, dry soil surface) [1]\n      K_cmin: Crop coefficient of dry bare soil [1]\n    Only for when the ground cover was not measured; a photograph from above gives a better value. FAO-56 asks to\n    use it with caution. With h_cr = 0 the relation is a straight line, which agrees better with some row crops.\n    Source: allen1998\n    \"\"\"\n    return min(0.99, ((max((K_cb - K_cmin), 0.0) / (K_cmax - K_cmin)) ** (1.0 + (0.5 * h_cr))))",
+   "fixed_units": {
+    "f_cv": "1",
+    "K_cb": "1",
+    "K_cmin": "1",
+    "K_cmax": "1",
+    "h_cr": "m"
+   },
+   "requires": [
+    "K_cmax > K_cmin"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Only for when the ground cover was not measured; a photograph from above gives a better value. FAO-56 asks to use it with caution. With h_cr = 0 the relation is a straight line, which agrees better with some row crops.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "K_cb": 0.9,
+      "K_cmin": 0.15,
+      "K_cmax": 1.3,
+      "h_cr": "1 m"
+     },
+     "expect": 0.53,
+     "rtol": 0.01,
+     "kind": "published",
+     "why": "FAO-56, example 32"
+    },
+    {
+     "given": {
+      "K_cb": 0.1,
+      "K_cmin": 0.15,
+      "K_cmax": 1.2,
+      "h_cr": "1 m"
+     },
+     "expect": 0,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "exposed_wetted_fraction"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "exposed_wetted_fraction",
+   "name": "Fraction of the soil surface that is exposed and wet (FAO-56)",
+   "layer": "estimation",
+   "basis": "theory",
+   "topic": "Dual crop coefficient",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "f_ew = min(1 - f_cv, f_wt)",
+   "where": {},
+   "latex": "f_{ew} = \\min \\left( 1 - f_{c} ,\\, f_{w} \\right)",
+   "variables": [
+    "f_ew",
+    "f_wt",
+    "f_cv"
+   ],
+   "gives": [
+    "f_ew"
+   ],
+   "inputs": [
+    "f_wt",
+    "f_cv"
+   ],
+   "inverse": {},
+   "python": "def exposed_wetted_fraction(f_cv, f_wt=1.0):\n    \"\"\"Fraction of the soil surface that is exposed and wet (FAO-56).\n    Gives f_ew: Fraction of the soil surface that is exposed and wet [1]\n      f_cv: Fraction of the soil covered by plants [1]\n      f_wt: Fraction of the soil surface wetted by rain or irrigation [1]\n    f_wt is 1 after rain or sprinklers and about 0.3 to 0.6 for drip and furrows (Table 20 of FAO-56). For drip\n    lines below the canopy multiply it by 1 - (2/3)*f_cv.\n    Source: allen1998\n    \"\"\"\n    return min((1.0 - f_cv), f_wt)",
+   "fixed_units": {},
+   "requires": [
+    "f_cv < 1"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "f_wt is 1 after rain or sprinklers and about 0.3 to 0.6 for drip and furrows (Table 20 of FAO-56). For drip lines below the canopy multiply it by 1 - (2/3)*f_cv.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "f_cv": 0.53,
+      "f_wt": 1
+     },
+     "expect": 0.47,
+     "kind": "published",
+     "why": "FAO-56, example 32"
+    },
+    {
+     "given": {
+      "f_cv": 0.53,
+      "f_wt": 0.3
+     },
+     "expect": 0.3,
+     "kind": "published",
+     "why": "FAO-56, example 33"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "soil_evaporation_coefficient",
+     "evaporation_depletion"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "total_evaporable_water",
+   "name": "Water that can evaporate from the surface layer (FAO-56)",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Dual crop coefficient",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "TEW = (theta_fc - 0.5*theta_1500)*Z_e",
+   "where": {},
+   "latex": "\\mathrm{TEW} = \\left( \\theta_{fc} - 0.5 \\, \\theta_{1500} \\right) \\, Z_{e}",
+   "variables": [
+    "TEW",
+    "Z_e",
+    "theta_fc",
+    "theta_1500"
+   ],
+   "gives": [
+    "TEW"
+   ],
+   "inputs": [
+    "Z_e",
+    "theta_fc",
+    "theta_1500"
+   ],
+   "inverse": {},
+   "python": "def total_evaporable_water(Z_e, theta_fc, theta_1500):\n    \"\"\"Water that can evaporate from the surface layer (FAO-56).\n    Gives TEW: Total evaporable water of the surface layer [m]\n      Z_e: Depth of the surface layer that dries by evaporation [m]\n      theta_fc: Water content at field capacity [m3 m-3]\n      theta_1500: Water content at 1500 kPa suction [m3 m-3]\n    The surface layer can dry to half of the water content at the wilting point. Z_e is 0.10 m for coarse soil to\n    0.15 m for fine soil.\n    Source: allen1998\n    \"\"\"\n    return ((theta_fc - (0.5 * theta_1500)) * Z_e)",
+   "fixed_units": {},
+   "requires": [
+    "theta_fc > 0.5*theta_1500"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The surface layer can dry to half of the water content at the wilting point. Z_e is 0.10 m for coarse soil to 0.15 m for fine soil.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_fc": 0.23,
+      "theta_1500": 0.1,
+      "Z_e": "0.1 m"
+     },
+     "expect": "18 mm",
+     "kind": "published",
+     "why": "FAO-56, example 35"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "evaporation_reduction",
+     "evaporation_depletion",
+     "initial_crop_coefficient"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "readily_evaporable_water",
+   "name": "Readily evaporable water from texture",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Dual crop coefficient",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "REW = Piecewise((20 - 0.15*f_sand, f_sand >= 80), (11 - 0.06*f_clay, f_clay >= 50), (8 + 0.08*f_clay, True))",
+   "where": {},
+   "latex": "\\mathrm{REW} = \\begin{cases} 20 - 0.15 \\, f_{sand} & f_{sand} \\ge  80 \\\\ 11 - 0.06 \\, f_{clay} & f_{clay} \\ge  50 \\\\ 8 + 0.08 \\, f_{clay} & \\text{otherwise} \\end{cases}",
+   "variables": [
+    "REW",
+    "f_sand",
+    "f_clay"
+   ],
+   "gives": [
+    "REW"
+   ],
+   "inputs": [
+    "f_sand",
+    "f_clay"
+   ],
+   "inverse": {},
+   "python": "def readily_evaporable_water(f_sand, f_clay):\n    \"\"\"Readily evaporable water from texture.\n    Gives REW: Readily evaporable water of the surface layer [mm]\n      f_sand: Mass fraction of sand [%]\n      f_clay: Mass fraction of clay [%]\n    The water that evaporates at the full rate before the surface looks dry. It cannot be more than TEW. Table 19\n    of FAO-56 gives 2 to 7 mm for sand and 8 to 12 mm for silt loam to clay.\n    Source: allen2005, patrignani2013\n    \"\"\"\n    return where(((f_sand >= 80.0)), (20.0 - (0.15 * f_sand)), where(((f_clay >= 50.0)), (11.0 - (0.06 * f_clay)), (8.0 + (0.08 * f_clay))))",
+   "fixed_units": {
+    "REW": "mm",
+    "f_sand": "%",
+    "f_clay": "%"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The water that evaporates at the full rate before the surface looks dry. It cannot be more than TEW. Table 19 of FAO-56 gives 2 to 7 mm for sand and 8 to 12 mm for silt loam to clay.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen2005",
+    "patrignani2013"
+   ],
+   "tests": [
+    {
+     "given": {
+      "f_sand": "90 %",
+      "f_clay": "5 %"
+     },
+     "expect": "6.5 mm",
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "f_sand": "20 %",
+      "f_clay": "60 %"
+     },
+     "expect": "7.4 mm",
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "f_sand": "40 %",
+      "f_clay": "20 %"
+     },
+     "expect": "9.6 mm",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "evaporation_reduction",
+     "initial_crop_coefficient"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "evaporation_reduction",
+   "name": "Reduction of soil evaporation as the surface dries (FAO-56)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Dual crop coefficient",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "K_re = max(0, min(1, (TEW - D_ev)/(TEW - REW)))",
+   "where": {},
+   "latex": "K_{r} = \\max \\left( 0 ,\\, \\min \\left( 1 ,\\, \\frac{\\mathrm{TEW} - D_{e}}{\\mathrm{TEW} - \\mathrm{REW}} \\right) \\right)",
+   "variables": [
+    "K_re",
+    "TEW",
+    "D_ev",
+    "REW"
+   ],
+   "gives": [
+    "K_re"
+   ],
+   "inputs": [
+    "TEW",
+    "D_ev",
+    "REW"
+   ],
+   "inverse": {},
+   "python": "def evaporation_reduction(TEW, D_ev, REW):\n    \"\"\"Reduction of soil evaporation as the surface dries (FAO-56).\n    Gives K_re: Reduction factor of soil evaporation [1]\n      TEW: Total evaporable water of the surface layer [m]\n      D_ev: Water lost from the surface layer since field capacity [m]\n      REW: Readily evaporable water of the surface layer [m]\n    D_ev is the water lost from the surface layer since it was last at field capacity, at the start of the day and\n    after the rain and irrigation of that day.\n    Source: allen1998\n    \"\"\"\n    return max(0.0, min(1.0, ((TEW - D_ev) / (TEW - REW))))",
+   "fixed_units": {},
+   "requires": [
+    "TEW > REW"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "D_ev is the water lost from the surface layer since it was last at field capacity, at the start of the day and after the rain and irrigation of that day.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "TEW": "20 mm",
+      "REW": "9 mm",
+      "D_ev": "13.98 mm"
+     },
+     "expect": 0.55,
+     "rtol": 0.006,
+     "kind": "published",
+     "why": "FAO-56, example 31, day 4"
+    },
+    {
+     "given": {
+      "TEW": "20 mm",
+      "REW": "9 mm",
+      "D_ev": "4.73 mm"
+     },
+     "expect": 1,
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "TEW": "18 mm",
+      "REW": "8 mm",
+      "D_ev": "13 mm"
+     },
+     "expect": 0.5,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "initial_crop_coefficient"
+    ],
+    "alternatives": [],
+    "output_used_by": [
+     "soil_evaporation_coefficient"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "soil_evaporation_coefficient",
+   "name": "Soil evaporation coefficient (FAO-56)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Dual crop coefficient",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "K_ev = (1 - 0.5*f_rm)*max(0, min(K_re*(K_cmax - K_cb), f_ew*K_cmax))",
+   "where": {},
+   "latex": "K_{e} = \\left( 1 - 0.5 \\, f_{m} \\right) \\, \\max \\left( 0 ,\\, \\min \\left( K_{r} \\, \\left( K_{c,max} - K_{cb} \\right) ,\\, f_{ew} \\, K_{c,max} \\right) \\right)",
+   "variables": [
+    "K_ev",
+    "f_rm",
+    "K_re",
+    "f_ew",
+    "K_cmax",
+    "K_cb"
+   ],
+   "gives": [
+    "K_ev"
+   ],
+   "inputs": [
+    "f_rm",
+    "K_re",
+    "f_ew",
+    "K_cmax",
+    "K_cb"
+   ],
+   "inverse": {},
+   "python": "def soil_evaporation_coefficient(K_re, f_ew, K_cmax, K_cb, f_rm=0.0):\n    \"\"\"Soil evaporation coefficient (FAO-56).\n    Gives K_ev: Soil evaporation coefficient [1]\n      K_re: Reduction factor of soil evaporation [1]\n      f_ew: Fraction of the soil surface that is exposed and wet [1]\n      K_cmax: Largest crop coefficient after wetting [1]\n      K_cb: Basal crop coefficient (transpiration, dry soil surface) [1]\n      f_rm: Fraction of the soil surface covered by crop residue [1]\n    The first limit is the energy left by the crop, the second the energy that reaches the exposed wet soil. f_rm\n    is the fraction of the surface under crop residue, 0 by default; FAO-56 lowers evaporation by 5% for each 10%\n    of cover.\n    Source: allen1998\n    \"\"\"\n    return ((1.0 - (0.5 * f_rm)) * max(0.0, min((K_re * (K_cmax - K_cb)), (f_ew * K_cmax))))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The first limit is the energy left by the crop, the second the energy that reaches the exposed wet soil. f_rm is the fraction of the surface under crop residue, 0 by default; FAO-56 lowers evaporation by 5% for each 10% of cover.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "K_re": 1,
+      "K_cmax": 1.3,
+      "K_cb": 0.9,
+      "f_ew": 0.47,
+      "f_rm": 0
+     },
+     "expect": 0.4,
+     "kind": "published",
+     "why": "FAO-56, example 32, sprinklers"
+    },
+    {
+     "given": {
+      "K_re": 1,
+      "K_cmax": 1.3,
+      "K_cb": 0.9,
+      "f_ew": 0.3,
+      "f_rm": 0
+     },
+     "expect": 0.39,
+     "kind": "published",
+     "why": "FAO-56, example 33, furrows"
+    },
+    {
+     "given": {
+      "K_re": 1,
+      "K_cmax": 1.3,
+      "K_cb": 0.9,
+      "f_ew": 0.19,
+      "f_rm": 0
+     },
+     "expect": 0.25,
+     "rtol": 0.015,
+     "kind": "published",
+     "why": "FAO-56, example 34, drip"
+    },
+    {
+     "given": {
+      "K_re": 0.5,
+      "K_cmax": 1.2,
+      "K_cb": 0.4,
+      "f_ew": 0.6,
+      "f_rm": 0.5
+     },
+     "expect": 0.3,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "evaporation_depletion",
+     "dual_crop_evapotranspiration"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "evaporation_depletion",
+   "name": "Depletion of the surface layer after one day (FAO-56)",
+   "layer": "balance",
+   "basis": "theory",
+   "topic": "Dual crop coefficient",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "D_ev = min(TEW, max(0, D_ev0 - (P_r - R_o) - I_r/f_wt) + K_ev*ET_0*t/f_ew)",
+   "where": {},
+   "latex": "D_{e} = \\min \\left( \\mathrm{TEW} ,\\, \\max \\left( 0 ,\\, D_{e,0} - \\left( P - R_{o} \\right) - \\frac{I_{r}}{f_{w}} \\right) + \\frac{K_{e} \\, \\mathrm{ET}_{0} \\, t}{f_{ew}} \\right)",
+   "variables": [
+    "D_ev",
+    "TEW",
+    "f_ew",
+    "t",
+    "D_ev0",
+    "I_r",
+    "f_wt",
+    "K_ev",
+    "ET_0",
+    "P_r",
+    "R_o"
+   ],
+   "gives": [
+    "D_ev"
+   ],
+   "inputs": [
+    "TEW",
+    "f_ew",
+    "t",
+    "D_ev0",
+    "I_r",
+    "f_wt",
+    "K_ev",
+    "ET_0",
+    "P_r",
+    "R_o"
+   ],
+   "inverse": {},
+   "python": "def evaporation_depletion(TEW, f_ew, t, D_ev0, I_r, K_ev, ET_0, P_r, R_o, f_wt=1.0):\n    \"\"\"Depletion of the surface layer after one day (FAO-56).\n    Gives D_ev: Water lost from the surface layer since field capacity [m]\n      TEW: Total evaporable water of the surface layer [m]\n      f_ew: Fraction of the soil surface that is exposed and wet [1]\n      t: Time [s]\n      D_ev0: Water lost from the surface layer at the end of the previous day [m]\n      I_r: Irrigation [m]\n      K_ev: Soil evaporation coefficient [1]\n      ET_0: Reference evapotranspiration [m s-1]\n      P_r: Precipitation [m]\n      R_o: Runoff [m]\n      f_wt: Fraction of the soil surface wetted by rain or irrigation [1]\n    One step of a daily balance; use the result as D_ev0 of the next day. Rain and irrigation come at the start of\n    the day, and what exceeds field capacity drains from the layer. Get K_ev from the depletion after the rain and\n    irrigation, max(0, D_ev0 - (P_r - R_o) - I_r/f_wt). Transpiration from the surface layer is left out, as in\n    the examples of FAO-56.\n    Source: allen1998\n    \"\"\"\n    return min(TEW, (max(0.0, ((D_ev0 - (P_r - R_o)) - (I_r / f_wt))) + (((K_ev * ET_0) * t) / f_ew)))",
+   "fixed_units": {},
+   "requires": [
+    "f_wt > 0",
+    "f_ew > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "One step of a daily balance; use the result as D_ev0 of the next day. Rain and irrigation come at the start of the day, and what exceeds field capacity drains from the layer. Get K_ev from the depletion after the rain and irrigation, max(0, D_ev0 - (P_r - R_o) - I_r/f_wt). Transpiration from the surface layer is left out, as in the examples of FAO-56.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "TEW": "18 mm",
+      "D_ev0": "18 mm",
+      "P_r": "0 mm",
+      "R_o": "0 mm",
+      "I_r": "40 mm",
+      "f_wt": 0.8,
+      "K_ev": 0.91,
+      "ET_0": "4.5 mm d-1",
+      "t": "1 d",
+      "f_ew": 0.8
+     },
+     "expect": "5.11875 mm",
+     "kind": "hand",
+     "why": "FAO-56, example 35, day 1"
+    },
+    {
+     "given": {
+      "TEW": "18 mm",
+      "D_ev0": "17 mm",
+      "P_r": "7 mm",
+      "R_o": "1 mm",
+      "I_r": "0 mm",
+      "f_wt": 1,
+      "K_ev": 0.64,
+      "ET_0": "2.7 mm d-1",
+      "t": "1 d",
+      "f_ew": 0.89
+     },
+     "expect": "12.94157303 mm",
+     "kind": "hand",
+     "why": "FAO-56, example 35, day 6"
+    },
+    {
+     "given": {
+      "TEW": "18 mm",
+      "D_ev0": "17.9 mm",
+      "P_r": "0 mm",
+      "R_o": "0 mm",
+      "I_r": "0 mm",
+      "f_wt": 1,
+      "K_ev": 0.2,
+      "ET_0": "5 mm d-1",
+      "t": "1 d",
+      "f_ew": 0.5
+     },
+     "expect": "18 mm",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "TEW": "18 mm",
+      "D_ev0": "16 mm",
+      "P_r": "2 mm",
+      "R_o": "0.5 mm",
+      "I_r": "2 mm",
+      "f_wt": 0.5,
+      "K_ev": 0.3,
+      "ET_0": "4 mm d-1",
+      "t": "1 d",
+      "f_ew": 0.5
+     },
+     "expect": "12.9 mm",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "evaporation_reduction"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "dual_crop_evapotranspiration",
+   "name": "Evapotranspiration of a crop with the dual crop coefficient (FAO-56)",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Dual crop coefficient",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "ET = (K_st*K_cb + K_ev)*ET_0*t",
+   "where": {},
+   "latex": "\\mathrm{ET} = \\left( K_{st} \\, K_{cb} + K_{e} \\right) \\, \\mathrm{ET}_{0} \\, t",
+   "variables": [
+    "ET",
+    "t",
+    "ET_0",
+    "K_ev",
+    "K_st",
+    "K_cb"
+   ],
+   "gives": [
+    "ET"
+   ],
+   "inputs": [
+    "t",
+    "ET_0",
+    "K_ev",
+    "K_st",
+    "K_cb"
+   ],
+   "inverse": {},
+   "python": "def dual_crop_evapotranspiration(t, ET_0, K_ev, K_cb, K_st=1.0):\n    \"\"\"Evapotranspiration of a crop with the dual crop coefficient (FAO-56).\n    Gives ET: Evapotranspiration [m]\n      t: Time [s]\n      ET_0: Reference evapotranspiration [m s-1]\n      K_ev: Soil evaporation coefficient [1]\n      K_cb: Basal crop coefficient (transpiration, dry soil surface) [1]\n      K_st: Water stress coefficient of transpiration [1]\n    Transpiration is K_st*K_cb*ET_0*t and soil evaporation K_ev*ET_0*t. Better than crop_evapotranspiration when\n    the soil is often wet and partly bare; it needs a daily balance of the surface layer (evaporation_depletion)\n    and of the root zone (root_zone_depletion).\n    Source: allen1998\n    \"\"\"\n    return ((((K_st * K_cb) + K_ev) * ET_0) * t)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Transpiration is K_st*K_cb*ET_0*t and soil evaporation K_ev*ET_0*t. Better than crop_evapotranspiration when the soil is often wet and partly bare; it needs a daily balance of the surface layer (evaporation_depletion) and of the root zone (root_zone_depletion).",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "K_st": 1,
+      "K_cb": 0.3,
+      "K_ev": 0.91,
+      "ET_0": "4.5 mm d-1",
+      "t": "1 d"
+     },
+     "expect": "5.5 mm",
+     "rtol": 0.011,
+     "kind": "published",
+     "why": "FAO-56, example 35, day 1"
+    },
+    {
+     "given": {
+      "K_st": 0.6,
+      "K_cb": 1.1,
+      "K_ev": 0.05,
+      "ET_0": "6 mm d-1",
+      "t": "2 d"
+     },
+     "expect": "8.52 mm",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "profile_water_balance",
+     "root_zone_depletion"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "initial_crop_coefficient",
+   "name": "Crop coefficient of the initial period, mostly bare soil (FAO-56)",
+   "layer": "solution",
+   "basis": "semi_empirical",
+   "topic": "Water balance",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "K_c = Piecewise((K_cw, t_wet*K_cw*ET_0 <= REW), ((TEW - (TEW - REW)*exp(-(t_wet*K_cw*ET_0 - REW)/(TEW - REW)))/(t_wet*ET_0), True))",
+   "where": {},
+   "latex": "K_{c} = \\begin{cases} K_{cw} & t_{w} \\, K_{cw} \\, \\mathrm{ET}_{0} \\le  \\mathrm{REW} \\\\ \\frac{\\mathrm{TEW} - \\left( \\mathrm{TEW} - \\mathrm{REW} \\right) \\, \\exp \\left( - \\frac{t_{w} \\, K_{cw} \\, \\mathrm{ET}_{0} - \\mathrm{REW}}{\\mathrm{TEW} - \\mathrm{REW}} \\right)}{t_{w} \\, \\mathrm{ET}_{0}} & \\text{otherwise} \\end{cases}",
+   "variables": [
+    "K_c",
+    "K_cw",
+    "REW",
+    "ET_0",
+    "TEW",
+    "t_wet"
+   ],
+   "gives": [
+    "K_c"
+   ],
+   "inputs": [
+    "K_cw",
+    "REW",
+    "ET_0",
+    "TEW",
+    "t_wet"
+   ],
+   "inverse": {},
+   "python": "def initial_crop_coefficient(REW, ET_0, TEW, t_wet, K_cw=1.15):\n    \"\"\"Crop coefficient of the initial period, mostly bare soil (FAO-56).\n    Gives K_c: Crop coefficient [1]\n      REW: Readily evaporable water of the surface layer [m]\n      ET_0: Reference evapotranspiration [m s-1]\n      TEW: Total evaporable water of the surface layer [m]\n      t_wet: Mean time between wettings [s]\n      K_cw: Crop coefficient of wet bare soil [1]\n    Only for: The mean of the period between sowing and about 10% ground cover.\n    evaporation_reduction integrated over the mean interval t_wet between wettings that refill the layer. Multiply\n    by the wetted fraction under drip or furrows. For ET_0 below 5 mm per day FAO-56 (Annex 7) multiplies TEW by\n    sqrt(ET_0/5); Allen et al. (2005) also reduce TEW and REW when the rains are light.\n    Source: allen1998, allen2005\n    \"\"\"\n    return where(((((t_wet * K_cw) * ET_0) <= REW)), K_cw, ((TEW - ((TEW - REW) * exp(((-(((t_wet * K_cw) * ET_0) - REW)) / (TEW - REW))))) / (t_wet * ET_0)))",
+   "fixed_units": {},
+   "requires": [
+    "TEW > REW",
+    "t_wet > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "The mean of the period between sowing and about 10% ground cover.",
+   "note": "evaporation_reduction integrated over the mean interval t_wet between wettings that refill the layer. Multiply by the wetted fraction under drip or furrows. For ET_0 below 5 mm per day FAO-56 (Annex 7) multiplies TEW by sqrt(ET_0/5); Allen et al. (2005) also reduce TEW and REW when the rains are light.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998",
+    "allen2005"
+   ],
+   "tests": [
+    {
+     "given": {
+      "K_cw": 1.15,
+      "t_wet": "7 d",
+      "ET_0": "5 mm d-1",
+      "TEW": "20 mm",
+      "REW": "9 mm"
+     },
+     "expect": 0.5530829047,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "K_cw": 1.15,
+      "t_wet": "1 d",
+      "ET_0": "5 mm d-1",
+      "TEW": "20 mm",
+      "REW": "9 mm"
+     },
+     "expect": 1.15,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "evaporation_reduction"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "crop_evapotranspiration"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "yield_response",
+   "name": "Relative yield under water shortage",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Water balance",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "Y_rel = max(0, 1 - K_y*(1 - ET_rel))",
+   "where": {},
+   "latex": "Y_{r} = \\max \\left( 0 ,\\, 1 - K_{y} \\, \\left( 1 - \\mathrm{ET}_{r} \\right) \\right)",
+   "variables": [
+    "Y_rel",
+    "K_y",
+    "ET_rel"
+   ],
+   "gives": [
+    "Y_rel"
+   ],
+   "inputs": [
+    "K_y",
+    "ET_rel"
+   ],
+   "inverse": {},
+   "python": "def yield_response(K_y, ET_rel):\n    \"\"\"Relative yield under water shortage.\n    Gives Y_rel: Relative yield [1]\n      K_y: Yield response factor [1]\n      ET_rel: Evapotranspiration of the season relative to that without stress [1]\n    Only for: The whole season of one crop.\n    From FAO Irrigation and Drainage Paper 33. ET_rel is the actual evapotranspiration of the season divided by\n    that without stress; some models use transpiration instead. K_y is 1.25 for maize, 0.9 for sorghum, 0.85 for\n    soybean, and 1.05 for winter wheat (Table 24 of FAO-56).\n    Source: allen1998\n    \"\"\"\n    return max(0.0, (1.0 - (K_y * (1.0 - ET_rel))))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "The whole season of one crop.",
+   "note": "From FAO Irrigation and Drainage Paper 33. ET_rel is the actual evapotranspiration of the season divided by that without stress; some models use transpiration instead. K_y is 1.25 for maize, 0.9 for sorghum, 0.85 for soybean, and 1.05 for winter wheat (Table 24 of FAO-56).",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "K_y": 1.25,
+      "ET_rel": 0.8
+     },
+     "expect": 0.75,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
     "same_form": []
    }
   },
@@ -15622,7 +17988,8 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [
-     "profile_water_balance"
+     "profile_water_balance",
+     "root_zone_depletion"
     ],
     "same_form": []
    }
@@ -15798,7 +18165,9 @@
     "alternatives": [],
     "output_used_by": [
      "profile_water_balance",
-     "infiltration_from_rain"
+     "infiltration_from_rain",
+     "root_zone_depletion",
+     "evaporation_depletion"
     ],
     "same_form": []
    }
@@ -15950,6 +18319,8 @@
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
      "campbell_conductivity",
      "pore_water_velocity",
      "continuity",
@@ -15978,6 +18349,9 @@
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
      "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
+     "liquid_recirculation",
      "gas_capacity",
      "gas_continuity",
      "walker_moisture_factor",
@@ -18072,7 +20446,8 @@
     ],
     "leads_to": [
      "green_ampt_time",
-     "ponding_time"
+     "ponding_time",
+     "ponding_infiltration"
     ],
     "alternatives": [
      "philip_rate",
@@ -18093,11 +20468,11 @@
    ],
    "model": null,
    "evaluable": true,
-   "expression": "t = (I_c - a*log(1 + I_c/a))/K_s",
+   "expression": "t = (I_c - I_p0 - a*log((I_c + a)/(I_p0 + a)))/K_s",
    "where": {
     "a": "(h_0 + h_f)*(theta_s - theta_i)"
    },
-   "latex": "\\begin{gathered} t = \\frac{I - a \\, \\ln \\left( 1 + \\frac{I}{a} \\right)}{K_{s}} \\\\ a = \\left( h_{0} + h_{f} \\right) \\, \\left( \\theta_{s} - \\theta_{i} \\right) \\end{gathered}",
+   "latex": "\\begin{gathered} t = \\frac{I - I_{p} - a \\, \\ln \\left( \\frac{I + a}{I_{p} + a} \\right)}{K_{s}} \\\\ a = \\left( h_{0} + h_{f} \\right) \\, \\left( \\theta_{s} - \\theta_{i} \\right) \\end{gathered}",
    "variables": [
     "t",
     "h_0",
@@ -18105,7 +20480,8 @@
     "theta_s",
     "theta_i",
     "K_s",
-    "I_c"
+    "I_c",
+    "I_p0"
    ],
    "gives": [
     "t",
@@ -18117,15 +20493,17 @@
     "theta_s",
     "theta_i",
     "K_s",
-    "I_c"
+    "I_c",
+    "I_p0"
    ],
    "inverse": {},
-   "python": "def green_ampt_time(h_0, h_f, theta_s, theta_i, K_s, I_c):\n    \"\"\"Green-Ampt cumulative infiltration.\n    Gives t: Time [s]\n      h_0: Pressure head at the soil surface [m]\n      h_f: Suction at the wetting front [m]\n      theta_s: Saturated water content (fitted) [m3 m-3]\n      theta_i: Initial water content [m3 m-3]\n      K_s: Saturated hydraulic conductivity [m s-1]\n      I_c: Cumulative infiltration [m]\n    Only for: Ponded surface from t = 0; uniform initial water content.\n    Implicit in I; ask for I_c and it is found numerically.\n    Source: green1911\n    \"\"\"\n    a = ((h_0 + h_f) * (theta_s - theta_i))\n    return ((I_c - (a * log((1.0 + (I_c / a))))) / K_s)",
+   "python": "def green_ampt_time(h_0, h_f, theta_s, theta_i, K_s, I_c, I_p0=0.0):\n    \"\"\"Green-Ampt cumulative infiltration.\n    Gives t: Time [s]\n      h_0: Pressure head at the soil surface [m]\n      h_f: Suction at the wetting front [m]\n      theta_s: Saturated water content (fitted) [m3 m-3]\n      theta_i: Initial water content [m3 m-3]\n      K_s: Saturated hydraulic conductivity [m s-1]\n      I_c: Cumulative infiltration [m]\n      I_p0: Water that had infiltrated when ponding began [m]\n    Only for: Ponded surface during the whole time t; uniform initial water content.\n    Implicit in I; ask for I_c and it is found numerically. I_p0 is the water that had already infiltrated when\n    ponding began, 0 by default, and t counts from that moment. For a storm with changing intensity, go step by\n    step: while green_ampt_rate at the current I_c is above the rain, all of it infiltrates; ponding begins at\n    ponding_infiltration; from there this equation gives I_c, and the rest of the rain is runoff.\n    Source: green1911\n    \"\"\"\n    a = ((h_0 + h_f) * (theta_s - theta_i))\n    return (((I_c - I_p0) - (a * log(((I_c + a) / (I_p0 + a))))) / K_s)",
    "fixed_units": {},
    "requires": [
     "theta_s > theta_i",
     "h_0 >= 0",
-    "h_0 + h_f > 0"
+    "h_0 + h_f > 0",
+    "I_c >= I_p0"
    ],
    "valid": [],
    "assumptions": [
@@ -18137,8 +20515,8 @@
     "semi_infinite",
     "atmospheric_air"
    ],
-   "conditions": "Ponded surface from t = 0; uniform initial water content.",
-   "note": "Implicit in I; ask for I_c and it is found numerically.",
+   "conditions": "Ponded surface during the whole time t; uniform initial water content.",
+   "note": "Implicit in I; ask for I_c and it is found numerically. I_p0 is the water that had already infiltrated when ponding began, 0 by default, and t counts from that moment. For a storm with changing intensity, go step by step: while green_ampt_rate at the current I_c is above the rain, all of it infiltrates; ponding begins at ponding_infiltration; from there this equation gives I_c, and the rest of the rain is runoff.",
    "fitted_to": null,
    "solver": null,
    "solutions": [],
@@ -18169,6 +20547,19 @@
      },
      "expect": "0.3506423465 h",
      "kind": "hand"
+    },
+    {
+     "given": {
+      "I_c": "3 cm",
+      "I_p0": "1 cm",
+      "h_0": 0,
+      "h_f": "10 cm",
+      "theta_s": 0.4,
+      "theta_i": 0.1,
+      "K_s": "1 cm h-1"
+     },
+     "expect": "0.7836046757 h",
+     "kind": "hand"
     }
    ],
    "reviewed_by": [],
@@ -18187,6 +20578,8 @@
      "constant_head",
      "falling_head",
      "continuity",
+     "evaporation_depletion",
+     "dual_crop_evapotranspiration",
      "crop_evapotranspiration",
      "drainage_from_rate",
      "soil_moisture_drydown",
@@ -18354,6 +20747,8 @@
      "philip_infiltration",
      "philip_rate",
      "gravity_time",
+     "shao_horton_n",
+     "shao_horton_alpha",
      "capillary_length_sorptivity",
      "swartzendruber",
      "talsma_parlange",
@@ -18435,9 +20830,93 @@
     "derived_from": [
      "green_ampt_rate"
     ],
-    "leads_to": [],
+    "leads_to": [
+     "ponding_infiltration"
+    ],
     "alternatives": [],
     "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "ponding_infiltration",
+   "name": "Infiltration until ponding (Mein-Larson)",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Infiltration",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "I_p0 = K_s*h_f*(theta_s - theta_i)/(r_r - K_s)",
+   "where": {},
+   "latex": "I_{p} = \\frac{K_{s} \\, h_{f} \\, \\left( \\theta_{s} - \\theta_{i} \\right)}{r - K_{s}}",
+   "variables": [
+    "I_p0",
+    "r_r",
+    "K_s",
+    "h_f",
+    "theta_s",
+    "theta_i"
+   ],
+   "gives": [
+    "I_p0"
+   ],
+   "inputs": [
+    "r_r",
+    "K_s",
+    "h_f",
+    "theta_s",
+    "theta_i"
+   ],
+   "inverse": {},
+   "python": "def ponding_infiltration(r_r, K_s, h_f, theta_s, theta_i):\n    \"\"\"Infiltration until ponding (Mein-Larson).\n    Gives I_p0: Water that had infiltrated when ponding began [m]\n      r_r: Rainfall rate [m s-1]\n      K_s: Saturated hydraulic conductivity [m s-1]\n      h_f: Suction at the wetting front [m]\n      theta_s: Saturated water content (fitted) [m3 m-3]\n      theta_i: Initial water content [m3 m-3]\n    Only for: Rainfall rate greater than Ks; uniform initial water content.\n    Ponding begins when green_ampt_rate falls to the rainfall rate. Unlike ponding_time it also holds when the\n    rain changes, with the rate at that moment, as long as all the earlier rain infiltrated.\n    Source: mein1973\n    \"\"\"\n    return (((K_s * h_f) * (theta_s - theta_i)) / (r_r - K_s))",
+   "fixed_units": {},
+   "requires": [
+    "r_r > K_s",
+    "theta_s >= theta_i"
+   ],
+   "valid": [],
+   "assumptions": [
+    "vertical_1d",
+    "sharp_front",
+    "uniform_initial",
+    "homogeneous",
+    "semi_infinite"
+   ],
+   "conditions": "Rainfall rate greater than Ks; uniform initial water content.",
+   "note": "Ponding begins when green_ampt_rate falls to the rainfall rate. Unlike ponding_time it also holds when the rain changes, with the rate at that moment, as long as all the earlier rain infiltrated.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "mein1973"
+   ],
+   "tests": [
+    {
+     "given": {
+      "K_s": "1 cm h-1",
+      "h_f": "10 cm",
+      "theta_s": 0.4,
+      "theta_i": 0.1,
+      "r_r": "2 cm h-1"
+     },
+     "expect": "3 cm",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "green_ampt_rate",
+     "ponding_time"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "green_ampt_time"
+    ],
     "same_form": []
    }
   },
@@ -18878,6 +21357,182 @@
     "alternatives": [],
     "output_used_by": [
      "bruce_klute"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "shao_horton_n",
+   "name": "van Genuchten n from horizontal infiltration (Shao-Horton)",
+   "layer": "solution",
+   "basis": "semi_empirical",
+   "topic": "Infiltration",
+   "domains": [
+    "water"
+   ],
+   "model": "van_genuchten",
+   "evaluable": true,
+   "expression": "n_vg = S_p/(d_wf*(theta_s - theta_i) - S_p)",
+   "where": {},
+   "latex": "n = \\frac{S_{p}}{d \\, \\left( \\theta_{s} - \\theta_{i} \\right) - S_{p}}",
+   "variables": [
+    "n_vg",
+    "S_p",
+    "d_wf",
+    "theta_s",
+    "theta_i"
+   ],
+   "gives": [
+    "n_vg"
+   ],
+   "inputs": [
+    "S_p",
+    "d_wf",
+    "theta_s",
+    "theta_i"
+   ],
+   "inverse": {},
+   "python": "def shao_horton_n(S_p, d_wf, theta_s, theta_i):\n    \"\"\"van Genuchten n from horizontal infiltration (Shao-Horton).\n    Gives n_vg: van Genuchten n [1]\n      S_p: Sorptivity [m s-0.5]\n      d_wf: Distance of the wetting front per square root of time [m s-0.5]\n      theta_s: Saturated water content (fitted) [m3 m-3]\n      theta_i: Initial water content [m3 m-3]\n    d_wf is the distance of the wetting front divided by the square root of time. The integral method assumes a\n    suction that rises linearly from the inlet to the front, so that the water content falls from saturation with\n    the power n of the distance. A value of 1 or less means that the assumption or the data fail. Use it with\n    shao_horton_alpha.\n    Source: shao1998\n    \"\"\"\n    return (S_p / ((d_wf * (theta_s - theta_i)) - S_p))",
+   "fixed_units": {},
+   "requires": [
+    "theta_s > theta_i",
+    "d_wf*(theta_s - theta_i) > S_p"
+   ],
+   "valid": [],
+   "assumptions": [
+    "homogeneous",
+    "no_hysteresis"
+   ],
+   "conditions": "",
+   "note": "d_wf is the distance of the wetting front divided by the square root of time. The integral method assumes a suction that rises linearly from the inlet to the front, so that the water content falls from saturation with the power n of the distance. A value of 1 or less means that the assumption or the data fail. Use it with shao_horton_alpha.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "shao1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "S_p": "0.1 cm h-0.5",
+      "d_wf": "0.5 cm h-0.5",
+      "theta_s": 0.45,
+      "theta_i": 0.1
+     },
+     "expect": 1.333333333,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "shao_horton_alpha"
+    ],
+    "alternatives": [],
+    "output_used_by": [
+     "vg_retention",
+     "vg_mualem_constraint",
+     "vg_burdine_constraint",
+     "vg_air_entry_retention",
+     "vg_capacity",
+     "s_index",
+     "vg_air_entry_mualem",
+     "shao_horton_alpha",
+     "evaporation_gravity_length",
+     "field_capacity_flux"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "shao_horton_alpha",
+   "name": "van Genuchten α from horizontal infiltration (Shao-Horton)",
+   "layer": "solution",
+   "basis": "semi_empirical",
+   "topic": "Infiltration",
+   "domains": [
+    "water"
+   ],
+   "model": "van_genuchten",
+   "evaluable": true,
+   "expression": "alpha_vg = 2*K_s/(S_p*d_wf)*((theta_s - theta_i)/(m_vg*(theta_s - theta_r)))**(1/n_vg)",
+   "where": {},
+   "latex": "\\alpha = \\frac{2 \\, K_{s}}{S_{p} \\, d} \\, {\\left( \\frac{\\theta_{s} - \\theta_{i}}{m \\, \\left( \\theta_{s} - \\theta_{r} \\right)} \\right)}^{1 / n}",
+   "variables": [
+    "alpha_vg",
+    "K_s",
+    "S_p",
+    "d_wf",
+    "n_vg",
+    "theta_s",
+    "theta_i",
+    "m_vg",
+    "theta_r"
+   ],
+   "gives": [
+    "alpha_vg"
+   ],
+   "inputs": [
+    "K_s",
+    "S_p",
+    "d_wf",
+    "n_vg",
+    "theta_s",
+    "theta_i",
+    "m_vg",
+    "theta_r"
+   ],
+   "inverse": {},
+   "python": "def shao_horton_alpha(K_s, S_p, d_wf, n_vg, theta_s, theta_i, m_vg, theta_r):\n    \"\"\"van Genuchten α from horizontal infiltration (Shao-Horton).\n    Gives alpha_vg: van Genuchten α [m-1]\n      K_s: Saturated hydraulic conductivity [m s-1]\n      S_p: Sorptivity [m s-0.5]\n      d_wf: Distance of the wetting front per square root of time [m s-0.5]\n      n_vg: van Genuchten n [1]\n      theta_s: Saturated water content (fitted) [m3 m-3]\n      theta_i: Initial water content [m3 m-3]\n      m_vg: van Genuchten m [1]\n      theta_r: Residual water content (fitted) [m3 m-3]\n    From Darcy's law at the inlet, where the soil is saturated, with the suction profile of shao_horton_n and the\n    van Genuchten curve close to saturation. Use m_vg = 1 - 1/n_vg.\n    Source: shao1998\n    \"\"\"\n    return (((2.0 * K_s) / (S_p * d_wf)) * (((theta_s - theta_i) / (m_vg * (theta_s - theta_r))) ** (1.0 / n_vg)))",
+   "fixed_units": {},
+   "requires": [
+    "theta_s > theta_i",
+    "theta_i >= theta_r",
+    "n_vg > 1"
+   ],
+   "valid": [],
+   "assumptions": [
+    "homogeneous",
+    "no_hysteresis"
+   ],
+   "conditions": "",
+   "note": "From Darcy's law at the inlet, where the soil is saturated, with the suction profile of shao_horton_n and the van Genuchten curve close to saturation. Use m_vg = 1 - 1/n_vg.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "shao1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "K_s": "1 cm h-1",
+      "S_p": "0.1 cm h-0.5",
+      "d_wf": "0.5 cm h-0.5",
+      "theta_s": 0.45,
+      "theta_i": 0.1,
+      "theta_r": 0.05,
+      "n_vg": 1.3333333333,
+      "m_vg": 0.25
+     },
+     "expect": "102.3554624 cm-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "shao_horton_n"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "vg_retention",
+     "vg_air_entry_retention",
+     "vg_capacity",
+     "vg_air_entry_mualem",
+     "evaporation_gravity_length"
     ],
     "same_form": []
    }
@@ -19665,6 +22320,8 @@
      "constant_head",
      "falling_head",
      "continuity",
+     "evaporation_depletion",
+     "dual_crop_evapotranspiration",
      "crop_evapotranspiration",
      "drainage_from_rate",
      "soil_moisture_drydown",
@@ -19822,6 +22479,8 @@
      "constant_head",
      "falling_head",
      "continuity",
+     "evaporation_depletion",
+     "dual_crop_evapotranspiration",
      "crop_evapotranspiration",
      "drainage_from_rate",
      "soil_moisture_drydown",
@@ -20358,7 +23017,9 @@
     "derived_from": [
      "buckingham_darcy"
     ],
-    "leads_to": [],
+    "leads_to": [
+     "field_capacity_nachabe"
+    ],
     "alternatives": [],
     "output_used_by": [
      "drainage_from_rate"
@@ -20527,6 +23188,8 @@
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
      "campbell_conductivity",
      "pore_water_velocity",
      "continuity",
@@ -20555,6 +23218,9 @@
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
      "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
+     "liquid_recirculation",
      "gas_capacity",
      "gas_continuity",
      "walker_moisture_factor",
@@ -20573,6 +23239,105 @@
      "solute_point_pulse",
      "pore_volumes",
      "solute_travel_time"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "field_capacity_nachabe",
+   "name": "Field capacity from a drainage rate (Nachabe)",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Drainage",
+   "domains": [
+    "water"
+   ],
+   "model": "brooks_corey",
+   "evaluable": true,
+   "expression": "theta_fc = theta_r + (theta_s - theta_r)*(q_fc/K_s)**(1/(3 + 2/lambda_bc))",
+   "where": {},
+   "latex": "\\theta_{fc} = \\theta_{r} + \\left( \\theta_{s} - \\theta_{r} \\right) \\, {\\left( \\frac{q_{fc}}{K_{s}} \\right)}^{1 / \\left( 3 + 2 / \\lambda \\right)}",
+   "variables": [
+    "theta_fc",
+    "theta_r",
+    "theta_s",
+    "q_fc",
+    "K_s",
+    "lambda_bc"
+   ],
+   "gives": [
+    "theta_fc"
+   ],
+   "inputs": [
+    "theta_r",
+    "theta_s",
+    "q_fc",
+    "K_s",
+    "lambda_bc"
+   ],
+   "inverse": {},
+   "python": "def field_capacity_nachabe(theta_r, theta_s, K_s, lambda_bc, q_fc=1.1574074e-09):\n    \"\"\"Field capacity from a drainage rate (Nachabe).\n    Gives theta_fc: Water content at field capacity [m3 m-3]\n      theta_r: Residual water content (fitted) [m3 m-3]\n      theta_s: Saturated water content (fitted) [m3 m-3]\n      K_s: Saturated hydraulic conductivity [m s-1]\n      lambda_bc: Brooks-Corey pore-size distribution index [1]\n      q_fc: Drainage rate that defines field capacity [m s-1]\n    The water content at which gravity drainage of a Brooks-Corey soil has slowed to q_fc. Nachabe takes 0.05 mm\n    per day, which comes close to the water content at 33 kPa; the default here is 0.1 mm per day. Field\n    measurements can be wetter: in Oklahoma the matric potential at field capacity was about -7 kPa (Krueger and\n    Ochsner, 2024).\n    Source: nachabe1998, krueger2024\n    \"\"\"\n    return (theta_r + ((theta_s - theta_r) * ((q_fc / K_s) ** (1.0 / (3.0 + (2.0 / lambda_bc))))))",
+   "fixed_units": {},
+   "requires": [
+    "theta_s > theta_r",
+    "q_fc <= K_s"
+   ],
+   "valid": [],
+   "assumptions": [
+    "homogeneous"
+   ],
+   "conditions": "",
+   "note": "The water content at which gravity drainage of a Brooks-Corey soil has slowed to q_fc. Nachabe takes 0.05 mm per day, which comes close to the water content at 33 kPa; the default here is 0.1 mm per day. Field measurements can be wetter: in Oklahoma the matric potential at field capacity was about -7 kPa (Krueger and Ochsner, 2024).",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "nachabe1998",
+    "krueger2024"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_r": 0.027,
+      "theta_s": 0.463,
+      "K_s": "16.3 mm d-1",
+      "lambda_bc": 0.25188917,
+      "q_fc": "0.05 mm d-1"
+     },
+     "expect": 0.284,
+     "rtol": 0.003,
+     "kind": "published",
+     "why": "Nachabe (1998), Table 1, loam"
+    },
+    {
+     "given": {
+      "theta_r": 0.02,
+      "theta_s": 0.437,
+      "K_s": "504 mm d-1",
+      "lambda_bc": 0.69444444,
+      "q_fc": "0.05 mm d-1"
+     },
+     "expect": 0.107,
+     "rtol": 0.004,
+     "kind": "published",
+     "why": "Nachabe (1998), Table 1, sand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "bc_burdine",
+     "unit_gradient_drainage"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "field_capacity_flux"
+    ],
+    "output_used_by": [
+     "available_water_capacity",
+     "fraction_available_water",
+     "integral_energy",
+     "total_evaporable_water"
     ],
     "same_form": []
    }
@@ -20655,11 +23420,14 @@
    "connections": {
     "derived_from": [],
     "leads_to": [],
-    "alternatives": [],
+    "alternatives": [
+     "field_capacity_nachabe"
+    ],
     "output_used_by": [
      "available_water_capacity",
      "fraction_available_water",
-     "integral_energy"
+     "integral_energy",
+     "total_evaporable_water"
     ],
     "same_form": []
    }
@@ -21495,12 +24263,167 @@
    "connections": {
     "derived_from": [],
     "leads_to": [
+     "priestley_taylor",
      "fao56_reference_et"
     ],
-    "alternatives": [],
+    "alternatives": [
+     "priestley_taylor"
+    ],
     "output_used_by": [
      "evaporation_from_latent_heat",
      "surface_energy_balance"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "priestley_taylor",
+   "name": "Evaporation from a wet surface (Priestley-Taylor)",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Surface energy balance",
+   "domains": [
+    "water",
+    "heat",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "LE = alpha_PT*s_e/(s_e + gamma_p)*(R_n - G_0)",
+   "where": {},
+   "latex": "\\lambda E = \\frac{\\alpha_{PT} \\, \\Delta}{\\Delta + \\gamma} \\, \\left( R_{n} - G \\right)",
+   "variables": [
+    "LE",
+    "R_n",
+    "G_0",
+    "alpha_PT",
+    "s_e",
+    "gamma_p"
+   ],
+   "gives": [
+    "LE"
+   ],
+   "inputs": [
+    "R_n",
+    "G_0",
+    "alpha_PT",
+    "s_e",
+    "gamma_p"
+   ],
+   "inverse": {},
+   "python": "def priestley_taylor(R_n, G_0, s_e, gamma_p, alpha_PT=1.26):\n    \"\"\"Evaporation from a wet surface (Priestley-Taylor).\n    Gives LE: Latent heat flux [W m-2]\n      R_n: Net radiation [W m-2]\n      G_0: Soil heat flux at the surface (positive downward) [W m-2]\n      s_e: Slope of saturation vapor pressure with temperature [Pa K-1]\n      gamma_p: Psychrometric constant [Pa K-1]\n      alpha_PT: Priestley-Taylor coefficient [1]\n    Only for: A large, wet surface without dry air from around it.\n    The radiation part of the Penman equation, raised by 26% for the drying power of the air. It needs no wind or\n    humidity. Too low in dry, windy climates.\n    Source: priestley1972\n    \"\"\"\n    return (((alpha_PT * s_e) / (s_e + gamma_p)) * (R_n - G_0))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "A large, wet surface without dry air from around it.",
+   "note": "The radiation part of the Penman equation, raised by 26% for the drying power of the air. It needs no wind or humidity. Too low in dry, windy climates.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "priestley1972"
+   ],
+   "tests": [
+    {
+     "given": {
+      "alpha_PT": 1.26,
+      "s_e": "145 Pa K-1",
+      "gamma_p": "66 Pa K-1",
+      "R_n": "150 W m-2",
+      "G_0": "10 W m-2"
+     },
+     "expect": "121.2227488 W m-2",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "penman_monteith"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "penman_monteith"
+    ],
+    "output_used_by": [
+     "evaporation_from_latent_heat",
+     "surface_energy_balance"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "makkink_et",
+   "name": "Reference evapotranspiration from solar radiation (Makkink)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Weather data",
+   "domains": [
+    "water",
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "ET_0 = max(0, 0.61*s_e/(s_e + gamma_p)*R_s/2.45 - 0.12)",
+   "where": {},
+   "latex": "\\mathrm{ET}_{0} = \\max \\left( 0 ,\\, \\frac{\\frac{0.61 \\, \\Delta}{\\Delta + \\gamma} \\, R_{s}}{2.45} - 0.12 \\right)",
+   "variables": [
+    "ET_0",
+    "R_s",
+    "s_e",
+    "gamma_p"
+   ],
+   "gives": [
+    "ET_0"
+   ],
+   "inputs": [
+    "R_s",
+    "s_e",
+    "gamma_p"
+   ],
+   "inverse": {},
+   "python": "def makkink_et(R_s, s_e, gamma_p):\n    \"\"\"Reference evapotranspiration from solar radiation (Makkink).\n    Gives ET_0: Reference evapotranspiration [mm d-1]\n      R_s: Incoming shortwave (solar) radiation [MJ m-2 d-1]\n      s_e: Slope of saturation vapor pressure with temperature [kPa K-1]\n      gamma_p: Psychrometric constant [kPa K-1]\n    Only for: Humid climates, where solar radiation and temperature are known but not humidity and wind.\n    Fitted in the Netherlands. Too low in dry or windy climates; check it against fao56_reference_et.\n    Source: makkink1957\n    \"\"\"\n    return max(0.0, (((((0.61 * s_e) / (s_e + gamma_p)) * R_s) / 2.45) - 0.12))",
+   "fixed_units": {
+    "ET_0": "mm d-1",
+    "s_e": "kPa K-1",
+    "gamma_p": "kPa K-1",
+    "R_s": "MJ m-2 d-1"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "Humid climates, where solar radiation and temperature are known but not humidity and wind.",
+   "note": "Fitted in the Netherlands. Too low in dry or windy climates; check it against fao56_reference_et.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "makkink1957"
+   ],
+   "tests": [
+    {
+     "given": {
+      "s_e": "0.122 kPa K-1",
+      "gamma_p": "0.0666 kPa K-1",
+      "R_s": "22.07 MJ m-2 d-1"
+     },
+     "expect": "3.434546714 mm d-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "hargreaves_et"
+    ],
+    "output_used_by": [
+     "evaporation_depletion",
+     "dual_crop_evapotranspiration",
+     "initial_crop_coefficient",
+     "crop_evapotranspiration"
     ],
     "same_form": []
    }
@@ -21609,6 +24532,9 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [
+     "evaporation_depletion",
+     "dual_crop_evapotranspiration",
+     "initial_crop_coefficient",
      "crop_evapotranspiration"
     ],
     "same_form": []
@@ -21677,6 +24603,7 @@
     "alternatives": [],
     "output_used_by": [
      "psychrometric_constant",
+     "moist_air_thermal_conductivity",
      "partial_pressure",
      "gas_diffusivity_air",
      "flux_gradient_fraction",
@@ -21753,6 +24680,8 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [
+     "basal_coefficient_climate",
+     "maximum_crop_coefficient",
      "fao56_reference_et"
     ],
     "same_form": []
@@ -21827,7 +24756,8 @@
      "penman_monteith",
      "fao56_reference_et",
      "vapor_pressure_slope",
-     "saturated_vapor_density"
+     "saturated_vapor_density",
+     "moist_air_thermal_conductivity"
     ],
     "same_form": []
    }
@@ -22386,6 +25316,7 @@
     "alternatives": [],
     "output_used_by": [
      "penman_monteith",
+     "priestley_taylor",
      "fao56_reference_et"
     ],
     "same_form": []
@@ -22463,8 +25394,13 @@
    "connections": {
     "derived_from": [],
     "leads_to": [],
-    "alternatives": [],
+    "alternatives": [
+     "makkink_et"
+    ],
     "output_used_by": [
+     "evaporation_depletion",
+     "dual_crop_evapotranspiration",
+     "initial_crop_coefficient",
      "crop_evapotranspiration"
     ],
     "same_form": []
@@ -22604,6 +25540,8 @@
     "alternatives": [],
     "output_used_by": [
      "penman_monteith",
+     "priestley_taylor",
+     "makkink_et",
      "fao56_reference_et"
     ],
     "same_form": []
@@ -22689,6 +25627,10 @@
      "tensiometer",
      "permeability",
      "poiseuille",
+     "tube_velocity",
+     "capillary_bundle_conductivity",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
      "evaporation_from_latent_heat",
      "vapor_water_content",
      "isothermal_vapor_conductivity",
@@ -22790,6 +25732,10 @@
      "settling_time",
      "permeability",
      "poiseuille",
+     "tube_velocity",
+     "capillary_bundle_conductivity",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
      "conductivity_temperature"
     ],
     "same_form": []
@@ -22923,6 +25869,7 @@
     "output_used_by": [
      "evaporation_from_latent_heat",
      "psychrometric_constant",
+     "moist_air_thermal_conductivity",
      "total_heat_flux",
      "coupled_heat",
      "soil_energy_balance_evaporation"
@@ -23008,7 +25955,8 @@
      "penman_monteith",
      "fao56_reference_et",
      "vapor_pressure_slope",
-     "saturated_vapor_density"
+     "saturated_vapor_density",
+     "moist_air_thermal_conductivity"
     ],
     "same_form": []
    }
@@ -23082,7 +26030,10 @@
     "alternatives": [],
     "output_used_by": [
      "penman_monteith",
-     "fao56_reference_et"
+     "priestley_taylor",
+     "makkink_et",
+     "fao56_reference_et",
+     "moist_air_thermal_conductivity"
     ],
     "same_form": []
    }
@@ -23479,6 +26430,8 @@
      "green_ampt_time",
      "green_ampt_sorptivity",
      "ponding_time",
+     "ponding_infiltration",
+     "shao_horton_alpha",
      "single_ring",
      "swartzendruber",
      "talsma_parlange",
@@ -23486,6 +26439,7 @@
      "linear_infiltration",
      "gardner_evaporation",
      "campbell_drainage",
+     "field_capacity_nachabe",
      "field_capacity_flux"
     ],
     "same_form": [
@@ -23777,7 +26731,8 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [
-     "millington_quirk_vapor"
+     "millington_quirk_vapor",
+     "moist_air_thermal_conductivity"
     ],
     "same_form": []
    }
@@ -24706,6 +27661,7 @@
      "frozen_conductivity",
      "heat_capacity",
      "johansen_frozen_conductivity",
+     "devries_four_phase_conductivity",
      "heat_equation_freezing"
     ],
     "same_form": [
@@ -24925,6 +27881,8 @@
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
      "campbell_conductivity",
      "pore_water_velocity",
      "continuity",
@@ -24953,6 +27911,9 @@
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
      "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
+     "liquid_recirculation",
      "gas_capacity",
      "gas_continuity",
      "walker_moisture_factor",
@@ -25116,6 +28077,8 @@
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
      "campbell_conductivity",
      "pore_water_velocity",
      "continuity",
@@ -25144,6 +28107,9 @@
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
      "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
+     "liquid_recirculation",
      "gas_capacity",
      "gas_continuity",
      "walker_moisture_factor",
@@ -25245,6 +28211,8 @@
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
      "campbell_conductivity",
      "pore_water_velocity",
      "continuity",
@@ -25273,6 +28241,9 @@
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
      "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
+     "liquid_recirculation",
      "gas_capacity",
      "gas_continuity",
      "walker_moisture_factor",
@@ -25369,6 +28340,8 @@
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
      "campbell_conductivity",
      "pore_water_velocity",
      "continuity",
@@ -25397,6 +28370,9 @@
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
      "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
+     "liquid_recirculation",
      "gas_capacity",
      "gas_continuity",
      "walker_moisture_factor",
@@ -25721,8 +28697,12 @@
      "green_ampt_time",
      "green_ampt_sorptivity",
      "ponding_time",
+     "ponding_infiltration",
+     "shao_horton_n",
+     "shao_horton_alpha",
      "linear_infiltration",
      "campbell_drainage",
+     "field_capacity_nachabe",
      "field_capacity_flux",
      "vapor_enhancement",
      "saxton_rawls_air_entry",
@@ -25822,6 +28802,8 @@
      "green_ampt_time",
      "green_ampt_sorptivity",
      "ponding_time",
+     "ponding_infiltration",
+     "shao_horton_alpha",
      "single_ring",
      "swartzendruber",
      "talsma_parlange",
@@ -25829,6 +28811,7 @@
      "linear_infiltration",
      "gardner_evaporation",
      "campbell_drainage",
+     "field_capacity_nachabe",
      "field_capacity_flux"
     ],
     "same_form": []
@@ -25906,6 +28889,7 @@
      "available_water_capacity",
      "fraction_available_water",
      "integral_energy",
+     "total_evaporable_water",
      "saxton_rawls_b"
     ],
     "same_form": []
@@ -26077,8 +29061,12 @@
      "green_ampt_time",
      "green_ampt_sorptivity",
      "ponding_time",
+     "ponding_infiltration",
+     "shao_horton_n",
+     "shao_horton_alpha",
      "linear_infiltration",
      "campbell_drainage",
+     "field_capacity_nachabe",
      "field_capacity_flux",
      "vapor_enhancement",
      "saxton_rawls_air_entry",
@@ -26341,6 +29329,8 @@
      "green_ampt_time",
      "green_ampt_sorptivity",
      "ponding_time",
+     "ponding_infiltration",
+     "shao_horton_alpha",
      "single_ring",
      "swartzendruber",
      "talsma_parlange",
@@ -26348,6 +29338,7 @@
      "linear_infiltration",
      "gardner_evaporation",
      "campbell_drainage",
+     "field_capacity_nachabe",
      "field_capacity_flux"
     ],
     "same_form": []
@@ -26510,8 +29501,12 @@
      "green_ampt_time",
      "green_ampt_sorptivity",
      "ponding_time",
+     "ponding_infiltration",
+     "shao_horton_n",
+     "shao_horton_alpha",
      "linear_infiltration",
      "campbell_drainage",
+     "field_capacity_nachabe",
      "field_capacity_flux",
      "vapor_enhancement",
      "saxton_rawls_air_entry",
@@ -26689,6 +29684,7 @@
      "vg_capacity",
      "s_index",
      "vg_air_entry_mualem",
+     "shao_horton_alpha",
      "evaporation_gravity_length",
      "field_capacity_flux"
     ],
@@ -26811,6 +29807,8 @@
      "green_ampt_time",
      "green_ampt_sorptivity",
      "ponding_time",
+     "ponding_infiltration",
+     "shao_horton_alpha",
      "single_ring",
      "swartzendruber",
      "talsma_parlange",
@@ -26818,6 +29816,7 @@
      "linear_infiltration",
      "gardner_evaporation",
      "campbell_drainage",
+     "field_capacity_nachabe",
      "field_capacity_flux"
     ],
     "same_form": []
@@ -27228,7 +30227,9 @@
     "output_used_by": [
      "saturated_thermal_conductivity",
      "frozen_saturated_conductivity",
-     "devries_conductivity"
+     "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity"
     ],
     "same_form": []
    }
@@ -27398,7 +30399,9 @@
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
-     "devries_conductivity"
+     "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity"
     ],
     "output_used_by": [
      "dispersive_thermal_conductivity",
@@ -27673,7 +30676,9 @@
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
-     "devries_conductivity"
+     "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity"
     ],
     "output_used_by": [
      "dispersive_thermal_conductivity",
@@ -27798,7 +30803,9 @@
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
-     "devries_conductivity"
+     "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity"
     ],
     "output_used_by": [
      "dispersive_thermal_conductivity",
@@ -27917,7 +30924,9 @@
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
-     "devries_conductivity"
+     "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity"
     ],
     "output_used_by": [
      "dispersive_thermal_conductivity",
@@ -28035,7 +31044,9 @@
      "lu2014_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
-     "devries_conductivity"
+     "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity"
     ],
     "output_used_by": [
      "dispersive_thermal_conductivity",
@@ -28136,7 +31147,9 @@
      "lu2014_conductivity",
      "campbell_thermal_conductivity",
      "sigmoidal_conductivity",
-     "devries_conductivity"
+     "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity"
     ],
     "output_used_by": [
      "dispersive_thermal_conductivity",
@@ -28236,7 +31249,9 @@
      "lu2014_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
-     "devries_conductivity"
+     "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity"
     ],
     "output_used_by": [
      "dispersive_thermal_conductivity",
@@ -28360,7 +31375,10 @@
    "reviewed_by": [],
    "connections": {
     "derived_from": [],
-    "leads_to": [],
+    "leads_to": [
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity"
+    ],
     "alternatives": [
      "johansen_conductivity",
      "cote_konrad_conductivity",
@@ -28368,7 +31386,9 @@
      "lu2014_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
-     "sigmoidal_conductivity"
+     "sigmoidal_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity"
     ],
     "output_used_by": [
      "dispersive_thermal_conductivity",
@@ -28396,6 +31416,709 @@
      "heat_pulse_icpc",
      "heater_needle_cooling",
      "heat_pulse_water_flux"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "devries_four_phase_conductivity",
+   "name": "Thermal conductivity of moist, dry, or frozen soil (de Vries)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Thermal conductivity",
+   "domains": [
+    "heat",
+    "water",
+    "gas",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "lambda_T = (k_w*theta*lambda_wa + k_i*theta_ice*lambda_ic + k_s*(1 - phi)*lambda_so + k_g*v_gas*lambda_ga)/(k_w*theta + k_i*theta_ice + k_s*(1 - phi) + k_g*v_gas)",
+   "where": {
+    "v_gas": "phi - theta - theta_ice",
+    "l_0": "Piecewise((lambda_wa, theta > 0.2*phi), (lambda_ic, theta_ice > v_gas), (lambda_ga, True))",
+    "g_g": "min(theta/x_w0, 1)/3",
+    "k_w": "(2/(1 + (lambda_wa/l_0 - 1)*g_so) + 1/(1 + (lambda_wa/l_0 - 1)*(1 - 2*g_so)))/3",
+    "k_i": "(2/(1 + (lambda_ic/l_0 - 1)*g_g) + 1/(1 + (lambda_ic/l_0 - 1)*(1 - 2*g_g)))/3",
+    "k_s": "(2/(1 + (lambda_so/l_0 - 1)*g_so) + 1/(1 + (lambda_so/l_0 - 1)*(1 - 2*g_so)))/3",
+    "k_g": "(2/(1 + (lambda_ga/l_0 - 1)*g_g) + 1/(1 + (lambda_ga/l_0 - 1)*(1 - 2*g_g)))/3"
+   },
+   "latex": "\\begin{gathered} \\lambda = \\frac{k_{w} \\, \\theta \\, \\lambda_{w} + k_{i} \\, \\theta_{ice} \\, \\lambda_{i} + k_{s} \\, \\left( 1 - \\phi \\right) \\, \\lambda_{s} + k_{g} \\, v_{gas} \\, \\lambda_{g}}{k_{w} \\, \\theta + k_{i} \\, \\theta_{ice} + k_{s} \\, \\left( 1 - \\phi \\right) + k_{g} \\, v_{gas}} \\\\ v_{gas} = \\phi - \\theta - \\theta_{ice} \\\\ l_{0} = \\begin{cases} \\lambda_{w} & \\theta > 0.2 \\, \\phi \\\\ \\lambda_{i} & \\theta_{ice} > v_{gas} \\\\ \\lambda_{g} & \\text{otherwise} \\end{cases} \\\\ g_{g} = \\frac{\\min \\left( \\frac{\\theta}{\\theta_{c}} ,\\, 1 \\right)}{3} \\\\ k_{w} = \\frac{\\frac{2}{1 + \\left( \\frac{\\lambda_{w}}{l_{0}} - 1 \\right) \\, g_{s}} + \\frac{1}{1 + \\left( \\frac{\\lambda_{w}}{l_{0}} - 1 \\right) \\, \\left( 1 - 2 \\, g_{s} \\right)}}{3} \\\\ k_{i} = \\frac{\\frac{2}{1 + \\left( \\frac{\\lambda_{i}}{l_{0}} - 1 \\right) \\, g_{g}} + \\frac{1}{1 + \\left( \\frac{\\lambda_{i}}{l_{0}} - 1 \\right) \\, \\left( 1 - 2 \\, g_{g} \\right)}}{3} \\\\ k_{s} = \\frac{\\frac{2}{1 + \\left( \\frac{\\lambda_{s}}{l_{0}} - 1 \\right) \\, g_{s}} + \\frac{1}{1 + \\left( \\frac{\\lambda_{s}}{l_{0}} - 1 \\right) \\, \\left( 1 - 2 \\, g_{s} \\right)}}{3} \\\\ k_{g} = \\frac{\\frac{2}{1 + \\left( \\frac{\\lambda_{g}}{l_{0}} - 1 \\right) \\, g_{g}} + \\frac{1}{1 + \\left( \\frac{\\lambda_{g}}{l_{0}} - 1 \\right) \\, \\left( 1 - 2 \\, g_{g} \\right)}}{3} \\end{gathered}",
+   "variables": [
+    "lambda_T",
+    "theta_ice",
+    "phi",
+    "theta",
+    "lambda_wa",
+    "lambda_ic",
+    "lambda_ga",
+    "x_w0",
+    "g_so",
+    "lambda_so"
+   ],
+   "gives": [
+    "lambda_T"
+   ],
+   "inputs": [
+    "theta_ice",
+    "phi",
+    "theta",
+    "lambda_wa",
+    "lambda_ic",
+    "lambda_ga",
+    "x_w0",
+    "g_so",
+    "lambda_so"
+   ],
+   "inverse": {},
+   "python": "def devries_four_phase_conductivity(phi, theta, lambda_ga, x_w0, lambda_so, theta_ice=0.0, lambda_wa=0.594, lambda_ic=2.29, g_so=0.125):\n    \"\"\"Thermal conductivity of moist, dry, or frozen soil (de Vries).\n    Gives lambda_T: Thermal conductivity of soil [W m-1 K-1]\n      phi: Total porosity [m3 m-3]\n      theta: Volumetric water content [m3 m-3]\n      lambda_ga: Apparent thermal conductivity of moist soil air [W m-1 K-1]\n      x_w0: Water content where liquid recirculation begins [m3 m-3]\n      lambda_so: Thermal conductivity of soil solids [W m-1 K-1]\n      theta_ice: Ice content (volume of ice) [m3 m-3]\n      lambda_wa: Thermal conductivity of water [W m-1 K-1]\n      lambda_ic: Thermal conductivity of ice [W m-1 K-1]\n      g_so: Shape factor of the solid grains [1]\n    Extends devries_conductivity with ice, with a rule for the continuous phase, and with a shape factor of the\n    air that falls as the soil dries. Water is continuous above a saturation of 0.2, otherwise ice or air,\n    whichever fills more space. The result jumps where the continuous phase changes; campbell1994_conductivity has\n    no jump, but no ice either. Use moist_air_thermal_conductivity for lambda_ga, or the conductivity of dry air\n    at low temperature. Dry soil comes out too low, by about 25% according to de Vries.\n    Source: devries1963, patrignani2013\n    \"\"\"\n    v_gas = ((phi - theta) - theta_ice)\n    l_0 = where(((theta > (0.2 * phi))), lambda_wa, where(((theta_ice > v_gas)), lambda_ic, lambda_ga))\n    g_g = (min((theta / x_w0), 1.0) / 3.0)\n    k_w = (((2.0 / (1.0 + (((lambda_wa / l_0) - 1.0) * g_so))) + (1.0 / (1.0 + (((lambda_wa / l_0) - 1.0) * (1.0 - (2.0 * g_so)))))) / 3.0)\n    k_i = (((2.0 / (1.0 + (((lambda_ic / l_0) - 1.0) * g_g))) + (1.0 / (1.0 + (((lambda_ic / l_0) - 1.0) * (1.0 - (2.0 * g_g)))))) / 3.0)\n    k_s = (((2.0 / (1.0 + (((lambda_so / l_0) - 1.0) * g_so))) + (1.0 / (1.0 + (((lambda_so / l_0) - 1.0) * (1.0 - (2.0 * g_so)))))) / 3.0)\n    k_g = (((2.0 / (1.0 + (((lambda_ga / l_0) - 1.0) * g_g))) + (1.0 / (1.0 + (((lambda_ga / l_0) - 1.0) * (1.0 - (2.0 * g_g)))))) / 3.0)\n    return ((((((k_w * theta) * lambda_wa) + ((k_i * theta_ice) * lambda_ic)) + ((k_s * (1.0 - phi)) * lambda_so)) + ((k_g * v_gas) * lambda_ga)) / ((((k_w * theta) + (k_i * theta_ice)) + (k_s * (1.0 - phi))) + (k_g * v_gas)))",
+   "fixed_units": {},
+   "requires": [
+    "theta + theta_ice <= phi",
+    "x_w0 > 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "rigid_matrix"
+   ],
+   "conditions": "",
+   "note": "Extends devries_conductivity with ice, with a rule for the continuous phase, and with a shape factor of the air that falls as the soil dries. Water is continuous above a saturation of 0.2, otherwise ice or air, whichever fills more space. The result jumps where the continuous phase changes; campbell1994_conductivity has no jump, but no ice either. Use moist_air_thermal_conductivity for lambda_ga, or the conductivity of dry air at low temperature. Dry soil comes out too low, by about 25% according to de Vries.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "devries1963",
+    "patrignani2013"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta": 0.25,
+      "phi": 0.45,
+      "lambda_wa": "0.594 W m-1 K-1",
+      "lambda_ic": "2.2 W m-1 K-1",
+      "lambda_so": "4 W m-1 K-1",
+      "lambda_ga": "0.06 W m-1 K-1",
+      "g_so": 0.125,
+      "x_w0": 0.12,
+      "theta_ice": 0
+     },
+     "expect": "1.47791809 W m-1 K-1",
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "theta": 0.06,
+      "phi": 0.45,
+      "lambda_wa": "0.594 W m-1 K-1",
+      "lambda_ic": "2.2 W m-1 K-1",
+      "lambda_so": "4 W m-1 K-1",
+      "lambda_ga": "0.04 W m-1 K-1",
+      "g_so": 0.125,
+      "x_w0": 0.12,
+      "theta_ice": 0.1
+     },
+     "expect": "0.4577799374 W m-1 K-1",
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "theta": 0.06,
+      "phi": 0.45,
+      "lambda_wa": "0.56 W m-1 K-1",
+      "lambda_ic": "2.2 W m-1 K-1",
+      "lambda_so": "4 W m-1 K-1",
+      "lambda_ga": "0.025 W m-1 K-1",
+      "g_so": 0.125,
+      "x_w0": 0.12,
+      "theta_ice": 0.3
+     },
+     "expect": "2.510267249 W m-1 K-1",
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "theta": 0.2,
+      "phi": 0.5,
+      "lambda_wa": "0.6 W m-1 K-1",
+      "lambda_ic": "0.6 W m-1 K-1",
+      "lambda_so": "0.6 W m-1 K-1",
+      "lambda_ga": "0.6 W m-1 K-1",
+      "g_so": 0.125,
+      "x_w0": 0.12,
+      "theta_ice": 0.1
+     },
+     "expect": "0.6 W m-1 K-1",
+     "kind": "exact",
+     "why": "One material"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "devries_conductivity"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "johansen_conductivity",
+     "cote_konrad_conductivity",
+     "lu2007_conductivity",
+     "lu2014_conductivity",
+     "campbell_thermal_conductivity",
+     "chung_horton_conductivity",
+     "sigmoidal_conductivity",
+     "devries_conductivity",
+     "campbell1994_conductivity"
+    ],
+    "output_used_by": [
+     "dispersive_thermal_conductivity",
+     "thermal_diffusivity",
+     "thermal_inertia",
+     "fourier",
+     "fourier_steady",
+     "total_heat_flux",
+     "heat_equation",
+     "conduction_convection",
+     "coupled_heat",
+     "heat_equation_freezing",
+     "heat_equation_axisymmetric",
+     "line_heat_source_flow",
+     "point_heat_source_flow",
+     "step_heat_flux",
+     "stallman",
+     "tracer_amplitude",
+     "tracer_lag",
+     "bredehoeft_papadopulos",
+     "stefan",
+     "heat_pulse_temperature",
+     "heat_pulse_rise",
+     "heat_pulse_finite_heater",
+     "heat_pulse_icpc",
+     "heater_needle_cooling",
+     "heat_pulse_water_flux"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "campbell1994_conductivity",
+   "name": "Thermal conductivity of soil with a gradual change of the continuous phase (Campbell et al., 1994)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Thermal conductivity",
+   "domains": [
+    "heat",
+    "water",
+    "gas",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "lambda_T = (k_w*theta*lambda_wa + k_g*(phi - theta)*lambda_ga + k_s*(1 - phi)*lambda_so)/(k_w*theta + k_g*(phi - theta) + k_s*(1 - phi))",
+   "where": {
+    "l_f": "lambda_ga + f_wr*(lambda_wa - lambda_ga)",
+    "k_w": "(2/(1 + (lambda_wa/l_f - 1)*g_so) + 1/(1 + (lambda_wa/l_f - 1)*(1 - 2*g_so)))/3",
+    "k_g": "(2/(1 + (lambda_ga/l_f - 1)*g_so) + 1/(1 + (lambda_ga/l_f - 1)*(1 - 2*g_so)))/3",
+    "k_s": "(2/(1 + (lambda_so/l_f - 1)*g_so) + 1/(1 + (lambda_so/l_f - 1)*(1 - 2*g_so)))/3"
+   },
+   "latex": "\\begin{gathered} \\lambda = \\frac{k_{w} \\, \\theta \\, \\lambda_{w} + k_{g} \\, \\left( \\phi - \\theta \\right) \\, \\lambda_{g} + k_{s} \\, \\left( 1 - \\phi \\right) \\, \\lambda_{s}}{k_{w} \\, \\theta + k_{g} \\, \\left( \\phi - \\theta \\right) + k_{s} \\, \\left( 1 - \\phi \\right)} \\\\ l_{f} = \\lambda_{g} + f_{w} \\, \\left( \\lambda_{w} - \\lambda_{g} \\right) \\\\ k_{w} = \\frac{\\frac{2}{1 + \\left( \\frac{\\lambda_{w}}{l_{f}} - 1 \\right) \\, g_{s}} + \\frac{1}{1 + \\left( \\frac{\\lambda_{w}}{l_{f}} - 1 \\right) \\, \\left( 1 - 2 \\, g_{s} \\right)}}{3} \\\\ k_{g} = \\frac{\\frac{2}{1 + \\left( \\frac{\\lambda_{g}}{l_{f}} - 1 \\right) \\, g_{s}} + \\frac{1}{1 + \\left( \\frac{\\lambda_{g}}{l_{f}} - 1 \\right) \\, \\left( 1 - 2 \\, g_{s} \\right)}}{3} \\\\ k_{s} = \\frac{\\frac{2}{1 + \\left( \\frac{\\lambda_{s}}{l_{f}} - 1 \\right) \\, g_{s}} + \\frac{1}{1 + \\left( \\frac{\\lambda_{s}}{l_{f}} - 1 \\right) \\, \\left( 1 - 2 \\, g_{s} \\right)}}{3} \\end{gathered}",
+   "variables": [
+    "lambda_T",
+    "lambda_ga",
+    "f_wr",
+    "lambda_wa",
+    "g_so",
+    "lambda_so",
+    "theta",
+    "phi"
+   ],
+   "gives": [
+    "lambda_T"
+   ],
+   "inputs": [
+    "lambda_ga",
+    "f_wr",
+    "lambda_wa",
+    "g_so",
+    "lambda_so",
+    "theta",
+    "phi"
+   ],
+   "inverse": {},
+   "python": "def campbell1994_conductivity(lambda_ga, f_wr, lambda_so, theta, phi, lambda_wa=0.594, g_so=0.125):\n    \"\"\"Thermal conductivity of soil with a gradual change of the continuous phase (Campbell et al., 1994).\n    Gives lambda_T: Thermal conductivity of soil [W m-1 K-1]\n      lambda_ga: Apparent thermal conductivity of moist soil air [W m-1 K-1]\n      f_wr: Share of liquid water in the continuous phase [1]\n      lambda_so: Thermal conductivity of soil solids [W m-1 K-1]\n      theta: Volumetric water content [m3 m-3]\n      phi: Total porosity [m3 m-3]\n      lambda_wa: Thermal conductivity of water [W m-1 K-1]\n      g_so: Shape factor of the solid grains [1]\n    The model of de Vries with one change: the continuous phase is a mixture that goes from air to water as the\n    soil wets, so the curve has no jump from dry to saturated soil. f_wr comes from liquid_recirculation and\n    lambda_ga from moist_air_thermal_conductivity. That makes it the one to use for warm soil, where vapor carries\n    much of the heat. One shape factor, near 0.1, serves the three phases. No ice.\n    Source: campbell1994\n    \"\"\"\n    l_f = (lambda_ga + (f_wr * (lambda_wa - lambda_ga)))\n    k_w = (((2.0 / (1.0 + (((lambda_wa / l_f) - 1.0) * g_so))) + (1.0 / (1.0 + (((lambda_wa / l_f) - 1.0) * (1.0 - (2.0 * g_so)))))) / 3.0)\n    k_g = (((2.0 / (1.0 + (((lambda_ga / l_f) - 1.0) * g_so))) + (1.0 / (1.0 + (((lambda_ga / l_f) - 1.0) * (1.0 - (2.0 * g_so)))))) / 3.0)\n    k_s = (((2.0 / (1.0 + (((lambda_so / l_f) - 1.0) * g_so))) + (1.0 / (1.0 + (((lambda_so / l_f) - 1.0) * (1.0 - (2.0 * g_so)))))) / 3.0)\n    return (((((k_w * theta) * lambda_wa) + ((k_g * (phi - theta)) * lambda_ga)) + ((k_s * (1.0 - phi)) * lambda_so)) / (((k_w * theta) + (k_g * (phi - theta))) + (k_s * (1.0 - phi))))",
+   "fixed_units": {},
+   "requires": [
+    "theta <= phi"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The model of de Vries with one change: the continuous phase is a mixture that goes from air to water as the soil wets, so the curve has no jump from dry to saturated soil. f_wr comes from liquid_recirculation and lambda_ga from moist_air_thermal_conductivity. That makes it the one to use for warm soil, where vapor carries much of the heat. One shape factor, near 0.1, serves the three phases. No ice.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "campbell1994"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta": 0.15,
+      "phi": 0.45,
+      "lambda_wa": "0.594 W m-1 K-1",
+      "lambda_so": "4 W m-1 K-1",
+      "lambda_ga": "0.06 W m-1 K-1",
+      "f_wr": 0.7,
+      "g_so": 0.1
+     },
+     "expect": "1.125553265 W m-1 K-1",
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "theta": 0.3,
+      "phi": 0.5,
+      "lambda_wa": "0.6 W m-1 K-1",
+      "lambda_so": "0.6 W m-1 K-1",
+      "lambda_ga": "0.6 W m-1 K-1",
+      "f_wr": 0.5,
+      "g_so": 0.1
+     },
+     "expect": "0.6 W m-1 K-1",
+     "kind": "exact",
+     "why": "One material"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "devries_conductivity"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "johansen_conductivity",
+     "cote_konrad_conductivity",
+     "lu2007_conductivity",
+     "lu2014_conductivity",
+     "campbell_thermal_conductivity",
+     "chung_horton_conductivity",
+     "sigmoidal_conductivity",
+     "devries_conductivity",
+     "devries_four_phase_conductivity"
+    ],
+    "output_used_by": [
+     "dispersive_thermal_conductivity",
+     "thermal_diffusivity",
+     "thermal_inertia",
+     "fourier",
+     "fourier_steady",
+     "total_heat_flux",
+     "heat_equation",
+     "conduction_convection",
+     "coupled_heat",
+     "heat_equation_freezing",
+     "heat_equation_axisymmetric",
+     "line_heat_source_flow",
+     "point_heat_source_flow",
+     "step_heat_flux",
+     "stallman",
+     "tracer_amplitude",
+     "tracer_lag",
+     "bredehoeft_papadopulos",
+     "stefan",
+     "heat_pulse_temperature",
+     "heat_pulse_rise",
+     "heat_pulse_finite_heater",
+     "heat_pulse_icpc",
+     "heater_needle_cooling",
+     "heat_pulse_water_flux"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "liquid_recirculation",
+   "name": "Share of liquid water in the continuous phase (Campbell et al., 1994)",
+   "layer": "constitutive",
+   "basis": "regression",
+   "topic": "Thermal conductivity",
+   "domains": [
+    "heat",
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "f_wr = s_q/(1 + s_q)",
+   "where": {
+    "s_q": "(theta/x_w0)**(q_0r*(T/303)**2)"
+   },
+   "latex": "\\begin{gathered} f_{w} = \\frac{s_{q}}{1 + s_{q}} \\\\ s_{q} = {\\left( \\frac{\\theta}{\\theta_{c}} \\right)}^{q_{0} \\, {\\left( T / 303 \\right)}^{2}} \\end{gathered}",
+   "variables": [
+    "f_wr",
+    "theta",
+    "x_w0",
+    "q_0r",
+    "T"
+   ],
+   "gives": [
+    "f_wr"
+   ],
+   "inputs": [
+    "theta",
+    "x_w0",
+    "q_0r",
+    "T"
+   ],
+   "inverse": {},
+   "python": "def liquid_recirculation(theta, x_w0, q_0r, T):\n    \"\"\"Share of liquid water in the continuous phase (Campbell et al., 1994).\n    Gives f_wr: Share of liquid water in the continuous phase [1]\n      theta: Volumetric water content [1]\n      x_w0: Water content where liquid recirculation begins [1]\n      q_0r: Exponent of the liquid recirculation function [1]\n      T: Temperature [K]\n    Water that evaporates on one side of a pore and condenses on the other must flow back as a liquid. Below the\n    water content x_w0 the films are too thin for this. It is 0 in dry soil, 0.5 at x_w0, and 1 in wet soil.\n    Source: campbell1994\n    \"\"\"\n    s_q = ((theta / x_w0) ** (q_0r * ((T / 303.0) ** 2.0)))\n    return (s_q / (1.0 + s_q))",
+   "fixed_units": {
+    "f_wr": "1",
+    "theta": "1",
+    "x_w0": "1",
+    "q_0r": "1",
+    "T": "K"
+   },
+   "requires": [
+    "x_w0 > 0",
+    "q_0r > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Water that evaporates on one side of a pore and condenses on the other must flow back as a liquid. Below the water content x_w0 the films are too thin for this. It is 0 in dry soil, 0.5 at x_w0, and 1 in wet soil.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "campbell1994"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta": 0.1,
+      "x_w0": 0.1,
+      "q_0r": 4,
+      "T": "293.15 K"
+     },
+     "expect": 0.5,
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "theta": 0.15,
+      "x_w0": 0.1,
+      "q_0r": 4,
+      "T": "293.15 K"
+     },
+     "expect": 0.8202624621,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "campbell1994_conductivity",
+     "moist_air_thermal_conductivity"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "recirculation_water_content",
+   "name": "Water content where liquid recirculation begins (Campbell et al., 1994)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Thermal conductivity",
+   "domains": [
+    "heat",
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "x_w0 = 0.267*d_g**(-0.2)",
+   "where": {},
+   "latex": "\\theta_{c} = 0.267 \\, {d_{g}}^{- 0.2}",
+   "variables": [
+    "x_w0",
+    "d_g"
+   ],
+   "gives": [
+    "x_w0"
+   ],
+   "inputs": [
+    "d_g"
+   ],
+   "inverse": {},
+   "python": "def recirculation_water_content(d_g):\n    \"\"\"Water content where liquid recirculation begins (Campbell et al., 1994).\n    Gives x_w0: Water content where liquid recirculation begins [1]\n      d_g: Geometric mean particle diameter [um]\n    d_g is the geometric mean particle diameter, for example from geometric_mean_diameter. Coarse soil needs less\n    water than fine soil.\n    Source: campbell1994, patrignani2013\n    \"\"\"\n    return (0.267 * (d_g ** (-0.2)))",
+   "fixed_units": {
+    "x_w0": "1",
+    "d_g": "um"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "d_g is the geometric mean particle diameter, for example from geometric_mean_diameter. Coarse soil needs less water than fine soil.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "campbell1994",
+    "patrignani2013"
+   ],
+   "tests": [
+    {
+     "given": {
+      "d_g": "50 um"
+     },
+     "expect": 0.1221004489,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "devries_four_phase_conductivity",
+     "liquid_recirculation"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "moist_air_thermal_conductivity",
+   "name": "Apparent thermal conductivity of moist soil air",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Thermal conductivity",
+   "domains": [
+    "heat",
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "lambda_ga = lambda_ai + f_wr*L_v*M_H2O*h_r*P_a*D_va*s_e/(R_gas*T*(P_a - h_r*e_s))",
+   "where": {},
+   "latex": "\\lambda_{g} = \\lambda_{a} + \\frac{f_{w} \\, L_{v} \\, M_{w} \\, h_{r} \\, P_{a} \\, D_{va} \\, \\Delta}{R \\, T \\, \\left( P_{a} - h_{r} \\, e_{s} \\right)}",
+   "variables": [
+    "lambda_ga",
+    "lambda_ai",
+    "s_e",
+    "D_va",
+    "R_gas",
+    "T",
+    "P_a",
+    "h_r",
+    "e_s",
+    "M_H2O",
+    "f_wr",
+    "L_v"
+   ],
+   "gives": [
+    "lambda_ga"
+   ],
+   "inputs": [
+    "lambda_ai",
+    "s_e",
+    "D_va",
+    "R_gas",
+    "T",
+    "P_a",
+    "h_r",
+    "e_s",
+    "M_H2O",
+    "f_wr",
+    "L_v"
+   ],
+   "inverse": {},
+   "python": "def moist_air_thermal_conductivity(s_e, D_va, T, h_r, e_s, f_wr, L_v, lambda_ai=0.025, P_a=101325.0, R_gas=8.314462618, M_H2O=0.01801528):\n    \"\"\"Apparent thermal conductivity of moist soil air.\n    Gives lambda_ga: Apparent thermal conductivity of moist soil air [W m-1 K-1]\n      s_e: Slope of saturation vapor pressure with temperature [Pa K-1]\n      D_va: Diffusivity of water vapor in free air [m2 s-1]\n      T: Temperature [K]\n      h_r: Relative humidity of soil air [Pa Pa-1]\n      e_s: Saturation vapor pressure over water [Pa]\n      f_wr: Share of liquid water in the continuous phase [1]\n      L_v: Latent heat of vaporization of water [J kg-1]\n      lambda_ai: Thermal conductivity of soil air [W m-1 K-1]\n      P_a: Atmospheric pressure [Pa]\n      R_gas: Molar gas constant [J mol-1 K-1]\n      M_H2O: Molar mass of water [kg mol-1]\n    Vapor carries latent heat across the pores, from the warm side to the cold side. In moist soil this makes the\n    air conduct several times better than dry air: about 4 times at 20 degC, and as well as liquid water near 60\n    degC. h_r is close to 1 except in very dry soil.\n    Source: devries1963, campbell1994, patrignani2013\n    \"\"\"\n    return (lambda_ai + (((((((f_wr * L_v) * M_H2O) * h_r) * P_a) * D_va) * s_e) / ((R_gas * T) * (P_a - (h_r * e_s)))))",
+   "fixed_units": {},
+   "requires": [
+    "P_a > h_r*e_s"
+   ],
+   "valid": [],
+   "assumptions": [
+    "local_equilibrium",
+    "ideal_gas"
+   ],
+   "conditions": "",
+   "note": "Vapor carries latent heat across the pores, from the warm side to the cold side. In moist soil this makes the air conduct several times better than dry air: about 4 times at 20 degC, and as well as liquid water near 60 degC. h_r is close to 1 except in very dry soil.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "devries1963",
+    "campbell1994",
+    "patrignani2013"
+   ],
+   "tests": [
+    {
+     "given": {
+      "lambda_ai": "0.0255 W m-1 K-1",
+      "f_wr": 0.5,
+      "L_v": "2.45e6 J kg-1",
+      "h_r": 1,
+      "P_a": "101325 Pa",
+      "D_va": "2.42e-5 m2 s-1",
+      "s_e": "145 Pa K-1",
+      "T": "293.15 K",
+      "e_s": "2339 Pa"
+     },
+     "expect": "0.05802214841 W m-1 K-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "water_thermal_conductivity",
+   "name": "Thermal conductivity of water",
+   "layer": "constitutive",
+   "basis": "regression",
+   "topic": "Properties of water",
+   "domains": [
+    "water",
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "lambda_wa = 0.554 + 2.24e-3*T - 9.87e-6*T**2",
+   "where": {},
+   "latex": "\\lambda_{w} = 0.554 + 0.00224 \\, T - 9.87\\times 10^{-6} \\, {T}^{2}",
+   "variables": [
+    "lambda_wa",
+    "T"
+   ],
+   "gives": [
+    "lambda_wa"
+   ],
+   "inputs": [
+    "T"
+   ],
+   "inverse": {},
+   "python": "def water_thermal_conductivity(T):\n    \"\"\"Thermal conductivity of water.\n    Gives lambda_wa: Thermal conductivity of water [W m-1 K-1]\n      T: Temperature [degC]\n    Source: campbell1994, patrignani2013\n    \"\"\"\n    return ((0.554 + (0.00224 * T)) - (9.87e-06 * (T ** 2.0)))",
+   "fixed_units": {
+    "lambda_wa": "W m-1 K-1",
+    "T": "degC"
+   },
+   "requires": [],
+   "valid": [
+    "T >= 0",
+    "T <= 100"
+   ],
+   "assumptions": [],
+   "conditions": "",
+   "note": "",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "campbell1994",
+    "patrignani2013"
+   ],
+   "tests": [
+    {
+     "given": {
+      "T": "20 degC"
+     },
+     "expect": "0.594852 W m-1 K-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "saturated_thermal_conductivity",
+     "frozen_saturated_conductivity",
+     "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "air_thermal_conductivity",
+   "name": "Thermal conductivity of dry air",
+   "layer": "constitutive",
+   "basis": "regression",
+   "topic": "Thermal conductivity",
+   "domains": [
+    "gas",
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "lambda_ai = 0.024 + 7.73e-5*T - 2.6e-8*T**2",
+   "where": {},
+   "latex": "\\lambda_{a} = 0.024 + 7.73\\times 10^{-5} \\, T - 2.6\\times 10^{-8} \\, {T}^{2}",
+   "variables": [
+    "lambda_ai",
+    "T"
+   ],
+   "gives": [
+    "lambda_ai"
+   ],
+   "inputs": [
+    "T"
+   ],
+   "inverse": {},
+   "python": "def air_thermal_conductivity(T):\n    \"\"\"Thermal conductivity of dry air.\n    Gives lambda_ai: Thermal conductivity of soil air [W m-1 K-1]\n      T: Temperature [degC]\n    Source: campbell1994, patrignani2013\n    \"\"\"\n    return ((0.024 + (7.73e-05 * T)) - (2.6e-08 * (T ** 2.0)))",
+   "fixed_units": {
+    "lambda_ai": "W m-1 K-1",
+    "T": "degC"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "campbell1994",
+    "patrignani2013"
+   ],
+   "tests": [
+    {
+     "given": {
+      "T": "20 degC"
+     },
+     "expect": "0.0255356 W m-1 K-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "devries_conductivity",
+     "moist_air_thermal_conductivity"
     ],
     "same_form": []
    }
@@ -29873,6 +33596,10 @@
      "philip_de_vries",
      "freezing_head",
      "apparent_heat_capacity",
+     "liquid_recirculation",
+     "moist_air_thermal_conductivity",
+     "water_thermal_conductivity",
+     "air_thermal_conductivity",
      "fourier",
      "total_heat_flux",
      "heat_balance",
@@ -30095,6 +33822,10 @@
      "philip_de_vries",
      "freezing_head",
      "apparent_heat_capacity",
+     "liquid_recirculation",
+     "moist_air_thermal_conductivity",
+     "water_thermal_conductivity",
+     "air_thermal_conductivity",
      "fourier",
      "total_heat_flux",
      "heat_balance",
@@ -30195,6 +33926,7 @@
     "alternatives": [],
     "output_used_by": [
      "penman_monteith",
+     "priestley_taylor",
      "fao56_reference_et",
      "surface_energy_balance"
     ],
@@ -30343,6 +34075,10 @@
      "philip_de_vries",
      "freezing_head",
      "apparent_heat_capacity",
+     "liquid_recirculation",
+     "moist_air_thermal_conductivity",
+     "water_thermal_conductivity",
+     "air_thermal_conductivity",
      "fourier",
      "total_heat_flux",
      "heat_balance",
@@ -30866,6 +34602,10 @@
      "philip_de_vries",
      "freezing_head",
      "apparent_heat_capacity",
+     "liquid_recirculation",
+     "moist_air_thermal_conductivity",
+     "water_thermal_conductivity",
+     "air_thermal_conductivity",
      "fourier",
      "total_heat_flux",
      "heat_balance",
@@ -32446,6 +36186,7 @@
     "alternatives": [],
     "output_used_by": [
      "penman_monteith",
+     "priestley_taylor",
      "fao56_reference_et",
      "surface_energy_balance"
     ],
@@ -32523,6 +36264,7 @@
     ],
     "output_used_by": [
      "penman_monteith",
+     "priestley_taylor",
      "fao56_reference_et"
     ],
     "same_form": [
@@ -32679,6 +36421,7 @@
     ],
     "output_used_by": [
      "penman_monteith",
+     "priestley_taylor",
      "fao56_reference_et"
     ],
     "same_form": []
@@ -41925,6 +45668,81 @@
    "title": "Recalibration of sensors in one of the world's longest running automated soil moisture monitoring networks",
    "where": "Soil Science Society of America Journal 83:1003-1011",
    "doi": "10.2136/sssaj2018.12.0481"
+  },
+  "marshall1958": {
+   "authors": "Marshall, T.J.",
+   "year": 1958,
+   "title": "A relation between permeability and size distribution of pores",
+   "where": "Journal of Soil Science 9:1-8",
+   "doi": "10.1111/j.1365-2389.1958.tb01892.x"
+  },
+  "millington1959": {
+   "authors": "Millington, R.J., Quirk, J.P.",
+   "year": 1959,
+   "title": "Permeability of porous media",
+   "where": "Nature 183:387-388",
+   "doi": "10.1038/183387a0"
+  },
+  "campbell1994": {
+   "authors": "Campbell, G.S., Jungbauer, J.D., Bidlake, W.R., Hungerford, R.D.",
+   "year": 1994,
+   "title": "Predicting the effect of temperature on soil thermal conductivity",
+   "where": "Soil Science 158:307-313",
+   "doi": "10.1097/00010694-199411000-00001"
+  },
+  "patrignani2013": {
+   "authors": "Patrignani, A., Ochsner, T.E.",
+   "year": 2013,
+   "title": "Soil Physics Toolbox (Matlab)",
+   "where": "Oklahoma State University, https://github.com/andpatrig/Soil-Physics-Toolbox"
+  },
+  "rawls1983": {
+   "authors": "Rawls, W.J., Brakensiek, D.L., Miller, N.",
+   "year": 1983,
+   "title": "Green-Ampt infiltration parameters from soils data",
+   "where": "Journal of Hydraulic Engineering 109:62-70",
+   "doi": "10.1061/(asce)0733-9429(1983)109:1(62)"
+  },
+  "allen2005": {
+   "authors": "Allen, R.G., Pruitt, W.O., Raes, D., Smith, M., Pereira, L.S.",
+   "year": 2005,
+   "title": "Estimating evaporation from bare soil and the crop coefficient for the initial period using common soils information",
+   "where": "Journal of Irrigation and Drainage Engineering 131:14-23",
+   "doi": "10.1061/(asce)0733-9437(2005)131:1(14)"
+  },
+  "nachabe1998": {
+   "authors": "Nachabe, M.H.",
+   "year": 1998,
+   "title": "Refining the definition of field capacity in the literature",
+   "where": "Journal of Irrigation and Drainage Engineering 124:230-232",
+   "doi": "10.1061/(ASCE)0733-9437(1998)124:4(230)"
+  },
+  "priestley1972": {
+   "authors": "Priestley, C.H.B., Taylor, R.J.",
+   "year": 1972,
+   "title": "On the assessment of surface heat flux and evaporation using large-scale parameters",
+   "where": "Monthly Weather Review 100:81-92",
+   "doi": "10.1175/1520-0493(1972)100<0081:otaosh>2.3.co;2"
+  },
+  "makkink1957": {
+   "authors": "Makkink, G.F.",
+   "year": 1957,
+   "title": "Testing the Penman formula by means of lysimeters",
+   "where": "Journal of the Institution of Water Engineers 11:277-288"
+  },
+  "shao1998": {
+   "authors": "Shao, M., Horton, R.",
+   "year": 1998,
+   "title": "Integral method for estimating soil hydraulic properties",
+   "where": "Soil Science Society of America Journal 62:585-592",
+   "doi": "10.2136/sssaj1998.03615995006200030005x"
+  },
+  "krueger2024": {
+   "authors": "Krueger, E.S., Ochsner, T.E.",
+   "year": 2024,
+   "title": "Traditional matric potential thresholds underestimate soil moisture at field capacity across Oklahoma",
+   "where": "Soil Science Society of America Journal",
+   "doi": "10.1002/saj2.20733"
   }
  },
  "soils": {
@@ -42291,6 +46109,87 @@
     "clay": [
      37.3,
      0.131
+    ]
+   }
+  },
+  "rawls_1983": {
+   "name": "Green-Ampt parameters by USDA texture class",
+   "source": [
+    "rawls1983"
+   ],
+   "note": "Taken from the Soil Physics Toolbox (Patrignani and Ochsner, 2013). K_s is the conductivity for the Green-Ampt equation, half of the saturated conductivity because air stays trapped behind the wetting front, so do not use it as a saturated conductivity elsewhere. h_f is a geometric mean with a wide spread. Silt is not listed.",
+   "columns": {
+    "phi": "1",
+    "theta_e": "1",
+    "h_f": "cm",
+    "K_s": "cm h-1"
+   },
+   "soils": {
+    "sand": [
+     0.437,
+     0.417,
+     4.95,
+     11.78
+    ],
+    "loamy sand": [
+     0.437,
+     0.401,
+     6.13,
+     2.99
+    ],
+    "sandy loam": [
+     0.453,
+     0.412,
+     11.01,
+     1.09
+    ],
+    "loam": [
+     0.463,
+     0.434,
+     8.89,
+     0.34
+    ],
+    "silt loam": [
+     0.501,
+     0.486,
+     16.68,
+     0.65
+    ],
+    "sandy clay loam": [
+     0.398,
+     0.33,
+     21.85,
+     0.15
+    ],
+    "clay loam": [
+     0.464,
+     0.309,
+     20.88,
+     0.1
+    ],
+    "silty clay loam": [
+     0.471,
+     0.432,
+     27.3,
+     0.1
+    ],
+    "sandy clay": [
+     0.43,
+     0.321,
+     23.9,
+     0.06
+    ],
+    "silty clay": [
+     0.479,
+     0.423,
+     29.22,
+     0.05
+    ],
+    "clay": [
+     0.475,
+     0.385,
+     31.63,
+     0.03
     ]
    }
   },

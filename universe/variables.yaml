@@ -84,6 +84,7 @@ theta_i: {name: Initial water content, latex: '\theta_{i}', unit: m3 m-3, kind: 
 theta_0: {name: Water content at the soil surface, latex: '\theta_{0}', unit: m3 m-3, kind: state, state_of: theta, range: [0, 1]}
 theta_f: {name: Volumetric water content of the fine earth, latex: '\theta_{f}', unit: m3 m-3, kind: state, range: [0, 1]}
 theta_fc: {name: Water content at field capacity, latex: '\theta_{fc}', unit: m3 m-3, kind: parameter, state_of: theta, range: [0, 1]}
+theta_e: {name: Effective porosity (porosity minus residual water content), latex: '\theta_{e}', unit: m3 m-3, kind: parameter, range: [0, 1]}
 theta_10: {name: Water content at 10 kPa suction, latex: '\theta_{10}', unit: m3 m-3, kind: state, state_of: theta, range: [0, 1]}
 theta_33: {name: Water content at 33 kPa suction, latex: '\theta_{33}', unit: m3 m-3, kind: state, state_of: theta, range: [0, 1]}
 theta_33d: {name: 'Water content at 33 kPa suction, corrected for bulk density', latex: '\theta_{33,d}', unit: m3 m-3, kind: state, state_of: theta, range: [0, 1]}
@@ -126,6 +127,11 @@ c_s:    {name: Solute concentration, latex: 'c', unit: mol m-3, kind: state, ran
 nu_i:   {name: Ions per formula unit times osmotic coefficient, latex: '\nu', unit: '1', kind: parameter, range: [0, null], note: 'About 1.86 for NaCl at 0.1 mol/L.'}
 EC_w:   {name: Electrical conductivity of the soil solution, latex: '\mathrm{EC}_{w}', unit: S m-1, kind: state, range: [0, null], show: dS m-1}
 r_p:    {name: Pore radius, latex: 'r_{p}', unit: m, kind: parameter, range: [0, null], show: um}
+r_cl:   {name: Mean radius of a pore size class, latex: 'r_{i}', unit: m, kind: parameter, range: [0, null], show: um}
+dtheta_cl: {name: Volume of the pores of a size class per volume of soil, latex: '\Delta\theta_{i}', unit: m3 m-3, kind: parameter, range: [0, 1]}
+n_cl:   {name: Number of equal classes of the whole pore space, latex: 'm', unit: '1', kind: parameter, range: [1, null]}
+tau_cb: {name: Tortuosity factor of capillary tubes (1 for straight tubes), latex: '\tau', unit: '1', kind: parameter, range: [0, 1], default: 1.0}
+u_r:    {name: Velocity of water at a distance from the axis of a tube, latex: 'u', unit: m s-1, kind: state}
 gamma_c: {name: Contact angle, latex: '\gamma', unit: rad, kind: parameter, range: [0, 3.141592653589793], default: 0.0, show: deg}
 A_H:    {name: Hamaker constant for solid-vapor through liquid (negative), latex: 'A_{svl}', unit: J, kind: parameter, range: [null, 0]}
 delta_f: {name: Thickness of an adsorbed water film, latex: '\delta_{f}', unit: m, kind: state, range: [0, null], show: nm}
@@ -218,8 +224,36 @@ ET:     {name: Evapotranspiration, latex: '\mathrm{ET}', unit: m, kind: state, s
 R_o:    {name: Runoff, latex: 'R_{o}', unit: m, kind: state, show: mm}
 D_r:    {name: Net drainage below the profile, latex: 'D_{r}', unit: m, kind: state, show: mm}
 K_c:    {name: Crop coefficient, latex: 'K_{c}', unit: '1', kind: parameter, range: [0, 2]}
-K_st:   {name: Water stress coefficient of transpiration, latex: 'K_{st}', unit: '1', kind: state, range: [0, 1], default: 1.0, unless: [theta_1500, f_aw]}
-p_d:    {name: Fraction of available water that a crop can use without stress, latex: 'p', unit: '1', kind: parameter, range: [0, 1], default: 0.5}
+K_cw:   {name: Crop coefficient of wet bare soil, latex: 'K_{cw}', unit: '1', kind: parameter, range: [0, 2], default: 1.15}
+K_cb:   {name: 'Basal crop coefficient (transpiration, dry soil surface)', latex: 'K_{cb}', unit: '1', kind: parameter, range: [0, 2]}
+K_cbt:  {name: Basal crop coefficient of the table, latex: 'K_{cb,t}', unit: '1', kind: parameter, range: [0, 2]}
+K_cmax: {name: Largest crop coefficient after wetting, latex: 'K_{c,max}', unit: '1', kind: parameter, range: [0, 2]}
+K_cmin: {name: Crop coefficient of dry bare soil, latex: 'K_{c,min}', unit: '1', kind: parameter, range: [0, 1], default: 0.15}
+K_ev:   {name: Soil evaporation coefficient, latex: 'K_{e}', unit: '1', kind: state, range: [0, 2]}
+K_re:   {name: Reduction factor of soil evaporation, latex: 'K_{r}', unit: '1', kind: state, range: [0, 1]}
+h_cr:   {name: Height of the crop, latex: 'h_{cr}', unit: m, kind: parameter, range: [0, null]}
+f_cv:   {name: Fraction of the soil covered by plants, latex: 'f_{c}', unit: '1', kind: state, range: [0, 1]}
+f_wt:   {name: Fraction of the soil surface wetted by rain or irrigation, latex: 'f_{w}', unit: '1', kind: parameter, range: [0, 1], default: 1.0}
+f_ew:   {name: Fraction of the soil surface that is exposed and wet, latex: 'f_{ew}', unit: '1', kind: state, range: [0, 1]}
+f_rm:   {name: Fraction of the soil surface covered by crop residue, latex: 'f_{m}', unit: '1', kind: parameter, range: [0, 1], default: 0.0}
+Z_e:    {name: Depth of the surface layer that dries by evaporation, latex: 'Z_{e}', unit: m, kind: parameter, range: [0, null], show: cm}
+TEW:    {name: Total evaporable water of the surface layer, latex: '\mathrm{TEW}', unit: m, kind: parameter, range: [0, null], show: mm}
+REW:    {name: Readily evaporable water of the surface layer, latex: '\mathrm{REW}', unit: m, kind: parameter, range: [0, null], show: mm}
+D_ev:   {name: Water lost from the surface layer since field capacity, latex: 'D_{e}', unit: m, kind: state, range: [0, null], show: mm}
+D_ev0:  {name: Water lost from the surface layer at the end of the previous day, latex: 'D_{e,0}', unit: m, kind: state, state_of: D_ev, range: [0, null], show: mm}
+D_rz:   {name: Water missing in the root zone to field capacity, latex: 'D_{rz}', unit: m, kind: state, range: [0, null], show: mm}
+D_rz0:  {name: Water missing in the root zone at the end of the previous day, latex: 'D_{rz,0}', unit: m, kind: state, state_of: D_rz, range: [0, null], show: mm}
+W_up:   {name: Capillary rise into the root zone, latex: 'C_{up}', unit: m, kind: state, range: [0, null], default: 0.0, show: mm}
+ET_cr:  {name: Evapotranspiration rate of the crop without stress, latex: '\mathrm{ET}_{c}', unit: m s-1, kind: state, range: [0, null], show: mm d-1}
+p_t:    {name: Table value of the fraction of available water used without stress, latex: 'p_{t}', unit: '1', kind: parameter, range: [0, 1]}
+t_wet:  {name: Mean time between wettings, latex: 't_{w}', unit: s, kind: parameter, range: [0, null], show: d}
+K_y:    {name: Yield response factor, latex: 'K_{y}', unit: '1', kind: parameter, range: [0, null]}
+ET_rel: {name: Evapotranspiration of the season relative to that without stress, latex: '\mathrm{ET}_{r}', unit: '1', kind: state, range: [0, 1]}
+alpha_PT: {name: Priestley-Taylor coefficient, latex: '\alpha_{PT}', unit: '1', kind: parameter, range: [0, 3], default: 1.26}
+d_wf:   {name: Distance of the wetting front per square root of time, latex: 'd', unit: m s-0.5, kind: parameter, range: [0, null], show: cm h-0.5}
+E_x:    {name: Evaporation from the water of the permeameter, latex: 'E_{x}', unit: m s-1, kind: parameter, range: [0, null], default: 0.0, show: mm d-1}
+K_st:   {name: Water stress coefficient of transpiration, latex: 'K_{st}', unit: '1', kind: state, range: [0, 1], default: 1.0, unless: [theta_1500, f_aw, D_rz]}
+p_d:    {name: Fraction of available water that a crop can use without stress, latex: 'p', unit: '1', kind: parameter, range: [0, 1], default: 0.5, unless: [p_t]}
 WUE_l:  {name: Water use efficiency of a leaf (moles of carbon dioxide per mole of water), latex: 'W_{l}', unit: '1', kind: state, range: [0, null]}
 c_dr:   {name: Relative drop of carbon dioxide from the air to the inside of the leaf, latex: 'c', unit: '1', kind: parameter, range: [0, 1]}
 p_CO2:  {name: Partial pressure of carbon dioxide in the air, latex: 'p_{c}', unit: Pa, kind: state, range: [0, null]}
@@ -243,6 +277,7 @@ m_d:    {name: Height of the water table above drains at midspan, latex: 'm_{d}'
 # ---- infiltration ---------------------------------------------------------------------------------
 i_r:    {name: Infiltration rate (positive downward), latex: 'i', unit: m s-1, kind: state, range: [0, null], show: cm h-1}
 I_c:    {name: Cumulative infiltration, latex: 'I', unit: m, kind: state, range: [0, null], show: cm}
+I_p0:   {name: Water that had infiltrated when ponding began, latex: 'I_{p}', unit: m, kind: state, state_of: I_c, range: [0, null], default: 0.0, show: cm}
 I_h:    {name: Cumulative horizontal absorption, latex: 'I_{h}', unit: m, kind: state, range: [0, null], show: cm}
 S_p:    {name: Sorptivity, latex: 'S_{p}', unit: m s-0.5, kind: parameter, range: [0, null], show: cm h-0.5}
 A_p:    {name: Philip A, latex: 'A', unit: m s-1, kind: parameter, show: cm h-1}
@@ -374,6 +409,10 @@ lambda_so: {name: Thermal conductivity of soil solids, latex: '\lambda_{s}', uni
 lambda_sat: {name: Thermal conductivity of saturated soil, latex: '\lambda_{sat}', unit: W m-1 K-1, kind: parameter, range: [0, null]}
 lambda_wa: {name: Thermal conductivity of water, latex: '\lambda_{w}', unit: W m-1 K-1, kind: parameter, range: [0, null], default: 0.594, note: 'The default is for liquid water at 20 °C.'}
 lambda_ai: {name: Thermal conductivity of soil air, latex: '\lambda_{a}', unit: W m-1 K-1, kind: parameter, range: [0, null], default: 0.025, note: 'The default is for dry air. Vapor flow raises it several times in moist soil.'}
+lambda_ga: {name: Apparent thermal conductivity of moist soil air, latex: '\lambda_{g}', unit: W m-1 K-1, kind: state, range: [0, null]}
+f_wr:   {name: Share of liquid water in the continuous phase, latex: 'f_{w}', unit: '1', kind: state, range: [0, 1]}
+x_w0:   {name: Water content where liquid recirculation begins, latex: '\theta_{c}', unit: m3 m-3, kind: parameter, range: [0, 1]}
+q_0r:   {name: Exponent of the liquid recirculation function, latex: 'q_{0}', unit: '1', kind: parameter, range: [0, null]}
 f_q:    {name: Mass fraction of quartz in the solids, latex: 'f_{q}', unit: kg kg-1, kind: parameter, range: [0, 1]}
 kappa_ck: {name: Côté-Konrad effect of saturation, latex: '\kappa', unit: '1', kind: parameter, range: [0, null]}
 chi_ck: {name: Côté-Konrad dry conductivity at zero porosity, latex: '\chi', unit: W m-1 K-1, kind: parameter, range: [0, null]}

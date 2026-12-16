@@ -9,6 +9,7 @@ Grammar: numbers, registered variable IDs, ``+ - * / **``, comparisons, and
     exp log log10 sqrt abs sin cos tan acos erfc max min
     E1 K0 K1                              exponential integral, modified Bessel functions
     sum(x)                                sum over the classes of an input given as a list
+    rank(x)  count(x)                     place of a class, 1 for the largest value, and number of classes
     one_minus_pow(x, m)                   1 - (1 - x)**m, accurate for small x
     Piecewise((value, condition), ..., (value, True))
     D(y, x)  Dt(y, x)                     partial and total derivative
@@ -26,7 +27,7 @@ from html import escape
 from .units import ONE, describe
 
 FUNCTIONS = {"exp": 1, "log": 1, "log10": 1, "sqrt": 1, "abs": 1, "sin": 1, "cos": 1, "tan": 1, "acos": 1,
-             "erfc": 1, "E1": 1, "K0": 1, "K1": 1, "max": 2, "min": 2, "one_minus_pow": 2, "sum": 1}
+             "erfc": 1, "E1": 1, "K0": 1, "K1": 1, "max": 2, "min": 2, "one_minus_pow": 2, "sum": 1, "rank": 1, "count": 1}
 FIELD = {"D", "Dt", "Integral"}
 RESERVED = set(FUNCTIONS) | FIELD | {"Piecewise", "oo", "True"}
 
@@ -176,7 +177,7 @@ def _layout(node, inline=False):
                 return ("row", [("op", "−"), ("frac", _layout(left.operand), _layout(right))])
             return ("frac", _layout(left), _layout(right))
         if op is ast.Pow:
-            call = isinstance(left, ast.Call) and left.func.id not in ("abs", "one_minus_pow")
+            call = isinstance(left, ast.Call) and left.func.id not in ("abs", "one_minus_pow", "rank", "count")
             return ("sup", _paren(left, _prec(left) < 5 or call, inline), _layout(right, True))
         if op is ast.Mult:
             space = ("op", "×") if _starts_with_number(right) else ("space",)
@@ -211,6 +212,8 @@ def _layout(node, inline=False):
         return ("fence", "[", _layout(ast.BinOp(one, ast.Sub(), power), inline), "]")
     if name == "sum":
         return ("row", [("op", "∑"), _paren(args[0], _prec(args[0]) == 1, inline)])
+    if name in ("rank", "count"):
+        return ("fn", name)
     inner = []
     for i, a in enumerate(args):
         inner += ([("op", ",")] if i else []) + [_layout(a, inline)]
@@ -233,7 +236,7 @@ _TEX = {"−": "-", "×": r"\times ", "≤": r"\le ", "≥": r"\ge ", "∂": r"\
         "d": r"\mathrm{d}", ",": ",\\,"}
 _TEX_FN = {"ln": r"\ln", "exp": r"\exp", "log10": r"\log_{10}", "sin": r"\sin", "cos": r"\cos", "tan": r"\tan", "acos": r"\arccos",
            "max": r"\max", "min": r"\min", "erfc": r"\operatorname{erfc}",
-           "E1": "E_{1}", "K0": "K_{0}", "K1": "K_{1}"}
+           "rank": "i", "count": "n", "E1": "E_{1}", "K0": "K_{0}", "K1": "K_{1}"}
 
 
 def _latex(t, sym):
@@ -290,7 +293,7 @@ def _mathml(t, sym):
     if kind == "space":
         return '<mspace width="0.17em"></mspace>'
     if kind == "fn":
-        base, sub = {"acos": ("arccos", None), "log10": ("log", "10"), "E1": ("E", "1"), "K0": ("K", "0"), "K1": ("K", "1")}.get(t[1], (t[1], None))
+        base, sub = {"rank": ("i", None), "count": ("n", None), "acos": ("arccos", None), "log10": ("log", "10"), "E1": ("E", "1"), "K0": ("K", "0"), "K1": ("K", "1")}.get(t[1], (t[1], None))
         return f"<msub><mi>{base}</mi><mn>{sub}</mn></msub>" if sub else f"<mi>{base}</mi>"
     if kind == "row":
         return "<mrow>" + "".join(m(x) for x in t[1]) + "</mrow>"
@@ -431,9 +434,11 @@ def _sympy(node, sp, names):
         return sp.Derivative(a[0], a[1], evaluate=False)
     if name == "Integral":
         return sp.Integral(a[0], (a[1], a[2], a[3]))
+    i, count = sp.Symbol("i", integer=True), sp.Symbol("n_classes", integer=True, positive=True)
+    if name in ("rank", "count"):       # the symbolic form expects the classes in decreasing order
+        return i if name == "rank" else count
     if name == "sum":                   # every symbol inside is a list with one value per class
-        i, count = sp.Symbol("i", integer=True), sp.Symbol("n_classes", integer=True, positive=True)
-        return sp.Sum(a[0].subs({s: sp.Indexed(s.name, i) for s in a[0].free_symbols}), (i, 1, count))
+        return sp.Sum(a[0].subs({s: sp.Indexed(s.name, i) for s in a[0].free_symbols - {i, count}}), (i, 1, count))
     if name == "log10":
         return sp.log(a[0], 10)
     if name == "one_minus_pow":
@@ -527,6 +532,8 @@ def _dimensions(node, dims):
         return tuple(x + y for x, y in zip(go(args[0]) or ONE, go(args[1])))
     if name == "sqrt":
         return tuple(x / 2 for x in (go(args[0]) or ONE))
+    if name in ("rank", "count"):
+        return ONE
     if name in ("abs", "sum"):
         return go(args[0])
     if name in ("max", "min"):

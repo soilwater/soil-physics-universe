@@ -242,6 +242,127 @@
     - {given: {theta: 0.25, phi: 0.5, lambda_wa: 0.594 W m-1 K-1, lambda_so: 4 W m-1 K-1, lambda_ai: 0.025 W m-1 K-1, g_so: 0.125, g_ai: 0.2}, expect: 1.2087799 W m-1 K-1, kind: hand}
     - {given: {theta: 0.3, phi: 0.5, lambda_wa: 0.6 W m-1 K-1, lambda_so: 0.6 W m-1 K-1, lambda_ai: 0.6 W m-1 K-1, g_so: 0.125, g_ai: 0.2}, expect: 0.6 W m-1 K-1, kind: exact, why: One material}
 
+- id: devries_four_phase_conductivity
+  name: Thermal conductivity of moist, dry, or frozen soil (de Vries)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Thermal conductivity
+  domains: [heat, water, gas, soil]
+  expr: 'lambda_T = (k_w*theta*lambda_wa + k_i*theta_ice*lambda_ic + k_s*(1 - phi)*lambda_so + k_g*v_gas*lambda_ga)/(k_w*theta + k_i*theta_ice + k_s*(1 - phi) + k_g*v_gas)'
+  where:
+    v_gas: 'phi - theta - theta_ice'
+    l_0: 'Piecewise((lambda_wa, theta > 0.2*phi), (lambda_ic, theta_ice > v_gas), (lambda_ga, True))'
+    g_g: 'min(theta/x_w0, 1)/3'
+    k_w: '(2/(1 + (lambda_wa/l_0 - 1)*g_so) + 1/(1 + (lambda_wa/l_0 - 1)*(1 - 2*g_so)))/3'
+    k_i: '(2/(1 + (lambda_ic/l_0 - 1)*g_g) + 1/(1 + (lambda_ic/l_0 - 1)*(1 - 2*g_g)))/3'
+    k_s: '(2/(1 + (lambda_so/l_0 - 1)*g_so) + 1/(1 + (lambda_so/l_0 - 1)*(1 - 2*g_so)))/3'
+    k_g: '(2/(1 + (lambda_ga/l_0 - 1)*g_g) + 1/(1 + (lambda_ga/l_0 - 1)*(1 - 2*g_g)))/3'
+  requires: ['theta + theta_ice <= phi', 'x_w0 > 0']
+  assumptions: [rigid_matrix]
+  derived_from: [devries_conductivity]
+  source: [devries1963, patrignani2013]
+  note: >-
+    Extends devries_conductivity with ice, with a rule for the continuous phase, and with a shape factor of the air that falls as the soil dries. Water is continuous above a saturation of 0.2, otherwise ice or air, whichever fills more
+    space. The result jumps where the continuous phase changes; campbell1994_conductivity has no jump, but no ice either. Use moist_air_thermal_conductivity for lambda_ga, or the conductivity of dry air at low temperature. Dry soil comes out
+    too low, by about 25% according to de Vries.
+  tests:
+    - {given: {theta: 0.25, phi: 0.45, lambda_wa: 0.594 W m-1 K-1, lambda_ic: 2.2 W m-1 K-1, lambda_so: 4 W m-1 K-1, lambda_ga: 0.06 W m-1 K-1, g_so: 0.125, x_w0: 0.12, theta_ice: 0}, expect: 1.47791809 W m-1 K-1, kind: hand}
+    - {given: {theta: 0.06, phi: 0.45, lambda_wa: 0.594 W m-1 K-1, lambda_ic: 2.2 W m-1 K-1, lambda_so: 4 W m-1 K-1, lambda_ga: 0.04 W m-1 K-1, g_so: 0.125, x_w0: 0.12, theta_ice: 0.1}, expect: 0.4577799374 W m-1 K-1, kind: hand}
+    - {given: {theta: 0.06, phi: 0.45, lambda_wa: 0.56 W m-1 K-1, lambda_ic: 2.2 W m-1 K-1, lambda_so: 4 W m-1 K-1, lambda_ga: 0.025 W m-1 K-1, g_so: 0.125, x_w0: 0.12, theta_ice: 0.3}, expect: 2.510267249 W m-1 K-1, kind: hand}
+    - {given: {theta: 0.2, phi: 0.5, lambda_wa: 0.6 W m-1 K-1, lambda_ic: 0.6 W m-1 K-1, lambda_so: 0.6 W m-1 K-1, lambda_ga: 0.6 W m-1 K-1, g_so: 0.125, x_w0: 0.12, theta_ice: 0.1}, expect: 0.6 W m-1 K-1, kind: exact, why: One material}
+
+- id: campbell1994_conductivity
+  name: Thermal conductivity of soil with a gradual change of the continuous phase (Campbell et al., 1994)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Thermal conductivity
+  domains: [heat, water, gas, soil]
+  expr: 'lambda_T = (k_w*theta*lambda_wa + k_g*(phi - theta)*lambda_ga + k_s*(1 - phi)*lambda_so)/(k_w*theta + k_g*(phi - theta) + k_s*(1 - phi))'
+  where:
+    l_f: 'lambda_ga + f_wr*(lambda_wa - lambda_ga)'
+    k_w: '(2/(1 + (lambda_wa/l_f - 1)*g_so) + 1/(1 + (lambda_wa/l_f - 1)*(1 - 2*g_so)))/3'
+    k_g: '(2/(1 + (lambda_ga/l_f - 1)*g_so) + 1/(1 + (lambda_ga/l_f - 1)*(1 - 2*g_so)))/3'
+    k_s: '(2/(1 + (lambda_so/l_f - 1)*g_so) + 1/(1 + (lambda_so/l_f - 1)*(1 - 2*g_so)))/3'
+  requires: ['theta <= phi']
+  derived_from: [devries_conductivity]
+  source: [campbell1994]
+  note: >-
+    The model of de Vries with one change: the continuous phase is a mixture that goes from air to water as the soil wets, so the curve has no jump from dry to saturated soil. f_wr comes from liquid_recirculation and lambda_ga from
+    moist_air_thermal_conductivity. That makes it the one to use for warm soil, where vapor carries much of the heat. One shape factor, near 0.1, serves the three phases. No ice.
+  tests:
+    - {given: {theta: 0.15, phi: 0.45, lambda_wa: 0.594 W m-1 K-1, lambda_so: 4 W m-1 K-1, lambda_ga: 0.06 W m-1 K-1, f_wr: 0.7, g_so: 0.1}, expect: 1.125553265 W m-1 K-1, kind: hand}
+    - {given: {theta: 0.3, phi: 0.5, lambda_wa: 0.6 W m-1 K-1, lambda_so: 0.6 W m-1 K-1, lambda_ga: 0.6 W m-1 K-1, f_wr: 0.5, g_so: 0.1}, expect: 0.6 W m-1 K-1, kind: exact, why: One material}
+
+- id: liquid_recirculation
+  name: Share of liquid water in the continuous phase (Campbell et al., 1994)
+  layer: constitutive
+  basis: regression
+  topic: Thermal conductivity
+  domains: [heat, water, gas]
+  expr: 'f_wr = s_q/(1 + s_q)'
+  where: {s_q: '(theta/x_w0)**(q_0r*(T/303)**2)'}
+  units: {f_wr: '1', theta: '1', x_w0: '1', q_0r: '1', T: K}
+  requires: ['x_w0 > 0', 'q_0r > 0']
+  source: [campbell1994]
+  note: Water that evaporates on one side of a pore and condenses on the other must flow back as a liquid. Below the water content x_w0 the films are too thin for this. It is 0 in dry soil, 0.5 at x_w0, and 1 in wet soil.
+  tests:
+    - {given: {theta: 0.1, x_w0: 0.1, q_0r: 4, T: 293.15 K}, expect: 0.5, kind: exact}
+    - {given: {theta: 0.15, x_w0: 0.1, q_0r: 4, T: 293.15 K}, expect: 0.8202624621, kind: hand}
+
+- id: recirculation_water_content
+  name: Water content where liquid recirculation begins (Campbell et al., 1994)
+  layer: estimation
+  basis: regression
+  topic: Thermal conductivity
+  domains: [heat, water, soil]
+  expr: 'x_w0 = 0.267*d_g**(-0.2)'
+  units: {x_w0: '1', d_g: um}
+  source: [campbell1994, patrignani2013]
+  note: d_g is the geometric mean particle diameter, for example from geometric_mean_diameter. Coarse soil needs less water than fine soil.
+  tests:
+    - {given: {d_g: 50 um}, expect: 0.1221004489, kind: hand}
+
+- id: moist_air_thermal_conductivity
+  name: Apparent thermal conductivity of moist soil air
+  layer: constitutive
+  basis: semi_empirical
+  topic: Thermal conductivity
+  domains: [heat, water, gas]
+  expr: 'lambda_ga = lambda_ai + f_wr*L_v*M_H2O*h_r*P_a*D_va*s_e/(R_gas*T*(P_a - h_r*e_s))'
+  requires: ['P_a > h_r*e_s']
+  assumptions: [local_equilibrium, ideal_gas]
+  source: [devries1963, campbell1994, patrignani2013]
+  note: >-
+    Vapor carries latent heat across the pores, from the warm side to the cold side. In moist soil this makes the air conduct several times better than dry air: about 4 times at 20 degC, and as well as liquid water
+    near 60 degC. h_r is close to 1 except in very dry soil.
+  tests:
+    - {given: {lambda_ai: 0.0255 W m-1 K-1, f_wr: 0.5, L_v: 2.45e6 J kg-1, h_r: 1, P_a: 101325 Pa, D_va: 2.42e-5 m2 s-1, s_e: 145 Pa K-1, T: 293.15 K, e_s: 2339 Pa}, expect: 0.05802214841 W m-1 K-1, kind: hand}
+
+- id: water_thermal_conductivity
+  name: Thermal conductivity of water
+  layer: constitutive
+  basis: regression
+  topic: Properties of water
+  domains: [water, heat]
+  expr: 'lambda_wa = 0.554 + 2.24e-3*T - 9.87e-6*T**2'
+  units: {lambda_wa: W m-1 K-1, T: degC}
+  valid: ['T >= 0', 'T <= 100']
+  source: [campbell1994, patrignani2013]
+  tests:
+    - {given: {T: 20 degC}, expect: 0.594852 W m-1 K-1, kind: hand}
+
+- id: air_thermal_conductivity
+  name: Thermal conductivity of dry air
+  layer: constitutive
+  basis: regression
+  topic: Thermal conductivity
+  domains: [gas, heat]
+  expr: 'lambda_ai = 0.024 + 7.73e-5*T - 2.6e-8*T**2'
+  units: {lambda_ai: W m-1 K-1, T: degC}
+  source: [campbell1994, patrignani2013]
+  tests:
+    - {given: {T: 20 degC}, expect: 0.0255356 W m-1 K-1, kind: hand}
+
 - id: dispersive_thermal_conductivity
   name: Apparent thermal conductivity with dispersion
   layer: constitutive
