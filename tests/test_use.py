@@ -608,3 +608,19 @@ def test_sensing_volumes(universe):
     for name in universe.soils["sensor_sensing_volume"]["soils"]:
         p = universe.soil("sensor_sensing_volume", name)
         assert universe.evaluate("sensing_volume", a_maj=p["a_maj"], a_mnr=p["a_mnr"], h_sv=p["h_sv"]).value == pytest.approx(p["V_sv"], rel=0.02)
+
+
+def test_respiration_falls_on_both_sides_of_its_optimum(universe):
+    """Continuous at the optimum, zero in dry and in saturated soil, and the rate multiplies through to a production rate."""
+    S = np.linspace(0, 1, 201)
+    for p in ({}, {"S_op": 0.81, "K_th": 0.001, "a_co": 0.61, "n_do": 3, "b_ox": 0.73}):
+        f = universe.evaluate("yan_moisture_factor", S=S, phi=0.5, **{"a_co": 0.5, **p}).value
+        peak = p.get("S_op", 0.65)
+        assert f[0] == 0 and f[-1] == 0 and f.max() == pytest.approx(1) and S[f.argmax()] == pytest.approx(peak)
+        assert np.all(np.diff(f[S <= peak]) > 0) and np.all(np.diff(f[S >= peak]) < 0)
+
+
+def test_chamber_flux_as_published(universe):
+    """Equation 4 of Widanagamage et al. (2025), which uses the molar volume of an ideal gas at 0 degrees Celsius."""
+    ours = universe.evaluate("chamber_flux_fraction", H_c=0.2, xdot_c=0.4e-6, P_a="98 kPa", T="22 degC").value
+    assert ours * 1e6 == pytest.approx(0.4 * 980 / 1013 * 273 / (273 + 22) / 22.414 * 0.2 * 1e3, rel=1e-3)

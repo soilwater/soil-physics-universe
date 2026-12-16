@@ -584,6 +584,12 @@ T_rr:   {name: Reference temperature of a rate, latex: 'T_{r}', unit: K, kind: p
 E_a:    {name: Activation energy, latex: 'E_{a}', unit: J mol-1, kind: parameter, range: [0, null], show: kJ mol-1}
 theta_rr: {name: Reference water content of a rate, latex: '\theta_{r}', unit: m3 m-3, kind: parameter, range: [0, 1]}
 b_wc:    {name: Exponent of the water content factor, latex: 'B', unit: '1', kind: parameter, range: [0, null], default: 0.7}
+S_op:   {name: Degree of saturation at which respiration is highest, latex: 'S_{op}', unit: m3 m-3, kind: parameter, range: [0, 1], default: 0.65, note: 'The default is typical of repacked soil. Undisturbed cores peaked at 0.81.'}
+K_th:   {name: Moisture constant of the desorption of organic carbon, latex: 'K_{\theta}', unit: m3 m-3, kind: parameter, range: [0, null], default: 0.1}
+a_co:   {name: Collocation factor of organic carbon and microorganisms, latex: 'a', unit: '1', kind: parameter, range: [0, 1], note: '0 where they are fully mixed and 1 where they are fully separated.'}
+n_do:   {name: Saturation exponent of the diffusion of dissolved organic carbon, latex: 'n_{s}', unit: '1', kind: parameter, range: [0, null], default: 2.0}
+b_ox:   {name: Exponent of the restriction of oxygen supply, latex: 'b', unit: '1', kind: parameter, range: [0, null], default: 0.75}
+xdot_c: {name: Rate of change of the mole fraction of a gas in a chamber, latex: "x'", unit: s-1, kind: state}
 K_M:    {name: Half-saturation concentration (Michaelis-Menten), latex: 'K_{M}', unit: mol m-3, kind: parameter, range: [0, null]}
 R_ag:   {name: Radius of an aggregate, latex: 'R', unit: m, kind: parameter, range: [0, null], show: mm}
 R_cr:   {name: Critical radius of an aggregate, latex: 'R_{c}', unit: m, kind: state, range: [0, null], show: mm}

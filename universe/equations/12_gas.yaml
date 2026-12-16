@@ -456,6 +456,40 @@
     - {given: {theta: 0.1, theta_rr: 0.25, b_wc: 0.7}, expect: 0.526552882, kind: hand}
     - {given: {theta: 0.3, theta_rr: 0.25, b_wc: 0.7}, expect: 1, kind: exact}
 
+- id: yan_moisture_factor
+  name: Water content factor of soil respiration (Yan et al., 2018)
+  layer: constitutive
+  basis: theory
+  topic: Gas production and consumption
+  domains: [gas, water]
+  expr: 'f_w = Piecewise(((K_th/phi + S_op)/(K_th/phi + S)*(S/S_op)**(1 + a_co*n_do), S < S_op), (((1 - S)/(1 - S_op))**b_ox, True))'
+  requires: ['S_op > 0', 'S_op < 1', 'phi > 0', 'K_th + S > 0']
+  source: [yan2018, widanagamage2025]
+  note: >-
+    Heterotrophic respiration relative to its highest rate. In dry soil the diffusion of dissolved organic carbon limits it, in wet soil the supply of oxygen. Get a_co from respiration_collocation and multiply by a temperature factor in gas_production_rate.
+    In 54 undisturbed cores from cropland, grassland, and riparian soils (1199 measurements) the peak was at S_op = 0.81, with b_ox = 0.73, K_th = 0, a_co = 0.61, and n_do = 3 (error 0.21). With K_th = 0 only the product a_co*n_do = 1.83 matters, so
+    the two cannot be fitted separately. Not for the pulse of respiration after rewetting.
+  tests:
+    - {given: {S: 0.4, phi: 0.5, a_co: 0.5}, expect: 0.5364891519, kind: hand, why: Limited by organic carbon}
+    - {given: {S: 0.9, phi: 0.5, a_co: 0.5}, expect: 0.3907949714, kind: hand, why: Limited by oxygen}
+    - {given: {S: 0.4, phi: 0.5, S_op: 0.81, K_th: 0, a_co: 0.61, n_do: 3, b_ox: 0.73}, expect: 0.274942704, kind: hand, why: Parameters of Widanagamage et al.}
+    - {given: {S: 0.65, phi: 0.5, a_co: 0.5}, expect: 1, kind: exact, why: The optimum}
+
+- id: respiration_collocation
+  name: Collocation factor of carbon and microorganisms from clay content
+  layer: estimation
+  basis: regression
+  topic: Gas production and consumption
+  domains: [gas, soil]
+  expr: 'a_co = min(1, max(0, 2.8*f_clay - 0.046))'
+  units: {a_co: '1', f_clay: '1'}
+  source: [yan2018]
+  note: >-
+    For yan_moisture_factor. Zero below 1.6% clay and one above 37%. It leaves out silt, sand, and aggregation; one value described 18 undisturbed soils with 8 to 39% clay equally well (Widanagamage et al., 2025).
+  tests:
+    - {given: {f_clay: 0.2}, expect: 0.514, kind: hand}
+    - {given: {f_clay: 0.5}, expect: 1, kind: exact}
+
 - id: michaelis_menten_factor
   name: Substrate factor of a rate (Michaelis-Menten)
   layer: constitutive
@@ -616,6 +650,22 @@
   note: H_c is the volume of the chamber over its area. Too low when the rising concentration in the chamber slows the flux; see chamber_flux_hutchinson_mosier.
   tests:
     - {given: {H_c: 0.15 m, c_c1: 0.020 mol m-3, c_c0: 0.016 mol m-3, dt_c: 300 s}, expect: 2.0e-6 mol m-2 s-1, kind: exact}
+
+- id: chamber_flux_fraction
+  name: Gas flux from a closed chamber with a gas analyzer
+  layer: balance
+  basis: law
+  topic: Soil-atmosphere gas exchange
+  domains: [gas, heat]
+  expr: 'J_g0 = H_c*xdot_c*P_a/(R_gas*T)'
+  inverse: {xdot_c: 'J_g0*R_gas*T/(H_c*P_a)'}
+  conditions: Closed chamber with mixed air and a short deployment; T is the air temperature in the chamber.
+  derived_from: [chamber_flux_linear, gas_concentration]
+  source: [widanagamage2025, hutchinson1981]
+  note: >-
+    xdot_c is the slope of the mole fraction with time, after the first seconds; 1 ppm per second is 1.0e-6 s-1. H_c is the volume of the chamber and tubing over the area of soil. Use the mole fraction in dry air, since evaporation dilutes the gas.
+  tests:
+    - {given: {H_c: 0.1 m, xdot_c: 0.5e-6, P_a: 101.3 kPa, T: 22 degC}, expect: 2.063965707e-06 mol m-2 s-1, kind: hand}
 
 - id: chamber_flux_hutchinson_mosier
   name: Gas flux from a closed chamber at the time of closing (Hutchinson-Mosier)

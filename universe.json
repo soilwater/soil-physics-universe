@@ -6525,6 +6525,80 @@
    "unless": [],
    "difference": false
   },
+  "S_op": {
+   "name": "Degree of saturation at which respiration is highest",
+   "latex": "S_{op}",
+   "unit": "m3 m-3",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "default": 0.65,
+   "unless": [],
+   "difference": false,
+   "note": "The default is typical of repacked soil. Undisturbed cores peaked at 0.81."
+  },
+  "K_th": {
+   "name": "Moisture constant of the desorption of organic carbon",
+   "latex": "K_{\\theta}",
+   "unit": "m3 m-3",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 0.1,
+   "unless": [],
+   "difference": false
+  },
+  "a_co": {
+   "name": "Collocation factor of organic carbon and microorganisms",
+   "latex": "a",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false,
+   "note": "0 where they are fully mixed and 1 where they are fully separated."
+  },
+  "n_do": {
+   "name": "Saturation exponent of the diffusion of dissolved organic carbon",
+   "latex": "n_{s}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 2.0,
+   "unless": [],
+   "difference": false
+  },
+  "b_ox": {
+   "name": "Exponent of the restriction of oxygen supply",
+   "latex": "b",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 0.75,
+   "unless": [],
+   "difference": false
+  },
+  "xdot_c": {
+   "name": "Rate of change of the mole fraction of a gas in a chamber",
+   "latex": "x'",
+   "unit": "s-1",
+   "kind": "state",
+   "unless": [],
+   "difference": false
+  },
   "K_M": {
    "name": "Half-saturation concentration (Michaelis-Menten)",
    "latex": "K_{M}",
@@ -7963,7 +8037,8 @@
      "millington_quirk_1960_gas",
      "millington_quirk_gas",
      "wlr_marshall_gas",
-     "swlr_gas"
+     "swlr_gas",
+     "yan_moisture_factor"
     ],
     "same_form": []
    }
@@ -8053,7 +8128,8 @@
      "millington_quirk_1960_gas",
      "millington_quirk_gas",
      "wlr_marshall_gas",
-     "swlr_gas"
+     "swlr_gas",
+     "yan_moisture_factor"
     ],
     "same_form": [
      "available_water_from_depletion"
@@ -9043,7 +9119,8 @@
      "richards_storage",
      "johansen_conductivity",
      "cote_konrad_conductivity",
-     "lu2007_conductivity"
+     "lu2007_conductivity",
+     "yan_moisture_factor"
     ],
     "same_form": [
      "bulk_density",
@@ -24926,6 +25003,7 @@
      "partial_pressure",
      "gas_diffusivity_air",
      "flux_gradient_fraction",
+     "chamber_flux_fraction",
      "pneumatic_diffusivity"
     ],
     "same_form": []
@@ -35039,6 +35117,7 @@
      "q10_factor",
      "arrhenius_factor",
      "lloyd_taylor_factor",
+     "chamber_flux_fraction",
      "air_viscosity"
     ],
     "same_form": []
@@ -35265,6 +35344,7 @@
      "q10_factor",
      "arrhenius_factor",
      "lloyd_taylor_factor",
+     "chamber_flux_fraction",
      "air_viscosity"
     ],
     "same_form": []
@@ -35518,6 +35598,7 @@
      "q10_factor",
      "arrhenius_factor",
      "lloyd_taylor_factor",
+     "chamber_flux_fraction",
      "air_viscosity"
     ],
     "same_form": []
@@ -36045,6 +36126,7 @@
      "q10_factor",
      "arrhenius_factor",
      "lloyd_taylor_factor",
+     "chamber_flux_fraction",
      "air_viscosity"
     ],
     "same_form": []
@@ -38429,7 +38511,8 @@
    "connections": {
     "derived_from": [],
     "leads_to": [
-     "flux_gradient_fraction"
+     "flux_gradient_fraction",
+     "chamber_flux_fraction"
     ],
     "alternatives": [
      "henry_law"
@@ -40685,9 +40768,196 @@
    "connections": {
     "derived_from": [],
     "leads_to": [],
-    "alternatives": [],
+    "alternatives": [
+     "yan_moisture_factor"
+    ],
     "output_used_by": [
      "gas_production_rate"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "yan_moisture_factor",
+   "name": "Water content factor of soil respiration (Yan et al., 2018)",
+   "layer": "constitutive",
+   "basis": "theory",
+   "topic": "Gas production and consumption",
+   "domains": [
+    "gas",
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "f_w = Piecewise(((K_th/phi + S_op)/(K_th/phi + S)*(S/S_op)**(1 + a_co*n_do), S < S_op), (((1 - S)/(1 - S_op))**b_ox, True))",
+   "where": {},
+   "latex": "f_{w} = \\begin{cases} \\frac{\\frac{K_{\\theta}}{\\phi} + S_{op}}{\\frac{K_{\\theta}}{\\phi} + S} \\, {\\left( \\frac{S}{S_{op}} \\right)}^{1 + a \\, n_{s}} & S < S_{op} \\\\ {\\left( \\frac{1 - S}{1 - S_{op}} \\right)}^{b} & \\text{otherwise} \\end{cases}",
+   "variables": [
+    "f_w",
+    "S",
+    "S_op",
+    "b_ox",
+    "K_th",
+    "phi",
+    "a_co",
+    "n_do"
+   ],
+   "gives": [
+    "f_w"
+   ],
+   "inputs": [
+    "S",
+    "S_op",
+    "b_ox",
+    "K_th",
+    "phi",
+    "a_co",
+    "n_do"
+   ],
+   "inverse": {},
+   "python": "def yan_moisture_factor(S, phi, a_co, S_op=0.65, b_ox=0.75, K_th=0.1, n_do=2.0):\n    \"\"\"Water content factor of soil respiration (Yan et al., 2018).\n    Gives f_w: Water content factor of a rate [1]\n      S: Degree of saturation [m3 m-3]\n      phi: Total porosity [m3 m-3]\n      a_co: Collocation factor of organic carbon and microorganisms [1]\n      S_op: Degree of saturation at which respiration is highest [m3 m-3]\n      b_ox: Exponent of the restriction of oxygen supply [1]\n      K_th: Moisture constant of the desorption of organic carbon [m3 m-3]\n      n_do: Saturation exponent of the diffusion of dissolved organic carbon [1]\n    Heterotrophic respiration relative to its highest rate. In dry soil the diffusion of dissolved organic carbon\n    limits it, in wet soil the supply of oxygen. Get a_co from respiration_collocation and multiply by a\n    temperature factor in gas_production_rate. In 54 undisturbed cores from cropland, grassland, and riparian\n    soils (1199 measurements) the peak was at S_op = 0.81, with b_ox = 0.73, K_th = 0, a_co = 0.61, and n_do = 3\n    (error 0.21). With K_th = 0 only the product a_co*n_do = 1.83 matters, so the two cannot be fitted separately.\n    Not for the pulse of respiration after rewetting.\n    Source: yan2018, widanagamage2025\n    \"\"\"\n    return where(((S < S_op)), ((((K_th / phi) + S_op) / ((K_th / phi) + S)) * ((S / S_op) ** (1.0 + (a_co * n_do)))), (((1.0 - S) / (1.0 - S_op)) ** b_ox))",
+   "fixed_units": {},
+   "requires": [
+    "S_op > 0",
+    "S_op < 1",
+    "phi > 0",
+    "K_th + S > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Heterotrophic respiration relative to its highest rate. In dry soil the diffusion of dissolved organic carbon limits it, in wet soil the supply of oxygen. Get a_co from respiration_collocation and multiply by a temperature factor in gas_production_rate. In 54 undisturbed cores from cropland, grassland, and riparian soils (1199 measurements) the peak was at S_op = 0.81, with b_ox = 0.73, K_th = 0, a_co = 0.61, and n_do = 3 (error 0.21). With K_th = 0 only the product a_co*n_do = 1.83 matters, so the two cannot be fitted separately. Not for the pulse of respiration after rewetting.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "yan2018",
+    "widanagamage2025"
+   ],
+   "tests": [
+    {
+     "given": {
+      "S": 0.4,
+      "phi": 0.5,
+      "a_co": 0.5
+     },
+     "expect": 0.5364891519,
+     "kind": "hand",
+     "why": "Limited by organic carbon"
+    },
+    {
+     "given": {
+      "S": 0.9,
+      "phi": 0.5,
+      "a_co": 0.5
+     },
+     "expect": 0.3907949714,
+     "kind": "hand",
+     "why": "Limited by oxygen"
+    },
+    {
+     "given": {
+      "S": 0.4,
+      "phi": 0.5,
+      "S_op": 0.81,
+      "K_th": 0,
+      "a_co": 0.61,
+      "n_do": 3,
+      "b_ox": 0.73
+     },
+     "expect": 0.274942704,
+     "kind": "hand",
+     "why": "Parameters of Widanagamage et al."
+    },
+    {
+     "given": {
+      "S": 0.65,
+      "phi": 0.5,
+      "a_co": 0.5
+     },
+     "expect": 1,
+     "kind": "exact",
+     "why": "The optimum"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "walker_moisture_factor"
+    ],
+    "output_used_by": [
+     "gas_production_rate"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "respiration_collocation",
+   "name": "Collocation factor of carbon and microorganisms from clay content",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Gas production and consumption",
+   "domains": [
+    "gas",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "a_co = min(1, max(0, 2.8*f_clay - 0.046))",
+   "where": {},
+   "latex": "a = \\min \\left( 1 ,\\, \\max \\left( 0 ,\\, 2.8 \\, f_{clay} - 0.046 \\right) \\right)",
+   "variables": [
+    "a_co",
+    "f_clay"
+   ],
+   "gives": [
+    "a_co"
+   ],
+   "inputs": [
+    "f_clay"
+   ],
+   "inverse": {},
+   "python": "def respiration_collocation(f_clay):\n    \"\"\"Collocation factor of carbon and microorganisms from clay content.\n    Gives a_co: Collocation factor of organic carbon and microorganisms [1]\n      f_clay: Mass fraction of clay [1]\n    For yan_moisture_factor. Zero below 1.6% clay and one above 37%. It leaves out silt, sand, and aggregation;\n    one value described 18 undisturbed soils with 8 to 39% clay equally well (Widanagamage et al., 2025).\n    Source: yan2018\n    \"\"\"\n    return min(1.0, max(0.0, ((2.8 * f_clay) - 0.046)))",
+   "fixed_units": {
+    "a_co": "1",
+    "f_clay": "1"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "For yan_moisture_factor. Zero below 1.6% clay and one above 37%. It leaves out silt, sand, and aggregation; one value described 18 undisturbed soils with 8 to 39% clay equally well (Widanagamage et al., 2025).",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "yan2018"
+   ],
+   "tests": [
+    {
+     "given": {
+      "f_clay": 0.2
+     },
+     "expect": 0.514,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "f_clay": 0.5
+     },
+     "expect": 1,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "yan_moisture_factor"
     ],
     "same_form": []
    }
@@ -41356,6 +41626,7 @@
     "alternatives": [
      "gas_surface_flux_production",
      "chamber_flux_linear",
+     "chamber_flux_fraction",
      "chamber_flux_hutchinson_mosier"
     ],
     "output_used_by": [],
@@ -41427,6 +41698,7 @@
     "alternatives": [
      "gas_surface_flux_loss",
      "chamber_flux_linear",
+     "chamber_flux_fraction",
      "chamber_flux_hutchinson_mosier"
     ],
     "output_used_by": [],
@@ -41509,16 +41781,101 @@
    "reviewed_by": [],
    "connections": {
     "derived_from": [],
-    "leads_to": [],
+    "leads_to": [
+     "chamber_flux_fraction"
+    ],
     "alternatives": [
      "gas_surface_flux_loss",
      "gas_surface_flux_production",
+     "chamber_flux_fraction",
      "chamber_flux_hutchinson_mosier"
     ],
     "output_used_by": [],
     "same_form": [
      "ice_content",
      "flux_gradient"
+    ]
+   }
+  },
+  {
+   "id": "chamber_flux_fraction",
+   "name": "Gas flux from a closed chamber with a gas analyzer",
+   "layer": "balance",
+   "basis": "law",
+   "topic": "Soil-atmosphere gas exchange",
+   "domains": [
+    "gas",
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "J_g0 = H_c*xdot_c*P_a/(R_gas*T)",
+   "where": {},
+   "latex": "J_{g0} = \\frac{H_{c} \\, x' \\, P_{a}}{R \\, T}",
+   "variables": [
+    "J_g0",
+    "P_a",
+    "R_gas",
+    "T",
+    "H_c",
+    "xdot_c"
+   ],
+   "gives": [
+    "J_g0",
+    "xdot_c"
+   ],
+   "inputs": [
+    "P_a",
+    "R_gas",
+    "T",
+    "H_c",
+    "xdot_c"
+   ],
+   "inverse": {
+    "xdot_c": "J_g0*R_gas*T/(H_c*P_a)"
+   },
+   "python": "def chamber_flux_fraction(T, H_c, xdot_c, P_a=101325.0, R_gas=8.314462618):\n    \"\"\"Gas flux from a closed chamber with a gas analyzer.\n    Gives J_g0: Flux of a gas at the surface (positive upward) [mol m-2 s-1]\n      T: Temperature [K]\n      H_c: Chamber volume per area [m]\n      xdot_c: Rate of change of the mole fraction of a gas in a chamber [s-1]\n      P_a: Atmospheric pressure [Pa]\n      R_gas: Molar gas constant [J mol-1 K-1]\n    Only for: Closed chamber with mixed air and a short deployment; T is the air temperature in the chamber.\n    xdot_c is the slope of the mole fraction with time, after the first seconds; 1 ppm per second is 1.0e-6 s-1.\n    H_c is the volume of the chamber and tubing over the area of soil. Use the mole fraction in dry air, since\n    evaporation dilutes the gas.\n    Source: widanagamage2025, hutchinson1981\n    \"\"\"\n    return (((H_c * xdot_c) * P_a) / (R_gas * T))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "Closed chamber with mixed air and a short deployment; T is the air temperature in the chamber.",
+   "note": "xdot_c is the slope of the mole fraction with time, after the first seconds; 1 ppm per second is 1.0e-6 s-1. H_c is the volume of the chamber and tubing over the area of soil. Use the mole fraction in dry air, since evaporation dilutes the gas.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "widanagamage2025",
+    "hutchinson1981"
+   ],
+   "tests": [
+    {
+     "given": {
+      "H_c": "0.1 m",
+      "xdot_c": 5e-07,
+      "P_a": "101.3 kPa",
+      "T": "22 degC"
+     },
+     "expect": "2.063965707e-06 mol m-2 s-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "chamber_flux_linear",
+     "gas_concentration"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "gas_surface_flux_loss",
+     "gas_surface_flux_production",
+     "chamber_flux_linear",
+     "chamber_flux_hutchinson_mosier"
+    ],
+    "output_used_by": [],
+    "same_form": [
+     "pneumatic_diffusivity"
     ]
    }
   },
@@ -41593,7 +41950,8 @@
     "alternatives": [
      "gas_surface_flux_loss",
      "gas_surface_flux_production",
-     "chamber_flux_linear"
+     "chamber_flux_linear",
+     "chamber_flux_fraction"
     ],
     "output_used_by": [],
     "same_form": []
@@ -41959,7 +42317,9 @@
      "air_pressure_equation",
      "barometric_amplitude"
     ],
-    "same_form": []
+    "same_form": [
+     "chamber_flux_fraction"
+    ]
    }
   },
   {
@@ -46809,6 +47169,20 @@
    "where": "Journal of Environmental Quality 3:396-401",
    "doi": "10.2134/jeq1974.00472425000300040021x"
   },
+  "yan2018": {
+   "authors": "Yan, Z., Bond-Lamberty, B., Todd-Brown, K.E., Bailey, V.L., Li, S., Liu, C., Liu, C.",
+   "year": 2018,
+   "title": "A moisture function of soil heterotrophic respiration that incorporates microscale processes",
+   "where": "Nature Communications 9:2562",
+   "doi": "10.1038/s41467-018-04971-6"
+  },
+  "widanagamage2025": {
+   "authors": "Widanagamage, N., Santos, E., Rice, C.W., Patrignani, A.",
+   "year": 2025,
+   "title": "Study of soil heterotrophic respiration as a function of soil moisture under different land covers",
+   "where": "Soil Biology and Biochemistry 200:109593",
+   "doi": "10.1016/j.soilbio.2024.109593"
+  },
   "simunek1993": {
    "authors": "Šimůnek, J., Suarez, D.L.",
    "year": 1993,
@@ -49180,6 +49554,226 @@
      0.65,
      0.202,
      0.03
+    ]
+   }
+  },
+  "widanagamage_2025": {
+   "name": "Retention of undisturbed surface soils under cropland, grassland, and riparian cover",
+   "model": "van_genuchten",
+   "source": [
+    "widanagamage2025"
+   ],
+   "fitted_to": "nine sites in central Kansas",
+   "note": "Tables 2 and 3 of Widanagamage et al. (2025), means of three cores from 0 to 5 cm, with alpha converted from kPa-1. Residual water contents below 0.001 are given as 0. Sites are pairs of land covers on the same soil series. theta_s was measured and porosity calculated with 2.65 g cm-3; theta_s is larger than porosity at cropland site 5 (by 0.05) and at riparian site 2, so limit the degree of saturation to 1 there. Respiration was highest, on average, at a degree of saturation of 0.84 in cropland, 0.82 in grassland, and 0.77 in riparian soils, with 0.94, 1.88, and 1.64 umol m-2 s-1 at 22 °C. Use m = 1 - 1/n.",
+   "columns": {
+    "f_sand": "%",
+    "f_clay": "%",
+    "f_om": "%",
+    "rho_b": "g cm-3",
+    "phi": "1",
+    "theta_r": "1",
+    "theta_s": "1",
+    "alpha_vg": "cm-1",
+    "n_vg": "1"
+   },
+   "soils": {
+    "cropland, site 1": [
+     39,
+     10,
+     3.3,
+     1.4,
+     0.471,
+     0,
+     0.471,
+     0.01383,
+     1.289
+    ],
+    "riparian, site 1": [
+     31,
+     18,
+     4,
+     1.06,
+     0.601,
+     0.013,
+     0.585,
+     0.05305,
+     1.246
+    ],
+    "cropland, site 2": [
+     52,
+     8,
+     1.3,
+     1.39,
+     0.476,
+     0.04,
+     0.447,
+     0.008532,
+     2.188
+    ],
+    "riparian, site 2": [
+     46,
+     10,
+     3.2,
+     1.11,
+     0.582,
+     0.056,
+     0.585,
+     0.01442,
+     1.946
+    ],
+    "cropland, site 3": [
+     16,
+     28,
+     6.2,
+     1.14,
+     0.569,
+     0.013,
+     0.513,
+     0.02971,
+     1.279
+    ],
+    "riparian, site 3": [
+     17,
+     26,
+     4.5,
+     1.03,
+     0.61,
+     0,
+     0.565,
+     0.08551,
+     1.224
+    ],
+    "cropland, site 4": [
+     13,
+     31,
+     3.4,
+     1.32,
+     0.503,
+     0.044,
+     0.485,
+     0.03854,
+     1.213
+    ],
+    "grassland, site 4": [
+     12,
+     31,
+     6.9,
+     1.06,
+     0.599,
+     0,
+     0.552,
+     0.04276,
+     1.191
+    ],
+    "cropland, site 5": [
+     12,
+     36,
+     3.2,
+     1.49,
+     0.438,
+     0,
+     0.485,
+     0.01491,
+     1.178
+    ],
+    "grassland, site 5": [
+     10,
+     36,
+     4.4,
+     1.26,
+     0.525,
+     0,
+     0.517,
+     0.03011,
+     1.166
+    ],
+    "cropland, site 6": [
+     19,
+     23,
+     6.1,
+     1.31,
+     0.505,
+     0.006,
+     0.501,
+     0.02344,
+     1.282
+    ],
+    "grassland, site 6": [
+     16,
+     23,
+     3.6,
+     1.02,
+     0.614,
+     0.016,
+     0.583,
+     0.06345,
+     1.225
+    ],
+    "grassland, site 7": [
+     12,
+     36,
+     4.8,
+     1.26,
+     0.525,
+     0,
+     0.516,
+     0.03481,
+     1.175
+    ],
+    "riparian, site 7": [
+     12,
+     33,
+     10,
+     0.85,
+     0.679,
+     0.098,
+     0.605,
+     0.08865,
+     1.275
+    ],
+    "grassland, site 8": [
+     11,
+     34,
+     7.1,
+     0.9,
+     0.662,
+     0.112,
+     0.641,
+     0.05492,
+     1.358
+    ],
+    "riparian, site 8": [
+     23,
+     36,
+     9,
+     0.91,
+     0.658,
+     0.071,
+     0.622,
+     0.05629,
+     1.315
+    ],
+    "grassland, site 9": [
+     12,
+     39,
+     7.4,
+     1.19,
+     0.551,
+     0.106,
+     0.531,
+     0.02569,
+     1.285
+    ],
+    "riparian, site 9": [
+     13,
+     28,
+     7.5,
+     1.04,
+     0.607,
+     0.098,
+     0.538,
+     0.1114,
+     1.204
     ]
    }
   },
