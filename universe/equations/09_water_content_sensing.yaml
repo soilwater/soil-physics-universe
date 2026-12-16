@@ -21,8 +21,8 @@
   domains: [water]
   expr: 'theta = -5.3e-2 + 2.92e-2*eps_b - 5.5e-4*eps_b**2 + 4.3e-6*eps_b**3'
   valid: ['eps_b >= 3', 'eps_b <= 40']
-  source: [topp1980]
-  note: For mineral soils. Underestimates water content in organic soils and in soils rich in fine clay. Not the exact inverse of the companion equation.
+  source: [topp1980, patrignani2022]
+  note: For mineral soils. Underestimates water content in organic soils and in soils rich in fine clay. Not the exact inverse of the companion equation. Made for reflectometry at high frequency; with the CS655 (50-200 MHz) it read too wet above 0.3 in fine-textured soils (Patrignani et al., 2022).
   tests:
     - {given: {eps_b: 20}, expect: 0.3454, kind: hand}
 
@@ -64,6 +64,116 @@
   note: The complex refractive index model (geometry exponent 1/2), with the permittivity of air set to 1.
   tests:
     - {given: {eps_b: 15.483895, phi: 0.45, eps_s: 4, eps_w: 80.1}, expect: 0.3, kind: hand}
+
+- id: apparent_permittivity_lossy
+  name: Apparent permittivity of a conductive soil
+  layer: constitutive
+  basis: theory
+  topic: Electromagnetic sensing
+  domains: [water, solute]
+  expr: 'eps_b = eps_r/2*(1 + sqrt(1 + ((eps_l + EC_b/(2*pi*f_em*eps_0))/eps_r)**2))'
+  inverse: {eps_r: 'eps_b - (eps_l + EC_b/(2*pi*f_em*eps_0))**2/(4*eps_b)'}
+  requires: ['f_em > 0']
+  source: [topp1980, evett2005]
+  note: >-
+    What an electromagnetic sensor reads where the soil conducts electricity. The term that is squared is the loss tangent. Ask for eps_r to remove the effect of conductivity from a reading, then use dielectric_mixing. The excess of sqrt(eps_b) over
+    sqrt(eps_r) grows with the square of the conductivity in soils that conduct little, about linearly near a loss tangent of 4, and with its square root only in the limit of very high loss. This is the basis for choosing the exponent of
+    conductivity_corrected_calibration.
+  tests:
+    - {given: {eps_r: 20, EC_b: 1 dS m-1, f_em: 100 MHz}, expect: 23.44529981, kind: hand}
+    - {given: {eps_r: 20, EC_b: 0, f_em: 100 MHz}, expect: 20, kind: exact, why: Without loss the two permittivities are equal}
+    - {given: {eps_r: 4, eps_l: 3, EC_b: 0, f_em: 100 MHz}, expect: 4.5, kind: exact, why: Loss by relaxation alone}
+
+- id: conductivity_corrected_calibration
+  name: Water content from permittivity and electrical conductivity (Evett, Kargas-Soulis)
+  layer: estimation
+  basis: semi_empirical
+  topic: Electromagnetic sensing
+  domains: [water, solute]
+  expr: 'theta = a_t + b_t*sqrt(eps_b) + c_ec*EC_b**n_ec'
+  units: {theta: '1', a_t: '1', b_t: '1', eps_b: '1', c_ec: '1', EC_b: dS m-1, n_ec: '1'}
+  source: [kargas2019, evett2005, patrignani2022]
+  note: >-
+    n_ec = 1 (the default) is the model of Kargas and Soulis (2019) and n_ec = 0.5 that of Evett et al. (2005), here with the effective frequency inside c_ec. Coefficients are in the soil set sensor_calibration_square_root. For the CS655 in 298 samples
+    the linear term gave an error of 0.033 and the square root 0.036. By apparent_permittivity_lossy the square root holds only where loss is very high; between about 70 and 200 MHz a linear term is usually closer, and at lower frequencies it depends on
+    how conductivity changes with water content. c_ec is negative because conduction raises the reading.
+  tests:
+    - {given: {a_t: -0.115, b_t: 0.0989, c_ec: -0.0572, eps_b: 16, EC_b: 0.5 dS m-1}, expect: 0.252, kind: hand, why: Kargas and Soulis}
+    - {given: {a_t: -0.101, b_t: 0.0994, c_ec: -0.0767, n_ec: 0.5, eps_b: 16, EC_b: 0.5 dS m-1}, expect: 0.2423649099, kind: hand, why: Evett et al.}
+
+- id: power_calibration
+  name: Power calibration of permittivity (Schaap)
+  layer: estimation
+  basis: regression
+  topic: Electromagnetic sensing
+  domains: [water]
+  expr: 'theta = a_t + (b_t*sqrt(eps_b))**c_t'
+  inverse: {eps_b: '((theta - a_t)**(1/c_t)/b_t)**2'}
+  requires: ['b_t > 0', 'c_t > 0', 'theta >= a_t']
+  source: [patrignani2022, schaap1997]
+  note: >-
+    In the form used by Patrignani et al. (2022), who found the best fit from permittivity alone with a = -0.0976, b = 0.0689, c = 0.774 for the CS655 (error 0.036) and a = -0.0974, b = 0.0735, c = 0.78 for the CS659 (0.034). Schaap et al. proposed the
+    model for organic forest soils.
+  tests:
+    - {given: {a_t: -0.0976, b_t: 0.0689, c_t: 0.774, eps_b: 16}, expect: 0.271187431, kind: hand}
+
+- id: polynomial_calibration
+  name: Linear or cubic calibration of a soil moisture sensor
+  layer: estimation
+  basis: regression
+  topic: Electromagnetic sensing
+  domains: [water]
+  expr: 'theta = a_0 + a_1*X_se + a_2*X_se**2 + a_3*X_se**3'
+  source: [cominelli2024, patrignani2022]
+  note: >-
+    Linear unless a_2 and a_3 are given. The reading is the raw output of the sensor or its permittivity; coefficients for both are in the soil set sensor_calibration_polynomial. For the TEROS sensors the raw output gave smaller errors than the
+    permittivity, and the linear equation was the more reliable one in the field.
+  tests:
+    - {given: {a_0: -0.6956, a_1: 3.879e-4, X_se: 2500}, expect: 0.27415, kind: hand, why: "TEROS 12, linear"}
+    - {given: {a_0: -8.19e-3, a_1: 2.27e-2, a_2: -4.14e-4, a_3: 3.03e-6, X_se: 20}, expect: 0.30445, kind: hand, why: "CS655, cubic"}
+
+- id: sensor_response_distance
+  name: Response of a sensor to the thickness of the medium around it
+  layer: constitutive
+  basis: regression
+  topic: Sensing volume
+  domains: [water]
+  expr: 'Y_se = max(Y_max*(1 - b_se*exp(-c_se*x_se)), Y_min)'
+  requires: ['c_se > 0']
+  source: [patrignani2022, cominelli2024]
+  note: >-
+    Fitted to readings taken while a sensor is gradually covered with sand or water. Y is the permittivity or the raw output. x_se is measured from the center of the sensor and is negative while the surface has not reached it.
+  tests:
+    - {given: {Y_max: 80, b_se: 0.6, c_se: 0.8 cm-1, x_se: 2 cm}, expect: 70.30896714, kind: hand}
+    - {given: {Y_max: 80, b_se: 0.6, c_se: 0.8 cm-1, x_se: -5 cm}, expect: 1, kind: exact, why: The sensor is still in air}
+
+- id: sensing_distance
+  name: Sensing distance of a soil moisture sensor
+  layer: solution
+  basis: theory
+  topic: Sensing volume
+  domains: [water]
+  expr: 'x_p = log(b_se/(1 - p_se))/c_se'
+  requires: ['p_se < 1', 'b_se > 0', 'c_se > 0']
+  derived_from: [sensor_response_distance]
+  source: [patrignani2022, cominelli2024]
+  note: >-
+    The distance where the response reaches the fraction p of its maximum. Report p and the medium, since both change the result several times: 0.99 and 0.95 are in use. To count only the rise above the reading in air, use p + (1 - p)*Y_min/Y_max in place of p.
+  tests:
+    - {given: {b_se: 0.6, c_se: 0.8 cm-1, p_se: 0.99}, expect: 5.117930703 cm, kind: hand}
+    - {given: {b_se: 0.6, c_se: 0.8 cm-1, p_se: 0.5}, expect: 0.227901946 cm, kind: hand}
+
+- id: sensing_volume
+  name: Sensing volume of a soil moisture sensor (elliptical cylinder)
+  layer: definition
+  basis: definition
+  topic: Sensing volume
+  domains: [water]
+  expr: 'V_sv = pi*a_maj*a_mnr*h_sv'
+  source: [patrignani2022, cominelli2024]
+  note: The axes are sensing distances from the center of the rods, and the height includes the reach beyond their tips. Measured values for three sensors are in the soil set sensor_sensing_volume.
+  tests:
+    - {given: {a_maj: 4.9 cm, a_mnr: 3.1 cm, h_sv: 9.2 cm}, expect: 439 cm3, rtol: 2.0e-3, kind: published, why: "TEROS 10 in moist sand, 95% of the response (Cominelli et al., 2024)"}
 
 - id: neutron_probe
   name: Neutron probe calibration

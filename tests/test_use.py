@@ -328,7 +328,7 @@ def test_from_weather_and_soil_to_the_water_balance(universe):
 def test_the_file_for_ai_models_is_enough_without_python(universe):
     """A chat that has only llms.txt finds every equation with its conditions, every table value, and the mark that shows that the file is whole."""
     text = (ROOT / "llms.txt").read_text(encoding="utf-8")
-    assert text.endswith("\nEnd of file\n") and len(text.encode()) < 190_000
+    assert text.endswith("\nEnd of file\n") and len(text.encode()) < 200_000
     for equation in universe.equations.values():
         assert f"- {equation.id}: " in text and equation.record["expr"] in text
     for key in universe.references:
@@ -587,3 +587,24 @@ def test_green_ampt_storm(universe):
         total = after
     assert np.allclose(runoff, [0, 0, 0, 0.00008, 0.14641, 0.30342, 0, 0.15964, 0.17822], atol=2e-5)
     assert total / cm == pytest.approx(4.11224, abs=2e-5)
+
+
+def test_conductivity_raises_the_reading_of_a_sensor(universe):
+    """The excess of sqrt(eps_b) grows with conductivity to the power 2 at low loss, 1 near a loss tangent of 4.1, and 1/2 only in the limit of very high loss."""
+    read = universe["apparent_permittivity_lossy"].function()
+
+    def exponent(tangent):
+        excess = [np.sqrt(read(eps_r=20, eps_l=20 * t, EC_b=0.0, f_em=1e8)) - np.sqrt(20) for t in (tangent / 1.001, tangent * 1.001)]
+        return np.log(excess[1] / excess[0]) / (2 * np.log(1.001))
+    assert exponent(0.1) == pytest.approx(2, abs=0.01)
+    assert exponent(4.116) == pytest.approx(1, abs=0.001)
+    assert 0.5 < exponent(1e4) < 0.51
+    reading = universe.evaluate("apparent_permittivity_lossy", eps_r=20, eps_l=2, EC_b="1.5 dS m-1", f_em="70 MHz").value
+    assert universe.evaluate("apparent_permittivity_lossy", "eps_r", eps_b=reading, eps_l=2, EC_b="1.5 dS m-1", f_em="70 MHz").value == pytest.approx(20)
+
+
+def test_sensing_volumes(universe):
+    """The volumes printed in both papers follow from their axes, within the rounding of the axes."""
+    for name in universe.soils["sensor_sensing_volume"]["soils"]:
+        p = universe.soil("sensor_sensing_volume", name)
+        assert universe.evaluate("sensing_volume", a_maj=p["a_maj"], a_mnr=p["a_mnr"], h_sv=p["h_sv"]).value == pytest.approx(p["V_sv"], rel=0.02)

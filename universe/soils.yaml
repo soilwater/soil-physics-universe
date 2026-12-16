@@ -437,6 +437,67 @@ kansas_mesonet_thermal:
     Hays 20 cm (sample 37): [12, 43, 2.8, 1.3, 11, 0.483, 1.22, 0.27, 0.15, 0.136]
     Hays 50 cm (sample 38): [13, 45, 1.6, 1.52, 0.3, 0.42, 1.28, 0.65, 0.202, 0.03]
 
+sensor_calibration_square_root:
+  name: Calibrations of soil water reflectometers with permittivity and electrical conductivity
+  model: any
+  source: patrignani2022
+  fitted_to: 298 samples (CS655) and 86 samples (CS659) of mineral soils
+  note: >-
+    Table 2 of Patrignani et al. (2022), for conductivity_corrected_calibration with conductivity in dS m-1. Samples from Oklahoma and Kansas, with 0 to 48% clay and up to 3.1 dS m-1. Errors (RMSE) in the order of the rows: 0.038, 0.036, 0.033, and
+    0.035. The CS659 does not measure conductivity.
+  columns: {a_t: '1', b_t: '1', c_ec: '1', n_ec: '1'}
+  soils:
+    CS655, permittivity only: [-0.08, 0.0825, 0, 1]
+    CS655, Evett: [-0.101, 0.0994, -0.0767, 0.5]
+    CS655, Kargas and Soulis: [-0.115, 0.0989, -0.0572, 1]
+    CS659, permittivity only: [-0.0843, 0.0889, 0, 1]
+
+sensor_calibration_polynomial:
+  name: Linear and cubic calibrations of soil moisture sensors
+  model: any
+  source: [cominelli2024, patrignani2022]
+  fitted_to: packed mineral soils
+  note: >-
+    For polynomial_calibration. TEROS sensors from Table 2 of Cominelli et al. (2024), four soils, with calibration data from the manufacturer (METER), so these are not independent of the equations in its manuals; CS655 and CS659 from Table 2 of Patrignani et al. (2022), where the sign of the quadratic term is not printed (it is negative, as in the equation of Topp).
+    The raw output of the TEROS 10 depends on the logger: in dry soil about 1500 with a METER logger and 1100 with a Campbell Scientific logger in the data used for these fits. Check it before choosing a row.
+  columns: {a_0: '1', a_1: '1', a_2: '1', a_3: '1'}
+  soils:
+    TEROS 10, raw output, METER logger, linear: [-0.4102, 2.930e-4, 0, 0]
+    TEROS 10, raw output, METER logger, cubic: [-2.154, 2.855e-3, -1.222e-6, 1.895e-10]
+    TEROS 10, raw output, other logger, linear: [-0.4102, 4.000e-4, 0, 0]
+    TEROS 10, raw output, other logger, cubic: [-2.154, 3.898e-3, -2.278e-6, 4.824e-10]
+    TEROS 10, permittivity, cubic: [-4.909e-2, 4.180e-2, -1.518e-3, 1.953e-5]
+    TEROS 12, raw output, linear: [-0.6956, 3.879e-4, 0, 0]
+    TEROS 12, raw output, cubic: [-5.963, 6.861e-3, -2.611e-6, 3.460e-10]
+    TEROS 12, permittivity, cubic: [-5.985e-2, 3.853e-2, -1.116e-3, 1.304e-5]
+    CS655, permittivity, cubic: [-8.19e-3, 2.27e-2, -4.14e-4, 3.03e-6]
+    CS659, permittivity, cubic: [-1.73e-2, 2.87e-2, -7.56e-4, 8.44e-6]
+
+sensor_sensing_volume:
+  name: Measured sensing volume of three soil moisture sensors
+  model: any
+  source: [cominelli2024, patrignani2022]
+  fitted_to: laboratory tests in sand and water
+  note: >-
+    Table 4 of Cominelli et al. (2024) for the TEROS sensors and the text of Patrignani et al. (2022) for the CS655, which was not tested in moist sand. Moist sand held 0.10 of water. The result depends on the medium and on the fraction of the response
+    used as the limit, so compare sensors only within the same ones.
+  columns: {a_maj: cm, a_mnr: cm, h_sv: cm, V_sv: cm3}
+  soils:
+    TEROS 10, dry sand, 95%: [3.35, 1.5, 8.3, 131]
+    TEROS 10, moist sand, 95%: [4.9, 3.1, 9.2, 439]
+    TEROS 10, water, 95%: [2.1, 0.3, 5.5, 11]
+    TEROS 10, dry sand, 99%: [5.2, 2.5, 13.6, 555]
+    TEROS 10, moist sand, 99%: [7.35, 5.2, 14.5, 1741]
+    TEROS 10, water, 99%: [3.35, 1.2, 8.5, 107]
+    TEROS 12, dry sand, 95%: [3.05, 4.1, 9.9, 389]
+    TEROS 12, moist sand, 95%: [5.8, 2.7, 8.6, 423]
+    TEROS 12, water, 95%: [1.75, 2.4, 6.4, 84]
+    TEROS 12, dry sand, 99%: [5.85, 6, 14.4, 1588]
+    TEROS 12, moist sand, 99%: [8.8, 5.5, 12.4, 1885]
+    TEROS 12, water, 99%: [2.7, 4.3, 9.5, 347]
+    CS655, dry sand, 99%: [3.6, 2.8, 15.1, 477]
+    CS655, water, 99%: [3.5, 3.5, 13.8, 529]
+
 uscrn_depths:
   name: Measured soil properties by depth, United States
   model: any

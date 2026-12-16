@@ -496,10 +496,35 @@ eps_sf: {name: Emissivity of the soil surface, latex: '\varepsilon_{0}', unit: '
 eps_at: {name: Emissivity of the sky, latex: '\varepsilon_{a}', unit: '1', kind: state, range: [0, 1]}
 
 # ---- sensing -----------------------------------------------------------------------------------------
-eps_b:  {name: Apparent (bulk) relative permittivity, latex: '\varepsilon_{b}', unit: '1', kind: state, range: [1, 100]}
+eps_b:  {name: Apparent (bulk) relative permittivity, latex: '\varepsilon_{b}', unit: '1', kind: state, range: [1, 1000], note: 'Can exceed the permittivity of water in soils that conduct electricity, at low frequency.'}
 eps_w:  {name: Relative permittivity of water, latex: '\varepsilon_{w}', unit: '1', kind: parameter, range: [1, 100], default: 80.1}
 eps_s:  {name: Relative permittivity of solids, latex: '\varepsilon_{s}', unit: '1', kind: parameter, range: [1, 20]}
 t_2:    {name: Two-way travel time along the probe, latex: 't_{2}', unit: s, kind: state, range: [0, null], show: ns}
+eps_0:  {name: Permittivity of vacuum, latex: '\varepsilon_{0}', unit: S s m-1, kind: constant, value: 8.8541878188e-12}
+eps_r:  {name: Real part of the relative permittivity, latex: "\\varepsilon'", unit: '1', kind: state, range: [1, 100]}
+eps_l:  {name: Permittivity loss by relaxation, latex: "\\varepsilon''", unit: '1', kind: parameter, range: [0, null], default: 0.0, note: 'Imaginary part of the permittivity without the share of electrical conduction, for example from bound water.'}
+EC_b:   {name: Bulk electrical conductivity of soil, latex: '\mathrm{EC}_{b}', unit: S m-1, kind: state, range: [0, null], show: dS m-1}
+f_em:   {name: Effective frequency of an electromagnetic sensor, latex: 'f', unit: s-1, kind: parameter, range: [0, null], show: MHz}
+c_ec:   {name: Coefficient of electrical conductivity in a sensor calibration, latex: 'c', unit: '1', kind: parameter}
+n_ec:   {name: Exponent of electrical conductivity in a sensor calibration, latex: 'n', unit: '1', kind: parameter, range: [0, null], default: 1.0}
+c_t:    {name: Exponent of the power calibration of permittivity, latex: 'c', unit: '1', kind: parameter, range: [0, null]}
+X_se:   {name: Reading of a soil moisture sensor, latex: 'x', unit: '1', kind: state, note: 'The raw output or the permittivity, as the calibration requires.'}
+a_0:    {name: Intercept of a sensor calibration, latex: 'a_{0}', unit: '1', kind: parameter}
+a_1:    {name: Linear coefficient of a sensor calibration, latex: 'a_{1}', unit: '1', kind: parameter}
+a_2:    {name: Quadratic coefficient of a sensor calibration, latex: 'a_{2}', unit: '1', kind: parameter, default: 0.0}
+a_3:    {name: Cubic coefficient of a sensor calibration, latex: 'a_{3}', unit: '1', kind: parameter, default: 0.0}
+Y_se:   {name: Response of a sensor that is partly covered, latex: 'Y', unit: '1', kind: state}
+Y_max:  {name: Response of a sensor that is fully covered, latex: 'Y_{max}', unit: '1', kind: parameter}
+Y_min:  {name: Response of a sensor in air, latex: 'Y_{min}', unit: '1', kind: parameter, default: 1.0, note: 'The default is the permittivity of air. For raw output give the reading in air.'}
+b_se:   {name: Scale of the response of a sensor to distance, latex: 'b', unit: '1', kind: parameter, range: [0, null]}
+c_se:   {name: Rate of the response of a sensor to distance, latex: 'c', unit: m-1, kind: parameter, range: [0, null], show: cm-1}
+x_se:   {name: Distance from the center of a sensor to the surface of the medium, latex: 'x', unit: m, kind: state, show: cm}
+x_p:    {name: Sensing distance, latex: 'x_{p}', unit: m, kind: state, show: cm}
+p_se:   {name: Fraction of the full response that defines the sensing distance, latex: 'p', unit: '1', kind: parameter, range: [0, 1]}
+a_maj:  {name: Semimajor axis of the sensing volume, latex: 'M', unit: m, kind: parameter, range: [0, null], show: cm}
+a_mnr:  {name: Semiminor axis of the sensing volume, latex: 'm', unit: m, kind: parameter, range: [0, null], show: cm}
+h_sv:   {name: Height of the sensing volume, latex: 'h_{v}', unit: m, kind: parameter, range: [0, null], show: cm}
+V_sv:   {name: Sensing volume, latex: 'V', unit: m3, kind: state, range: [0, null], show: cm3}
 L_p:    {name: Probe length, latex: 'L_{p}', unit: m, kind: parameter, range: [0, null], show: cm}
 a_t:    {name: Intercept of the square-root calibration, latex: 'a', unit: m3 m-3, kind: parameter}
 b_t:    {name: Slope of the square-root calibration, latex: 'b', unit: m3 m-3, kind: parameter}

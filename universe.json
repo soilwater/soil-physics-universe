@@ -5573,10 +5573,11 @@
    "kind": "state",
    "range": [
     1,
-    100
+    1000
    ],
    "unless": [],
-   "difference": false
+   "difference": false,
+   "note": "Can exceed the permittivity of water in soils that conduct electricity, at low frequency."
   },
   "eps_w": {
    "name": "Relative permittivity of water",
@@ -5615,6 +5616,276 @@
    "unless": [],
    "difference": false,
    "show": "ns"
+  },
+  "eps_0": {
+   "name": "Permittivity of vacuum",
+   "latex": "\\varepsilon_{0}",
+   "unit": "S s m-1",
+   "kind": "constant",
+   "value": 8.8541878188e-12,
+   "unless": [],
+   "difference": false
+  },
+  "eps_r": {
+   "name": "Real part of the relative permittivity",
+   "latex": "\\varepsilon'",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    1,
+    100
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "eps_l": {
+   "name": "Permittivity loss by relaxation",
+   "latex": "\\varepsilon''",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 0.0,
+   "unless": [],
+   "difference": false,
+   "note": "Imaginary part of the permittivity without the share of electrical conduction, for example from bound water."
+  },
+  "EC_b": {
+   "name": "Bulk electrical conductivity of soil",
+   "latex": "\\mathrm{EC}_{b}",
+   "unit": "S m-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "dS m-1"
+  },
+  "f_em": {
+   "name": "Effective frequency of an electromagnetic sensor",
+   "latex": "f",
+   "unit": "s-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "MHz"
+  },
+  "c_ec": {
+   "name": "Coefficient of electrical conductivity in a sensor calibration",
+   "latex": "c",
+   "unit": "1",
+   "kind": "parameter",
+   "unless": [],
+   "difference": false
+  },
+  "n_ec": {
+   "name": "Exponent of electrical conductivity in a sensor calibration",
+   "latex": "n",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 1.0,
+   "unless": [],
+   "difference": false
+  },
+  "c_t": {
+   "name": "Exponent of the power calibration of permittivity",
+   "latex": "c",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "X_se": {
+   "name": "Reading of a soil moisture sensor",
+   "latex": "x",
+   "unit": "1",
+   "kind": "state",
+   "unless": [],
+   "difference": false,
+   "note": "The raw output or the permittivity, as the calibration requires."
+  },
+  "a_0": {
+   "name": "Intercept of a sensor calibration",
+   "latex": "a_{0}",
+   "unit": "1",
+   "kind": "parameter",
+   "unless": [],
+   "difference": false
+  },
+  "a_1": {
+   "name": "Linear coefficient of a sensor calibration",
+   "latex": "a_{1}",
+   "unit": "1",
+   "kind": "parameter",
+   "unless": [],
+   "difference": false
+  },
+  "a_2": {
+   "name": "Quadratic coefficient of a sensor calibration",
+   "latex": "a_{2}",
+   "unit": "1",
+   "kind": "parameter",
+   "default": 0.0,
+   "unless": [],
+   "difference": false
+  },
+  "a_3": {
+   "name": "Cubic coefficient of a sensor calibration",
+   "latex": "a_{3}",
+   "unit": "1",
+   "kind": "parameter",
+   "default": 0.0,
+   "unless": [],
+   "difference": false
+  },
+  "Y_se": {
+   "name": "Response of a sensor that is partly covered",
+   "latex": "Y",
+   "unit": "1",
+   "kind": "state",
+   "unless": [],
+   "difference": false
+  },
+  "Y_max": {
+   "name": "Response of a sensor that is fully covered",
+   "latex": "Y_{max}",
+   "unit": "1",
+   "kind": "parameter",
+   "unless": [],
+   "difference": false
+  },
+  "Y_min": {
+   "name": "Response of a sensor in air",
+   "latex": "Y_{min}",
+   "unit": "1",
+   "kind": "parameter",
+   "default": 1.0,
+   "unless": [],
+   "difference": false,
+   "note": "The default is the permittivity of air. For raw output give the reading in air."
+  },
+  "b_se": {
+   "name": "Scale of the response of a sensor to distance",
+   "latex": "b",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "c_se": {
+   "name": "Rate of the response of a sensor to distance",
+   "latex": "c",
+   "unit": "m-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "cm-1"
+  },
+  "x_se": {
+   "name": "Distance from the center of a sensor to the surface of the medium",
+   "latex": "x",
+   "unit": "m",
+   "kind": "state",
+   "unless": [],
+   "difference": false,
+   "show": "cm"
+  },
+  "x_p": {
+   "name": "Sensing distance",
+   "latex": "x_{p}",
+   "unit": "m",
+   "kind": "state",
+   "unless": [],
+   "difference": false,
+   "show": "cm"
+  },
+  "p_se": {
+   "name": "Fraction of the full response that defines the sensing distance",
+   "latex": "p",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "a_maj": {
+   "name": "Semimajor axis of the sensing volume",
+   "latex": "M",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "cm"
+  },
+  "a_mnr": {
+   "name": "Semiminor axis of the sensing volume",
+   "latex": "m",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "cm"
+  },
+  "h_sv": {
+   "name": "Height of the sensing volume",
+   "latex": "h_{v}",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "cm"
+  },
+  "V_sv": {
+   "name": "Sensing volume",
+   "latex": "V",
+   "unit": "m3",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "cm3"
   },
   "L_p": {
    "name": "Probe length",
@@ -18035,7 +18306,9 @@
      "profile_water_balance",
      "root_zone_depletion"
     ],
-    "same_form": []
+    "same_form": [
+     "sensing_volume"
+    ]
    }
   },
   {
@@ -27848,12 +28121,15 @@
     "derived_from": [],
     "leads_to": [],
     "alternatives": [
-     "topp_permittivity"
+     "topp_permittivity",
+     "apparent_permittivity_lossy"
     ],
     "output_used_by": [
      "topp",
      "square_root_calibration",
-     "dielectric_mixing"
+     "dielectric_mixing",
+     "conductivity_corrected_calibration",
+     "power_calibration"
     ],
     "same_form": []
    }
@@ -27883,7 +28159,7 @@
     "eps_b"
    ],
    "inverse": {},
-   "python": "def topp(eps_b):\n    \"\"\"Topp equation.\n    Gives theta: Volumetric water content [m3 m-3]\n      eps_b: Apparent (bulk) relative permittivity [1]\n    For mineral soils. Underestimates water content in organic soils and in soils rich in fine clay. Not the exact\n    inverse of the companion equation.\n    Source: topp1980\n    \"\"\"\n    return ((((-0.053) + (0.0292 * eps_b)) - (0.00055 * (eps_b ** 2.0))) + (4.3e-06 * (eps_b ** 3.0)))",
+   "python": "def topp(eps_b):\n    \"\"\"Topp equation.\n    Gives theta: Volumetric water content [m3 m-3]\n      eps_b: Apparent (bulk) relative permittivity [1]\n    For mineral soils. Underestimates water content in organic soils and in soils rich in fine clay. Not the exact\n    inverse of the companion equation. Made for reflectometry at high frequency; with the CS655 (50-200 MHz) it\n    read too wet above 0.3 in fine-textured soils (Patrignani et al., 2022).\n    Source: topp1980, patrignani2022\n    \"\"\"\n    return ((((-0.053) + (0.0292 * eps_b)) - (0.00055 * (eps_b ** 2.0))) + (4.3e-06 * (eps_b ** 3.0)))",
    "fixed_units": {},
    "requires": [],
    "valid": [
@@ -27892,12 +28168,13 @@
    ],
    "assumptions": [],
    "conditions": "",
-   "note": "For mineral soils. Underestimates water content in organic soils and in soils rich in fine clay. Not the exact inverse of the companion equation.",
+   "note": "For mineral soils. Underestimates water content in organic soils and in soils rich in fine clay. Not the exact inverse of the companion equation. Made for reflectometry at high frequency; with the CS655 (50-200 MHz) it read too wet above 0.3 in fine-textured soils (Patrignani et al., 2022).",
    "fitted_to": null,
    "solver": null,
    "solutions": [],
    "source": [
-    "topp1980"
+    "topp1980",
+    "patrignani2022"
    ],
    "tests": [
     {
@@ -27914,7 +28191,10 @@
     "leads_to": [],
     "alternatives": [
      "square_root_calibration",
-     "dielectric_mixing"
+     "dielectric_mixing",
+     "conductivity_corrected_calibration",
+     "power_calibration",
+     "polynomial_calibration"
     ],
     "output_used_by": [
      "degree_of_saturation",
@@ -28037,12 +28317,15 @@
     "derived_from": [],
     "leads_to": [],
     "alternatives": [
-     "travel_time_permittivity"
+     "travel_time_permittivity",
+     "apparent_permittivity_lossy"
     ],
     "output_used_by": [
      "topp",
      "square_root_calibration",
-     "dielectric_mixing"
+     "dielectric_mixing",
+     "conductivity_corrected_calibration",
+     "power_calibration"
     ],
     "same_form": []
    }
@@ -28111,7 +28394,10 @@
     "leads_to": [],
     "alternatives": [
      "topp",
-     "dielectric_mixing"
+     "dielectric_mixing",
+     "conductivity_corrected_calibration",
+     "power_calibration",
+     "polynomial_calibration"
     ],
     "output_used_by": [
      "degree_of_saturation",
@@ -28246,7 +28532,10 @@
     "leads_to": [],
     "alternatives": [
      "topp",
-     "square_root_calibration"
+     "square_root_calibration",
+     "conductivity_corrected_calibration",
+     "power_calibration",
+     "polynomial_calibration"
     ],
     "output_used_by": [
      "degree_of_saturation",
@@ -28313,6 +28602,796 @@
      "solute_travel_time"
     ],
     "same_form": []
+   }
+  },
+  {
+   "id": "apparent_permittivity_lossy",
+   "name": "Apparent permittivity of a conductive soil",
+   "layer": "constitutive",
+   "basis": "theory",
+   "topic": "Electromagnetic sensing",
+   "domains": [
+    "water",
+    "solute"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "eps_b = eps_r/2*(1 + sqrt(1 + ((eps_l + EC_b/(2*pi*f_em*eps_0))/eps_r)**2))",
+   "where": {},
+   "latex": "\\varepsilon_{b} = \\frac{\\varepsilon'}{2} \\, \\left( 1 + \\sqrt{1 + {\\left( \\frac{\\varepsilon'' + \\frac{\\mathrm{EC}_{b}}{2 \\, \\pi \\, f \\, \\varepsilon_{0}}}{\\varepsilon'} \\right)}^{2}} \\right)",
+   "variables": [
+    "eps_b",
+    "eps_r",
+    "eps_l",
+    "EC_b",
+    "eps_0",
+    "f_em",
+    "pi"
+   ],
+   "gives": [
+    "eps_b",
+    "eps_r"
+   ],
+   "inputs": [
+    "eps_r",
+    "eps_l",
+    "EC_b",
+    "eps_0",
+    "f_em",
+    "pi"
+   ],
+   "inverse": {
+    "eps_r": "eps_b - (eps_l + EC_b/(2*pi*f_em*eps_0))**2/(4*eps_b)"
+   },
+   "python": "def apparent_permittivity_lossy(eps_r, EC_b, f_em, eps_l=0.0, eps_0=8.8541878188e-12, pi=3.141592653589793):\n    \"\"\"Apparent permittivity of a conductive soil.\n    Gives eps_b: Apparent (bulk) relative permittivity [1]\n      eps_r: Real part of the relative permittivity [1]\n      EC_b: Bulk electrical conductivity of soil [S m-1]\n      f_em: Effective frequency of an electromagnetic sensor [s-1]\n      eps_l: Permittivity loss by relaxation [1]\n      eps_0: Permittivity of vacuum [S s m-1]\n      pi: Ratio of circumference to diameter [1]\n    What an electromagnetic sensor reads where the soil conducts electricity. The term that is squared is the loss\n    tangent. Ask for eps_r to remove the effect of conductivity from a reading, then use dielectric_mixing. The\n    excess of sqrt(eps_b) over sqrt(eps_r) grows with the square of the conductivity in soils that conduct little,\n    about linearly near a loss tangent of 4, and with its square root only in the limit of very high loss. This is\n    the basis for choosing the exponent of conductivity_corrected_calibration.\n    Source: topp1980, evett2005\n    \"\"\"\n    return ((eps_r / 2.0) * (1.0 + sqrt((1.0 + (((eps_l + (EC_b / (((2.0 * pi) * f_em) * eps_0))) / eps_r) ** 2.0)))))",
+   "fixed_units": {},
+   "requires": [
+    "f_em > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "What an electromagnetic sensor reads where the soil conducts electricity. The term that is squared is the loss tangent. Ask for eps_r to remove the effect of conductivity from a reading, then use dielectric_mixing. The excess of sqrt(eps_b) over sqrt(eps_r) grows with the square of the conductivity in soils that conduct little, about linearly near a loss tangent of 4, and with its square root only in the limit of very high loss. This is the basis for choosing the exponent of conductivity_corrected_calibration.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "topp1980",
+    "evett2005"
+   ],
+   "tests": [
+    {
+     "given": {
+      "eps_r": 20,
+      "EC_b": "1 dS m-1",
+      "f_em": "100 MHz"
+     },
+     "expect": 23.44529981,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "eps_r": 20,
+      "EC_b": 0,
+      "f_em": "100 MHz"
+     },
+     "expect": 20,
+     "kind": "exact",
+     "why": "Without loss the two permittivities are equal"
+    },
+    {
+     "given": {
+      "eps_r": 4,
+      "eps_l": 3,
+      "EC_b": 0,
+      "f_em": "100 MHz"
+     },
+     "expect": 4.5,
+     "kind": "exact",
+     "why": "Loss by relaxation alone"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "travel_time_permittivity",
+     "topp_permittivity"
+    ],
+    "output_used_by": [
+     "topp",
+     "square_root_calibration",
+     "dielectric_mixing",
+     "conductivity_corrected_calibration",
+     "power_calibration"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "conductivity_corrected_calibration",
+   "name": "Water content from permittivity and electrical conductivity (Evett, Kargas-Soulis)",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Electromagnetic sensing",
+   "domains": [
+    "water",
+    "solute"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "theta = a_t + b_t*sqrt(eps_b) + c_ec*EC_b**n_ec",
+   "where": {},
+   "latex": "\\theta = a + b \\, \\sqrt{\\varepsilon_{b}} + c \\, {\\mathrm{EC}_{b}}^{n}",
+   "variables": [
+    "theta",
+    "a_t",
+    "c_ec",
+    "b_t",
+    "EC_b",
+    "n_ec",
+    "eps_b"
+   ],
+   "gives": [
+    "theta"
+   ],
+   "inputs": [
+    "a_t",
+    "c_ec",
+    "b_t",
+    "EC_b",
+    "n_ec",
+    "eps_b"
+   ],
+   "inverse": {},
+   "python": "def conductivity_corrected_calibration(a_t, c_ec, b_t, EC_b, eps_b, n_ec=1.0):\n    \"\"\"Water content from permittivity and electrical conductivity (Evett, Kargas-Soulis).\n    Gives theta: Volumetric water content [1]\n      a_t: Intercept of the square-root calibration [1]\n      c_ec: Coefficient of electrical conductivity in a sensor calibration [1]\n      b_t: Slope of the square-root calibration [1]\n      EC_b: Bulk electrical conductivity of soil [dS m-1]\n      eps_b: Apparent (bulk) relative permittivity [1]\n      n_ec: Exponent of electrical conductivity in a sensor calibration [1]\n    n_ec = 1 (the default) is the model of Kargas and Soulis (2019) and n_ec = 0.5 that of Evett et al. (2005),\n    here with the effective frequency inside c_ec. Coefficients are in the soil set\n    sensor_calibration_square_root. For the CS655 in 298 samples the linear term gave an error of 0.033 and the\n    square root 0.036. By apparent_permittivity_lossy the square root holds only where loss is very high; between\n    about 70 and 200 MHz a linear term is usually closer, and at lower frequencies it depends on how conductivity\n    changes with water content. c_ec is negative because conduction raises the reading.\n    Source: kargas2019, evett2005, patrignani2022\n    \"\"\"\n    return ((a_t + (b_t * sqrt(eps_b))) + (c_ec * (EC_b ** n_ec)))",
+   "fixed_units": {
+    "theta": "1",
+    "a_t": "1",
+    "b_t": "1",
+    "eps_b": "1",
+    "c_ec": "1",
+    "EC_b": "dS m-1",
+    "n_ec": "1"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "n_ec = 1 (the default) is the model of Kargas and Soulis (2019) and n_ec = 0.5 that of Evett et al. (2005), here with the effective frequency inside c_ec. Coefficients are in the soil set sensor_calibration_square_root. For the CS655 in 298 samples the linear term gave an error of 0.033 and the square root 0.036. By apparent_permittivity_lossy the square root holds only where loss is very high; between about 70 and 200 MHz a linear term is usually closer, and at lower frequencies it depends on how conductivity changes with water content. c_ec is negative because conduction raises the reading.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "kargas2019",
+    "evett2005",
+    "patrignani2022"
+   ],
+   "tests": [
+    {
+     "given": {
+      "a_t": -0.115,
+      "b_t": 0.0989,
+      "c_ec": -0.0572,
+      "eps_b": 16,
+      "EC_b": "0.5 dS m-1"
+     },
+     "expect": 0.252,
+     "kind": "hand",
+     "why": "Kargas and Soulis"
+    },
+    {
+     "given": {
+      "a_t": -0.101,
+      "b_t": 0.0994,
+      "c_ec": -0.0767,
+      "n_ec": 0.5,
+      "eps_b": 16,
+      "EC_b": "0.5 dS m-1"
+     },
+     "expect": 0.2423649099,
+     "kind": "hand",
+     "why": "Evett et al."
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "topp",
+     "square_root_calibration",
+     "dielectric_mixing",
+     "power_calibration",
+     "polynomial_calibration"
+    ],
+    "output_used_by": [
+     "degree_of_saturation",
+     "effective_saturation",
+     "air_filled_porosity",
+     "wet_bulk_density",
+     "water_storage_profile",
+     "water_storage_layer",
+     "fraction_available_water",
+     "integral_energy",
+     "water_capacity",
+     "campbell_b_local",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
+     "campbell_conductivity",
+     "pore_water_velocity",
+     "continuity",
+     "richards_mixed",
+     "richards_theta",
+     "richards_storage",
+     "richards_axisymmetric",
+     "horizontal_absorption",
+     "kinematic_wave",
+     "continuity_3d",
+     "richards_3d",
+     "richards_linearized",
+     "sorptivity_parlange",
+     "bruce_klute",
+     "drainage_characteristic",
+     "vapor_enhancement",
+     "philip_de_vries",
+     "freezing_solute_concentration",
+     "ice_content",
+     "topp_permittivity",
+     "heat_capacity",
+     "frozen_saturated_conductivity",
+     "johansen_frozen_conductivity",
+     "lu2014_conductivity",
+     "percolation_conductivity",
+     "campbell_thermal_conductivity",
+     "chung_horton_conductivity",
+     "sigmoidal_conductivity",
+     "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
+     "liquid_recirculation",
+     "gas_capacity",
+     "gas_continuity",
+     "walker_moisture_factor",
+     "total_concentration",
+     "retardation",
+     "retardation_volatile",
+     "retardation_freundlich",
+     "retardation_langmuir",
+     "liquid_tortuosity",
+     "dispersion_volatile",
+     "solute_flux",
+     "solute_transport",
+     "solute_pulse",
+     "solute_surface_pulse",
+     "solute_line_pulse",
+     "solute_point_pulse",
+     "pore_volumes",
+     "solute_travel_time"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "power_calibration",
+   "name": "Power calibration of permittivity (Schaap)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Electromagnetic sensing",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "theta = a_t + (b_t*sqrt(eps_b))**c_t",
+   "where": {},
+   "latex": "\\theta = a + {\\left( b \\, \\sqrt{\\varepsilon_{b}} \\right)}^{c}",
+   "variables": [
+    "theta",
+    "a_t",
+    "c_t",
+    "b_t",
+    "eps_b"
+   ],
+   "gives": [
+    "theta",
+    "eps_b"
+   ],
+   "inputs": [
+    "a_t",
+    "c_t",
+    "b_t",
+    "eps_b"
+   ],
+   "inverse": {
+    "eps_b": "((theta - a_t)**(1/c_t)/b_t)**2"
+   },
+   "python": "def power_calibration(a_t, c_t, b_t, eps_b):\n    \"\"\"Power calibration of permittivity (Schaap).\n    Gives theta: Volumetric water content [m3 m-3]\n      a_t: Intercept of the square-root calibration [m3 m-3]\n      c_t: Exponent of the power calibration of permittivity [1]\n      b_t: Slope of the square-root calibration [m3 m-3]\n      eps_b: Apparent (bulk) relative permittivity [1]\n    In the form used by Patrignani et al. (2022), who found the best fit from permittivity alone with a = -0.0976,\n    b = 0.0689, c = 0.774 for the CS655 (error 0.036) and a = -0.0974, b = 0.0735, c = 0.78 for the CS659 (0.034).\n    Schaap et al. proposed the model for organic forest soils.\n    Source: patrignani2022, schaap1997\n    \"\"\"\n    return (a_t + ((b_t * sqrt(eps_b)) ** c_t))",
+   "fixed_units": {},
+   "requires": [
+    "b_t > 0",
+    "c_t > 0",
+    "theta >= a_t"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "In the form used by Patrignani et al. (2022), who found the best fit from permittivity alone with a = -0.0976, b = 0.0689, c = 0.774 for the CS655 (error 0.036) and a = -0.0974, b = 0.0735, c = 0.78 for the CS659 (0.034). Schaap et al. proposed the model for organic forest soils.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "patrignani2022",
+    "schaap1997"
+   ],
+   "tests": [
+    {
+     "given": {
+      "a_t": -0.0976,
+      "b_t": 0.0689,
+      "c_t": 0.774,
+      "eps_b": 16
+     },
+     "expect": 0.271187431,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "topp",
+     "square_root_calibration",
+     "dielectric_mixing",
+     "conductivity_corrected_calibration",
+     "polynomial_calibration"
+    ],
+    "output_used_by": [
+     "degree_of_saturation",
+     "effective_saturation",
+     "air_filled_porosity",
+     "wet_bulk_density",
+     "water_storage_profile",
+     "water_storage_layer",
+     "fraction_available_water",
+     "integral_energy",
+     "water_capacity",
+     "campbell_b_local",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
+     "campbell_conductivity",
+     "pore_water_velocity",
+     "continuity",
+     "richards_mixed",
+     "richards_theta",
+     "richards_storage",
+     "richards_axisymmetric",
+     "horizontal_absorption",
+     "kinematic_wave",
+     "continuity_3d",
+     "richards_3d",
+     "richards_linearized",
+     "sorptivity_parlange",
+     "bruce_klute",
+     "drainage_characteristic",
+     "vapor_enhancement",
+     "philip_de_vries",
+     "freezing_solute_concentration",
+     "ice_content",
+     "topp_permittivity",
+     "heat_capacity",
+     "frozen_saturated_conductivity",
+     "johansen_frozen_conductivity",
+     "lu2014_conductivity",
+     "percolation_conductivity",
+     "campbell_thermal_conductivity",
+     "chung_horton_conductivity",
+     "sigmoidal_conductivity",
+     "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
+     "liquid_recirculation",
+     "gas_capacity",
+     "gas_continuity",
+     "walker_moisture_factor",
+     "total_concentration",
+     "retardation",
+     "retardation_volatile",
+     "retardation_freundlich",
+     "retardation_langmuir",
+     "liquid_tortuosity",
+     "dispersion_volatile",
+     "solute_flux",
+     "solute_transport",
+     "solute_pulse",
+     "solute_surface_pulse",
+     "solute_line_pulse",
+     "solute_point_pulse",
+     "pore_volumes",
+     "solute_travel_time"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "polynomial_calibration",
+   "name": "Linear or cubic calibration of a soil moisture sensor",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Electromagnetic sensing",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "theta = a_0 + a_1*X_se + a_2*X_se**2 + a_3*X_se**3",
+   "where": {},
+   "latex": "\\theta = a_{0} + a_{1} \\, x + a_{2} \\, {x}^{2} + a_{3} \\, {x}^{3}",
+   "variables": [
+    "theta",
+    "a_3",
+    "a_0",
+    "a_2",
+    "X_se",
+    "a_1"
+   ],
+   "gives": [
+    "theta"
+   ],
+   "inputs": [
+    "a_3",
+    "a_0",
+    "a_2",
+    "X_se",
+    "a_1"
+   ],
+   "inverse": {},
+   "python": "def polynomial_calibration(a_0, X_se, a_1, a_3=0.0, a_2=0.0):\n    \"\"\"Linear or cubic calibration of a soil moisture sensor.\n    Gives theta: Volumetric water content [m3 m-3]\n      a_0: Intercept of a sensor calibration [1]\n      X_se: Reading of a soil moisture sensor [1]\n      a_1: Linear coefficient of a sensor calibration [1]\n      a_3: Cubic coefficient of a sensor calibration [1]\n      a_2: Quadratic coefficient of a sensor calibration [1]\n    Linear unless a_2 and a_3 are given. The reading is the raw output of the sensor or its permittivity;\n    coefficients for both are in the soil set sensor_calibration_polynomial. For the TEROS sensors the raw output\n    gave smaller errors than the permittivity, and the linear equation was the more reliable one in the field.\n    Source: cominelli2024, patrignani2022\n    \"\"\"\n    return (((a_0 + (a_1 * X_se)) + (a_2 * (X_se ** 2.0))) + (a_3 * (X_se ** 3.0)))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Linear unless a_2 and a_3 are given. The reading is the raw output of the sensor or its permittivity; coefficients for both are in the soil set sensor_calibration_polynomial. For the TEROS sensors the raw output gave smaller errors than the permittivity, and the linear equation was the more reliable one in the field.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "cominelli2024",
+    "patrignani2022"
+   ],
+   "tests": [
+    {
+     "given": {
+      "a_0": -0.6956,
+      "a_1": 0.0003879,
+      "X_se": 2500
+     },
+     "expect": 0.27415,
+     "kind": "hand",
+     "why": "TEROS 12, linear"
+    },
+    {
+     "given": {
+      "a_0": -0.00819,
+      "a_1": 0.0227,
+      "a_2": -0.000414,
+      "a_3": 3.03e-06,
+      "X_se": 20
+     },
+     "expect": 0.30445,
+     "kind": "hand",
+     "why": "CS655, cubic"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "topp",
+     "square_root_calibration",
+     "dielectric_mixing",
+     "conductivity_corrected_calibration",
+     "power_calibration"
+    ],
+    "output_used_by": [
+     "degree_of_saturation",
+     "effective_saturation",
+     "air_filled_porosity",
+     "wet_bulk_density",
+     "water_storage_profile",
+     "water_storage_layer",
+     "fraction_available_water",
+     "integral_energy",
+     "water_capacity",
+     "campbell_b_local",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
+     "campbell_conductivity",
+     "pore_water_velocity",
+     "continuity",
+     "richards_mixed",
+     "richards_theta",
+     "richards_storage",
+     "richards_axisymmetric",
+     "horizontal_absorption",
+     "kinematic_wave",
+     "continuity_3d",
+     "richards_3d",
+     "richards_linearized",
+     "sorptivity_parlange",
+     "bruce_klute",
+     "drainage_characteristic",
+     "vapor_enhancement",
+     "philip_de_vries",
+     "freezing_solute_concentration",
+     "ice_content",
+     "topp_permittivity",
+     "heat_capacity",
+     "frozen_saturated_conductivity",
+     "johansen_frozen_conductivity",
+     "lu2014_conductivity",
+     "percolation_conductivity",
+     "campbell_thermal_conductivity",
+     "chung_horton_conductivity",
+     "sigmoidal_conductivity",
+     "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
+     "liquid_recirculation",
+     "gas_capacity",
+     "gas_continuity",
+     "walker_moisture_factor",
+     "total_concentration",
+     "retardation",
+     "retardation_volatile",
+     "retardation_freundlich",
+     "retardation_langmuir",
+     "liquid_tortuosity",
+     "dispersion_volatile",
+     "solute_flux",
+     "solute_transport",
+     "solute_pulse",
+     "solute_surface_pulse",
+     "solute_line_pulse",
+     "solute_point_pulse",
+     "pore_volumes",
+     "solute_travel_time"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "sensor_response_distance",
+   "name": "Response of a sensor to the thickness of the medium around it",
+   "layer": "constitutive",
+   "basis": "regression",
+   "topic": "Sensing volume",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "Y_se = max(Y_max*(1 - b_se*exp(-c_se*x_se)), Y_min)",
+   "where": {},
+   "latex": "Y = \\max \\left( Y_{max} \\, \\left( 1 - b \\, \\exp \\left( - c \\, x \\right) \\right) ,\\, Y_{min} \\right)",
+   "variables": [
+    "Y_se",
+    "Y_min",
+    "Y_max",
+    "b_se",
+    "x_se",
+    "c_se"
+   ],
+   "gives": [
+    "Y_se"
+   ],
+   "inputs": [
+    "Y_min",
+    "Y_max",
+    "b_se",
+    "x_se",
+    "c_se"
+   ],
+   "inverse": {},
+   "python": "def sensor_response_distance(Y_max, b_se, x_se, c_se, Y_min=1.0):\n    \"\"\"Response of a sensor to the thickness of the medium around it.\n    Gives Y_se: Response of a sensor that is partly covered [1]\n      Y_max: Response of a sensor that is fully covered [1]\n      b_se: Scale of the response of a sensor to distance [1]\n      x_se: Distance from the center of a sensor to the surface of the medium [m]\n      c_se: Rate of the response of a sensor to distance [m-1]\n      Y_min: Response of a sensor in air [1]\n    Fitted to readings taken while a sensor is gradually covered with sand or water. Y is the permittivity or the\n    raw output. x_se is measured from the center of the sensor and is negative while the surface has not reached\n    it.\n    Source: patrignani2022, cominelli2024\n    \"\"\"\n    return max((Y_max * (1.0 - (b_se * exp(((-c_se) * x_se))))), Y_min)",
+   "fixed_units": {},
+   "requires": [
+    "c_se > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Fitted to readings taken while a sensor is gradually covered with sand or water. Y is the permittivity or the raw output. x_se is measured from the center of the sensor and is negative while the surface has not reached it.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "patrignani2022",
+    "cominelli2024"
+   ],
+   "tests": [
+    {
+     "given": {
+      "Y_max": 80,
+      "b_se": 0.6,
+      "c_se": "0.8 cm-1",
+      "x_se": "2 cm"
+     },
+     "expect": 70.30896714,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "Y_max": 80,
+      "b_se": 0.6,
+      "c_se": "0.8 cm-1",
+      "x_se": "-5 cm"
+     },
+     "expect": 1,
+     "kind": "exact",
+     "why": "The sensor is still in air"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "sensing_distance"
+    ],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "sensing_distance",
+   "name": "Sensing distance of a soil moisture sensor",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Sensing volume",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "x_p = log(b_se/(1 - p_se))/c_se",
+   "where": {},
+   "latex": "x_{p} = \\frac{\\ln \\left( \\frac{b}{1 - p} \\right)}{c}",
+   "variables": [
+    "x_p",
+    "c_se",
+    "b_se",
+    "p_se"
+   ],
+   "gives": [
+    "x_p"
+   ],
+   "inputs": [
+    "c_se",
+    "b_se",
+    "p_se"
+   ],
+   "inverse": {},
+   "python": "def sensing_distance(c_se, b_se, p_se):\n    \"\"\"Sensing distance of a soil moisture sensor.\n    Gives x_p: Sensing distance [m]\n      c_se: Rate of the response of a sensor to distance [m-1]\n      b_se: Scale of the response of a sensor to distance [1]\n      p_se: Fraction of the full response that defines the sensing distance [1]\n    The distance where the response reaches the fraction p of its maximum. Report p and the medium, since both\n    change the result several times: 0.99 and 0.95 are in use. To count only the rise above the reading in air,\n    use p + (1 - p)*Y_min/Y_max in place of p.\n    Source: patrignani2022, cominelli2024\n    \"\"\"\n    return (log((b_se / (1.0 - p_se))) / c_se)",
+   "fixed_units": {},
+   "requires": [
+    "p_se < 1",
+    "b_se > 0",
+    "c_se > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The distance where the response reaches the fraction p of its maximum. Report p and the medium, since both change the result several times: 0.99 and 0.95 are in use. To count only the rise above the reading in air, use p + (1 - p)*Y_min/Y_max in place of p.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "patrignani2022",
+    "cominelli2024"
+   ],
+   "tests": [
+    {
+     "given": {
+      "b_se": 0.6,
+      "c_se": "0.8 cm-1",
+      "p_se": 0.99
+     },
+     "expect": "5.117930703 cm",
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "b_se": 0.6,
+      "c_se": "0.8 cm-1",
+      "p_se": 0.5
+     },
+     "expect": "0.227901946 cm",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "sensor_response_distance"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "sensing_volume",
+   "name": "Sensing volume of a soil moisture sensor (elliptical cylinder)",
+   "layer": "definition",
+   "basis": "definition",
+   "topic": "Sensing volume",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "V_sv = pi*a_maj*a_mnr*h_sv",
+   "where": {},
+   "latex": "V = \\pi \\, M \\, m \\, h_{v}",
+   "variables": [
+    "V_sv",
+    "h_sv",
+    "a_mnr",
+    "pi",
+    "a_maj"
+   ],
+   "gives": [
+    "V_sv"
+   ],
+   "inputs": [
+    "h_sv",
+    "a_mnr",
+    "pi",
+    "a_maj"
+   ],
+   "inverse": {},
+   "python": "def sensing_volume(h_sv, a_mnr, a_maj, pi=3.141592653589793):\n    \"\"\"Sensing volume of a soil moisture sensor (elliptical cylinder).\n    Gives V_sv: Sensing volume [m3]\n      h_sv: Height of the sensing volume [m]\n      a_mnr: Semiminor axis of the sensing volume [m]\n      a_maj: Semimajor axis of the sensing volume [m]\n      pi: Ratio of circumference to diameter [1]\n    The axes are sensing distances from the center of the rods, and the height includes the reach beyond their\n    tips. Measured values for three sensors are in the soil set sensor_sensing_volume.\n    Source: patrignani2022, cominelli2024\n    \"\"\"\n    return (((pi * a_maj) * a_mnr) * h_sv)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The axes are sensing distances from the center of the rods, and the height includes the reach beyond their tips. Measured values for three sensors are in the soil set sensor_sensing_volume.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "patrignani2022",
+    "cominelli2024"
+   ],
+   "tests": [
+    {
+     "given": {
+      "a_maj": "4.9 cm",
+      "a_mnr": "3.1 cm",
+      "h_sv": "9.2 cm"
+     },
+     "expect": "439 cm3",
+     "rtol": 0.002,
+     "kind": "published",
+     "why": "TEROS 10 in moist sand, 95% of the response (Cominelli et al., 2024)"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": [
+     "crop_evapotranspiration"
+    ]
    }
   },
   {
@@ -45360,6 +46439,41 @@
    "where": "Journal of Hydrology 88:319-328",
    "doi": "10.1016/0022-1694(86)90097-1"
   },
+  "evett2005": {
+   "authors": "Evett, S.R., Tolk, J.A., Howell, T.A.",
+   "year": 2005,
+   "title": "Time domain reflectometry laboratory calibration in travel time, bulk electrical conductivity, and effective frequency",
+   "where": "Vadose Zone Journal 4:1020-1029",
+   "doi": "10.2136/vzj2005.0046"
+  },
+  "kargas2019": {
+   "authors": "Kargas, G., Soulis, K.X.",
+   "year": 2019,
+   "title": "Performance evaluation of a recently developed soil water content, dielectric permittivity, and bulk electrical conductivity electromagnetic sensor",
+   "where": "Agricultural Water Management 213:568-579",
+   "doi": "10.1016/j.agwat.2018.11.002"
+  },
+  "schaap1997": {
+   "authors": "Schaap, M.G., de Lange, L., Heimovaara, T.J.",
+   "year": 1997,
+   "title": "TDR calibration of organic forest floor media",
+   "where": "Soil Technology 11:205-217",
+   "doi": "10.1016/s0933-3630(96)00128-6"
+  },
+  "patrignani2022": {
+   "authors": "Patrignani, A., Ochsner, T.E., Feng, L., Dyer, D., Rossini, P.R.",
+   "year": 2022,
+   "title": "Calibration and validation of soil water reflectometers",
+   "where": "Vadose Zone Journal 21:e20190",
+   "doi": "10.1002/vzj2.20190"
+  },
+  "cominelli2024": {
+   "authors": "Cominelli, S., Rivera, L.D., Brown, W.G., Ochsner, T.E., Patrignani, A.",
+   "year": 2024,
+   "title": "Calibration of TEROS 10 and TEROS 12 electromagnetic soil moisture sensors",
+   "where": "Soil Science Society of America Journal 88:2104-2122",
+   "doi": "10.1002/saj2.20777"
+  },
   "ritchie1972": {
    "authors": "Ritchie, J.T.",
    "year": 1972,
@@ -48066,6 +49180,227 @@
      0.65,
      0.202,
      0.03
+    ]
+   }
+  },
+  "sensor_calibration_square_root": {
+   "name": "Calibrations of soil water reflectometers with permittivity and electrical conductivity",
+   "model": "any",
+   "source": [
+    "patrignani2022"
+   ],
+   "fitted_to": "298 samples (CS655) and 86 samples (CS659) of mineral soils",
+   "note": "Table 2 of Patrignani et al. (2022), for conductivity_corrected_calibration with conductivity in dS m-1. Samples from Oklahoma and Kansas, with 0 to 48% clay and up to 3.1 dS m-1. Errors (RMSE) in the order of the rows: 0.038, 0.036, 0.033, and 0.035. The CS659 does not measure conductivity.",
+   "columns": {
+    "a_t": "1",
+    "b_t": "1",
+    "c_ec": "1",
+    "n_ec": "1"
+   },
+   "soils": {
+    "CS655, permittivity only": [
+     -0.08,
+     0.0825,
+     0,
+     1
+    ],
+    "CS655, Evett": [
+     -0.101,
+     0.0994,
+     -0.0767,
+     0.5
+    ],
+    "CS655, Kargas and Soulis": [
+     -0.115,
+     0.0989,
+     -0.0572,
+     1
+    ],
+    "CS659, permittivity only": [
+     -0.0843,
+     0.0889,
+     0,
+     1
+    ]
+   }
+  },
+  "sensor_calibration_polynomial": {
+   "name": "Linear and cubic calibrations of soil moisture sensors",
+   "model": "any",
+   "source": [
+    "cominelli2024",
+    "patrignani2022"
+   ],
+   "fitted_to": "packed mineral soils",
+   "note": "For polynomial_calibration. TEROS sensors from Table 2 of Cominelli et al. (2024), four soils, with calibration data from the manufacturer (METER), so these are not independent of the equations in its manuals; CS655 and CS659 from Table 2 of Patrignani et al. (2022), where the sign of the quadratic term is not printed (it is negative, as in the equation of Topp). The raw output of the TEROS 10 depends on the logger: in dry soil about 1500 with a METER logger and 1100 with a Campbell Scientific logger in the data used for these fits. Check it before choosing a row.",
+   "columns": {
+    "a_0": "1",
+    "a_1": "1",
+    "a_2": "1",
+    "a_3": "1"
+   },
+   "soils": {
+    "TEROS 10, raw output, METER logger, linear": [
+     -0.4102,
+     0.000293,
+     0,
+     0
+    ],
+    "TEROS 10, raw output, METER logger, cubic": [
+     -2.154,
+     0.002855,
+     -1.222e-06,
+     1.895e-10
+    ],
+    "TEROS 10, raw output, other logger, linear": [
+     -0.4102,
+     0.0004,
+     0,
+     0
+    ],
+    "TEROS 10, raw output, other logger, cubic": [
+     -2.154,
+     0.003898,
+     -2.278e-06,
+     4.824e-10
+    ],
+    "TEROS 10, permittivity, cubic": [
+     -0.04909,
+     0.0418,
+     -0.001518,
+     1.953e-05
+    ],
+    "TEROS 12, raw output, linear": [
+     -0.6956,
+     0.0003879,
+     0,
+     0
+    ],
+    "TEROS 12, raw output, cubic": [
+     -5.963,
+     0.006861,
+     -2.611e-06,
+     3.46e-10
+    ],
+    "TEROS 12, permittivity, cubic": [
+     -0.05985,
+     0.03853,
+     -0.001116,
+     1.304e-05
+    ],
+    "CS655, permittivity, cubic": [
+     -0.00819,
+     0.0227,
+     -0.000414,
+     3.03e-06
+    ],
+    "CS659, permittivity, cubic": [
+     -0.0173,
+     0.0287,
+     -0.000756,
+     8.44e-06
+    ]
+   }
+  },
+  "sensor_sensing_volume": {
+   "name": "Measured sensing volume of three soil moisture sensors",
+   "model": "any",
+   "source": [
+    "cominelli2024",
+    "patrignani2022"
+   ],
+   "fitted_to": "laboratory tests in sand and water",
+   "note": "Table 4 of Cominelli et al. (2024) for the TEROS sensors and the text of Patrignani et al. (2022) for the CS655, which was not tested in moist sand. Moist sand held 0.10 of water. The result depends on the medium and on the fraction of the response used as the limit, so compare sensors only within the same ones.",
+   "columns": {
+    "a_maj": "cm",
+    "a_mnr": "cm",
+    "h_sv": "cm",
+    "V_sv": "cm3"
+   },
+   "soils": {
+    "TEROS 10, dry sand, 95%": [
+     3.35,
+     1.5,
+     8.3,
+     131
+    ],
+    "TEROS 10, moist sand, 95%": [
+     4.9,
+     3.1,
+     9.2,
+     439
+    ],
+    "TEROS 10, water, 95%": [
+     2.1,
+     0.3,
+     5.5,
+     11
+    ],
+    "TEROS 10, dry sand, 99%": [
+     5.2,
+     2.5,
+     13.6,
+     555
+    ],
+    "TEROS 10, moist sand, 99%": [
+     7.35,
+     5.2,
+     14.5,
+     1741
+    ],
+    "TEROS 10, water, 99%": [
+     3.35,
+     1.2,
+     8.5,
+     107
+    ],
+    "TEROS 12, dry sand, 95%": [
+     3.05,
+     4.1,
+     9.9,
+     389
+    ],
+    "TEROS 12, moist sand, 95%": [
+     5.8,
+     2.7,
+     8.6,
+     423
+    ],
+    "TEROS 12, water, 95%": [
+     1.75,
+     2.4,
+     6.4,
+     84
+    ],
+    "TEROS 12, dry sand, 99%": [
+     5.85,
+     6,
+     14.4,
+     1588
+    ],
+    "TEROS 12, moist sand, 99%": [
+     8.8,
+     5.5,
+     12.4,
+     1885
+    ],
+    "TEROS 12, water, 99%": [
+     2.7,
+     4.3,
+     9.5,
+     347
+    ],
+    "CS655, dry sand, 99%": [
+     3.6,
+     2.8,
+     15.1,
+     477
+    ],
+    "CS655, water, 99%": [
+     3.5,
+     3.5,
+     13.8,
+     529
     ]
    }
   },

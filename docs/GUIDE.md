@@ -60,6 +60,23 @@ K = universe.evaluate("marshall_conductivity", theta=sand["theta_s"], r_cl=r, rh
 print(K.to("cm d-1"))                                                        # to compare with the measured mean, sand["K_s"]
 ```
 
+Comparing models: should a sensor calibration include electrical conductivity as it is (Kargas and Soulis) or its square root (Evett)? Theory gives what
+the sensor would read in soils that conduct, and a fit to those readings shows which form comes closer at each frequency:
+
+```python
+import numpy as np
+
+theta, EC_sat = (x.ravel() for x in np.meshgrid(np.linspace(0.02, 0.45, 20), np.linspace(0, 2, 9)))     # EC_sat: conductivity when saturated, dS/m
+EC = EC_sat * (theta / 0.45) ** 1.5                                          # an assumption: conductivity rises with water content
+real = universe.evaluate("dielectric_mixing", "eps_b", theta=theta, phi=0.45, eps_s=4).value
+for frequency in (10, 100):
+    reading = universe.evaluate("apparent_permittivity_lossy", eps_r=real, EC_b=0.1 * EC, f_em=f"{frequency} MHz").value
+    for name, term in (("linear", EC), ("square root", EC ** 0.5)):
+        X = np.column_stack([np.ones_like(theta), np.sqrt(reading), term])
+        error = theta - X @ np.linalg.lstsq(X, theta, rcond=None)[0]
+        print(frequency, "MHz,", name, round(float(np.sqrt(np.mean(error ** 2))), 4))
+```
+
 Every result carries the equations used, their conditions and assumptions, the warnings, and the references. If several valid
 chains disagree, `compute` raises an error that lists them instead of choosing one.
 
