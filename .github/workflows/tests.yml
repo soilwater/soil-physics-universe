@@ -13,3 +13,9 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[test]"
       - run: python -m pytest -q
+      - name: Install as a user does, and use it from another folder
+        run: |
+          pip uninstall -y soiluniverse
+          pip install .
+          cd /tmp
+          python -c "import soiluniverse; u = soiluniverse.load(); print(u.compute('K', h='-1 m', **u.soil('carsel_parrish_1988', 'loam')).to('cm d-1'))"

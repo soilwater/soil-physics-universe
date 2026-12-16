@@ -14,8 +14,14 @@ records are building blocks that can be combined to solve problems in soil physi
 
 ## Use it with an AI model
 
-Give the model [`llms.txt`](llms.txt). That one file holds the instructions, every equation, and every variable. A model that can run Python can
-also compute with them.
+**ChatGPT, Claude, or another chat:** [download `llms.txt`](https://soilwater.github.io/soil-physics-universe/llms.txt), attach it to a chat, and ask your question. That one file holds the
+instructions, every equation, and the soil parameter tables. Attach it rather than pasting its address, because some chats read only the first
+part of a long page.
+
+**Claude Code, Codex, or another AI tool on your computer:** ask it to install the Python package below and to read the whole `llms.txt`. It can
+then compute with the equations.
+
+[Prompts to copy](https://soilwater.github.io/soil-physics-universe/explorer/#/use)
 
 ## Use it in Python
 
@@ -38,7 +44,7 @@ The [guide](docs/GUIDE.md) has more examples, the tests, and the known limits.
 
 | File or folder | Content |
 |---|---|
-| [`llms.txt`](llms.txt) | Instructions, equations, and variables in one file for AI models |
+| [`llms.txt`](llms.txt) | Instructions, equations, parameter tables, and variables in one file for AI models |
 | [`universe.json`](universe.json) | The full records, for any programming language |
 | `universe/` | The records in YAML, the parameter tables, and measured soils |
 | `soiluniverse/` | The Python package that evaluates and combines the equations |

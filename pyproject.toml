@@ -26,6 +26,8 @@ packages = ["soiluniverse"]
 [tool.hatch.build.targets.wheel.force-include]
 "universe" = "soiluniverse/universe"
 "explorer" = "soiluniverse/explorer"
+"index.html" = "soiluniverse/index.html"
+"llms.txt" = "soiluniverse/llms.txt"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

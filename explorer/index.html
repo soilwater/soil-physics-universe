@@ -8,16 +8,16 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#/">Soil Physics Universe</a>
+  <a class="brand" href="../index.html">Soil Physics Universe</a>
   <nav aria-label="Main">
     <a href="#/" data-view="equations">Equations</a>
     <a href="#/variables" data-view="variables">Variables</a>
     <a href="#/web" data-view="web">Web</a>
     <a href="#/map" data-view="map">Map</a>
     <a href="#/soils" data-view="soils">Soil data</a>
+    <a href="#/use" data-view="use">Use with AI</a>
     <a href="#/about" data-view="about">About</a>
   </nav>
-  <span class="version" id="version"></span>
 </header>
 
 <main id="equations" class="split" hidden>
@@ -38,6 +38,35 @@
 <main id="web" class="page" hidden></main>
 <main id="map" hidden></main>
 <main id="soils" class="page" hidden></main>
+<main id="use" class="page" hidden>
+  <h1>Use with AI</h1>
+  <p class="lead">Give your AI model one file, then ask your research question. There is nothing to sign up for or connect here.</p>
+  <section>
+    <h2>ChatGPT, Claude, or another chat</h2>
+    <p>Nothing to install.</p>
+    <ol>
+      <li><a href="../llms.txt" download="soil-physics-universe.txt">Download the file for AI models</a>. It holds the instructions, every equation, and the soil parameter tables.</li>
+      <li>Attach it to a new chat. To use it often, add it to a project instead.</li>
+      <li>Ask your question, for example:</li>
+    </ol>
+    <pre>Use the attached Soil Physics Universe file. How long does a saturated loam profile, 1 m deep and without evaporation, take to drain to a mean pressure head of -1 m under a unit gradient? Name the equations you use by ID, with their conditions and sources, and say what is missing from the file.</pre>
+    <p class="quiet">Attach the file rather than pasting its address. Some chats read only the first part of a long page and do not tell you.</p>
+  </section>
+  <section>
+    <h2>Claude Code, Codex, or another AI tool on your computer</h2>
+    <p>The tool does the setup. It needs Python 3.10 or later. Paste this, then ask your question:</p>
+    <pre>Install the Python package with "pip install git+https://github.com/soilwater/soil-physics-universe.git". Then download https://soilwater.github.io/soil-physics-universe/llms.txt and read the whole file. Use this package for the soil physics in my project.</pre>
+    <p>The model can then compute with the tested equations, check units and limits, and load measured soils.</p>
+  </section>
+  <section>
+    <h2>Your own code</h2>
+    <p>Use the <a href="https://github.com/soilwater/soil-physics-universe#use-it-in-python" rel="noopener">Python package</a>, or read <a href="../universe.json">universe.json</a> from any language.</p>
+  </section>
+  <section>
+    <h2>Check the answer</h2>
+    <p>Ask for the ID of every equation, and look each one up here to see its assumptions, limits, and source. AI models can still choose the wrong equation or make mistakes in the calculation.</p>
+  </section>
+</main>
 <main id="about" class="page" hidden>
   <h1>About</h1>
   <p class="lead">Soil Physics Universe is a machine-readable collection of soil physics equations and soil data for the storage and transport of water, heat, gases, and solutes, built for researchers and AI models.</p>
@@ -51,17 +80,13 @@
     <p>The records were written with AI assistance and pass automated tests, but no record has been signed off by a person yet. If you find an error, please <a href="https://github.com/soilwater/soil-physics-universe/issues" rel="noopener">report it</a>.</p>
   </section>
   <section>
-    <h2>Use it with an AI model or in Python</h2>
-    <p>Give an AI model <a href="https://soilwater.github.io/soil-physics-universe/llms.txt">llms.txt</a>, which holds the instructions, every equation, and every variable. The code and the Python package are on <a href="https://github.com/soilwater/soil-physics-universe" rel="noopener">GitHub</a>.</p>
-  </section>
-  <section>
     <h2>Cite and reuse</h2>
     <p class="reference">Patrignani, A. 2026. Soil Physics Universe, version <span id="cite-version"></span>. https://github.com/soilwater/soil-physics-universe</p>
     <p>Please also cite the original publication of each equation and soil table you use. This work is dedicated to the public domain (CC0 1.0). The GSHP soil data are CC BY 4.0 (Gupta et al., 2022) and require attribution.</p>
   </section>
 </main>
 
-<noscript>This explorer needs JavaScript. The same records are in universe.json.</noscript>
+<noscript>This explorer needs JavaScript. The same records are in <a href="../universe.json">universe.json</a>, and <a href="../llms.txt">llms.txt</a> is the file for AI models.</noscript>
 <script src="data.js"></script>
 <script src="map.js"></script>
 <script src="app.js"></script>

@@ -47,7 +47,6 @@ nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
 nav a { color: var(--ink-2); text-decoration: none; padding-block: 0.15rem; border-bottom: 2px solid transparent; }
 nav a:hover { color: var(--ink); }
 nav a[aria-current] { color: var(--ink); border-color: var(--accent); }
-.version { margin-left: auto; color: var(--ink-2); font-size: 0.85rem; }
 
 .split { flex: 1; min-height: 0; display: grid; grid-template-columns: 20rem minmax(0, 1fr); }
 aside { background: var(--panel); border-right: 1px solid var(--rule); padding: 1rem; overflow-y: auto; }
@@ -152,3 +151,4 @@ h1 small { font-size: 0.5em; }
   dd { margin-bottom: 0.6rem; }
 }
 @media print { aside, .top, .buttons { display: none; } .split { display: block; } article { overflow: visible; } }
+#use pre { margin-bottom: 0.5rem; } #use button { margin-bottom: 0.8rem; }

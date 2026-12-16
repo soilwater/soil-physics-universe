@@ -78,11 +78,24 @@ def explorer_js(universe) -> str:
 GUIDE = """# Soil Physics Universe
 
 > Tested governing equations of soil physics, to be combined to solve research problems. This file holds the
-> instructions, every equation, and every variable. The full records are in universe.json.
+> instructions, every equation, the parameter tables, every variable, and the references.
 
-## Use
+This file ends with the line "End of file". If you cannot see that line, you have only a part of it: say so, and ask the user to download the
+file and attach it. Do not conclude that an equation is missing from the part that you have.
 
-Run from the project folder, or after `pip install -e .`:
+- The full records (assumptions, limits, notes, sources, tests): https://soilwater.github.io/soil-physics-universe/universe.json
+- One record as a page, for the user to check: https://soilwater.github.io/soil-physics-universe/explorer/#/eq/ID
+- Code and Python package: https://github.com/soilwater/soil-physics-universe
+
+## Use without the package
+
+Work from the equations, tables, and variables below. Name the IDs of the equations you use, convert to the units given, and carry the units
+through. If you can run Python, write the equations as code and compute with it rather than in your head. The conditions are in this file, but
+the notes and the assumptions are only in the full records: say which of them you could not read.
+
+## Use with the Python package
+
+Install it with `pip install git+https://github.com/soilwater/soil-physics-universe.git`, or work in a copy of the project folder:
 
     import soiluniverse
     u = soiluniverse.load()
@@ -111,9 +124,10 @@ Values are numbers in SI, strings with units ("-100 cm"), or arrays in SI. A res
   and v < 0. Infiltration, drainage, and the soil heat flux G_0 are positive downward.
 - Amounts of gases and solutes are in mol. c_g is per volume of soil air, c_s per volume of soil solution, S_g per volume of bulk soil.
 - Write temperatures as "20 degC", but temperature differences and amplitudes as "5 K".
+- Several tables have the same texture class, with very different results. Unless the user chose one, calculate with each and report the range.
 - Parameters averaged over a texture class are not those of any one soil. Where results are not linear in them (nearly always), repeat the calculation over measured soils or the sd.
 - A dataset is not a random sample of the world. Report how many soils you used and where they come from.
-- Read the note of a record before relying on it. Report conditions, assumptions, and warnings with every answer.
+- Read the note of a record before relying on it, if you can reach the full records. Report conditions, assumptions, and warnings with every answer.
 - Do not mix parameters of different models. If compute raises AMBIGUOUS, rival equations disagree: choose one with a
   reason, or report the spread.
 - compute never uses an equation with `conditions` as an intermediate step, because it would assume a situation that you
@@ -132,7 +146,11 @@ Values are numbers in SI, strings with units ("-100 cm"), or arrays in SI. A res
 ## Equations
 
 Format: id: name [domains; model]. `expression`. The variables are in SI, except where the line ends with fixed units: the coefficients
-hold only in those. evaluate, compute, and function() convert for you; convert yourself if you copy the expression.
+hold only in those. "Only for" gives the situation to which the equation is limited, and the source is in parentheses; see References. evaluate, compute, and function() convert for you; convert yourself if you copy the expression.
+
+Notation: log is the natural logarithm. one_minus_pow(x, m) = 1 - (1 - x)**m, computed without loss of digits for small x. D(y, x) is a partial and
+Dt(y, x) an ordinary derivative; Integral(y, x, a, b) is from a to b. Piecewise((value, condition), ...) takes the first condition that holds.
+E1 is the exponential integral, erfc the complementary error function, and K0 and K1 are modified Bessel functions of the second kind.
 """
 
 
@@ -146,11 +164,15 @@ def llms_txt(universe) -> str:
         where = "; ".join(f"{k} = {v}" for k, v in eq.record.get("where", {}).items())
         tags = ", ".join(eq.domains) + (f"; {eq.model}" if eq.model else "")
         lines.append(f"- {eq.id}: {eq.name} [{tags}]. `{eq.record['expr']}`" + (f" where `{where}`" if where else "")
-                     + (f" Fixed units: {', '.join(f'{k} {v}' for k, v in eq.units.items())}." if eq.units else ""))
-    lines += ["", "## Soil data", "", "Published parameter sets, u.soil(set, soil):", ""]
+                     + (f" Fixed units: {', '.join(f'{k} {v}' for k, v in eq.units.items())}." if eq.units else "")
+                     + (f" Only for: {' '.join(eq.record['conditions'].split()).rstrip('.')}." if eq.record.get("conditions") else "")
+                     + f" ({', '.join(eq.record['source'])})")
+    lines += ["", "## Soil data", "", "Published parameter sets. u.soil(set, soil) returns them in SI; the values below are in the units given.", ""]
     for key, s in universe.soils.items():
-        lines.append(f"- {key}: {s['name']}. Gives {', '.join(s['columns'])}. Soils: {', '.join(s['soils'])}."
-                     + (f" Standard deviations: u.soils['{key}']['sd'], in {', '.join(s['columns'].values())}." if "sd" in s else "")
+        values = "; ".join(f"{soil}: {', '.join('-' if x is None else str(x) for x in row)}" for soil, row in s["soils"].items())
+        lines.append(f"- {key}: {s['name']} ({', '.join(s['source'])}). Columns: {', '.join(f'{k} [{unit}]' for k, unit in s['columns'].items())}. Values: {values}."
+                     + (f" {' '.join(s['note'].split())}" if s.get("note") else "")
+                     + (" Standard deviations, in the same order: " + "; ".join(f"{soil}: {', '.join('-' if x is None else str(x) for x in row)}" for soil, row in s["sd"].items()) + "." if "sd" in s else "")
                      + (f" Those of {', '.join(s['log10_sd'])} are of the log10 value." if "log10_sd" in s else ""))
     lines += ["", "Measured soils, u.dataset(name, need=[...], column=value). Missing numbers are NaN; list what you use in need.", ""]
     for key, d in universe.datasets.items():
@@ -167,7 +189,10 @@ def llms_txt(universe) -> str:
     for v in universe.variables.values():
         fixed = f" = {v.value}" if v.value is not None else f", default {v.default:g}" if v.default is not None else ""
         lines.append(f"- {v.id} [{v.unit}]: {v.name}{fixed}")
-    return "\n".join(lines) + "\n"
+    lines += ["", "## References", ""]
+    for key, ref in universe.references.items():
+        lines.append(f"- {key}: {ref['authors']} {ref['year']}. {ref['title']}. {ref['where']}." + (f" doi:{ref['doi']}" if ref.get("doi") else ""))
+    return "\n".join([*lines, "", "End of file"]) + "\n"
 
 
 def build(universe) -> dict:

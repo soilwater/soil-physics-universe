@@ -260,8 +260,8 @@ const FIRST = UNIVERSE.equations[0].id;                       // shown when the 
 
 function route() {
   const [, view, id] = location.hash.split("/");
-  const name = ["soils", "variables", "web", "map", "about"].includes(view) ? view : "equations";
-  for (const v of ["equations", "soils", "variables", "web", "map", "about"]) $(v).hidden = v !== name;
+  const name = ["soils", "variables", "web", "map", "use", "about"].includes(view) ? view : "equations";
+  for (const v of ["equations", "soils", "variables", "web", "map", "use", "about"]) $(v).hidden = v !== name;
   window.scrollTo(0, 0);
   $("detail").scrollTop = 0;
   document.querySelectorAll("nav a").forEach(a => a.dataset.view === name ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
@@ -269,6 +269,7 @@ function route() {
   else if (name === "variables") renderVariables(id);
   else if (name === "web") { $("web").scrollTop = 0; renderWeb(id); }
   else if (name === "map") renderMap(id);
+  else if (name === "use") document.title = "Use with AI | Soil Physics Universe";
   else if (name === "about") document.title = "About | Soil Physics Universe";
   else {
     const chosen = EQUATIONS[id] ? id : FIRST;
@@ -278,13 +279,17 @@ function route() {
   }
 }
 
-$("version").textContent = `v${UNIVERSE.version}`;
 $("cite-version").textContent = UNIVERSE.version;
 options($("filter-domain"), "All domains", [...new Set(UNIVERSE.equations.flatMap(e => e.domains))].map(d => [d, capital(d)]));
 options($("filter-layer"), "All layers", Object.entries(LAYERS));
 options($("filter-basis"), "All kinds of claim", Object.entries(BASES));
 for (const id of ["search", "filter-domain", "filter-layer", "filter-basis"]) {
   $(id).addEventListener("input", () => renderList(location.hash.split("/")[2] || FIRST));
+}
+for (const pre of document.querySelectorAll("#use pre")) {           // the prompts, ready to paste
+  const copy = element("button", { type: "button" }, "Copy");
+  copy.addEventListener("click", () => navigator.clipboard.writeText(pre.textContent).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy"; }, 2000); }));
+  pre.after(copy);
 }
 window.addEventListener("hashchange", route);
 route();
