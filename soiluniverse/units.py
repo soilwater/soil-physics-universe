@@ -46,7 +46,7 @@ _UNITS = {
     "h": (3600.0, _dims(s=1)), "d": (86400.0, _dims(s=1)), "yr": (31557600.0, _dims(s=1)),
     "K": (1.0, _dims(K=1)), "mol": (1.0, _dims(mol=1)), "mmol": (1e-3, _dims(mol=1)),
     "A": (1.0, _dims(A=1)),
-    "N": (1.0, _dims(kg=1, m=1, s=-2)), "mN": (1e-3, _dims(kg=1, m=1, s=-2)),
+    "N": (1.0, _dims(kg=1, m=1, s=-2)), "mN": (1e-3, _dims(kg=1, m=1, s=-2)), "kN": (1e3, _dims(kg=1, m=1, s=-2)),
     "Pa": (1.0, _PA), "hPa": (1e2, _PA), "kPa": (1e3, _PA), "MPa": (1e6, _PA),
     "mbar": (1e2, _PA), "bar": (1e5, _PA), "atm": (101325.0, _PA),
     "J": (1.0, _J), "kJ": (1e3, _J), "MJ": (1e6, _J),

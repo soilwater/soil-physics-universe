@@ -6,7 +6,7 @@ the typeset formula and the code that runs can never disagree.
 
 Grammar: numbers, registered variable IDs, ``+ - * / **``, comparisons, and
 
-    exp log log10 sqrt abs sin cos tan acos erfc max min
+    exp log log10 sqrt abs sin cos tan acos erfc Gamma max min
     E1 K0 K1                              exponential integral, modified Bessel functions
     sum(x)                                sum over the classes of an input given as a list
     rank(x)  count(x)                     place of a class, 1 for the largest value, and number of classes
@@ -27,7 +27,7 @@ from html import escape
 from .units import ONE, describe
 
 FUNCTIONS = {"exp": 1, "log": 1, "log10": 1, "sqrt": 1, "abs": 1, "sin": 1, "cos": 1, "tan": 1, "acos": 1,
-             "erfc": 1, "E1": 1, "K0": 1, "K1": 1, "max": 2, "min": 2, "one_minus_pow": 2, "sum": 1, "rank": 1, "count": 1}
+             "erfc": 1, "Gamma": 1, "E1": 1, "K0": 1, "K1": 1, "max": 2, "min": 2, "one_minus_pow": 2, "sum": 1, "rank": 1, "count": 1}
 FIELD = {"D", "Dt", "Integral"}
 RESERVED = set(FUNCTIONS) | FIELD | {"Piecewise", "oo", "True"}
 
@@ -235,7 +235,7 @@ def _number(value):
 _TEX = {"−": "-", "×": r"\times ", "≤": r"\le ", "≥": r"\ge ", "∂": r"\partial ", "∞": r"\infty ", "∑": r"\sum ",
         "d": r"\mathrm{d}", ",": ",\\,"}
 _TEX_FN = {"ln": r"\ln", "exp": r"\exp", "log10": r"\log_{10}", "sin": r"\sin", "cos": r"\cos", "tan": r"\tan", "acos": r"\arccos",
-           "max": r"\max", "min": r"\min", "erfc": r"\operatorname{erfc}",
+           "max": r"\max", "min": r"\min", "erfc": r"\operatorname{erfc}", "Gamma": r"\Gamma",
            "rank": "i", "count": "n", "E1": "E_{1}", "K0": "K_{0}", "K1": "K_{1}"}
 
 
@@ -293,7 +293,7 @@ def _mathml(t, sym):
     if kind == "space":
         return '<mspace width="0.17em"></mspace>'
     if kind == "fn":
-        base, sub = {"rank": ("i", None), "count": ("n", None), "acos": ("arccos", None), "log10": ("log", "10"), "E1": ("E", "1"), "K0": ("K", "0"), "K1": ("K", "1")}.get(t[1], (t[1], None))
+        base, sub = {"rank": ("i", None), "count": ("n", None), "acos": ("arccos", None), "Gamma": ("Γ", None), "log10": ("log", "10"), "E1": ("E", "1"), "K0": ("K", "0"), "K1": ("K", "1")}.get(t[1], (t[1], None))
         return f"<msub><mi>{base}</mi><mn>{sub}</mn></msub>" if sub else f"<mi>{base}</mi>"
     if kind == "row":
         return "<mrow>" + "".join(m(x) for x in t[1]) + "</mrow>"
@@ -448,7 +448,7 @@ def _sympy(node, sp, names):
     if name in ("K0", "K1"):
         return sp.besselk(int(name[1]), a[0])
     if name in FUNCTIONS:
-        return getattr(sp, {"abs": "Abs", "max": "Max", "min": "Min"}.get(name, name))(*a)
+        return getattr(sp, {"abs": "Abs", "Gamma": "gamma", "max": "Max", "min": "Min"}.get(name, name))(*a)
     return sp.Function(name, real=True)(*a)
 
 

@@ -667,3 +667,50 @@ c_Ca:   {name: Concentration of calcium, latex: 'c_{Ca}', unit: mol m-3, kind: s
 c_Mg:   {name: Concentration of magnesium, latex: 'c_{Mg}', unit: mol m-3, kind: state, range: [0, null], show: mmol L-1}
 SAR:    {name: Sodium adsorption ratio, latex: '\mathrm{SAR}', unit: '1', kind: state, range: [0, null]}
 ESP:    {name: Exchangeable sodium fraction, latex: '\mathrm{ESP}', unit: '1', kind: state, range: [0, 1], show: '%'}
+
+# ---- mechanics, compaction, and soil physical quality
+sigma_t:  {name: Total normal stress (compression is positive), latex: '\sigma', unit: Pa, kind: state, show: kPa}
+sigma_ef: {name: Effective normal stress, latex: "\\sigma'", unit: Pa, kind: state, show: kPa}
+chi_B:    {name: Bishop factor of the effective stress, latex: '\chi', unit: '1', kind: parameter, range: [0, 1], note: '1 in saturated and 0 in dry soil; the degree of saturation is a common estimate.'}
+tau_f:    {name: Shear strength, latex: '\tau_{f}', unit: Pa, kind: state, range: [0, null], show: kPa}
+c_coh:    {name: Cohesion, latex: 'c', unit: Pa, kind: parameter, range: [0, null], show: kPa}
+phi_f:    {name: Angle of internal friction, latex: '\varphi', unit: rad, kind: parameter, range: [0, 1.5707963267948966], show: deg}
+sigma_z:  {name: Vertical stress below a load at the surface, latex: '\sigma_{z}', unit: Pa, kind: state, range: [0, null], show: kPa}
+sigma_m:  {name: Mean normal stress, latex: '\sigma_{m}', unit: Pa, kind: state, range: [0, null], show: kPa}
+sigma_0:  {name: Mean vertical stress in the contact area of a wheel, latex: '\sigma_{0}', unit: Pa, kind: parameter, range: [0, null], show: kPa}
+F_wh:     {name: Load on a wheel or at a point of the surface, latex: 'F', unit: N, kind: parameter, range: [0, null], show: kN}
+A_wh:     {name: Contact area of a wheel, latex: 'A', unit: m2, kind: parameter, range: [0, null]}
+d_tr:     {name: Outer diameter of an unloaded tire, latex: 'd', unit: m, kind: parameter, range: [0, null], note: 'Diameter of the rim plus twice the height of the section.'}
+w_tr:     {name: Width of a tire, latex: 'w', unit: m, kind: parameter, range: [0, null]}
+P_tr:     {name: Inflation pressure of a tire, latex: 'p', unit: Pa, kind: parameter, range: [0, null], show: kPa}
+P_rec:    {name: Inflation pressure recommended for the tire and its load, latex: 'p_{rec}', unit: Pa, kind: parameter, range: [0, null], show: kPa}
+l_wh:     {name: Length of the contact area of a wheel, latex: 'l', unit: m, kind: state, range: [0, null]}
+sigma_mx: {name: Highest vertical stress in the contact area of a wheel, latex: '\sigma_{max}', unit: Pa, kind: state, range: [0, null], show: kPa}
+sigma_xy: {name: Vertical stress at a point of the contact area of a wheel, latex: '\sigma_{xy}', unit: Pa, kind: state, range: [0, null], show: kPa}
+a_st:     {name: Exponent of the stress along the driving direction, latex: '\alpha', unit: '1', kind: parameter, range: [1, 16]}
+nu_F:     {name: Concentration factor of stress (Fröhlich), latex: '\nu', unit: '1', kind: parameter, range: [0, null], default: 5.0, note: '3 for an elastic soil (Boussinesq); about 4 for firm and dry, 5 for moist, and 6 for wet and soft soil.'}
+sigma_pc: {name: Precompression stress, latex: '\sigma_{pc}', unit: Pa, kind: parameter, range: [0, null], show: kPa}
+sigma_1:  {name: Reference stress of the compression lines (1 kPa), latex: '\sigma_{1}', unit: Pa, kind: constant, value: 1000.0}
+N_cl:     {name: Specific volume on the virgin compression line at 1 kPa, latex: 'N', unit: '1', kind: parameter, range: [1, null]}
+lambda_cl: {name: Slope of the virgin compression line, latex: '\lambda', unit: '1', kind: parameter, range: [0, null]}
+kappa_cl: {name: Slope of the recompression line, latex: '\kappa', unit: '1', kind: parameter, range: [0, null]}
+kappa_y:  {name: Slope of the steeper recompression line beyond the yield line, latex: "\\kappa'", unit: '1', kind: parameter, range: [0, null]}
+m_y:      {name: Distance in ln stress between the yield line and the virgin compression line, latex: 'm', unit: '1', kind: parameter, range: [0, null]}
+rho_b0:   {name: Bulk density before loading, latex: '\rho_{b,0}', unit: kg m-3, kind: state, state_of: rho_b, range: [0, 3500], show: g cm-3}
+rho_b1:   {name: Bulk density after loading and unloading, latex: '\rho_{b,1}', unit: kg m-3, kind: state, state_of: rho_b, range: [0, 3500], show: g cm-3}
+rho_ref:  {name: Reference bulk density of the same soil when compacted, latex: '\rho_{ref}', unit: kg m-3, kind: parameter, range: [0, 3500], show: g cm-3}
+C_rho:    {name: Increase of bulk density per tenfold increase of stress, latex: 'C', unit: kg m-3, kind: parameter, range: [0, null], show: g cm-3}
+rho_k:    {name: Bulk density at the reference stress, latex: '\rho_{k}', unit: kg m-3, kind: parameter, range: [0, 3500], show: g cm-3}
+sigma_kr: {name: Reference stress of a compression curve, latex: '\sigma_{k}', unit: Pa, kind: parameter, range: [0, null], default: 100000.0, show: kPa}
+D_C:      {name: Degree of compactness, latex: 'D', unit: '1', kind: state, range: [0, null], show: '%'}
+Q_pr:     {name: Penetration resistance, latex: 'Q', unit: Pa, kind: state, range: [0, null], show: MPa}
+c_pr:     {name: Penetration resistance coefficient, latex: 'c', unit: Pa, kind: parameter, range: [0, null], show: MPa}
+d_pr:     {name: Exponent of water content in penetration resistance, latex: 'd', unit: '1', kind: parameter, range: [null, 0]}
+e_pr:     {name: Exponent of bulk density in penetration resistance, latex: 'e', unit: '1', kind: parameter, range: [0, null]}
+theta_pr: {name: Water content at which penetration resistance limits roots, latex: '\theta_{pr}', unit: m3 m-3, kind: state, state_of: theta, range: [0, 1]}
+eps_min:  {name: Least air-filled porosity for the aeration of roots, latex: '\varepsilon_{min}', unit: m3 m-3, kind: parameter, range: [0, 1], default: 0.1}
+W_LL:     {name: Least limiting water range, latex: '\mathrm{LLWR}', unit: m3 m-3, kind: state, range: [0, 1]}
+h_in:     {name: Pressure head at the inflection point of the retention curve, latex: 'h_{inf}', unit: m, kind: state, state_of: h, show: cm}
+theta_in: {name: Water content at the inflection point of the retention curve, latex: '\theta_{inf}', unit: m3 m-3, kind: state, state_of: theta, range: [0, 1]}
+theta_wl: {name: Water content at the wet limit for tillage, latex: '\theta_{wet}', unit: m3 m-3, kind: state, state_of: theta, range: [0, 1]}
+h_dl:     {name: Pressure head at the dry limit for tillage, latex: 'h_{dry}', unit: m, kind: state, state_of: h, show: cm}

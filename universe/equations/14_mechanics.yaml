@@ -1,0 +1,382 @@
+# Mechanics of soil: stress and strength, stress below wheels, compaction, physical quality for roots and tillage.
+# Compression is positive. z is positive upward, so z < 0 below the surface.
+
+# ---- stress and strength ------------------------------------------------------------------------
+
+- id: effective_stress
+  name: Effective stress in unsaturated soil (Bishop)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Stress and strength
+  domains: [soil, water]
+  expr: 'sigma_ef = sigma_t - chi_B*psi_p'
+  inverse: {sigma_t: 'sigma_ef + chi_B*psi_p'}
+  assumptions: [atmospheric_air]
+  source: [bishop1963]
+  note: The part of the stress that the solids carry. Suction (psi_p < 0) adds to it, which is why moist soil is stronger than saturated soil. With chi_B = 1 it is the equation of Terzaghi for saturated soil.
+  tests:
+    - {given: {sigma_t: 50 kPa, chi_B: 0.6, psi_p: -30 kPa}, expect: 68 kPa, kind: exact}
+
+- id: mohr_coulomb
+  name: Shear strength (Mohr-Coulomb)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Stress and strength
+  domains: [soil]
+  expr: 'tau_f = c_coh + sigma_ef*tan(phi_f)'
+  inverse: {sigma_ef: '(tau_f - c_coh)/tan(phi_f)'}
+  source: [koolen1983]
+  note: Cohesion and friction from tests without control of suction are for total stress and hold only at the water content of the test.
+  tests:
+    - {given: {c_coh: 10 kPa, sigma_ef: 100 kPa, phi_f: 45 deg}, expect: 110 kPa, kind: exact}
+
+- id: precompression_stress
+  name: Precompression stress from bulk density, clay, and suction
+  layer: estimation
+  basis: regression
+  topic: Stress and strength
+  domains: [soil, water]
+  expr: 'sigma_pc = max(0, -26.51 + 25.57*rho_b - 20.40*f_clay + 10.26*f_clay*log10(-psi_p))**2'
+  units: {sigma_pc: kPa, rho_b: g cm-3, f_clay: '1', psi_p: hPa}
+  requires: ['psi_p < 0']
+  source: [schjonning2018]
+  note: >-
+    Stress above which compaction becomes permanent; compare it with circular_load_stress at the same depth. It is not a sharp limit: some compaction remains after smaller stresses. Do not extrapolate to soils looser, wetter, or drier than usual in the field.
+  tests:
+    - {given: {rho_b: 1.46 g cm-3, f_clay: 0.3, psi_p: -100 hPa}, expect: 117.9005072 kPa, kind: hand}
+
+# ---- stress below wheels ------------------------------------------------------------------------
+
+- id: point_load_stress
+  name: Vertical stress below a point load (Boussinesq-Fröhlich)
+  layer: solution
+  basis: semi_empirical
+  topic: Stress below wheels
+  domains: [soil]
+  expr: 'sigma_z = nu_F*F_wh/(2*pi*z**2)*(z**2/(r**2 + z**2))**(nu_F/2 + 1)'
+  inverse: {F_wh: 'sigma_z*2*pi*z**2/nu_F*((r**2 + z**2)/z**2)**(nu_F/2 + 1)'}
+  requires: ['z < 0']
+  assumptions: [homogeneous, semi_infinite]
+  conditions: Vertical load at the surface; r is the horizontal distance from it. The weight of the soil is not included.
+  source: [frohlich1934, sohne1953, keller2007]
+  note: >-
+    Stresses of several loads add, so sum over the points of a contact area for wheels with uneven stress, dual wheels, and tracks. The concentration factor is empirical, and only nu_F = 3 follows from the theory of elasticity. Wetter and softer soil has a higher
+    factor and carries the stress deeper.
+  tests:
+    - {given: {F_wh: 30 kN, z: -0.3 m, r: 0.2 m}, expect: 73234.53548 Pa, kind: hand}
+    - {given: {F_wh: 30 kN, z: -0.3 m, r: 0.2 m, nu_F: 3}, expect: 63469.93075 Pa, kind: hand, why: The elastic solution of Boussinesq}
+
+- id: circular_load_stress
+  name: Vertical stress below the center of a wheel
+  layer: solution
+  basis: semi_empirical
+  topic: Stress below wheels
+  domains: [soil]
+  expr: 'sigma_z = sigma_0*(1 - (z**2/(z**2 + A_wh/pi))**(nu_F/2))'
+  inverse: {sigma_0: 'sigma_z/(1 - (z**2/(z**2 + A_wh/pi))**(nu_F/2))'}
+  requires: ['z <= 0', 'A_wh > 0']
+  assumptions: [homogeneous, semi_infinite]
+  conditions: Uniform stress over a circular contact area; the weight of the soil is not included.
+  derived_from: [point_load_stress]
+  source: [sohne1953, keller2007]
+  note: >-
+    sigma_0 is the wheel load over the contact area (tire_contact_area), often close to the inflation pressure. Near the surface the stress depends on sigma_0, and deep in the subsoil on the wheel load, so wide tires at low pressure protect the topsoil more than the subsoil.
+    Real peaks in the contact area can be much higher than the mean.
+  tests:
+    - {given: {sigma_0: 100 kPa, A_wh: 0.3 m2, z: -0.3 m}, expect: 83602.12164 Pa, kind: hand}
+    - {given: {sigma_0: 100 kPa, A_wh: 0.3 m2, z: 0, nu_F: 4}, expect: 100 kPa, kind: exact}
+
+- id: circular_load_mean_stress
+  name: Mean normal stress below the center of a wheel
+  layer: solution
+  basis: semi_empirical
+  topic: Stress below wheels
+  domains: [soil]
+  expr: 'sigma_m = sigma_0*nu_F/(3*(nu_F - 2))*(1 - (z**2/(z**2 + A_wh/pi))**(nu_F/2 - 1))'
+  requires: ['z <= 0', 'A_wh > 0', 'nu_F > 2']
+  assumptions: [homogeneous, semi_infinite]
+  conditions: Uniform stress over a circular contact area; the weight of the soil is not included.
+  derived_from: [point_load_stress]
+  source: [frohlich1934, keller2007]
+  note: >-
+    Mean of the three normal stresses, as critical_state_compaction needs. Derived for this collection by adding the radial stress of point loads, nu_F*F_wh*cos**(nu_F - 2)/(2*pi*R**2), over the contact area; that is the only principal stress of each point load in the model of Fröhlich.
+  tests:
+    - {given: {sigma_0: 100 kPa, A_wh: 0.3 m2, z: -0.3 m}, expect: 36779.68462 Pa, kind: hand}
+
+- id: tire_contact_area
+  name: Contact area of a tire (Keller, 2005)
+  layer: estimation
+  basis: regression
+  topic: Stress below wheels
+  domains: [soil]
+  expr: 'A_wh = Gamma(1 + 1/n)**2/Gamma(1 + 2/n)*w_tr*l_wh'
+  where: {n: '2 + 2.1*(w_tr*d_tr)**2'}
+  units: {A_wh: m2, w_tr: m, d_tr: m, l_wh: m}
+  requires: ['w_tr > 0']
+  source: [keller2005]
+  fitted_to: 29 combinations of tire and load, moist loamy soils
+  note: >-
+    Area of a super ellipse, from an ellipse in small tires to almost a rectangle in wide ones. Keller integrates it numerically; the gamma functions are the exact result. Get l_wh from tire_contact_length, and the mean stress sigma_0 of circular_load_stress from
+    the wheel load over this area. The contact is narrower than the tire on hard soil.
+  tests:
+    - {given: {w_tr: 0.8 m, d_tr: 1.9252 m, l_wh: 0.86 m}, expect: 0.6690190482 m2, kind: hand}
+    - {given: {w_tr: 0.001 m, d_tr: 1 m, l_wh: 0.4 m}, expect: 0.0003141592654 m2, rtol: 1.0e-5, kind: hand, why: An ellipse when the tire is small}
+
+- id: tire_contact_length
+  name: Length of the contact area of a tire (Keller, 2005)
+  layer: estimation
+  basis: regression
+  topic: Stress below wheels
+  domains: [soil]
+  expr: 'l_wh = 0.47 + 0.11*d_tr**2 - 0.16*log(P_tr/P_rec)'
+  units: {l_wh: m, d_tr: m, P_tr: kPa, P_rec: kPa}
+  requires: ['P_tr > 0', 'P_rec > 0']
+  valid: ['P_tr >= 70000', 'P_tr <= 250000']
+  source: [keller2005]
+  fitted_to: 29 combinations of tire and load, moist loamy soils
+  note: The wheel load enters through the recommended pressure, which is in the catalog of the tire for each load and speed.
+  tests:
+    - {given: {d_tr: 1.9252 m, P_tr: 220 kPa, P_rec: 200 kPa}, expect: 0.86 m, rtol: 0.006, kind: published, why: Example in the paper}
+    - {given: {d_tr: 1.9252 m, P_tr: 220 kPa, P_rec: 200 kPa}, expect: 0.8624538256 m, kind: hand}
+
+- id: tire_contact_area_diserens
+  name: Contact area of a tire from its size, pressure, and load (Diserens, 2002)
+  layer: estimation
+  basis: regression
+  topic: Stress below wheels
+  domains: [soil]
+  expr: 'A_wh = 0.43*w_tr*d_tr - 0.0006152*P_tr + 0.0022*F_wh'
+  units: {A_wh: m2, w_tr: m, d_tr: m, P_tr: kPa, F_wh: kN}
+  source: [keller2005]
+  note: As quoted by Keller (2005), who found good agreement with tire_contact_area. Simpler, and it needs no recommended pressure. Do not use it for small tires at high pressure, where it can become negative.
+  tests:
+    - {given: {w_tr: 0.8 m, d_tr: 1.9252 m, P_tr: 220 kPa, F_wh: 81.6 kN}, expect: 0.7064448 m2, kind: hand}
+
+- id: tire_maximum_stress
+  name: Highest vertical stress below a tire (Keller, 2005)
+  layer: estimation
+  basis: regression
+  topic: Stress below wheels
+  domains: [soil]
+  expr: 'sigma_mx = 34.4 + 1.13*P_tr + 0.72*F_wh - 33.4*log(P_tr/P_rec)'
+  units: {sigma_mx: kPa, P_tr: kPa, F_wh: kN, P_rec: kPa}
+  requires: ['P_tr > 0', 'P_rec > 0']
+  valid: ['P_tr >= 70000', 'P_tr <= 250000']
+  source: [keller2005]
+  fitted_to: 29 combinations of tire and load, moist loamy soils
+  note: Measured at a depth of 10 cm. Usually well above the inflation pressure and the mean stress, so it decides the compaction of the topsoil.
+  tests:
+    - {given: {P_tr: 220 kPa, F_wh: 81.6 kN, P_rec: 200 kPa}, expect: 338.6 kPa, rtol: 2.0e-4, kind: published, why: Example in the paper}
+    - {given: {P_tr: 90 kPa, F_wh: 81.6 kN, P_rec: 200 kPa}, expect: 221.5 kPa, rtol: 2.0e-4, kind: published, why: Example in the paper}
+
+- id: tire_stress_distribution
+  name: Vertical stress at any point below a tire (Keller, 2005)
+  layer: estimation
+  basis: regression
+  topic: Stress below wheels
+  domains: [soil]
+  expr: 'sigma_xy = sigma_mx*u/u_m*exp(b*(u_m - u))*max(0, 1 - (2*abs(x)/l_y)**a_st)'
+  where:
+    n: '2 + 2.1*(w_tr*d_tr)**2'
+    b: '9.3 - 7.3*w_tr'
+    u: 'w_tr/2 - abs(y)'
+    u_m: 'min(1/b, w_tr/2)'
+    l_y: 'l_wh*(1 - (2*abs(y)/w_tr)**n)**(1/n)'
+  units: {sigma_xy: kPa, sigma_mx: kPa, x: m, y: m, w_tr: m, d_tr: m, l_wh: m, a_st: '1'}
+  requires: ['abs(y) < w_tr/2', 'w_tr < 1.27']
+  source: [keller2005]
+  fitted_to: 29 combinations of tire and load, moist loamy soils
+  note: >-
+    x is along the driving direction and y across it, from the center of the contact area. Choose a_st so that the stress integrated over the contact area equals the wheel load; if no value does, adjust l_wh. Then sum point_load_stress over small elements for the stress
+    in the soil. Worth it for the upper 50 cm; deeper, circular_load_stress is usually enough. The amplitude C of the paper is written here in terms of sigma_mx. In the example of the paper an exponent of 1.4
+    reproduces the wheel load at 90 kPa and the lower bound of 1 is needed at 220 kPa, the opposite of the text.
+  tests:
+    - {given: {sigma_mx: 338.6 kPa, x: 0.2 m, y: 0.1 m, w_tr: 0.8 m, d_tr: 1.9252 m, l_wh: 0.86 m, a_st: 1.4}, expect: 222.4911776 kPa, kind: hand}
+    - {given: {sigma_mx: 300 kPa, x: 0, y: 0, w_tr: 0.2 m, d_tr: 1 m, l_wh: 0.5 m, a_st: 2}, expect: 300 kPa, kind: exact, why: Narrow tires have their peak at the center}
+
+# ---- compaction ---------------------------------------------------------------------------------
+
+- id: compression_curve
+  name: Bulk density under increasing stress (Larson et al., 1980)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Compaction
+  domains: [soil]
+  expr: 'rho_b = rho_k + C_rho*log10(sigma_z/sigma_kr)'
+  inverse: {sigma_z: 'sigma_kr*10**((rho_b - rho_k)/C_rho)'}
+  requires: ['sigma_z > 0']
+  source: [larson1980]
+  note: The virgin compression line of loose soil in a confined test, without the later rebound. Fit rho_k and C_rho at the water content of interest; wetter soil has a higher rho_k until its pores are nearly full. Not for stresses below the precompression stress.
+  tests:
+    - {given: {rho_k: 1.3 g cm-3, C_rho: 0.4 g cm-3, sigma_z: 200 kPa}, expect: 1420.411998 kg m-3, kind: hand}
+
+- id: critical_state_compaction
+  name: Bulk density after the passage of a load (O'Sullivan-Robertson)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Compaction
+  domains: [soil]
+  expr: 'rho_b1 = rho_s/min(min(v_0, v_0 - (kappa_y - kappa_cl)*(x_s - x_y)), N_cl - (lambda_cl - kappa_cl)*x_s)'
+  where:
+    v_0: 'rho_s/rho_b0'
+    x_s: 'log(sigma_m/sigma_1)'
+    x_y: '(N_cl - lambda_cl*m_y - v_0)/(lambda_cl - kappa_cl)'
+  requires: ['sigma_m > 0', 'lambda_cl > kappa_y', 'kappa_y >= kappa_cl']
+  source: [osullivan1996, keller2007]
+  note: >-
+    Take sigma_m from circular_load_mean_stress. The three terms are no change (elastic), some permanent compaction (beyond the yield line), and the virgin compression line; the smallest specific volume applies, after rebound. Specific volume is rho_s/rho_b.
+    The parameters change with water content, and wet soil compacts most.
+  tests:
+    - {given: {sigma_m: 10 kPa, rho_s: 2.67 g cm-3, rho_b0: 1.55 g cm-3, N_cl: 1.9392, lambda_cl: 0.06037, kappa_cl: 0.00608, kappa_y: 0.01916, m_y: 1.3}, expect: 1.55 g cm-3, kind: exact, why: Below the yield line nothing remains}
+    - {given: {sigma_m: 33.00507142 kPa, rho_s: 2.67 g cm-3, rho_b0: 1.55 g cm-3, N_cl: 1.9392, lambda_cl: 0.06037, kappa_cl: 0.00608, kappa_y: 0.01916, m_y: 1.3}, expect: 1.561288684 g cm-3, rtol: 1.0e-6, kind: hand, why: Between the yield line and the virgin compression line}
+    - {given: {sigma_m: 300 kPa, rho_s: 2.67 g cm-3, rho_b0: 1.55 g cm-3, N_cl: 1.9392, lambda_cl: 0.06037, kappa_cl: 0.00608, kappa_y: 0.01916, m_y: 1.3}, expect: 1.63849755 g cm-3, kind: hand, why: On the virgin compression line}
+
+- id: zero_air_voids
+  name: Greatest bulk density at a given water content (zero air voids line)
+  layer: definition
+  basis: theory
+  topic: Compaction
+  domains: [soil, water]
+  expr: 'rho_b = (1 - eps_a)*rho_s/(1 + theta_g*rho_s/rho_w)'
+  inverse: {eps_a: '1 - rho_b*(1 + theta_g*rho_s/rho_w)/rho_s'}
+  source: [koolen1983]
+  note: With eps_a = 0 soil cannot be compacted beyond this line without losing water. Compaction tests (Proctor) usually peak at an air-filled porosity near 0.05.
+  tests:
+    - {given: {eps_a: 0, theta_g: 0.2}, expect: 1732.026144 kg m-3, kind: hand}
+    - {given: {eps_a: 0.1, theta_g: 0.2, rho_s: 2.6 g cm-3}, expect: 1539.473684 kg m-3, kind: hand}
+
+- id: degree_of_compactness
+  name: Degree of compactness
+  layer: definition
+  basis: definition
+  topic: Compaction
+  domains: [soil]
+  expr: 'D_C = rho_b/rho_ref'
+  inverse: {rho_b: 'D_C*rho_ref'}
+  source: [hakansson2000]
+  note: >-
+    The reference is the bulk density of the same soil after long compression of wet, loose soil at 200 kPa; crops often do best near 0.87, whatever the texture. Relative to the maximum of a Proctor test, which is denser, the same soil gives a smaller number, so report the reference.
+  tests:
+    - {given: {rho_b: 1.4 g cm-3, rho_ref: 1.6 g cm-3}, expect: 0.875, kind: exact}
+
+# ---- limits for roots ---------------------------------------------------------------------------
+
+- id: penetration_resistance
+  name: Penetration resistance from water content and bulk density (Busscher)
+  layer: constitutive
+  basis: regression
+  topic: Limits for roots
+  domains: [soil, water]
+  expr: 'Q_pr = c_pr*theta**d_pr*rho_b**e_pr'
+  units: {Q_pr: MPa, c_pr: MPa, theta: '1', d_pr: '1', rho_b: g cm-3, e_pr: '1'}
+  inverse: {theta: '(Q_pr/(c_pr*rho_b**e_pr))**(1/d_pr)'}
+  requires: ['theta > 0']
+  source: [busscher1990, dasilva1994]
+  note: Fit the three parameters to each soil. The inverse at the critical resistance, usually 2 MPa, gives theta_pr for least_limiting_water_range.
+  tests:
+    - {given: {c_pr: 0.02 MPa, theta: 0.25, d_pr: -2, rho_b: 1.5 g cm-3, e_pr: 4}, expect: 1.62 MPa, kind: hand}
+
+- id: dasilva_kay_resistance
+  name: Penetration resistance from clay and organic carbon (da Silva and Kay, 1997)
+  layer: estimation
+  basis: regression
+  topic: Limits for roots
+  domains: [soil, water]
+  expr: 'Q_pr = exp(-3.6733 - 0.1447*f_clay + 0.7653*f_oc)*theta**(-0.4805 - 0.1239*f_clay + 0.2080*f_oc)*rho_b**(3.8521 + 0.0963*f_clay)'
+  units: {Q_pr: MPa, f_clay: '%', f_oc: '%', theta: '1', rho_b: g cm-3}
+  inverse: {theta: '(Q_pr/(exp(-3.6733 - 0.1447*f_clay + 0.7653*f_oc)*rho_b**(3.8521 + 0.0963*f_clay)))**(1/(-0.4805 - 0.1239*f_clay + 0.2080*f_oc))'}
+  requires: ['theta > 0']
+  source: [dasilva1997]
+  valid: ['f_clay >= 0.058', 'f_clay <= 0.374', 'f_oc >= 0.009', 'f_oc <= 0.039', 'rho_b >= 960', 'rho_b <= 1710']
+  fitted_to: one farm in Ontario, Canada
+  note: The parameters of penetration_resistance, from soil properties (R2 of 0.86 for the logarithm, 256 cores of 5 to 7.5 cm depth). Tillage had no effect of its own. Calibrate elsewhere.
+  tests:
+    - {given: {f_clay: 0.25, f_oc: 0.02, theta: 0.25, rho_b: 1.3 g cm-3}, expect: 1.304158649 MPa, kind: hand}
+
+- id: dasilva_kay_retention
+  name: Water retention from clay, organic carbon, and bulk density (da Silva and Kay, 1997)
+  layer: estimation
+  basis: regression
+  topic: Limits for roots
+  domains: [soil, water]
+  expr: 'theta = exp(-4.1518 + 0.6851*log(f_clay) + 0.4025*log(f_oc) + 0.2731*log(rho_b))*(-psi_p)**(-0.5456 + 0.1127*log(f_clay) + 0.0223*log(f_oc) + 0.1013*log(rho_b))'
+  units: {theta: '1', f_clay: '%', f_oc: '%', rho_b: g cm-3, psi_p: MPa}
+  requires: ['psi_p < 0', 'f_clay > 0', 'f_oc > 0']
+  source: [dasilva1997]
+  valid: ['f_clay >= 0.058', 'f_clay <= 0.374', 'f_oc >= 0.009', 'f_oc <= 0.039', 'rho_b >= 960', 'rho_b <= 1710']
+  fitted_to: one farm in Ontario, Canada
+  note: Gives both water limits of least_limiting_water_range, at field capacity (-0.01 MPa in that study) and at wilting (-1.5 MPa). Not for suctions below 4 kPa. R2 of 0.94 for the logarithm.
+  tests:
+    - {given: {f_clay: 0.25, f_oc: 0.02, rho_b: 1.3 g cm-3, psi_p: -0.01 MPa}, expect: 0.3877067816, kind: hand}
+    - {given: {f_clay: 0.25, f_oc: 0.02, rho_b: 1.3 g cm-3, psi_p: -1.5 MPa}, expect: 0.1914758797, kind: hand}
+
+- id: least_limiting_water_range
+  name: Least limiting water range
+  layer: definition
+  basis: semi_empirical
+  topic: Limits for roots
+  domains: [soil, water, gas]
+  expr: 'W_LL = max(0, min(theta_fc, phi - eps_min) - max(theta_1500, theta_pr))'
+  source: [dasilva1994]
+  note: >-
+    Range of water contents in which aeration, available water, and penetration resistance do not limit roots. theta_pr is the inverse of penetration_resistance at 2 MPa. In loose soil it equals the available water capacity; compaction narrows it from both sides,
+    and the bulk density at which it reaches zero is the critical bulk density.
+  tests:
+    - {given: {theta_fc: 0.32, phi: 0.5, theta_1500: 0.15, theta_pr: 0.1}, expect: 0.17, kind: exact, why: Only field capacity and wilting limit}
+    - {given: {theta_fc: 0.32, phi: 0.4, theta_1500: 0.15, theta_pr: 0.22}, expect: 0.08, kind: hand, why: Aeration and resistance limit}
+    - {given: {theta_fc: 0.32, phi: 0.36, theta_1500: 0.15, theta_pr: 0.29}, expect: 0, kind: exact, why: Beyond the critical bulk density}
+
+# ---- tillage ------------------------------------------------------------------------------------
+
+- id: inflection_head
+  name: Pressure head at the inflection point of the retention curve
+  layer: constitutive
+  basis: theory
+  topic: Limits for tillage
+  domains: [soil, water]
+  model: van_genuchten
+  expr: 'h_in = -(1/m_vg)**(1/n_vg)/alpha_vg'
+  derived_from: [vg_retention]
+  source: [dexter2001]
+  note: For water content against the logarithm of suction, the point where s_index is taken. Against suction itself the inflection is elsewhere.
+  tests:
+    - {given: {alpha_vg: 0.02 cm-1, n_vg: 2, m_vg: 0.5}, expect: -70.71067812 cm, kind: hand}
+
+- id: inflection_water_content
+  name: Water content at the inflection point (optimum for tillage)
+  layer: constitutive
+  basis: theory
+  topic: Limits for tillage
+  domains: [soil, water]
+  model: van_genuchten
+  expr: 'theta_in = theta_r + (theta_s - theta_r)*(1 + 1/m_vg)**(-m_vg)'
+  derived_from: [vg_retention, inflection_head]
+  source: [dexter2001]
+  note: Dexter and Bird propose it as the optimum water content for tillage. The position of the point is exact; its meaning for tillage is empirical.
+  tests:
+    - {given: {theta_r: 0.05, theta_s: 0.45, m_vg: 0.5}, expect: 0.2809401077, kind: hand}
+
+- id: tillage_wet_limit
+  name: Wet limit for tillage
+  layer: estimation
+  basis: regression
+  topic: Limits for tillage
+  domains: [soil, water]
+  expr: 'theta_wl = theta_in + 0.4*(theta_s - theta_in)'
+  source: [dexter2001]
+  note: Wetter soil deforms and smears instead of crumbling.
+  tests:
+    - {given: {theta_in: 0.28, theta_s: 0.45}, expect: 0.348, kind: hand}
+
+- id: tillage_dry_limit
+  name: Pressure head at the dry limit for tillage
+  layer: estimation
+  basis: regression
+  topic: Limits for tillage
+  domains: [soil, water]
+  model: van_genuchten
+  expr: 'h_dl = 2*h_in*n_vg**1.1'
+  source: [dexter2005]
+  note: Get the water content from vg_retention at this head. Drier soil breaks into large clods and needs more energy.
+  tests:
+    - {given: {h_in: -70 cm, n_vg: 1.4}, expect: -202.70706 cm, kind: hand}

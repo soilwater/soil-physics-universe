@@ -47,9 +47,9 @@ def _one_minus_pow(x, m, lib=np):
 
 
 def _numpy_namespace():
-    from scipy.special import erfc, exp1, k0, k1
+    from scipy.special import erfc, exp1, gamma, k0, k1
     return {"exp": np.exp, "log": np.log, "log10": np.log10, "sqrt": np.sqrt, "abs": np.abs,
-            "sin": np.sin, "cos": np.cos, "tan": np.tan, "acos": np.arccos, "erfc": erfc, "E1": exp1, "K0": k0, "K1": k1, "max": np.maximum, "min": np.minimum,
+            "sin": np.sin, "cos": np.cos, "tan": np.tan, "acos": np.arccos, "erfc": erfc, "Gamma": gamma, "E1": exp1, "K0": k0, "K1": k1, "max": np.maximum, "min": np.minimum,
             "where": np.where, "one_minus_pow": _one_minus_pow, "sum": lambda x: np.sum(np.atleast_1d(x), axis=-1),
             "rank": lambda x: np.argsort(np.argsort(-np.atleast_1d(x), axis=-1, kind="stable"), axis=-1) + 1.0, "count": lambda x: float(np.atleast_1d(x).shape[-1])}
 
@@ -84,7 +84,7 @@ def _torch_namespace():
 
     def absent(*_):
         raise UniverseError("NO_TORCH", "E1, K0, and K1 have no differentiable version in PyTorch.", "Use the NumPy function.")
-    return {**names, "where": where, "E1": absent, "K0": absent, "K1": absent,
+    return {**names, "where": where, "Gamma": lambda x: torch.exp(torch.lgamma(*tensors(x))), "E1": absent, "K0": absent, "K1": absent,
             "max": lambda a, b: torch.maximum(*tensors(a, b)),
             "min": lambda a, b: torch.minimum(*tensors(a, b)),
             "one_minus_pow": one_minus_pow, "power": power, "sum": lambda x: torch.sum(torch.atleast_1d(*tensors(x)), -1),

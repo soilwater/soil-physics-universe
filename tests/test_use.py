@@ -328,7 +328,7 @@ def test_from_weather_and_soil_to_the_water_balance(universe):
 def test_the_file_for_ai_models_is_enough_without_python(universe):
     """A chat that has only llms.txt finds every equation with its conditions, every table value, and the mark that shows that the file is whole."""
     text = (ROOT / "llms.txt").read_text(encoding="utf-8")
-    assert text.endswith("\nEnd of file\n") and len(text.encode()) < 200_000
+    assert text.endswith("\nEnd of file\n") and len(text.encode()) < 250_000
     for equation in universe.equations.values():
         assert f"- {equation.id}: " in text and equation.record["expr"] in text
     for key in universe.references:

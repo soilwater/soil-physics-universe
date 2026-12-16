@@ -288,10 +288,11 @@
   expr: 'S_i = n_vg*(theta_gs - theta_gr)*(1 + 1/m_vg)**(-1 - m_vg)'
   requires: ['theta_gs > theta_gr']
   derived_from: [vg_retention]
-  source: [dexter2004]
+  source: [dexter2004, dejongvanlier2014]
   note: >-
     Magnitude of the slope of gravimetric water content against the natural logarithm of suction, at the inflection point.
-    Using log10 or volumetric water content gives a different number.
+    Using log10 or volumetric water content gives a different number. It is widely used as a proxy for soil physical quality:
+    Dexter calls soils above 0.035 good and below 0.020 very poor. It is closely related to bulk density and porosity (de Jong van Lier, 2014). Its position is in inflection_head and inflection_water_content.
   tests:
     - {given: {n_vg: 2, m_vg: 0.5, theta_gs: 0.35, theta_gr: 0.05}, expect: 0.11547005, kind: hand}
 

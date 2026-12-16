@@ -7520,6 +7520,565 @@
    "unless": [],
    "difference": false,
    "show": "%"
+  },
+  "sigma_t": {
+   "name": "Total normal stress (compression is positive)",
+   "latex": "\\sigma",
+   "unit": "Pa",
+   "kind": "state",
+   "unless": [],
+   "difference": false,
+   "show": "kPa"
+  },
+  "sigma_ef": {
+   "name": "Effective normal stress",
+   "latex": "\\sigma'",
+   "unit": "Pa",
+   "kind": "state",
+   "unless": [],
+   "difference": false,
+   "show": "kPa"
+  },
+  "chi_B": {
+   "name": "Bishop factor of the effective stress",
+   "latex": "\\chi",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false,
+   "note": "1 in saturated and 0 in dry soil; the degree of saturation is a common estimate."
+  },
+  "tau_f": {
+   "name": "Shear strength",
+   "latex": "\\tau_{f}",
+   "unit": "Pa",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "kPa"
+  },
+  "c_coh": {
+   "name": "Cohesion",
+   "latex": "c",
+   "unit": "Pa",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "kPa"
+  },
+  "phi_f": {
+   "name": "Angle of internal friction",
+   "latex": "\\varphi",
+   "unit": "rad",
+   "kind": "parameter",
+   "range": [
+    0,
+    1.5707963267948966
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "deg"
+  },
+  "sigma_z": {
+   "name": "Vertical stress below a load at the surface",
+   "latex": "\\sigma_{z}",
+   "unit": "Pa",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "kPa"
+  },
+  "sigma_m": {
+   "name": "Mean normal stress",
+   "latex": "\\sigma_{m}",
+   "unit": "Pa",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "kPa"
+  },
+  "sigma_0": {
+   "name": "Mean vertical stress in the contact area of a wheel",
+   "latex": "\\sigma_{0}",
+   "unit": "Pa",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "kPa"
+  },
+  "F_wh": {
+   "name": "Load on a wheel or at a point of the surface",
+   "latex": "F",
+   "unit": "N",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "kN"
+  },
+  "A_wh": {
+   "name": "Contact area of a wheel",
+   "latex": "A",
+   "unit": "m2",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "d_tr": {
+   "name": "Outer diameter of an unloaded tire",
+   "latex": "d",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "note": "Diameter of the rim plus twice the height of the section."
+  },
+  "w_tr": {
+   "name": "Width of a tire",
+   "latex": "w",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "P_tr": {
+   "name": "Inflation pressure of a tire",
+   "latex": "p",
+   "unit": "Pa",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "kPa"
+  },
+  "P_rec": {
+   "name": "Inflation pressure recommended for the tire and its load",
+   "latex": "p_{rec}",
+   "unit": "Pa",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "kPa"
+  },
+  "l_wh": {
+   "name": "Length of the contact area of a wheel",
+   "latex": "l",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "sigma_mx": {
+   "name": "Highest vertical stress in the contact area of a wheel",
+   "latex": "\\sigma_{max}",
+   "unit": "Pa",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "kPa"
+  },
+  "sigma_xy": {
+   "name": "Vertical stress at a point of the contact area of a wheel",
+   "latex": "\\sigma_{xy}",
+   "unit": "Pa",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "kPa"
+  },
+  "a_st": {
+   "name": "Exponent of the stress along the driving direction",
+   "latex": "\\alpha",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    1,
+    16
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "nu_F": {
+   "name": "Concentration factor of stress (Fröhlich)",
+   "latex": "\\nu",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 5.0,
+   "unless": [],
+   "difference": false,
+   "note": "3 for an elastic soil (Boussinesq); about 4 for firm and dry, 5 for moist, and 6 for wet and soft soil."
+  },
+  "sigma_pc": {
+   "name": "Precompression stress",
+   "latex": "\\sigma_{pc}",
+   "unit": "Pa",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "kPa"
+  },
+  "sigma_1": {
+   "name": "Reference stress of the compression lines (1 kPa)",
+   "latex": "\\sigma_{1}",
+   "unit": "Pa",
+   "kind": "constant",
+   "value": 1000.0,
+   "unless": [],
+   "difference": false
+  },
+  "N_cl": {
+   "name": "Specific volume on the virgin compression line at 1 kPa",
+   "latex": "N",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    1,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "lambda_cl": {
+   "name": "Slope of the virgin compression line",
+   "latex": "\\lambda",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "kappa_cl": {
+   "name": "Slope of the recompression line",
+   "latex": "\\kappa",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "kappa_y": {
+   "name": "Slope of the steeper recompression line beyond the yield line",
+   "latex": "\\kappa'",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "m_y": {
+   "name": "Distance in ln stress between the yield line and the virgin compression line",
+   "latex": "m",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "rho_b0": {
+   "name": "Bulk density before loading",
+   "latex": "\\rho_{b,0}",
+   "unit": "kg m-3",
+   "kind": "state",
+   "range": [
+    0,
+    3500
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "g cm-3",
+   "state_of": "rho_b"
+  },
+  "rho_b1": {
+   "name": "Bulk density after loading and unloading",
+   "latex": "\\rho_{b,1}",
+   "unit": "kg m-3",
+   "kind": "state",
+   "range": [
+    0,
+    3500
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "g cm-3",
+   "state_of": "rho_b"
+  },
+  "rho_ref": {
+   "name": "Reference bulk density of the same soil when compacted",
+   "latex": "\\rho_{ref}",
+   "unit": "kg m-3",
+   "kind": "parameter",
+   "range": [
+    0,
+    3500
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "g cm-3"
+  },
+  "C_rho": {
+   "name": "Increase of bulk density per tenfold increase of stress",
+   "latex": "C",
+   "unit": "kg m-3",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "g cm-3"
+  },
+  "rho_k": {
+   "name": "Bulk density at the reference stress",
+   "latex": "\\rho_{k}",
+   "unit": "kg m-3",
+   "kind": "parameter",
+   "range": [
+    0,
+    3500
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "g cm-3"
+  },
+  "sigma_kr": {
+   "name": "Reference stress of a compression curve",
+   "latex": "\\sigma_{k}",
+   "unit": "Pa",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 100000.0,
+   "unless": [],
+   "difference": false,
+   "show": "kPa"
+  },
+  "D_C": {
+   "name": "Degree of compactness",
+   "latex": "D",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "%"
+  },
+  "Q_pr": {
+   "name": "Penetration resistance",
+   "latex": "Q",
+   "unit": "Pa",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "MPa"
+  },
+  "c_pr": {
+   "name": "Penetration resistance coefficient",
+   "latex": "c",
+   "unit": "Pa",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "MPa"
+  },
+  "d_pr": {
+   "name": "Exponent of water content in penetration resistance",
+   "latex": "d",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    null,
+    0
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "e_pr": {
+   "name": "Exponent of bulk density in penetration resistance",
+   "latex": "e",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "theta_pr": {
+   "name": "Water content at which penetration resistance limits roots",
+   "latex": "\\theta_{pr}",
+   "unit": "m3 m-3",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false,
+   "state_of": "theta"
+  },
+  "eps_min": {
+   "name": "Least air-filled porosity for the aeration of roots",
+   "latex": "\\varepsilon_{min}",
+   "unit": "m3 m-3",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "default": 0.1,
+   "unless": [],
+   "difference": false
+  },
+  "W_LL": {
+   "name": "Least limiting water range",
+   "latex": "\\mathrm{LLWR}",
+   "unit": "m3 m-3",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "h_in": {
+   "name": "Pressure head at the inflection point of the retention curve",
+   "latex": "h_{inf}",
+   "unit": "m",
+   "kind": "state",
+   "unless": [],
+   "difference": false,
+   "show": "cm",
+   "state_of": "h"
+  },
+  "theta_in": {
+   "name": "Water content at the inflection point of the retention curve",
+   "latex": "\\theta_{inf}",
+   "unit": "m3 m-3",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false,
+   "state_of": "theta"
+  },
+  "theta_wl": {
+   "name": "Water content at the wet limit for tillage",
+   "latex": "\\theta_{wet}",
+   "unit": "m3 m-3",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false,
+   "state_of": "theta"
+  },
+  "h_dl": {
+   "name": "Pressure head at the dry limit for tillage",
+   "latex": "h_{dry}",
+   "unit": "m",
+   "kind": "state",
+   "unless": [],
+   "difference": false,
+   "show": "cm",
+   "state_of": "h"
   }
  },
  "equations": [
@@ -7610,7 +8169,12 @@
      "retardation",
      "retardation_volatile",
      "retardation_freundlich",
-     "retardation_langmuir"
+     "retardation_langmuir",
+     "precompression_stress",
+     "degree_of_compactness",
+     "penetration_resistance",
+     "dasilva_kay_resistance",
+     "dasilva_kay_retention"
     ],
     "same_form": [
      "particle_density",
@@ -7622,7 +8186,8 @@
      "log_conductivity_slope",
      "thermal_diffusivity",
      "wien_displacement",
-     "leaching_fraction"
+     "leaching_fraction",
+     "degree_of_compactness"
     ]
    }
   },
@@ -7693,7 +8258,9 @@
      "porosity",
      "specific_surface_spheres",
      "settling_time",
-     "saxton_rawls_33_density"
+     "saxton_rawls_33_density",
+     "critical_state_compaction",
+     "zero_air_voids"
     ],
     "same_form": [
      "bulk_density",
@@ -7705,7 +8272,8 @@
      "log_conductivity_slope",
      "thermal_diffusivity",
      "wien_displacement",
-     "leaching_fraction"
+     "leaching_fraction",
+     "degree_of_compactness"
     ]
    }
   },
@@ -7862,7 +8430,9 @@
      "porosity",
      "specific_surface_spheres",
      "settling_time",
-     "saxton_rawls_33_density"
+     "saxton_rawls_33_density",
+     "critical_state_compaction",
+     "zero_air_voids"
     ],
     "same_form": [
      "bulk_density_mixture"
@@ -7949,7 +8519,12 @@
      "retardation",
      "retardation_volatile",
      "retardation_freundlich",
-     "retardation_langmuir"
+     "retardation_langmuir",
+     "precompression_stress",
+     "degree_of_compactness",
+     "penetration_resistance",
+     "dasilva_kay_resistance",
+     "dasilva_kay_retention"
     ],
     "same_form": [
      "particle_density_mixture"
@@ -8038,7 +8613,8 @@
      "millington_quirk_gas",
      "wlr_marshall_gas",
      "swlr_gas",
-     "yan_moisture_factor"
+     "yan_moisture_factor",
+     "least_limiting_water_range"
     ],
     "same_form": []
    }
@@ -8129,7 +8705,8 @@
      "millington_quirk_gas",
      "wlr_marshall_gas",
      "swlr_gas",
-     "yan_moisture_factor"
+     "yan_moisture_factor",
+     "least_limiting_water_range"
     ],
     "same_form": [
      "available_water_from_depletion"
@@ -8754,7 +9331,8 @@
     ],
     "alternatives": [],
     "output_used_by": [
-     "water_content_conversion"
+     "water_content_conversion",
+     "zero_air_voids"
     ],
     "same_form": [
      "bulk_density",
@@ -8766,7 +9344,8 @@
      "log_conductivity_slope",
      "thermal_diffusivity",
      "wien_displacement",
-     "leaching_fraction"
+     "leaching_fraction",
+     "degree_of_compactness"
     ]
    }
   },
@@ -8897,7 +9476,9 @@
      "solute_line_pulse",
      "solute_point_pulse",
      "pore_volumes",
-     "solute_travel_time"
+     "solute_travel_time",
+     "penetration_resistance",
+     "dasilva_kay_resistance"
     ],
     "same_form": [
      "bulk_density",
@@ -8909,7 +9490,8 @@
      "log_conductivity_slope",
      "thermal_diffusivity",
      "wien_displacement",
-     "leaching_fraction"
+     "leaching_fraction",
+     "degree_of_compactness"
     ]
    }
   },
@@ -9046,7 +9628,9 @@
      "solute_line_pulse",
      "solute_point_pulse",
      "pore_volumes",
-     "solute_travel_time"
+     "solute_travel_time",
+     "penetration_resistance",
+     "dasilva_kay_resistance"
     ],
     "same_form": [
      "vapor_water_content",
@@ -9132,7 +9716,8 @@
      "log_conductivity_slope",
      "thermal_diffusivity",
      "wien_displacement",
-     "leaching_fraction"
+     "leaching_fraction",
+     "degree_of_compactness"
     ]
    }
   },
@@ -9306,7 +9891,8 @@
      "gas_continuity",
      "pneumatic_diffusivity",
      "total_concentration",
-     "retardation_volatile"
+     "retardation_volatile",
+     "zero_air_voids"
     ],
     "same_form": []
    }
@@ -9509,7 +10095,9 @@
      "solute_line_pulse",
      "solute_point_pulse",
      "pore_volumes",
-     "solute_travel_time"
+     "solute_travel_time",
+     "penetration_resistance",
+     "dasilva_kay_resistance"
     ],
     "same_form": []
    }
@@ -10062,7 +10650,10 @@
     "alternatives": [],
     "output_used_by": [
      "total_potential",
-     "kelvin"
+     "kelvin",
+     "effective_stress",
+     "precompression_stress",
+     "dasilva_kay_retention"
     ],
     "same_form": [
      "gravitational_potential",
@@ -10976,7 +11567,10 @@
     ],
     "output_used_by": [
      "total_potential",
-     "kelvin"
+     "kelvin",
+     "effective_stress",
+     "precompression_stress",
+     "dasilva_kay_retention"
     ],
     "same_form": []
    }
@@ -11048,7 +11642,10 @@
     ],
     "output_used_by": [
      "total_potential",
-     "kelvin"
+     "kelvin",
+     "effective_stress",
+     "precompression_stress",
+     "dasilva_kay_retention"
     ],
     "same_form": []
    }
@@ -11152,7 +11749,9 @@
      "s_index",
      "vg_mualem",
      "vg_burdine",
-     "evaporation_gravity_length"
+     "evaporation_gravity_length",
+     "inflection_head",
+     "inflection_water_content"
     ],
     "alternatives": [
      "vg_air_entry_retention",
@@ -11253,7 +11852,9 @@
      "vg_burdine",
      "vg_air_entry_mualem",
      "shao_horton_alpha",
-     "air_relative_permeability_vg"
+     "air_relative_permeability_vg",
+     "inflection_head",
+     "inflection_water_content"
     ],
     "same_form": []
    }
@@ -11328,7 +11929,9 @@
      "vg_burdine",
      "vg_air_entry_mualem",
      "shao_horton_alpha",
-     "air_relative_permeability_vg"
+     "air_relative_permeability_vg",
+     "inflection_head",
+     "inflection_water_content"
     ],
     "same_form": []
    }
@@ -11699,7 +12302,9 @@
      "solute_line_pulse",
      "solute_point_pulse",
      "pore_volumes",
-     "solute_travel_time"
+     "solute_travel_time",
+     "penetration_resistance",
+     "dasilva_kay_resistance"
     ],
     "same_form": []
    }
@@ -12058,7 +12663,9 @@
      "solute_line_pulse",
      "solute_point_pulse",
      "pore_volumes",
-     "solute_travel_time"
+     "solute_travel_time",
+     "penetration_resistance",
+     "dasilva_kay_resistance"
     ],
     "same_form": []
    }
@@ -12330,7 +12937,9 @@
      "solute_line_pulse",
      "solute_point_pulse",
      "pore_volumes",
-     "solute_travel_time"
+     "solute_travel_time",
+     "penetration_resistance",
+     "dasilva_kay_resistance"
     ],
     "same_form": []
    }
@@ -12643,7 +13252,9 @@
      "solute_line_pulse",
      "solute_point_pulse",
      "pore_volumes",
-     "solute_travel_time"
+     "solute_travel_time",
+     "penetration_resistance",
+     "dasilva_kay_resistance"
     ],
     "same_form": []
    }
@@ -12905,7 +13516,7 @@
     "m_vg"
    ],
    "inverse": {},
-   "python": "def s_index(n_vg, theta_gs, theta_gr, m_vg):\n    \"\"\"Dexter S index of soil physical quality.\n    Gives S_i: Dexter S index [1]\n      n_vg: van Genuchten n [1]\n      theta_gs: Gravimetric water content at saturation [kg kg-1]\n      theta_gr: Residual gravimetric water content [kg kg-1]\n      m_vg: van Genuchten m [1]\n    Magnitude of the slope of gravimetric water content against the natural logarithm of suction, at the\n    inflection point. Using log10 or volumetric water content gives a different number.\n    Source: dexter2004\n    \"\"\"\n    return ((n_vg * (theta_gs - theta_gr)) * ((1.0 + (1.0 / m_vg)) ** ((-1.0) - m_vg)))",
+   "python": "def s_index(n_vg, theta_gs, theta_gr, m_vg):\n    \"\"\"Dexter S index of soil physical quality.\n    Gives S_i: Dexter S index [1]\n      n_vg: van Genuchten n [1]\n      theta_gs: Gravimetric water content at saturation [kg kg-1]\n      theta_gr: Residual gravimetric water content [kg kg-1]\n      m_vg: van Genuchten m [1]\n    Magnitude of the slope of gravimetric water content against the natural logarithm of suction, at the\n    inflection point. Using log10 or volumetric water content gives a different number. It is widely used as a\n    proxy for soil physical quality: Dexter calls soils above 0.035 good and below 0.020 very poor. It is closely\n    related to bulk density and porosity (de Jong van Lier, 2014). Its position is in inflection_head and\n    inflection_water_content.\n    Source: dexter2004, dejongvanlier2014\n    \"\"\"\n    return ((n_vg * (theta_gs - theta_gr)) * ((1.0 + (1.0 / m_vg)) ** ((-1.0) - m_vg)))",
    "fixed_units": {},
    "requires": [
     "theta_gs > theta_gr"
@@ -12913,12 +13524,13 @@
    "valid": [],
    "assumptions": [],
    "conditions": "",
-   "note": "Magnitude of the slope of gravimetric water content against the natural logarithm of suction, at the inflection point. Using log10 or volumetric water content gives a different number.",
+   "note": "Magnitude of the slope of gravimetric water content against the natural logarithm of suction, at the inflection point. Using log10 or volumetric water content gives a different number. It is widely used as a proxy for soil physical quality: Dexter calls soils above 0.035 good and below 0.020 very poor. It is closely related to bulk density and porosity (de Jong van Lier, 2014). Its position is in inflection_head and inflection_water_content.",
    "fitted_to": null,
    "solver": null,
    "solutions": [],
    "source": [
-    "dexter2004"
+    "dexter2004",
+    "dejongvanlier2014"
    ],
    "tests": [
     {
@@ -16089,7 +16701,8 @@
      "log_conductivity_slope",
      "thermal_diffusivity",
      "wien_displacement",
-     "leaching_fraction"
+     "leaching_fraction",
+     "degree_of_compactness"
     ]
    }
   },
@@ -16694,7 +17307,8 @@
      "log_conductivity_slope",
      "thermal_diffusivity",
      "wien_displacement",
-     "leaching_fraction"
+     "leaching_fraction",
+     "degree_of_compactness"
     ]
    }
   },
@@ -18764,7 +19378,9 @@
      "solute_line_pulse",
      "solute_point_pulse",
      "pore_volumes",
-     "solute_travel_time"
+     "solute_travel_time",
+     "penetration_resistance",
+     "dasilva_kay_resistance"
     ],
     "same_form": []
    }
@@ -20743,7 +21359,8 @@
      "pore_water_velocity",
      "thermal_diffusivity",
      "wien_displacement",
-     "leaching_fraction"
+     "leaching_fraction",
+     "degree_of_compactness"
     ]
    }
   },
@@ -21835,7 +22452,9 @@
      "vg_air_entry_mualem",
      "shao_horton_alpha",
      "evaporation_gravity_length",
-     "field_capacity_flux"
+     "field_capacity_flux",
+     "inflection_head",
+     "tillage_dry_limit"
     ],
     "same_form": []
    }
@@ -21927,7 +22546,8 @@
      "vg_air_entry_retention",
      "vg_capacity",
      "vg_air_entry_mualem",
-     "evaporation_gravity_length"
+     "evaporation_gravity_length",
+     "inflection_head"
     ],
     "same_form": []
    }
@@ -23634,7 +24254,9 @@
      "solute_line_pulse",
      "solute_point_pulse",
      "pore_volumes",
-     "solute_travel_time"
+     "solute_travel_time",
+     "penetration_resistance",
+     "dasilva_kay_resistance"
     ],
     "same_form": []
    }
@@ -23733,7 +24355,8 @@
      "available_water_capacity",
      "fraction_available_water",
      "integral_energy",
-     "total_evaporable_water"
+     "total_evaporable_water",
+     "least_limiting_water_range"
     ],
     "same_form": []
    }
@@ -23823,7 +24446,8 @@
      "available_water_capacity",
      "fraction_available_water",
      "integral_energy",
-     "total_evaporable_water"
+     "total_evaporable_water",
+     "least_limiting_water_range"
     ],
     "same_form": []
    }
@@ -26053,7 +26677,8 @@
      "stefan",
      "heat_pulse_water_flux",
      "soil_energy_balance_evaporation",
-     "surface_vapor_flux"
+     "surface_vapor_flux",
+     "zero_air_voids"
     ],
     "same_form": []
    }
@@ -28336,7 +28961,9 @@
      "solute_line_pulse",
      "solute_point_pulse",
      "pore_volumes",
-     "solute_travel_time"
+     "solute_travel_time",
+     "penetration_resistance",
+     "dasilva_kay_resistance"
     ],
     "same_form": []
    }
@@ -28539,7 +29166,9 @@
      "solute_line_pulse",
      "solute_point_pulse",
      "pore_volumes",
-     "solute_travel_time"
+     "solute_travel_time",
+     "penetration_resistance",
+     "dasilva_kay_resistance"
     ],
     "same_form": []
    }
@@ -28677,7 +29306,9 @@
      "solute_line_pulse",
      "solute_point_pulse",
      "pore_volumes",
-     "solute_travel_time"
+     "solute_travel_time",
+     "penetration_resistance",
+     "dasilva_kay_resistance"
     ],
     "same_form": []
    }
@@ -28946,7 +29577,9 @@
      "solute_line_pulse",
      "solute_point_pulse",
      "pore_volumes",
-     "solute_travel_time"
+     "solute_travel_time",
+     "penetration_resistance",
+     "dasilva_kay_resistance"
     ],
     "same_form": []
    }
@@ -29088,7 +29721,9 @@
      "solute_line_pulse",
      "solute_point_pulse",
      "pore_volumes",
-     "solute_travel_time"
+     "solute_travel_time",
+     "penetration_resistance",
+     "dasilva_kay_resistance"
     ],
     "same_form": []
    }
@@ -29237,7 +29872,9 @@
      "solute_line_pulse",
      "solute_point_pulse",
      "pore_volumes",
-     "solute_travel_time"
+     "solute_travel_time",
+     "penetration_resistance",
+     "dasilva_kay_resistance"
     ],
     "same_form": []
    }
@@ -29597,7 +30234,9 @@
      "solute_line_pulse",
      "solute_point_pulse",
      "pore_volumes",
-     "solute_travel_time"
+     "solute_travel_time",
+     "penetration_resistance",
+     "dasilva_kay_resistance"
     ],
     "same_form": [
      "wet_bulk_density",
@@ -29682,7 +30321,8 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [
-     "water_content_conversion"
+     "water_content_conversion",
+     "zero_air_voids"
     ],
     "same_form": []
    }
@@ -29916,7 +30556,9 @@
      "saxton_rawls_ks",
      "saxton_rawls_33_density",
      "percolation_conductivity",
-     "liquid_tortuosity"
+     "liquid_tortuosity",
+     "inflection_water_content",
+     "tillage_wet_limit"
     ],
     "same_form": []
    }
@@ -30098,7 +30740,8 @@
      "fraction_available_water",
      "integral_energy",
      "total_evaporable_water",
-     "saxton_rawls_b"
+     "saxton_rawls_b",
+     "least_limiting_water_range"
     ],
     "same_form": []
    }
@@ -30281,7 +30924,9 @@
      "saxton_rawls_ks",
      "saxton_rawls_33_density",
      "percolation_conductivity",
-     "liquid_tortuosity"
+     "liquid_tortuosity",
+     "inflection_water_content",
+     "tillage_wet_limit"
     ],
     "same_form": []
    }
@@ -30722,7 +31367,9 @@
      "saxton_rawls_ks",
      "saxton_rawls_33_density",
      "percolation_conductivity",
-     "liquid_tortuosity"
+     "liquid_tortuosity",
+     "inflection_water_content",
+     "tillage_wet_limit"
     ],
     "same_form": []
    }
@@ -30807,7 +31454,8 @@
      "vg_air_entry_retention",
      "vg_capacity",
      "vg_air_entry_mualem",
-     "evaporation_gravity_length"
+     "evaporation_gravity_length",
+     "inflection_head"
     ],
     "same_form": []
    }
@@ -30896,7 +31544,9 @@
      "vg_air_entry_mualem",
      "shao_horton_alpha",
      "evaporation_gravity_length",
-     "field_capacity_flux"
+     "field_capacity_flux",
+     "inflection_head",
+     "tillage_dry_limit"
     ],
     "same_form": []
    }
@@ -33773,7 +34423,8 @@
      "pore_water_velocity",
      "log_conductivity_slope",
      "wien_displacement",
-     "leaching_fraction"
+     "leaching_fraction",
+     "degree_of_compactness"
     ]
    }
   },
@@ -37850,7 +38501,8 @@
      "pore_water_velocity",
      "log_conductivity_slope",
      "thermal_diffusivity",
-     "leaching_fraction"
+     "leaching_fraction",
+     "degree_of_compactness"
     ]
    }
   },
@@ -45891,7 +46543,8 @@
      "pore_water_velocity",
      "log_conductivity_slope",
      "thermal_diffusivity",
-     "wien_displacement"
+     "wien_displacement",
+     "degree_of_compactness"
     ]
    }
   },
@@ -46152,6 +46805,1991 @@
       "SAR": 13
      },
      "expect": 0.151931476,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "effective_stress",
+   "name": "Effective stress in unsaturated soil (Bishop)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Stress and strength",
+   "domains": [
+    "soil",
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "sigma_ef = sigma_t - chi_B*psi_p",
+   "where": {},
+   "latex": "\\sigma' = \\sigma - \\chi \\, \\psi_{p}",
+   "variables": [
+    "sigma_ef",
+    "sigma_t",
+    "chi_B",
+    "psi_p"
+   ],
+   "gives": [
+    "sigma_ef",
+    "sigma_t"
+   ],
+   "inputs": [
+    "sigma_t",
+    "chi_B",
+    "psi_p"
+   ],
+   "inverse": {
+    "sigma_t": "sigma_ef + chi_B*psi_p"
+   },
+   "python": "def effective_stress(sigma_t, chi_B, psi_p):\n    \"\"\"Effective stress in unsaturated soil (Bishop).\n    Gives sigma_ef: Effective normal stress [Pa]\n      sigma_t: Total normal stress (compression is positive) [Pa]\n      chi_B: Bishop factor of the effective stress [1]\n      psi_p: Pressure (matric) potential per volume [Pa]\n    The part of the stress that the solids carry. Suction (psi_p < 0) adds to it, which is why moist soil is\n    stronger than saturated soil. With chi_B = 1 it is the equation of Terzaghi for saturated soil.\n    Source: bishop1963\n    \"\"\"\n    return (sigma_t - (chi_B * psi_p))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [
+    "atmospheric_air"
+   ],
+   "conditions": "",
+   "note": "The part of the stress that the solids carry. Suction (psi_p < 0) adds to it, which is why moist soil is stronger than saturated soil. With chi_B = 1 it is the equation of Terzaghi for saturated soil.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "bishop1963"
+   ],
+   "tests": [
+    {
+     "given": {
+      "sigma_t": "50 kPa",
+      "chi_B": 0.6,
+      "psi_p": "-30 kPa"
+     },
+     "expect": "68 kPa",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "mohr_coulomb"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "mohr_coulomb",
+   "name": "Shear strength (Mohr-Coulomb)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Stress and strength",
+   "domains": [
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "tau_f = c_coh + sigma_ef*tan(phi_f)",
+   "where": {},
+   "latex": "\\tau_{f} = c + \\sigma' \\, \\tan \\left( \\varphi \\right)",
+   "variables": [
+    "tau_f",
+    "c_coh",
+    "sigma_ef",
+    "phi_f"
+   ],
+   "gives": [
+    "tau_f",
+    "sigma_ef"
+   ],
+   "inputs": [
+    "c_coh",
+    "sigma_ef",
+    "phi_f"
+   ],
+   "inverse": {
+    "sigma_ef": "(tau_f - c_coh)/tan(phi_f)"
+   },
+   "python": "def mohr_coulomb(c_coh, sigma_ef, phi_f):\n    \"\"\"Shear strength (Mohr-Coulomb).\n    Gives tau_f: Shear strength [Pa]\n      c_coh: Cohesion [Pa]\n      sigma_ef: Effective normal stress [Pa]\n      phi_f: Angle of internal friction [rad]\n    Cohesion and friction from tests without control of suction are for total stress and hold only at the water\n    content of the test.\n    Source: koolen1983\n    \"\"\"\n    return (c_coh + (sigma_ef * tan(phi_f)))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Cohesion and friction from tests without control of suction are for total stress and hold only at the water content of the test.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "koolen1983"
+   ],
+   "tests": [
+    {
+     "given": {
+      "c_coh": "10 kPa",
+      "sigma_ef": "100 kPa",
+      "phi_f": "45 deg"
+     },
+     "expect": "110 kPa",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "precompression_stress",
+   "name": "Precompression stress from bulk density, clay, and suction",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Stress and strength",
+   "domains": [
+    "soil",
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "sigma_pc = max(0, -26.51 + 25.57*rho_b - 20.40*f_clay + 10.26*f_clay*log10(-psi_p))**2",
+   "where": {},
+   "latex": "\\sigma_{pc} = {\\left( \\max \\left( 0 ,\\, - 26.51 + 25.57 \\, \\rho_{b} - 20.4 \\, f_{clay} + 10.26 \\, f_{clay} \\, \\log_{10} \\left( - \\psi_{p} \\right) \\right) \\right)}^{2}",
+   "variables": [
+    "sigma_pc",
+    "f_clay",
+    "rho_b",
+    "psi_p"
+   ],
+   "gives": [
+    "sigma_pc"
+   ],
+   "inputs": [
+    "f_clay",
+    "rho_b",
+    "psi_p"
+   ],
+   "inverse": {},
+   "python": "def precompression_stress(f_clay, rho_b, psi_p):\n    \"\"\"Precompression stress from bulk density, clay, and suction.\n    Gives sigma_pc: Precompression stress [kPa]\n      f_clay: Mass fraction of clay [1]\n      rho_b: Bulk density (oven-dry) [g cm-3]\n      psi_p: Pressure (matric) potential per volume [hPa]\n    Stress above which compaction becomes permanent; compare it with circular_load_stress at the same depth. It is\n    not a sharp limit: some compaction remains after smaller stresses. Do not extrapolate to soils looser, wetter,\n    or drier than usual in the field.\n    Source: schjonning2018\n    \"\"\"\n    return (max(0.0, ((((-26.51) + (25.57 * rho_b)) - (20.4 * f_clay)) + ((10.26 * f_clay) * log10((-psi_p))))) ** 2.0)",
+   "fixed_units": {
+    "sigma_pc": "kPa",
+    "rho_b": "g cm-3",
+    "f_clay": "1",
+    "psi_p": "hPa"
+   },
+   "requires": [
+    "psi_p < 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Stress above which compaction becomes permanent; compare it with circular_load_stress at the same depth. It is not a sharp limit: some compaction remains after smaller stresses. Do not extrapolate to soils looser, wetter, or drier than usual in the field.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "schjonning2018"
+   ],
+   "tests": [
+    {
+     "given": {
+      "rho_b": "1.46 g cm-3",
+      "f_clay": 0.3,
+      "psi_p": "-100 hPa"
+     },
+     "expect": "117.9005072 kPa",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "point_load_stress",
+   "name": "Vertical stress below a point load (Boussinesq-Fröhlich)",
+   "layer": "solution",
+   "basis": "semi_empirical",
+   "topic": "Stress below wheels",
+   "domains": [
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "sigma_z = nu_F*F_wh/(2*pi*z**2)*(z**2/(r**2 + z**2))**(nu_F/2 + 1)",
+   "where": {},
+   "latex": "\\sigma_{z} = \\frac{\\nu \\, F}{2 \\, \\pi \\, {z}^{2}} \\, {\\left( \\frac{{z}^{2}}{{r}^{2} + {z}^{2}} \\right)}^{\\nu / 2 + 1}",
+   "variables": [
+    "sigma_z",
+    "nu_F",
+    "F_wh",
+    "pi",
+    "z",
+    "r"
+   ],
+   "gives": [
+    "sigma_z",
+    "F_wh"
+   ],
+   "inputs": [
+    "nu_F",
+    "F_wh",
+    "pi",
+    "z",
+    "r"
+   ],
+   "inverse": {
+    "F_wh": "sigma_z*2*pi*z**2/nu_F*((r**2 + z**2)/z**2)**(nu_F/2 + 1)"
+   },
+   "python": "def point_load_stress(F_wh, z, r, nu_F=5.0, pi=3.141592653589793):\n    \"\"\"Vertical stress below a point load (Boussinesq-Fröhlich).\n    Gives sigma_z: Vertical stress below a load at the surface [Pa]\n      F_wh: Load on a wheel or at a point of the surface [N]\n      z: Vertical coordinate (positive upward) [m]\n      r: Radial coordinate [m]\n      nu_F: Concentration factor of stress (Fröhlich) [1]\n      pi: Ratio of circumference to diameter [1]\n    Only for: Vertical load at the surface; r is the horizontal distance from it. The weight of the soil is not\n    included.\n    Stresses of several loads add, so sum over the points of a contact area for wheels with uneven stress, dual\n    wheels, and tracks. The concentration factor is empirical, and only nu_F = 3 follows from the theory of\n    elasticity. Wetter and softer soil has a higher factor and carries the stress deeper.\n    Source: frohlich1934, sohne1953, keller2007\n    \"\"\"\n    return (((nu_F * F_wh) / ((2.0 * pi) * (z ** 2.0))) * (((z ** 2.0) / ((r ** 2.0) + (z ** 2.0))) ** ((nu_F / 2.0) + 1.0)))",
+   "fixed_units": {},
+   "requires": [
+    "z < 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "homogeneous",
+    "semi_infinite"
+   ],
+   "conditions": "Vertical load at the surface; r is the horizontal distance from it. The weight of the soil is not included.",
+   "note": "Stresses of several loads add, so sum over the points of a contact area for wheels with uneven stress, dual wheels, and tracks. The concentration factor is empirical, and only nu_F = 3 follows from the theory of elasticity. Wetter and softer soil has a higher factor and carries the stress deeper.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "frohlich1934",
+    "sohne1953",
+    "keller2007"
+   ],
+   "tests": [
+    {
+     "given": {
+      "F_wh": "30 kN",
+      "z": "-0.3 m",
+      "r": "0.2 m"
+     },
+     "expect": "73234.53548 Pa",
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "F_wh": "30 kN",
+      "z": "-0.3 m",
+      "r": "0.2 m",
+      "nu_F": 3
+     },
+     "expect": "63469.93075 Pa",
+     "kind": "hand",
+     "why": "The elastic solution of Boussinesq"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "circular_load_stress",
+     "circular_load_mean_stress"
+    ],
+    "alternatives": [
+     "circular_load_stress"
+    ],
+    "output_used_by": [
+     "compression_curve"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "circular_load_stress",
+   "name": "Vertical stress below the center of a wheel",
+   "layer": "solution",
+   "basis": "semi_empirical",
+   "topic": "Stress below wheels",
+   "domains": [
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "sigma_z = sigma_0*(1 - (z**2/(z**2 + A_wh/pi))**(nu_F/2))",
+   "where": {},
+   "latex": "\\sigma_{z} = \\sigma_{0} \\, \\left( 1 - {\\left( \\frac{{z}^{2}}{{z}^{2} + \\frac{A}{\\pi}} \\right)}^{\\nu / 2} \\right)",
+   "variables": [
+    "sigma_z",
+    "sigma_0",
+    "nu_F",
+    "z",
+    "A_wh",
+    "pi"
+   ],
+   "gives": [
+    "sigma_z",
+    "sigma_0"
+   ],
+   "inputs": [
+    "sigma_0",
+    "nu_F",
+    "z",
+    "A_wh",
+    "pi"
+   ],
+   "inverse": {
+    "sigma_0": "sigma_z/(1 - (z**2/(z**2 + A_wh/pi))**(nu_F/2))"
+   },
+   "python": "def circular_load_stress(sigma_0, z, A_wh, nu_F=5.0, pi=3.141592653589793):\n    \"\"\"Vertical stress below the center of a wheel.\n    Gives sigma_z: Vertical stress below a load at the surface [Pa]\n      sigma_0: Mean vertical stress in the contact area of a wheel [Pa]\n      z: Vertical coordinate (positive upward) [m]\n      A_wh: Contact area of a wheel [m2]\n      nu_F: Concentration factor of stress (Fröhlich) [1]\n      pi: Ratio of circumference to diameter [1]\n    Only for: Uniform stress over a circular contact area; the weight of the soil is not included.\n    sigma_0 is the wheel load over the contact area (tire_contact_area), often close to the inflation pressure.\n    Near the surface the stress depends on sigma_0, and deep in the subsoil on the wheel load, so wide tires at\n    low pressure protect the topsoil more than the subsoil. Real peaks in the contact area can be much higher than\n    the mean.\n    Source: sohne1953, keller2007\n    \"\"\"\n    return (sigma_0 * (1.0 - (((z ** 2.0) / ((z ** 2.0) + (A_wh / pi))) ** (nu_F / 2.0))))",
+   "fixed_units": {},
+   "requires": [
+    "z <= 0",
+    "A_wh > 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "homogeneous",
+    "semi_infinite"
+   ],
+   "conditions": "Uniform stress over a circular contact area; the weight of the soil is not included.",
+   "note": "sigma_0 is the wheel load over the contact area (tire_contact_area), often close to the inflation pressure. Near the surface the stress depends on sigma_0, and deep in the subsoil on the wheel load, so wide tires at low pressure protect the topsoil more than the subsoil. Real peaks in the contact area can be much higher than the mean.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "sohne1953",
+    "keller2007"
+   ],
+   "tests": [
+    {
+     "given": {
+      "sigma_0": "100 kPa",
+      "A_wh": "0.3 m2",
+      "z": "-0.3 m"
+     },
+     "expect": "83602.12164 Pa",
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "sigma_0": "100 kPa",
+      "A_wh": "0.3 m2",
+      "z": 0,
+      "nu_F": 4
+     },
+     "expect": "100 kPa",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "point_load_stress"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "point_load_stress"
+    ],
+    "output_used_by": [
+     "compression_curve"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "circular_load_mean_stress",
+   "name": "Mean normal stress below the center of a wheel",
+   "layer": "solution",
+   "basis": "semi_empirical",
+   "topic": "Stress below wheels",
+   "domains": [
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "sigma_m = sigma_0*nu_F/(3*(nu_F - 2))*(1 - (z**2/(z**2 + A_wh/pi))**(nu_F/2 - 1))",
+   "where": {},
+   "latex": "\\sigma_{m} = \\frac{\\sigma_{0} \\, \\nu}{3 \\, \\left( \\nu - 2 \\right)} \\, \\left( 1 - {\\left( \\frac{{z}^{2}}{{z}^{2} + \\frac{A}{\\pi}} \\right)}^{\\nu / 2 - 1} \\right)",
+   "variables": [
+    "sigma_m",
+    "sigma_0",
+    "nu_F",
+    "z",
+    "A_wh",
+    "pi"
+   ],
+   "gives": [
+    "sigma_m"
+   ],
+   "inputs": [
+    "sigma_0",
+    "nu_F",
+    "z",
+    "A_wh",
+    "pi"
+   ],
+   "inverse": {},
+   "python": "def circular_load_mean_stress(sigma_0, z, A_wh, nu_F=5.0, pi=3.141592653589793):\n    \"\"\"Mean normal stress below the center of a wheel.\n    Gives sigma_m: Mean normal stress [Pa]\n      sigma_0: Mean vertical stress in the contact area of a wheel [Pa]\n      z: Vertical coordinate (positive upward) [m]\n      A_wh: Contact area of a wheel [m2]\n      nu_F: Concentration factor of stress (Fröhlich) [1]\n      pi: Ratio of circumference to diameter [1]\n    Only for: Uniform stress over a circular contact area; the weight of the soil is not included.\n    Mean of the three normal stresses, as critical_state_compaction needs. Derived for this collection by adding\n    the radial stress of point loads, nu_F*F_wh*cos**(nu_F - 2)/(2*pi*R**2), over the contact area; that is the\n    only principal stress of each point load in the model of Fröhlich.\n    Source: frohlich1934, keller2007\n    \"\"\"\n    return (((sigma_0 * nu_F) / (3.0 * (nu_F - 2.0))) * (1.0 - (((z ** 2.0) / ((z ** 2.0) + (A_wh / pi))) ** ((nu_F / 2.0) - 1.0))))",
+   "fixed_units": {},
+   "requires": [
+    "z <= 0",
+    "A_wh > 0",
+    "nu_F > 2"
+   ],
+   "valid": [],
+   "assumptions": [
+    "homogeneous",
+    "semi_infinite"
+   ],
+   "conditions": "Uniform stress over a circular contact area; the weight of the soil is not included.",
+   "note": "Mean of the three normal stresses, as critical_state_compaction needs. Derived for this collection by adding the radial stress of point loads, nu_F*F_wh*cos**(nu_F - 2)/(2*pi*R**2), over the contact area; that is the only principal stress of each point load in the model of Fröhlich.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "frohlich1934",
+    "keller2007"
+   ],
+   "tests": [
+    {
+     "given": {
+      "sigma_0": "100 kPa",
+      "A_wh": "0.3 m2",
+      "z": "-0.3 m"
+     },
+     "expect": "36779.68462 Pa",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "point_load_stress"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "critical_state_compaction"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "tire_contact_area",
+   "name": "Contact area of a tire (Keller, 2005)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Stress below wheels",
+   "domains": [
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "A_wh = Gamma(1 + 1/n)**2/Gamma(1 + 2/n)*w_tr*l_wh",
+   "where": {
+    "n": "2 + 2.1*(w_tr*d_tr)**2"
+   },
+   "latex": "\\begin{gathered} A = \\frac{{\\left( \\Gamma \\left( 1 + \\frac{1}{n} \\right) \\right)}^{2}}{\\Gamma \\left( 1 + \\frac{2}{n} \\right)} \\, w \\, l \\\\ n = 2 + 2.1 \\, {\\left( w \\, d \\right)}^{2} \\end{gathered}",
+   "variables": [
+    "A_wh",
+    "w_tr",
+    "d_tr",
+    "l_wh"
+   ],
+   "gives": [
+    "A_wh"
+   ],
+   "inputs": [
+    "w_tr",
+    "d_tr",
+    "l_wh"
+   ],
+   "inverse": {},
+   "python": "def tire_contact_area(w_tr, d_tr, l_wh):\n    \"\"\"Contact area of a tire (Keller, 2005).\n    Gives A_wh: Contact area of a wheel [m2]\n      w_tr: Width of a tire [m]\n      d_tr: Outer diameter of an unloaded tire [m]\n      l_wh: Length of the contact area of a wheel [m]\n    Area of a super ellipse, from an ellipse in small tires to almost a rectangle in wide ones. Keller integrates\n    it numerically; the gamma functions are the exact result. Get l_wh from tire_contact_length, and the mean\n    stress sigma_0 of circular_load_stress from the wheel load over this area. The contact is narrower than the\n    tire on hard soil.\n    Source: keller2005\n    \"\"\"\n    n = (2.0 + (2.1 * ((w_tr * d_tr) ** 2.0)))\n    return ((((Gamma((1.0 + (1.0 / n))) ** 2.0) / Gamma((1.0 + (2.0 / n)))) * w_tr) * l_wh)",
+   "fixed_units": {
+    "A_wh": "m2",
+    "w_tr": "m",
+    "d_tr": "m",
+    "l_wh": "m"
+   },
+   "requires": [
+    "w_tr > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Area of a super ellipse, from an ellipse in small tires to almost a rectangle in wide ones. Keller integrates it numerically; the gamma functions are the exact result. Get l_wh from tire_contact_length, and the mean stress sigma_0 of circular_load_stress from the wheel load over this area. The contact is narrower than the tire on hard soil.",
+   "fitted_to": "29 combinations of tire and load, moist loamy soils",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "keller2005"
+   ],
+   "tests": [
+    {
+     "given": {
+      "w_tr": "0.8 m",
+      "d_tr": "1.9252 m",
+      "l_wh": "0.86 m"
+     },
+     "expect": "0.6690190482 m2",
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "w_tr": "0.001 m",
+      "d_tr": "1 m",
+      "l_wh": "0.4 m"
+     },
+     "expect": "0.0003141592654 m2",
+     "rtol": 1e-05,
+     "kind": "hand",
+     "why": "An ellipse when the tire is small"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "tire_contact_area_diserens"
+    ],
+    "output_used_by": [
+     "circular_load_stress",
+     "circular_load_mean_stress"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "tire_contact_length",
+   "name": "Length of the contact area of a tire (Keller, 2005)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Stress below wheels",
+   "domains": [
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "l_wh = 0.47 + 0.11*d_tr**2 - 0.16*log(P_tr/P_rec)",
+   "where": {},
+   "latex": "l = 0.47 + 0.11 \\, {d}^{2} - 0.16 \\, \\ln \\left( \\frac{p}{p_{rec}} \\right)",
+   "variables": [
+    "l_wh",
+    "d_tr",
+    "P_tr",
+    "P_rec"
+   ],
+   "gives": [
+    "l_wh"
+   ],
+   "inputs": [
+    "d_tr",
+    "P_tr",
+    "P_rec"
+   ],
+   "inverse": {},
+   "python": "def tire_contact_length(d_tr, P_tr, P_rec):\n    \"\"\"Length of the contact area of a tire (Keller, 2005).\n    Gives l_wh: Length of the contact area of a wheel [m]\n      d_tr: Outer diameter of an unloaded tire [m]\n      P_tr: Inflation pressure of a tire [kPa]\n      P_rec: Inflation pressure recommended for the tire and its load [kPa]\n    The wheel load enters through the recommended pressure, which is in the catalog of the tire for each load and\n    speed.\n    Source: keller2005\n    \"\"\"\n    return ((0.47 + (0.11 * (d_tr ** 2.0))) - (0.16 * log((P_tr / P_rec))))",
+   "fixed_units": {
+    "l_wh": "m",
+    "d_tr": "m",
+    "P_tr": "kPa",
+    "P_rec": "kPa"
+   },
+   "requires": [
+    "P_tr > 0",
+    "P_rec > 0"
+   ],
+   "valid": [
+    "P_tr >= 70000",
+    "P_tr <= 250000"
+   ],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The wheel load enters through the recommended pressure, which is in the catalog of the tire for each load and speed.",
+   "fitted_to": "29 combinations of tire and load, moist loamy soils",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "keller2005"
+   ],
+   "tests": [
+    {
+     "given": {
+      "d_tr": "1.9252 m",
+      "P_tr": "220 kPa",
+      "P_rec": "200 kPa"
+     },
+     "expect": "0.86 m",
+     "rtol": 0.006,
+     "kind": "published",
+     "why": "Example in the paper"
+    },
+    {
+     "given": {
+      "d_tr": "1.9252 m",
+      "P_tr": "220 kPa",
+      "P_rec": "200 kPa"
+     },
+     "expect": "0.8624538256 m",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "tire_contact_area",
+     "tire_stress_distribution"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "tire_contact_area_diserens",
+   "name": "Contact area of a tire from its size, pressure, and load (Diserens, 2002)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Stress below wheels",
+   "domains": [
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "A_wh = 0.43*w_tr*d_tr - 0.0006152*P_tr + 0.0022*F_wh",
+   "where": {},
+   "latex": "A = 0.43 \\, w \\, d - 0.0006152 \\, p + 0.0022 \\, F",
+   "variables": [
+    "A_wh",
+    "F_wh",
+    "d_tr",
+    "P_tr",
+    "w_tr"
+   ],
+   "gives": [
+    "A_wh"
+   ],
+   "inputs": [
+    "F_wh",
+    "d_tr",
+    "P_tr",
+    "w_tr"
+   ],
+   "inverse": {},
+   "python": "def tire_contact_area_diserens(F_wh, d_tr, P_tr, w_tr):\n    \"\"\"Contact area of a tire from its size, pressure, and load (Diserens, 2002).\n    Gives A_wh: Contact area of a wheel [m2]\n      F_wh: Load on a wheel or at a point of the surface [kN]\n      d_tr: Outer diameter of an unloaded tire [m]\n      P_tr: Inflation pressure of a tire [kPa]\n      w_tr: Width of a tire [m]\n    As quoted by Keller (2005), who found good agreement with tire_contact_area. Simpler, and it needs no\n    recommended pressure. Do not use it for small tires at high pressure, where it can become negative.\n    Source: keller2005\n    \"\"\"\n    return ((((0.43 * w_tr) * d_tr) - (0.0006152 * P_tr)) + (0.0022 * F_wh))",
+   "fixed_units": {
+    "A_wh": "m2",
+    "w_tr": "m",
+    "d_tr": "m",
+    "P_tr": "kPa",
+    "F_wh": "kN"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "As quoted by Keller (2005), who found good agreement with tire_contact_area. Simpler, and it needs no recommended pressure. Do not use it for small tires at high pressure, where it can become negative.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "keller2005"
+   ],
+   "tests": [
+    {
+     "given": {
+      "w_tr": "0.8 m",
+      "d_tr": "1.9252 m",
+      "P_tr": "220 kPa",
+      "F_wh": "81.6 kN"
+     },
+     "expect": "0.7064448 m2",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "tire_contact_area"
+    ],
+    "output_used_by": [
+     "circular_load_stress",
+     "circular_load_mean_stress"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "tire_maximum_stress",
+   "name": "Highest vertical stress below a tire (Keller, 2005)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Stress below wheels",
+   "domains": [
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "sigma_mx = 34.4 + 1.13*P_tr + 0.72*F_wh - 33.4*log(P_tr/P_rec)",
+   "where": {},
+   "latex": "\\sigma_{max} = 34.4 + 1.13 \\, p + 0.72 \\, F - 33.4 \\, \\ln \\left( \\frac{p}{p_{rec}} \\right)",
+   "variables": [
+    "sigma_mx",
+    "F_wh",
+    "P_tr",
+    "P_rec"
+   ],
+   "gives": [
+    "sigma_mx"
+   ],
+   "inputs": [
+    "F_wh",
+    "P_tr",
+    "P_rec"
+   ],
+   "inverse": {},
+   "python": "def tire_maximum_stress(F_wh, P_tr, P_rec):\n    \"\"\"Highest vertical stress below a tire (Keller, 2005).\n    Gives sigma_mx: Highest vertical stress in the contact area of a wheel [kPa]\n      F_wh: Load on a wheel or at a point of the surface [kN]\n      P_tr: Inflation pressure of a tire [kPa]\n      P_rec: Inflation pressure recommended for the tire and its load [kPa]\n    Measured at a depth of 10 cm. Usually well above the inflation pressure and the mean stress, so it decides the\n    compaction of the topsoil.\n    Source: keller2005\n    \"\"\"\n    return (((34.4 + (1.13 * P_tr)) + (0.72 * F_wh)) - (33.4 * log((P_tr / P_rec))))",
+   "fixed_units": {
+    "sigma_mx": "kPa",
+    "P_tr": "kPa",
+    "F_wh": "kN",
+    "P_rec": "kPa"
+   },
+   "requires": [
+    "P_tr > 0",
+    "P_rec > 0"
+   ],
+   "valid": [
+    "P_tr >= 70000",
+    "P_tr <= 250000"
+   ],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Measured at a depth of 10 cm. Usually well above the inflation pressure and the mean stress, so it decides the compaction of the topsoil.",
+   "fitted_to": "29 combinations of tire and load, moist loamy soils",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "keller2005"
+   ],
+   "tests": [
+    {
+     "given": {
+      "P_tr": "220 kPa",
+      "F_wh": "81.6 kN",
+      "P_rec": "200 kPa"
+     },
+     "expect": "338.6 kPa",
+     "rtol": 0.0002,
+     "kind": "published",
+     "why": "Example in the paper"
+    },
+    {
+     "given": {
+      "P_tr": "90 kPa",
+      "F_wh": "81.6 kN",
+      "P_rec": "200 kPa"
+     },
+     "expect": "221.5 kPa",
+     "rtol": 0.0002,
+     "kind": "published",
+     "why": "Example in the paper"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "tire_stress_distribution"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "tire_stress_distribution",
+   "name": "Vertical stress at any point below a tire (Keller, 2005)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Stress below wheels",
+   "domains": [
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "sigma_xy = sigma_mx*u/u_m*exp(b*(u_m - u))*max(0, 1 - (2*abs(x)/l_y)**a_st)",
+   "where": {
+    "n": "2 + 2.1*(w_tr*d_tr)**2",
+    "b": "9.3 - 7.3*w_tr",
+    "u": "w_tr/2 - abs(y)",
+    "u_m": "min(1/b, w_tr/2)",
+    "l_y": "l_wh*(1 - (2*abs(y)/w_tr)**n)**(1/n)"
+   },
+   "latex": "\\begin{gathered} \\sigma_{xy} = \\frac{\\sigma_{max} \\, u}{u_{m}} \\, \\exp \\left( b \\, \\left( u_{m} - u \\right) \\right) \\, \\max \\left( 0 ,\\, 1 - {\\left( \\frac{2 \\, \\left| x \\right|}{l_{y}} \\right)}^{\\alpha} \\right) \\\\ n = 2 + 2.1 \\, {\\left( w \\, d \\right)}^{2} \\\\ b = 9.3 - 7.3 \\, w \\\\ u = \\frac{w}{2} - \\left| y \\right| \\\\ u_{m} = \\min \\left( \\frac{1}{b} ,\\, \\frac{w}{2} \\right) \\\\ l_{y} = l \\, {\\left( 1 - {\\left( \\frac{2 \\, \\left| y \\right|}{w} \\right)}^{n} \\right)}^{1 / n} \\end{gathered}",
+   "variables": [
+    "sigma_xy",
+    "w_tr",
+    "d_tr",
+    "y",
+    "l_wh",
+    "sigma_mx",
+    "a_st",
+    "x"
+   ],
+   "gives": [
+    "sigma_xy"
+   ],
+   "inputs": [
+    "w_tr",
+    "d_tr",
+    "y",
+    "l_wh",
+    "sigma_mx",
+    "a_st",
+    "x"
+   ],
+   "inverse": {},
+   "python": "def tire_stress_distribution(w_tr, d_tr, y, l_wh, sigma_mx, a_st, x):\n    \"\"\"Vertical stress at any point below a tire (Keller, 2005).\n    Gives sigma_xy: Vertical stress at a point of the contact area of a wheel [kPa]\n      w_tr: Width of a tire [m]\n      d_tr: Outer diameter of an unloaded tire [m]\n      y: Horizontal coordinate perpendicular to x [m]\n      l_wh: Length of the contact area of a wheel [m]\n      sigma_mx: Highest vertical stress in the contact area of a wheel [kPa]\n      a_st: Exponent of the stress along the driving direction [1]\n      x: Horizontal coordinate [m]\n    x is along the driving direction and y across it, from the center of the contact area. Choose a_st so that the\n    stress integrated over the contact area equals the wheel load; if no value does, adjust l_wh. Then sum\n    point_load_stress over small elements for the stress in the soil. Worth it for the upper 50 cm; deeper,\n    circular_load_stress is usually enough. The amplitude C of the paper is written here in terms of sigma_mx. In\n    the example of the paper an exponent of 1.4 reproduces the wheel load at 90 kPa and the lower bound of 1 is\n    needed at 220 kPa, the opposite of the text.\n    Source: keller2005\n    \"\"\"\n    n = (2.0 + (2.1 * ((w_tr * d_tr) ** 2.0)))\n    b = (9.3 - (7.3 * w_tr))\n    u = ((w_tr / 2.0) - abs(y))\n    u_m = min((1.0 / b), (w_tr / 2.0))\n    l_y = (l_wh * ((1.0 - (((2.0 * abs(y)) / w_tr) ** n)) ** (1.0 / n)))\n    return ((((sigma_mx * u) / u_m) * exp((b * (u_m - u)))) * max(0.0, (1.0 - (((2.0 * abs(x)) / l_y) ** a_st))))",
+   "fixed_units": {
+    "sigma_xy": "kPa",
+    "sigma_mx": "kPa",
+    "x": "m",
+    "y": "m",
+    "w_tr": "m",
+    "d_tr": "m",
+    "l_wh": "m",
+    "a_st": "1"
+   },
+   "requires": [
+    "abs(y) < w_tr/2",
+    "w_tr < 1.27"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "x is along the driving direction and y across it, from the center of the contact area. Choose a_st so that the stress integrated over the contact area equals the wheel load; if no value does, adjust l_wh. Then sum point_load_stress over small elements for the stress in the soil. Worth it for the upper 50 cm; deeper, circular_load_stress is usually enough. The amplitude C of the paper is written here in terms of sigma_mx. In the example of the paper an exponent of 1.4 reproduces the wheel load at 90 kPa and the lower bound of 1 is needed at 220 kPa, the opposite of the text.",
+   "fitted_to": "29 combinations of tire and load, moist loamy soils",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "keller2005"
+   ],
+   "tests": [
+    {
+     "given": {
+      "sigma_mx": "338.6 kPa",
+      "x": "0.2 m",
+      "y": "0.1 m",
+      "w_tr": "0.8 m",
+      "d_tr": "1.9252 m",
+      "l_wh": "0.86 m",
+      "a_st": 1.4
+     },
+     "expect": "222.4911776 kPa",
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "sigma_mx": "300 kPa",
+      "x": 0,
+      "y": 0,
+      "w_tr": "0.2 m",
+      "d_tr": "1 m",
+      "l_wh": "0.5 m",
+      "a_st": 2
+     },
+     "expect": "300 kPa",
+     "kind": "exact",
+     "why": "Narrow tires have their peak at the center"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "compression_curve",
+   "name": "Bulk density under increasing stress (Larson et al., 1980)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Compaction",
+   "domains": [
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "rho_b = rho_k + C_rho*log10(sigma_z/sigma_kr)",
+   "where": {},
+   "latex": "\\rho_{b} = \\rho_{k} + C \\, \\log_{10} \\left( \\frac{\\sigma_{z}}{\\sigma_{k}} \\right)",
+   "variables": [
+    "rho_b",
+    "rho_k",
+    "C_rho",
+    "sigma_z",
+    "sigma_kr"
+   ],
+   "gives": [
+    "rho_b",
+    "sigma_z"
+   ],
+   "inputs": [
+    "rho_k",
+    "C_rho",
+    "sigma_z",
+    "sigma_kr"
+   ],
+   "inverse": {
+    "sigma_z": "sigma_kr*10**((rho_b - rho_k)/C_rho)"
+   },
+   "python": "def compression_curve(rho_k, C_rho, sigma_z, sigma_kr=100000.0):\n    \"\"\"Bulk density under increasing stress (Larson et al., 1980).\n    Gives rho_b: Bulk density (oven-dry) [kg m-3]\n      rho_k: Bulk density at the reference stress [kg m-3]\n      C_rho: Increase of bulk density per tenfold increase of stress [kg m-3]\n      sigma_z: Vertical stress below a load at the surface [Pa]\n      sigma_kr: Reference stress of a compression curve [Pa]\n    The virgin compression line of loose soil in a confined test, without the later rebound. Fit rho_k and C_rho\n    at the water content of interest; wetter soil has a higher rho_k until its pores are nearly full. Not for\n    stresses below the precompression stress.\n    Source: larson1980\n    \"\"\"\n    return (rho_k + (C_rho * log10((sigma_z / sigma_kr))))",
+   "fixed_units": {},
+   "requires": [
+    "sigma_z > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The virgin compression line of loose soil in a confined test, without the later rebound. Fit rho_k and C_rho at the water content of interest; wetter soil has a higher rho_k until its pores are nearly full. Not for stresses below the precompression stress.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "larson1980"
+   ],
+   "tests": [
+    {
+     "given": {
+      "rho_k": "1.3 g cm-3",
+      "C_rho": "0.4 g cm-3",
+      "sigma_z": "200 kPa"
+     },
+     "expect": "1420.411998 kg m-3",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "zero_air_voids"
+    ],
+    "output_used_by": [
+     "porosity",
+     "fine_earth_bulk_density",
+     "water_content_conversion",
+     "wet_bulk_density",
+     "saxton_rawls_33_density",
+     "wosten_theta_s",
+     "wosten_alpha",
+     "wosten_n",
+     "wosten_ks",
+     "wosten_l",
+     "heat_capacity",
+     "johansen_conductivity",
+     "johansen_frozen_conductivity",
+     "lu2014_conductivity",
+     "campbell_thermal_conductivity",
+     "total_concentration",
+     "retardation",
+     "retardation_volatile",
+     "retardation_freundlich",
+     "retardation_langmuir",
+     "precompression_stress",
+     "degree_of_compactness",
+     "penetration_resistance",
+     "dasilva_kay_resistance",
+     "dasilva_kay_retention"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "critical_state_compaction",
+   "name": "Bulk density after the passage of a load (O'Sullivan-Robertson)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Compaction",
+   "domains": [
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "rho_b1 = rho_s/min(min(v_0, v_0 - (kappa_y - kappa_cl)*(x_s - x_y)), N_cl - (lambda_cl - kappa_cl)*x_s)",
+   "where": {
+    "v_0": "rho_s/rho_b0",
+    "x_s": "log(sigma_m/sigma_1)",
+    "x_y": "(N_cl - lambda_cl*m_y - v_0)/(lambda_cl - kappa_cl)"
+   },
+   "latex": "\\begin{gathered} \\rho_{b,1} = \\frac{\\rho_{s}}{\\min \\left( \\min \\left( v_{0} ,\\, v_{0} - \\left( \\kappa' - \\kappa \\right) \\, \\left( x_{s} - x_{y} \\right) \\right) ,\\, N - \\left( \\lambda - \\kappa \\right) \\, x_{s} \\right)} \\\\ v_{0} = \\frac{\\rho_{s}}{\\rho_{b,0}} \\\\ x_{s} = \\ln \\left( \\frac{\\sigma_{m}}{\\sigma_{1}} \\right) \\\\ x_{y} = \\frac{N - \\lambda \\, m - v_{0}}{\\lambda - \\kappa} \\end{gathered}",
+   "variables": [
+    "rho_b1",
+    "rho_s",
+    "rho_b0",
+    "sigma_m",
+    "sigma_1",
+    "lambda_cl",
+    "kappa_cl",
+    "N_cl",
+    "m_y",
+    "kappa_y"
+   ],
+   "gives": [
+    "rho_b1"
+   ],
+   "inputs": [
+    "rho_s",
+    "rho_b0",
+    "sigma_m",
+    "sigma_1",
+    "lambda_cl",
+    "kappa_cl",
+    "N_cl",
+    "m_y",
+    "kappa_y"
+   ],
+   "inverse": {},
+   "python": "def critical_state_compaction(rho_b0, sigma_m, lambda_cl, kappa_cl, N_cl, m_y, kappa_y, rho_s=2650.0, sigma_1=1000.0):\n    \"\"\"Bulk density after the passage of a load (O'Sullivan-Robertson).\n    Gives rho_b1: Bulk density after loading and unloading [kg m-3]\n      rho_b0: Bulk density before loading [kg m-3]\n      sigma_m: Mean normal stress [Pa]\n      lambda_cl: Slope of the virgin compression line [1]\n      kappa_cl: Slope of the recompression line [1]\n      N_cl: Specific volume on the virgin compression line at 1 kPa [1]\n      m_y: Distance in ln stress between the yield line and the virgin compression line [1]\n      kappa_y: Slope of the steeper recompression line beyond the yield line [1]\n      rho_s: Particle density [kg m-3]\n      sigma_1: Reference stress of the compression lines (1 kPa) [Pa]\n    Take sigma_m from circular_load_mean_stress. The three terms are no change (elastic), some permanent\n    compaction (beyond the yield line), and the virgin compression line; the smallest specific volume applies,\n    after rebound. Specific volume is rho_s/rho_b. The parameters change with water content, and wet soil compacts\n    most.\n    Source: osullivan1996, keller2007\n    \"\"\"\n    v_0 = (rho_s / rho_b0)\n    x_s = log((sigma_m / sigma_1))\n    x_y = (((N_cl - (lambda_cl * m_y)) - v_0) / (lambda_cl - kappa_cl))\n    return (rho_s / min(min(v_0, (v_0 - ((kappa_y - kappa_cl) * (x_s - x_y)))), (N_cl - ((lambda_cl - kappa_cl) * x_s))))",
+   "fixed_units": {},
+   "requires": [
+    "sigma_m > 0",
+    "lambda_cl > kappa_y",
+    "kappa_y >= kappa_cl"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Take sigma_m from circular_load_mean_stress. The three terms are no change (elastic), some permanent compaction (beyond the yield line), and the virgin compression line; the smallest specific volume applies, after rebound. Specific volume is rho_s/rho_b. The parameters change with water content, and wet soil compacts most.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "osullivan1996",
+    "keller2007"
+   ],
+   "tests": [
+    {
+     "given": {
+      "sigma_m": "10 kPa",
+      "rho_s": "2.67 g cm-3",
+      "rho_b0": "1.55 g cm-3",
+      "N_cl": 1.9392,
+      "lambda_cl": 0.06037,
+      "kappa_cl": 0.00608,
+      "kappa_y": 0.01916,
+      "m_y": 1.3
+     },
+     "expect": "1.55 g cm-3",
+     "kind": "exact",
+     "why": "Below the yield line nothing remains"
+    },
+    {
+     "given": {
+      "sigma_m": "33.00507142 kPa",
+      "rho_s": "2.67 g cm-3",
+      "rho_b0": "1.55 g cm-3",
+      "N_cl": 1.9392,
+      "lambda_cl": 0.06037,
+      "kappa_cl": 0.00608,
+      "kappa_y": 0.01916,
+      "m_y": 1.3
+     },
+     "expect": "1.561288684 g cm-3",
+     "rtol": 1e-06,
+     "kind": "hand",
+     "why": "Between the yield line and the virgin compression line"
+    },
+    {
+     "given": {
+      "sigma_m": "300 kPa",
+      "rho_s": "2.67 g cm-3",
+      "rho_b0": "1.55 g cm-3",
+      "N_cl": 1.9392,
+      "lambda_cl": 0.06037,
+      "kappa_cl": 0.00608,
+      "kappa_y": 0.01916,
+      "m_y": 1.3
+     },
+     "expect": "1.63849755 g cm-3",
+     "kind": "hand",
+     "why": "On the virgin compression line"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "zero_air_voids",
+   "name": "Greatest bulk density at a given water content (zero air voids line)",
+   "layer": "definition",
+   "basis": "theory",
+   "topic": "Compaction",
+   "domains": [
+    "soil",
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "rho_b = (1 - eps_a)*rho_s/(1 + theta_g*rho_s/rho_w)",
+   "where": {},
+   "latex": "\\rho_{b} = \\frac{\\left( 1 - \\varepsilon_{a} \\right) \\, \\rho_{s}}{1 + \\frac{\\theta_{g} \\, \\rho_{s}}{\\rho_{w}}}",
+   "variables": [
+    "rho_b",
+    "rho_s",
+    "eps_a",
+    "rho_w",
+    "theta_g"
+   ],
+   "gives": [
+    "rho_b",
+    "eps_a"
+   ],
+   "inputs": [
+    "rho_s",
+    "eps_a",
+    "rho_w",
+    "theta_g"
+   ],
+   "inverse": {
+    "eps_a": "1 - rho_b*(1 + theta_g*rho_s/rho_w)/rho_s"
+   },
+   "python": "def zero_air_voids(eps_a, theta_g, rho_s=2650.0, rho_w=1000.0):\n    \"\"\"Greatest bulk density at a given water content (zero air voids line).\n    Gives rho_b: Bulk density (oven-dry) [kg m-3]\n      eps_a: Air-filled porosity [m3 m-3]\n      theta_g: Gravimetric water content [kg kg-1]\n      rho_s: Particle density [kg m-3]\n      rho_w: Density of liquid water [kg m-3]\n    With eps_a = 0 soil cannot be compacted beyond this line without losing water. Compaction tests (Proctor)\n    usually peak at an air-filled porosity near 0.05.\n    Source: koolen1983\n    \"\"\"\n    return (((1.0 - eps_a) * rho_s) / (1.0 + ((theta_g * rho_s) / rho_w)))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "With eps_a = 0 soil cannot be compacted beyond this line without losing water. Compaction tests (Proctor) usually peak at an air-filled porosity near 0.05.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "koolen1983"
+   ],
+   "tests": [
+    {
+     "given": {
+      "eps_a": 0,
+      "theta_g": 0.2
+     },
+     "expect": "1732.026144 kg m-3",
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "eps_a": 0.1,
+      "theta_g": 0.2,
+      "rho_s": "2.6 g cm-3"
+     },
+     "expect": "1539.473684 kg m-3",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "compression_curve"
+    ],
+    "output_used_by": [
+     "porosity",
+     "fine_earth_bulk_density",
+     "water_content_conversion",
+     "wet_bulk_density",
+     "saxton_rawls_33_density",
+     "wosten_theta_s",
+     "wosten_alpha",
+     "wosten_n",
+     "wosten_ks",
+     "wosten_l",
+     "heat_capacity",
+     "johansen_conductivity",
+     "johansen_frozen_conductivity",
+     "lu2014_conductivity",
+     "campbell_thermal_conductivity",
+     "total_concentration",
+     "retardation",
+     "retardation_volatile",
+     "retardation_freundlich",
+     "retardation_langmuir",
+     "precompression_stress",
+     "degree_of_compactness",
+     "penetration_resistance",
+     "dasilva_kay_resistance",
+     "dasilva_kay_retention"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "degree_of_compactness",
+   "name": "Degree of compactness",
+   "layer": "definition",
+   "basis": "definition",
+   "topic": "Compaction",
+   "domains": [
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "D_C = rho_b/rho_ref",
+   "where": {},
+   "latex": "D = \\frac{\\rho_{b}}{\\rho_{ref}}",
+   "variables": [
+    "D_C",
+    "rho_b",
+    "rho_ref"
+   ],
+   "gives": [
+    "D_C",
+    "rho_b"
+   ],
+   "inputs": [
+    "rho_b",
+    "rho_ref"
+   ],
+   "inverse": {
+    "rho_b": "D_C*rho_ref"
+   },
+   "python": "def degree_of_compactness(rho_b, rho_ref):\n    \"\"\"Degree of compactness.\n    Gives D_C: Degree of compactness [1]\n      rho_b: Bulk density (oven-dry) [kg m-3]\n      rho_ref: Reference bulk density of the same soil when compacted [kg m-3]\n    The reference is the bulk density of the same soil after long compression of wet, loose soil at 200 kPa; crops\n    often do best near 0.87, whatever the texture. Relative to the maximum of a Proctor test, which is denser, the\n    same soil gives a smaller number, so report the reference.\n    Source: hakansson2000\n    \"\"\"\n    return (rho_b / rho_ref)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The reference is the bulk density of the same soil after long compression of wet, loose soil at 200 kPa; crops often do best near 0.87, whatever the texture. Relative to the maximum of a Proctor test, which is denser, the same soil gives a smaller number, so report the reference.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "hakansson2000"
+   ],
+   "tests": [
+    {
+     "given": {
+      "rho_b": "1.4 g cm-3",
+      "rho_ref": "1.6 g cm-3"
+     },
+     "expect": 0.875,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": [
+     "bulk_density",
+     "particle_density",
+     "gravimetric_water_content",
+     "volumetric_water_content",
+     "degree_of_saturation",
+     "diffusivity",
+     "pore_water_velocity",
+     "log_conductivity_slope",
+     "thermal_diffusivity",
+     "wien_displacement",
+     "leaching_fraction"
+    ]
+   }
+  },
+  {
+   "id": "penetration_resistance",
+   "name": "Penetration resistance from water content and bulk density (Busscher)",
+   "layer": "constitutive",
+   "basis": "regression",
+   "topic": "Limits for roots",
+   "domains": [
+    "soil",
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "Q_pr = c_pr*theta**d_pr*rho_b**e_pr",
+   "where": {},
+   "latex": "Q = c \\, {\\theta}^{d} \\, {\\rho_{b}}^{e}",
+   "variables": [
+    "Q_pr",
+    "c_pr",
+    "rho_b",
+    "e_pr",
+    "theta",
+    "d_pr"
+   ],
+   "gives": [
+    "Q_pr",
+    "theta"
+   ],
+   "inputs": [
+    "c_pr",
+    "rho_b",
+    "e_pr",
+    "theta",
+    "d_pr"
+   ],
+   "inverse": {
+    "theta": "(Q_pr/(c_pr*rho_b**e_pr))**(1/d_pr)"
+   },
+   "python": "def penetration_resistance(c_pr, rho_b, e_pr, theta, d_pr):\n    \"\"\"Penetration resistance from water content and bulk density (Busscher).\n    Gives Q_pr: Penetration resistance [MPa]\n      c_pr: Penetration resistance coefficient [MPa]\n      rho_b: Bulk density (oven-dry) [g cm-3]\n      e_pr: Exponent of bulk density in penetration resistance [1]\n      theta: Volumetric water content [1]\n      d_pr: Exponent of water content in penetration resistance [1]\n    Fit the three parameters to each soil. The inverse at the critical resistance, usually 2 MPa, gives theta_pr\n    for least_limiting_water_range.\n    Source: busscher1990, dasilva1994\n    \"\"\"\n    return ((c_pr * (theta ** d_pr)) * (rho_b ** e_pr))",
+   "fixed_units": {
+    "Q_pr": "MPa",
+    "c_pr": "MPa",
+    "theta": "1",
+    "d_pr": "1",
+    "rho_b": "g cm-3",
+    "e_pr": "1"
+   },
+   "requires": [
+    "theta > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Fit the three parameters to each soil. The inverse at the critical resistance, usually 2 MPa, gives theta_pr for least_limiting_water_range.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "busscher1990",
+    "dasilva1994"
+   ],
+   "tests": [
+    {
+     "given": {
+      "c_pr": "0.02 MPa",
+      "theta": 0.25,
+      "d_pr": -2,
+      "rho_b": "1.5 g cm-3",
+      "e_pr": 4
+     },
+     "expect": "1.62 MPa",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "dasilva_kay_resistance"
+    ],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "dasilva_kay_resistance",
+   "name": "Penetration resistance from clay and organic carbon (da Silva and Kay, 1997)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Limits for roots",
+   "domains": [
+    "soil",
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "Q_pr = exp(-3.6733 - 0.1447*f_clay + 0.7653*f_oc)*theta**(-0.4805 - 0.1239*f_clay + 0.2080*f_oc)*rho_b**(3.8521 + 0.0963*f_clay)",
+   "where": {},
+   "latex": "Q = \\exp \\left( - 3.6733 - 0.1447 \\, f_{clay} + 0.7653 \\, f_{oc} \\right) \\, {\\theta}^{- 0.4805 - 0.1239 \\, f_{clay} + 0.208 \\, f_{oc}} \\, {\\rho_{b}}^{3.8521 + 0.0963 \\, f_{clay}}",
+   "variables": [
+    "Q_pr",
+    "rho_b",
+    "theta",
+    "f_clay",
+    "f_oc"
+   ],
+   "gives": [
+    "Q_pr",
+    "theta"
+   ],
+   "inputs": [
+    "rho_b",
+    "theta",
+    "f_clay",
+    "f_oc"
+   ],
+   "inverse": {
+    "theta": "(Q_pr/(exp(-3.6733 - 0.1447*f_clay + 0.7653*f_oc)*rho_b**(3.8521 + 0.0963*f_clay)))**(1/(-0.4805 - 0.1239*f_clay + 0.2080*f_oc))"
+   },
+   "python": "def dasilva_kay_resistance(rho_b, theta, f_clay, f_oc):\n    \"\"\"Penetration resistance from clay and organic carbon (da Silva and Kay, 1997).\n    Gives Q_pr: Penetration resistance [MPa]\n      rho_b: Bulk density (oven-dry) [g cm-3]\n      theta: Volumetric water content [1]\n      f_clay: Mass fraction of clay [%]\n      f_oc: Mass fraction of organic carbon [%]\n    The parameters of penetration_resistance, from soil properties (R2 of 0.86 for the logarithm, 256 cores of 5\n    to 7.5 cm depth). Tillage had no effect of its own. Calibrate elsewhere.\n    Source: dasilva1997\n    \"\"\"\n    return ((exp((((-3.6733) - (0.1447 * f_clay)) + (0.7653 * f_oc))) * (theta ** (((-0.4805) - (0.1239 * f_clay)) + (0.208 * f_oc)))) * (rho_b ** (3.8521 + (0.0963 * f_clay))))",
+   "fixed_units": {
+    "Q_pr": "MPa",
+    "f_clay": "%",
+    "f_oc": "%",
+    "theta": "1",
+    "rho_b": "g cm-3"
+   },
+   "requires": [
+    "theta > 0"
+   ],
+   "valid": [
+    "f_clay >= 0.058",
+    "f_clay <= 0.374",
+    "f_oc >= 0.009",
+    "f_oc <= 0.039",
+    "rho_b >= 960",
+    "rho_b <= 1710"
+   ],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The parameters of penetration_resistance, from soil properties (R2 of 0.86 for the logarithm, 256 cores of 5 to 7.5 cm depth). Tillage had no effect of its own. Calibrate elsewhere.",
+   "fitted_to": "one farm in Ontario, Canada",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "dasilva1997"
+   ],
+   "tests": [
+    {
+     "given": {
+      "f_clay": 0.25,
+      "f_oc": 0.02,
+      "theta": 0.25,
+      "rho_b": "1.3 g cm-3"
+     },
+     "expect": "1.304158649 MPa",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "penetration_resistance"
+    ],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "dasilva_kay_retention",
+   "name": "Water retention from clay, organic carbon, and bulk density (da Silva and Kay, 1997)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Limits for roots",
+   "domains": [
+    "soil",
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "theta = exp(-4.1518 + 0.6851*log(f_clay) + 0.4025*log(f_oc) + 0.2731*log(rho_b))*(-psi_p)**(-0.5456 + 0.1127*log(f_clay) + 0.0223*log(f_oc) + 0.1013*log(rho_b))",
+   "where": {},
+   "latex": "\\theta = \\exp \\left( - 4.1518 + 0.6851 \\, \\ln \\left( f_{clay} \\right) + 0.4025 \\, \\ln \\left( f_{oc} \\right) + 0.2731 \\, \\ln \\left( \\rho_{b} \\right) \\right) \\, {\\left( - \\psi_{p} \\right)}^{- 0.5456 + 0.1127 \\, \\ln \\left( f_{clay} \\right) + 0.0223 \\, \\ln \\left( f_{oc} \\right) + 0.1013 \\, \\ln \\left( \\rho_{b} \\right)}",
+   "variables": [
+    "theta",
+    "psi_p",
+    "rho_b",
+    "f_oc",
+    "f_clay"
+   ],
+   "gives": [
+    "theta"
+   ],
+   "inputs": [
+    "psi_p",
+    "rho_b",
+    "f_oc",
+    "f_clay"
+   ],
+   "inverse": {},
+   "python": "def dasilva_kay_retention(psi_p, rho_b, f_oc, f_clay):\n    \"\"\"Water retention from clay, organic carbon, and bulk density (da Silva and Kay, 1997).\n    Gives theta: Volumetric water content [1]\n      psi_p: Pressure (matric) potential per volume [MPa]\n      rho_b: Bulk density (oven-dry) [g cm-3]\n      f_oc: Mass fraction of organic carbon [%]\n      f_clay: Mass fraction of clay [%]\n    Gives both water limits of least_limiting_water_range, at field capacity (-0.01 MPa in that study) and at\n    wilting (-1.5 MPa). Not for suctions below 4 kPa. R2 of 0.94 for the logarithm.\n    Source: dasilva1997\n    \"\"\"\n    return (exp(((((-4.1518) + (0.6851 * log(f_clay))) + (0.4025 * log(f_oc))) + (0.2731 * log(rho_b)))) * ((-psi_p) ** ((((-0.5456) + (0.1127 * log(f_clay))) + (0.0223 * log(f_oc))) + (0.1013 * log(rho_b)))))",
+   "fixed_units": {
+    "theta": "1",
+    "f_clay": "%",
+    "f_oc": "%",
+    "rho_b": "g cm-3",
+    "psi_p": "MPa"
+   },
+   "requires": [
+    "psi_p < 0",
+    "f_clay > 0",
+    "f_oc > 0"
+   ],
+   "valid": [
+    "f_clay >= 0.058",
+    "f_clay <= 0.374",
+    "f_oc >= 0.009",
+    "f_oc <= 0.039",
+    "rho_b >= 960",
+    "rho_b <= 1710"
+   ],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Gives both water limits of least_limiting_water_range, at field capacity (-0.01 MPa in that study) and at wilting (-1.5 MPa). Not for suctions below 4 kPa. R2 of 0.94 for the logarithm.",
+   "fitted_to": "one farm in Ontario, Canada",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "dasilva1997"
+   ],
+   "tests": [
+    {
+     "given": {
+      "f_clay": 0.25,
+      "f_oc": 0.02,
+      "rho_b": "1.3 g cm-3",
+      "psi_p": "-0.01 MPa"
+     },
+     "expect": 0.3877067816,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "f_clay": 0.25,
+      "f_oc": 0.02,
+      "rho_b": "1.3 g cm-3",
+      "psi_p": "-1.5 MPa"
+     },
+     "expect": 0.1914758797,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "degree_of_saturation",
+     "effective_saturation",
+     "air_filled_porosity",
+     "wet_bulk_density",
+     "water_storage_profile",
+     "water_storage_layer",
+     "fraction_available_water",
+     "integral_energy",
+     "water_capacity",
+     "campbell_b_local",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
+     "campbell_conductivity",
+     "pore_water_velocity",
+     "continuity",
+     "richards_mixed",
+     "richards_theta",
+     "richards_storage",
+     "richards_axisymmetric",
+     "horizontal_absorption",
+     "kinematic_wave",
+     "continuity_3d",
+     "richards_3d",
+     "richards_linearized",
+     "sorptivity_parlange",
+     "bruce_klute",
+     "drainage_characteristic",
+     "vapor_enhancement",
+     "philip_de_vries",
+     "freezing_solute_concentration",
+     "ice_content",
+     "topp_permittivity",
+     "heat_capacity",
+     "frozen_saturated_conductivity",
+     "johansen_frozen_conductivity",
+     "lu2014_conductivity",
+     "percolation_conductivity",
+     "campbell_thermal_conductivity",
+     "chung_horton_conductivity",
+     "sigmoidal_conductivity",
+     "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
+     "liquid_recirculation",
+     "gas_capacity",
+     "gas_continuity",
+     "walker_moisture_factor",
+     "total_concentration",
+     "retardation",
+     "retardation_volatile",
+     "retardation_freundlich",
+     "retardation_langmuir",
+     "liquid_tortuosity",
+     "dispersion_volatile",
+     "solute_flux",
+     "solute_transport",
+     "solute_pulse",
+     "solute_surface_pulse",
+     "solute_line_pulse",
+     "solute_point_pulse",
+     "pore_volumes",
+     "solute_travel_time",
+     "penetration_resistance",
+     "dasilva_kay_resistance"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "least_limiting_water_range",
+   "name": "Least limiting water range",
+   "layer": "definition",
+   "basis": "semi_empirical",
+   "topic": "Limits for roots",
+   "domains": [
+    "soil",
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "W_LL = max(0, min(theta_fc, phi - eps_min) - max(theta_1500, theta_pr))",
+   "where": {},
+   "latex": "\\mathrm{LLWR} = \\max \\left( 0 ,\\, \\min \\left( \\theta_{fc} ,\\, \\phi - \\varepsilon_{min} \\right) - \\max \\left( \\theta_{1500} ,\\, \\theta_{pr} \\right) \\right)",
+   "variables": [
+    "W_LL",
+    "theta_fc",
+    "theta_1500",
+    "theta_pr",
+    "phi",
+    "eps_min"
+   ],
+   "gives": [
+    "W_LL"
+   ],
+   "inputs": [
+    "theta_fc",
+    "theta_1500",
+    "theta_pr",
+    "phi",
+    "eps_min"
+   ],
+   "inverse": {},
+   "python": "def least_limiting_water_range(theta_fc, theta_1500, theta_pr, phi, eps_min=0.1):\n    \"\"\"Least limiting water range.\n    Gives W_LL: Least limiting water range [m3 m-3]\n      theta_fc: Water content at field capacity [m3 m-3]\n      theta_1500: Water content at 1500 kPa suction [m3 m-3]\n      theta_pr: Water content at which penetration resistance limits roots [m3 m-3]\n      phi: Total porosity [m3 m-3]\n      eps_min: Least air-filled porosity for the aeration of roots [m3 m-3]\n    Range of water contents in which aeration, available water, and penetration resistance do not limit roots.\n    theta_pr is the inverse of penetration_resistance at 2 MPa. In loose soil it equals the available water\n    capacity; compaction narrows it from both sides, and the bulk density at which it reaches zero is the critical\n    bulk density.\n    Source: dasilva1994\n    \"\"\"\n    return max(0.0, (min(theta_fc, (phi - eps_min)) - max(theta_1500, theta_pr)))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Range of water contents in which aeration, available water, and penetration resistance do not limit roots. theta_pr is the inverse of penetration_resistance at 2 MPa. In loose soil it equals the available water capacity; compaction narrows it from both sides, and the bulk density at which it reaches zero is the critical bulk density.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "dasilva1994"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_fc": 0.32,
+      "phi": 0.5,
+      "theta_1500": 0.15,
+      "theta_pr": 0.1
+     },
+     "expect": 0.17,
+     "kind": "exact",
+     "why": "Only field capacity and wilting limit"
+    },
+    {
+     "given": {
+      "theta_fc": 0.32,
+      "phi": 0.4,
+      "theta_1500": 0.15,
+      "theta_pr": 0.22
+     },
+     "expect": 0.08,
+     "kind": "hand",
+     "why": "Aeration and resistance limit"
+    },
+    {
+     "given": {
+      "theta_fc": 0.32,
+      "phi": 0.36,
+      "theta_1500": 0.15,
+      "theta_pr": 0.29
+     },
+     "expect": 0,
+     "kind": "exact",
+     "why": "Beyond the critical bulk density"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "inflection_head",
+   "name": "Pressure head at the inflection point of the retention curve",
+   "layer": "constitutive",
+   "basis": "theory",
+   "topic": "Limits for tillage",
+   "domains": [
+    "soil",
+    "water"
+   ],
+   "model": "van_genuchten",
+   "evaluable": true,
+   "expression": "h_in = -(1/m_vg)**(1/n_vg)/alpha_vg",
+   "where": {},
+   "latex": "h_{inf} = - \\frac{{\\left( \\frac{1}{m} \\right)}^{1 / n}}{\\alpha}",
+   "variables": [
+    "h_in",
+    "alpha_vg",
+    "m_vg",
+    "n_vg"
+   ],
+   "gives": [
+    "h_in"
+   ],
+   "inputs": [
+    "alpha_vg",
+    "m_vg",
+    "n_vg"
+   ],
+   "inverse": {},
+   "python": "def inflection_head(alpha_vg, m_vg, n_vg):\n    \"\"\"Pressure head at the inflection point of the retention curve.\n    Gives h_in: Pressure head at the inflection point of the retention curve [m]\n      alpha_vg: van Genuchten α [m-1]\n      m_vg: van Genuchten m [1]\n      n_vg: van Genuchten n [1]\n    For water content against the logarithm of suction, the point where s_index is taken. Against suction itself\n    the inflection is elsewhere.\n    Source: dexter2001\n    \"\"\"\n    return ((-((1.0 / m_vg) ** (1.0 / n_vg))) / alpha_vg)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "For water content against the logarithm of suction, the point where s_index is taken. Against suction itself the inflection is elsewhere.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "dexter2001"
+   ],
+   "tests": [
+    {
+     "given": {
+      "alpha_vg": "0.02 cm-1",
+      "n_vg": 2,
+      "m_vg": 0.5
+     },
+     "expect": "-70.71067812 cm",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "vg_retention"
+    ],
+    "leads_to": [
+     "inflection_water_content"
+    ],
+    "alternatives": [],
+    "output_used_by": [
+     "tillage_dry_limit"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "inflection_water_content",
+   "name": "Water content at the inflection point (optimum for tillage)",
+   "layer": "constitutive",
+   "basis": "theory",
+   "topic": "Limits for tillage",
+   "domains": [
+    "soil",
+    "water"
+   ],
+   "model": "van_genuchten",
+   "evaluable": true,
+   "expression": "theta_in = theta_r + (theta_s - theta_r)*(1 + 1/m_vg)**(-m_vg)",
+   "where": {},
+   "latex": "\\theta_{inf} = \\theta_{r} + \\left( \\theta_{s} - \\theta_{r} \\right) \\, {\\left( 1 + \\frac{1}{m} \\right)}^{- m}",
+   "variables": [
+    "theta_in",
+    "theta_r",
+    "theta_s",
+    "m_vg"
+   ],
+   "gives": [
+    "theta_in"
+   ],
+   "inputs": [
+    "theta_r",
+    "theta_s",
+    "m_vg"
+   ],
+   "inverse": {},
+   "python": "def inflection_water_content(theta_r, theta_s, m_vg):\n    \"\"\"Water content at the inflection point (optimum for tillage).\n    Gives theta_in: Water content at the inflection point of the retention curve [m3 m-3]\n      theta_r: Residual water content (fitted) [m3 m-3]\n      theta_s: Saturated water content (fitted) [m3 m-3]\n      m_vg: van Genuchten m [1]\n    Dexter and Bird propose it as the optimum water content for tillage. The position of the point is exact; its\n    meaning for tillage is empirical.\n    Source: dexter2001\n    \"\"\"\n    return (theta_r + ((theta_s - theta_r) * ((1.0 + (1.0 / m_vg)) ** (-m_vg))))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Dexter and Bird propose it as the optimum water content for tillage. The position of the point is exact; its meaning for tillage is empirical.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "dexter2001"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_r": 0.05,
+      "theta_s": 0.45,
+      "m_vg": 0.5
+     },
+     "expect": 0.2809401077,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "vg_retention",
+     "inflection_head"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "tillage_wet_limit"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "tillage_wet_limit",
+   "name": "Wet limit for tillage",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Limits for tillage",
+   "domains": [
+    "soil",
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "theta_wl = theta_in + 0.4*(theta_s - theta_in)",
+   "where": {},
+   "latex": "\\theta_{wet} = \\theta_{inf} + 0.4 \\, \\left( \\theta_{s} - \\theta_{inf} \\right)",
+   "variables": [
+    "theta_wl",
+    "theta_in",
+    "theta_s"
+   ],
+   "gives": [
+    "theta_wl"
+   ],
+   "inputs": [
+    "theta_in",
+    "theta_s"
+   ],
+   "inverse": {},
+   "python": "def tillage_wet_limit(theta_in, theta_s):\n    \"\"\"Wet limit for tillage.\n    Gives theta_wl: Water content at the wet limit for tillage [m3 m-3]\n      theta_in: Water content at the inflection point of the retention curve [m3 m-3]\n      theta_s: Saturated water content (fitted) [m3 m-3]\n    Wetter soil deforms and smears instead of crumbling.\n    Source: dexter2001\n    \"\"\"\n    return (theta_in + (0.4 * (theta_s - theta_in)))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Wetter soil deforms and smears instead of crumbling.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "dexter2001"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_in": 0.28,
+      "theta_s": 0.45
+     },
+     "expect": 0.348,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "tillage_dry_limit",
+   "name": "Pressure head at the dry limit for tillage",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Limits for tillage",
+   "domains": [
+    "soil",
+    "water"
+   ],
+   "model": "van_genuchten",
+   "evaluable": true,
+   "expression": "h_dl = 2*h_in*n_vg**1.1",
+   "where": {},
+   "latex": "h_{dry} = 2 \\, h_{inf} \\, {n}^{1.1}",
+   "variables": [
+    "h_dl",
+    "h_in",
+    "n_vg"
+   ],
+   "gives": [
+    "h_dl"
+   ],
+   "inputs": [
+    "h_in",
+    "n_vg"
+   ],
+   "inverse": {},
+   "python": "def tillage_dry_limit(h_in, n_vg):\n    \"\"\"Pressure head at the dry limit for tillage.\n    Gives h_dl: Pressure head at the dry limit for tillage [m]\n      h_in: Pressure head at the inflection point of the retention curve [m]\n      n_vg: van Genuchten n [1]\n    Get the water content from vg_retention at this head. Drier soil breaks into large clods and needs more\n    energy.\n    Source: dexter2005\n    \"\"\"\n    return ((2.0 * h_in) * (n_vg ** 1.1))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Get the water content from vg_retention at this head. Drier soil breaks into large clods and needs more energy.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "dexter2005"
+   ],
+   "tests": [
+    {
+     "given": {
+      "h_in": "-70 cm",
+      "n_vg": 1.4
+     },
+     "expect": "-202.70706 cm",
      "kind": "hand"
     }
    ],
@@ -47594,6 +50232,118 @@
    "title": "Traditional matric potential thresholds underestimate soil moisture at field capacity across Oklahoma",
    "where": "Soil Science Society of America Journal",
    "doi": "10.1002/saj2.20733"
+  },
+  "keller2005": {
+   "authors": "Keller, T.",
+   "year": 2005,
+   "title": "A model for the prediction of the contact area and the distribution of vertical stress below agricultural tyres from readily available tyre parameters",
+   "where": "Biosystems Engineering 92:85-96",
+   "doi": "10.1016/j.biosystemseng.2005.05.012"
+  },
+  "busscher1990": {
+   "authors": "Busscher, W.J.",
+   "year": 1990,
+   "title": "Adjustment of flat-tipped penetrometer resistance data to a common water content",
+   "where": "Transactions of the ASAE 33:519-524",
+   "doi": "10.13031/2013.31360"
+  },
+  "frohlich1934": {
+   "authors": "Fröhlich, O.K.",
+   "year": 1934,
+   "title": "Druckverteilung im Baugrunde",
+   "where": "Springer, Vienna",
+   "doi": "10.1007/978-3-7091-9986-2"
+  },
+  "sohne1953": {
+   "authors": "Söhne, W.",
+   "year": 1953,
+   "title": "Druckverteilung im Ackerboden und Verformbarkeit des Ackerbodens",
+   "where": "Kolloid-Zeitschrift 131:89-96",
+   "doi": "10.1007/bf01512930"
+  },
+  "keller2007": {
+   "authors": "Keller, T., Défossez, P., Weisskopf, P., Arvidsson, J., Richard, G.",
+   "year": 2007,
+   "title": "SoilFlex: A model for prediction of soil stresses and soil compaction due to agricultural field traffic including a synthesis of analytical approaches",
+   "where": "Soil and Tillage Research 93:391-411",
+   "doi": "10.1016/j.still.2006.05.012"
+  },
+  "osullivan1996": {
+   "authors": "O'Sullivan, M.F., Robertson, E.A.G.",
+   "year": 1996,
+   "title": "Critical state parameters from intact samples of two agricultural topsoils",
+   "where": "Soil and Tillage Research 39:161-173",
+   "doi": "10.1016/s0167-1987(96)01068-9"
+  },
+  "larson1980": {
+   "authors": "Larson, W.E., Gupta, S.C., Useche, R.A.",
+   "year": 1980,
+   "title": "Compression of agricultural soils from eight soil orders",
+   "where": "Soil Science Society of America Journal 44:450-457",
+   "doi": "10.2136/sssaj1980.03615995004400030002x"
+  },
+  "schjonning2018": {
+   "authors": "Schjønning, P., Lamandé, M.",
+   "year": 2018,
+   "title": "Models for prediction of soil precompression stress from readily available soil properties",
+   "where": "Geoderma 320:115-125",
+   "doi": "10.1016/j.geoderma.2018.01.028"
+  },
+  "hakansson2000": {
+   "authors": "Håkansson, I., Lipiec, J.",
+   "year": 2000,
+   "title": "A review of the usefulness of relative bulk density values in studies of soil structure and compaction",
+   "where": "Soil and Tillage Research 53:71-85",
+   "doi": "10.1016/s0167-1987(99)00095-1"
+  },
+  "bishop1963": {
+   "authors": "Bishop, A.W., Blight, G.E.",
+   "year": 1963,
+   "title": "Some aspects of effective stress in saturated and partly saturated soils",
+   "where": "Géotechnique 13:177-197",
+   "doi": "10.1680/geot.1963.13.3.177"
+  },
+  "koolen1983": {
+   "authors": "Koolen, A.J., Kuipers, H.",
+   "year": 1983,
+   "title": "Agricultural Soil Mechanics",
+   "where": "Springer, Berlin",
+   "doi": "10.1007/978-3-642-69010-5"
+  },
+  "dasilva1994": {
+   "authors": "da Silva, A.P., Kay, B.D., Perfect, E.",
+   "year": 1994,
+   "title": "Characterization of the least limiting water range of soils",
+   "where": "Soil Science Society of America Journal 58:1775-1781",
+   "doi": "10.2136/sssaj1994.03615995005800060028x"
+  },
+  "dasilva1997": {
+   "authors": "da Silva, A.P., Kay, B.D.",
+   "year": 1997,
+   "title": "Estimating the least limiting water range of soils from properties and management",
+   "where": "Soil Science Society of America Journal 61:877-883",
+   "doi": "10.2136/sssaj1997.03615995006100030023x"
+  },
+  "dexter2001": {
+   "authors": "Dexter, A.R., Bird, N.R.A.",
+   "year": 2001,
+   "title": "Methods for predicting the optimum and the range of soil water contents for tillage based on the water retention curve",
+   "where": "Soil and Tillage Research 57:203-212",
+   "doi": "10.1016/s0167-1987(00)00154-9"
+  },
+  "dexter2005": {
+   "authors": "Dexter, A.R., Czyż, E.A., Birkás, M., Diaz-Pereira, E., Dumitru, E., Enache, R., Fleige, H., Horn, R., Rajkai, K., de la Rosa, D., Simota, C.",
+   "year": 2005,
+   "title": "SIDASS project Part 3. The optimum and the range of water content for tillage - further developments",
+   "where": "Soil and Tillage Research 82:29-37",
+   "doi": "10.1016/j.still.2005.01.005"
+  },
+  "dejongvanlier2014": {
+   "authors": "de Jong van Lier, Q.",
+   "year": 2014,
+   "title": "Revisiting the S-index for soil physical quality and its use in Brazil",
+   "where": "Revista Brasileira de Ciência do Solo 38:1-10",
+   "doi": "10.1590/s0100-06832014000100001"
   }
  },
  "soils": {

@@ -154,7 +154,7 @@ hold only in those. "Only for" gives the situation to which the equation is limi
 
 Notation: log is the natural logarithm. one_minus_pow(x, m) = 1 - (1 - x)**m, computed without loss of digits for small x. D(y, x) is a partial and
 Dt(y, x) an ordinary derivative; Integral(y, x, a, b) is from a to b. Piecewise((value, condition), ...) takes the first condition that holds.
-E1 is the exponential integral, erfc the complementary error function, and K0 and K1 are modified Bessel functions of the second kind.
+E1 is the exponential integral, erfc the complementary error function, Gamma the gamma function, and K0 and K1 are modified Bessel functions of the second kind.
 """
 
 
@@ -199,7 +199,10 @@ def llms_txt(universe) -> str:
         lines.append(f"- {v.id} [{v.unit}]: {v.name}{fixed}")
     lines += ["", "## References", ""]
     for key, ref in universe.references.items():
-        lines.append(f"- {key}: {ref['authors']} {ref['year']}. {ref['title']}. {ref['where']}." + (f" doi:{ref['doi']}" if ref.get("doi") else ""))
+        names = ref["authors"].split("., ")          # all the authors are in universe.json; here only the first when there are many
+        authors = ref["authors"] if len(names) <= 3 else names[0] + "., et al."
+        where = ref["where"].replace("Soil Science Society of America Journal", "Soil Sci. Soc. Am. J.").replace("Water Resources Research", "Water Resour. Res.")
+        lines.append(f"- {key}: {authors} {ref['year']}. {ref['title']}. {where}." + (f" doi:{ref['doi']}" if ref.get("doi") else ""))
     return "\n".join([*lines, "", "End of file"]) + "\n"
 
 
