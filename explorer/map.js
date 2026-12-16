@@ -32,15 +32,27 @@ function layout() {
   }
   const place = Object.fromEntries(nodes.map((n, i) => [n.id, i]));
   const pairs = links.map(([i, v]) => [i, place[v]]);
+  const members = {};
+  for (const [i, v] of links) (members[v] ||= []).push(i);
+  const linked = UNIVERSE.equations.map((e, i) => new Set([i, ...e.variables.flatMap(v => members[v] || [])]));
+  UNIVERSE.equations.forEach((e, i) => [...e.connections.derived_from, ...e.solutions].forEach(id => {       // a line straight from one equation to another: derived, without a variable in common
+    const j = place[id];
+    if (j === undefined || linked[i].has(j)) return;
+    linked[i].add(j); linked[j].add(i); pairs.push([i, j]);
+  }));
+  nodes.forEach((n, i) => {                                             // what is written under every name: a variable is in so many equations, an equation is linked to so many others
+    const many = n.variable ? n.count : linked[i].size - 1, other = n.variable ? "" : "other ";
+    n.links = `${n.variable ? "in" : "linked to"} ${many > 0 ? many : "no"} ${other}equation${many === 1 ? "" : "s"}`;
+  });
 
   const steps = 260;
   for (let step = 0; step < steps; step++) {
     const cool = 1 - step / steps;
     for (const n of nodes) { n.fx = n.home ? (n.home[0] - n.x) * 0.035 : 0; n.fy = n.home ? (n.home[1] - n.y) * 0.035 : 0; }
     for (const [i, j] of pairs) {
-      const a = nodes[i], b = nodes[j], pull = 0.1 / Math.sqrt(b.count);
+      const a = nodes[i], b = nodes[j], count = b.count || 4, pull = 0.1 / Math.sqrt(count);
       a.fx += (b.x - a.x) * pull; a.fy += (b.y - a.y) * pull;
-      b.fx += (a.x - b.x) * 0.5 / b.count; b.fy += (a.y - b.y) * 0.5 / b.count;
+      b.fx += (a.x - b.x) * 0.5 / count; b.fy += (a.y - b.y) * 0.5 / count;
     }
     for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
       const a = nodes[i], b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy + 0.1;
@@ -123,16 +135,16 @@ function buildMap() {
   function describe(id) {
     if (!id) {
       panel.replaceChildren(element("h2", {}, "How to read it"), element("p", {}, "Each dot is an equation. Its colors are the fields it belongs to, so a dot with two colors couples two fields."),
-        element("p", {}, "Grey points are variables, with lines to the equations that contain them. Constants, time, and coordinates are left out, because they touch almost everything."),
+        element("p", {}, "Grey points are variables, with lines to the equations that contain them. A line straight between two equations means that one is derived from the other. Constants, time, and coordinates are left out, because they touch almost everything."),
         element("p", {}, "Select a dot or a name. Drag to move, scroll to zoom."));
       return;
     }
     const e = EQUATIONS[id];
     panel.replaceChildren(element("h2", {}, e ? nameOf(e) : [symbol(id), " ", V[id].name]), ...(e
-      ? [element("p", { class: "quiet" }, e.domains.map(capital).join(", ")), element("div", { class: "formula" }, math(e.mathml, true)),
+      ? [element("p", { class: "quiet" }, `${e.domains.map(capital).join(", ")} · ${nodes[place[id]].links}`), element("div", { class: "formula" }, math(e.mathml, true)),
         element("p", {}, element("a", { href: `#/eq/${id}` }, "Full record"), " · ", element("a", { href: `#/web/${id}` }, "Web")),
         element("h3", {}, "Variables"), element("ul", {}, ...e.variables.map(v => element("li", {}, element("a", { href: `#/map/${v}` }, V[v].name))))]
-      : [element("p", {}, element("a", { href: `#/web/${id}` }, "Web")), element("h3", {}, "Equations that contain it"),
+      : [element("p", { class: "quiet" }, place[id] === undefined ? `in ${UNIVERSE.equations.filter(q => q.variables.includes(id)).length} equations` : nodes[place[id]].links), element("p", {}, element("a", { href: `#/web/${id}` }, "Web")), element("h3", {}, "Equations that contain it"),
         element("ul", {}, ...UNIVERSE.equations.filter(q => q.variables.includes(id)).map(q => element("li", {}, element("a", { href: `#/map/${q.id}` }, nameOf(q)))))]));
     panel.scrollTop = 0;
   }
@@ -155,7 +167,7 @@ function buildMap() {
 
   dots.forEach((d, i) => {
     d.addEventListener("pointerenter", () => {
-      tip.textContent = nodes[i].variable ? `${V[nodes[i].id].name}: ${nodes[i].count} equations` : nodes[i].name;
+      tip.replaceChildren(nodes[i].variable ? V[nodes[i].id].name : nodes[i].name, element("small", {}, nodes[i].links));
       const s = scale(), x = (nodes[i].x - view.x) / s;
       tip.style.left = `${Math.min(Math.max(x, 90), svg.clientWidth - 90)}px`; tip.style.top = `${(nodes[i].y - view.y) / s + 14}px`; tip.hidden = false;
       if (selected === null) light(i);

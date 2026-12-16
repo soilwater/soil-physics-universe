@@ -118,6 +118,7 @@ h1 small { font-size: 0.5em; }
 .map-panel .formula { font-size: 1.05rem; }
 .map-panel li { margin-bottom: 0.2rem; line-height: 1.35; font-size: 0.93rem; }
 .map-tip { position: absolute; translate: -50% 0; max-width: 18rem; padding: 0.25rem 0.5rem; background: var(--ink); color: var(--paper); border-radius: 4px; font-size: 0.85rem; line-height: 1.3; pointer-events: none; }
+.map-tip small { display: block; font-size: 0.8rem; color: inherit; opacity: 0.8; }
 .lines line { stroke: var(--ink-2); stroke-opacity: 0.16; stroke-width: 0.7; }
 .lines line.dim { stroke-opacity: 0.03; }
 .lines line.on { stroke: var(--accent); stroke-opacity: 0.8; stroke-width: 1.4; }

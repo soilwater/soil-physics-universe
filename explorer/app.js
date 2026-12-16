@@ -254,6 +254,8 @@ function drawWeb() {
 }
 window.addEventListener("resize", drawWeb);
 
+const FIRST = UNIVERSE.equations[0].id;                       // shown when the address names no equation
+
 // ---- routing ------------------------------------------------------------------------------------------
 
 function route() {
@@ -269,7 +271,7 @@ function route() {
   else if (name === "map") renderMap(id);
   else if (name === "about") document.title = "About | Soil Physics Universe";
   else {
-    const chosen = EQUATIONS[id] ? id : "richards_mixed";
+    const chosen = EQUATIONS[id] ? id : FIRST;
     document.body.classList.toggle("reading", Boolean(EQUATIONS[id]));
     renderList(chosen); renderEquation(chosen);
     document.querySelector("#list [aria-current]")?.scrollIntoView({ block: "nearest" });
@@ -282,7 +284,7 @@ options($("filter-domain"), "All domains", [...new Set(UNIVERSE.equations.flatMa
 options($("filter-layer"), "All layers", Object.entries(LAYERS));
 options($("filter-basis"), "All kinds of claim", Object.entries(BASES));
 for (const id of ["search", "filter-domain", "filter-layer", "filter-basis"]) {
-  $(id).addEventListener("input", () => renderList(location.hash.split("/")[2] || "richards_mixed"));
+  $(id).addEventListener("input", () => renderList(location.hash.split("/")[2] || FIRST));
 }
 window.addEventListener("hashchange", route);
 route();

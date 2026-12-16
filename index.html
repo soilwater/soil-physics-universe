@@ -25,8 +25,6 @@ main a, main button { pointer-events: auto; }
 h1 { font-size: clamp(2.9rem, 6.6vw, 5.75rem); line-height: 0.98; letter-spacing: -0.025em; font-weight: 700; margin: 0 0 1.25rem; max-width: none; }
 h1 span { display: block; width: max-content; }
 p { margin: 0 0 1.25rem; color: var(--ink-2); }
-h1, p, .go, .key { transition: opacity 1.2s; }
-.forming h1, .forming p, .forming .go, .forming .key { opacity: 0; }
 .go { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; align-items: center; margin-bottom: 1.5rem; max-width: 40rem; }
 .go a { color: var(--ink); text-underline-offset: 0.25em; text-decoration-color: var(--ink-2); padding-block: 0.4rem; }
 .go a:hover { text-decoration-color: currentColor; }
@@ -43,7 +41,7 @@ button:hover { color: var(--ink); border-color: var(--ink-2); }
 #label small { display: block; font-weight: 400; font-size: 0.84rem; color: var(--ink-2); }
 </style>
 </head>
-<body class="forming">
+<body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
   <h1 aria-label="Soil Physics Universe"><span>Soil</span><span>Physics</span><span>Universe</span></h1>
@@ -61,17 +59,16 @@ button:hover { color: var(--ink); border-color: var(--ink-2); }
   </div>
 </main>
 <a id="label" tabindex="-1" aria-hidden="true"></a>
-<noscript><style>.forming * { opacity: 1 !important; }</style></noscript>
 <script src="explorer/data.js"></script>
 <script src="explorer/map.js"></script>
 <script>
 // Every colored point is an equation and every small grey point a variable, placed as in the map (layout() in explorer/map.js).
-// The points first spell the title and then take their places. After that the pointer, or a slow random walk, shows what is linked to what.
+// The pointer, or a slow random walk when there is none, shows what is linked to what.
 const V = UNIVERSE.variables;
 const sky = document.getElementById("sky"), pen = sky.getContext("2d"), label = document.getElementById("label"), pause = document.getElementById("pause");
 const css = getComputedStyle(document.documentElement), color = Object.fromEntries(["water", "heat", "gas", "solute", "soil"].map(f => [f, css.getPropertyValue("--" + f)]));
 const still = matchMedia("(prefers-reduced-motion: reduce)");
-const HOLD = 1500, TRAVEL = 2600, STEP = 4200;                          // ms: the title stands, the points travel, one step of the walk
+const STEP = 4200;                                                      // ms, one step of the walk
 
 const { nodes, pairs } = layout(), near = nodes.map(() => []);
 pairs.forEach(([i, j]) => { near[i].push(j); near[j].push(i); });
@@ -79,90 +76,61 @@ const middle = k => { const v = nodes.map(n => n[k]); return [(Math.min(...v) + 
 const [cx, spanX] = middle("x"), [cy, spanY] = middle("y");
 nodes.forEach((n, i) => {
   n.z = Math.sin(i * 12.9898) * 43758.5453 % 1;                         // depth, only for the parallax
-  n.late = Math.abs(Math.sin(i * 78.233) * 43758.5453 % 1);             // some points leave the title later than others
   n.glow = 0;
 });
 
 let W, H, size, at, clock = 0, last = 0, moving = !still.matches, frame = 0;
-let mouse = null, tilt = [0, 0], focus = null, via = null, walked = 0;
+let mouse = null, tilt = [0, 0], focus = nodes.findIndex(n => n.id === "profile_water_balance"), via = null, walked = 0;     // the walk starts at the soil water balance
 
 function resize() {
   const dpr = Math.min(2, devicePixelRatio || 1), wide = innerWidth > 820;
   W = innerWidth; H = innerHeight; sky.width = W * dpr; sky.height = H * dpr; pen.setTransform(dpr, 0, 0, dpr, 0, 0);
   size = wide ? Math.min(W * 0.66 / spanX, H * 0.94 / spanY) : Math.min(W * 1.05 / spanX, H * 0.5 / spanY);
   at = wide ? [W * 0.67, H * 0.5] : [W * 0.5, H * 0.26];
-  spell();
   if (!moving) draw();
 }
 
-/** Give every point a place inside the letters of the title, which sit exactly where the real title appears. */
-function spell() {
-  const sheet = document.createElement("canvas"); sheet.width = W; sheet.height = H;
-  const ink = sheet.getContext("2d", { willReadFrequently: true }), h1 = document.querySelector("h1"), style = getComputedStyle(h1);
-  ink.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`; ink.textBaseline = "middle";
-  if ("letterSpacing" in ink) ink.letterSpacing = style.letterSpacing;
-  for (const line of h1.children) { const r = line.getBoundingClientRect(); ink.fillText(line.textContent, r.left, (r.top + r.bottom) / 2); }
-  const dots = ink.getImageData(0, 0, W, H).data;
-  const inside = step => {
-    const found = [];
-    for (let y = step / 2, row = 0; y < H; y += step, row++) for (let x = row % 2 ? step / 2 : 0; x < W; x += step)
-      if (dots[(Math.floor(y) * W + Math.floor(x)) * 4 + 3] > 120) found.push([x, y]);
-    return found;
-  };
-  let low = 1, high = 40;                                                // the coarsest grid that still has a place for every point
-  for (let k = 0; k < 12; k++) { const step = (low + high) / 2; if (inside(step).length >= nodes.length) low = step; else high = step; }
-  const places = inside(low).sort((a, b) => a[0] - b[0]);
-  nodes.map((n, i) => i).sort((a, b) => nodes[a].x - nodes[b].x)         // left goes to left, so the points do not cross much
-    .forEach((i, k) => {
-      const [x, y] = places[Math.floor(k * places.length / nodes.length)] || [W / 2, H / 2];
-      nodes[i].title = [x + low * 0.13 * Math.sin(i * 91.7), y + low * 0.13 * Math.sin(i * 47.3)];      // a little off the grid
-    });
-}
-
 function walk() {                                                       // equation -> a variable it contains -> another equation with that variable
-  const from = focus ?? nodes.findIndex(n => n.id === "richards_mixed");
-  const variables = (near[from] || []).filter(v => near[v].length > 1);
-  if (!variables.length) { focus = Math.floor(Math.random() * UNIVERSE.equations.length); via = null; return; }
-  via = variables[Math.floor(Math.random() * variables.length)];
+  const from = focus ?? Math.floor(Math.random() * UNIVERSE.equations.length), steps = near[from].filter(v => !nodes[v].variable || near[v].length > 1);
+  if (!steps.length) { focus = Math.floor(Math.random() * UNIVERSE.equations.length); via = null; return; }
+  via = steps[Math.floor(Math.random() * steps.length)];
+  if (!nodes[via].variable) { focus = via; via = null; return; }        // derived from each other
   const next = near[via].filter(i => i !== from);
   focus = next[Math.floor(Math.random() * next.length)];
 }
 
-const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
-
 function draw() {
   pen.clearRect(0, 0, W, H);
-  const turn = 0.16 * Math.sin(clock / 9000), settled = ease((clock - HOLD - TRAVEL * 0.6) / (TRAVEL * 0.8));
+  const turn = 0.16 * Math.sin(clock / 9000);
   const lit = new Set(focus === null ? [] : [focus, ...near[focus]]);
   if (focus !== null && via !== null) lit.add(via);
   nodes.forEach((n, i) => {
-    const go = ease((clock - HOLD - n.late * TRAVEL * 0.45) / (TRAVEL * 0.75));
     let x = at[0] + size * ((n.x - cx) * Math.cos(turn) + n.z * 330 * Math.sin(turn)) + tilt[0] * (14 + 26 * n.z);
     let y = at[1] + size * (n.y - cy) + tilt[1] * (14 + 26 * n.z) + 3 * Math.sin(clock / 1900 + i);
-    if (mouse && go === 1) {                                            // the points make a little room for the pointer
+    if (mouse) {                                                        // the points make a little room for the pointer
       const dx = x - mouse[0], dy = y - mouse[1], d = Math.hypot(dx, dy) || 1, push = 16 * Math.max(0, 1 - d / 130) ** 2;
       if (i !== focus) { x += dx / d * push; y += dy / d * push; }
     }
-    n.px = n.title[0] + (x - n.title[0]) * go; n.py = n.title[1] + (y - n.title[1]) * go; n.go = go;
+    n.px = x; n.py = y;
     n.glow += ((lit.has(i) ? 1 : 0) - n.glow) * 0.12;
   });
 
-  pen.lineWidth = 0.6; pen.strokeStyle = `rgba(150,185,195,${0.1 * settled})`; pen.beginPath();
+  pen.lineWidth = 0.6; pen.strokeStyle = "rgba(150,185,195,0.1)"; pen.beginPath();
   for (const [i, j] of pairs) { pen.moveTo(nodes[i].px, nodes[i].py); pen.lineTo(nodes[j].px, nodes[j].py); }
   pen.stroke();
-  if (focus !== null && settled) {
+  if (focus !== null) {
     const line = (i, j, strong) => { pen.strokeStyle = `rgba(225,240,243,${(strong ? 0.85 : 0.42) * nodes[focus].glow})`; pen.lineWidth = strong ? 1.5 : 1; pen.beginPath(); pen.moveTo(nodes[i].px, nodes[i].py); pen.lineTo(nodes[j].px, nodes[j].py); pen.stroke(); };
     for (const v of near[focus]) {
       line(focus, v, v === via);
       pen.strokeStyle = `rgba(150,185,195,${0.16 * nodes[focus].glow})`; pen.lineWidth = 0.7; pen.beginPath();                              // and on to the equations that share it
-      for (const k of near[v].slice(0, 40)) { pen.moveTo(nodes[v].px, nodes[v].py); pen.lineTo(nodes[k].px, nodes[k].py); }
+      for (const k of nodes[v].variable ? near[v].slice(0, 40) : []) { pen.moveTo(nodes[v].px, nodes[v].py); pen.lineTo(nodes[k].px, nodes[k].py); }
       pen.stroke();
     }
   }
   const unit = Math.max(1.7, Math.min(3.6, size * 4.2));
   nodes.forEach((n, i) => {
-    const r = (n.variable ? unit * 0.55 + 0.8 * (1 - n.go) : unit * (1 + 0.22 * n.z)) * (1 + 0.7 * n.glow) * (i === focus ? 1.35 : 1);
-    pen.globalAlpha = n.variable ? Math.max(0.5, 0.9 - 0.4 * n.go) + 0.5 * n.glow * (1 - 0.1) : 0.82 + 0.18 * n.glow;
+    const r = (n.variable ? unit * 0.55 : unit * (1 + 0.22 * n.z)) * (1 + 0.7 * n.glow) * (i === focus ? 1.35 : 1);
+    pen.globalAlpha = n.variable ? 0.5 + 0.45 * n.glow : 0.82 + 0.18 * n.glow;
     if (n.variable || n.fields.length < 2 || r < 1.5) {
       pen.fillStyle = n.variable ? "#a9bcc2" : color[n.fields[0] || "soil"]; pen.beginPath(); pen.arc(n.px, n.py, r, 0, 7); pen.fill();
     } else n.fields.forEach((f, k) => {
@@ -171,15 +139,14 @@ function draw() {
     });
   });
   pen.globalAlpha = 1;
-  const shown = focus !== null && settled === 1;
+  const shown = focus !== null;
   label.classList.toggle("on", shown);
   if (shown) {
     const n = nodes[focus], key = `${focus} ${via}`;
     if (label.dataset.key !== key) {
       label.dataset.key = key; label.href = `explorer/#/eq/${n.id}`;
-      const others = new Set(near[focus].flatMap(v => near[v])).size - 1;
       const small = document.createElement("small");
-      small.textContent = via !== null ? `linked through ${nodes[via].name.toLowerCase()}` : `shares variables with ${others} other equation${others === 1 ? "" : "s"}`;
+      small.textContent = n.links + (via !== null ? `, here through ${nodes[via].name.toLowerCase()}` : "");
       label.replaceChildren(n.name, small);
     }
     const w = label.offsetWidth, h = label.offsetHeight;
@@ -189,10 +156,9 @@ function draw() {
 
 function tick(now) {
   clock += Math.min(50, now - (last || now)); last = now;
-  if (clock > HOLD + TRAVEL * 0.55) document.body.classList.remove("forming");
   const aim = mouse ? [mouse[0] / W - 0.5, mouse[1] / H - 0.5] : [0, 0];
   tilt = tilt.map((t, i) => t + (aim[i] - t) * 0.04);
-  if (mouse) point(); else if (clock > HOLD + TRAVEL * 1.4 && clock - walked > STEP) { walked = clock; walk(); }
+  if (mouse) point(); else if (clock - walked > STEP) { walked = clock; walk(); }
   draw();
   frame = moving ? requestAnimationFrame(tick) : 0;
 }
@@ -201,7 +167,7 @@ function point() {                                                      // the e
   let best = null, least = 46 ** 2;
   for (let i = 0; i < UNIVERSE.equations.length; i++) {
     const n = nodes[i], d = (n.px - mouse[0]) ** 2 + (n.py - mouse[1]) ** 2;
-    if (n.go === 1 && d < least) { least = d; best = i; }
+    if (d < least) { least = d; best = i; }
   }
   if (best !== focus || via !== null) { focus = best; via = null; }
   sky.classList.toggle("near", best !== null);
@@ -220,7 +186,7 @@ function run(on) {
   if (on) frame = requestAnimationFrame(tick);
 }
 pause.addEventListener("click", () => run(!moving));
-if (!moving) { clock = HOLD + TRAVEL * 2; document.body.classList.remove("forming"); }     // asked for less motion: the finished network, at rest
+if (!moving) nodes[focus].glow = 1;                                     // asked for less motion: the network at rest
 resize(); run(moving);
 </script>
 </body>
