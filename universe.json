@@ -2247,6 +2247,56 @@
    "difference": false,
    "show": "mm"
   },
+  "K_c": {
+   "name": "Crop coefficient",
+   "latex": "K_{c}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    2
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "K_st": {
+   "name": "Water stress coefficient of transpiration",
+   "latex": "K_{st}",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "default": 1.0,
+   "unless": [],
+   "difference": false
+  },
+  "CN": {
+   "name": "Runoff curve number",
+   "latex": "\\mathrm{CN}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    100
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "f_ia": {
+   "name": "Initial abstraction as a fraction of the retention",
+   "latex": "\\lambda",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "default": 0.2,
+   "unless": [],
+   "difference": false
+  },
   "L_d": {
    "name": "Drain spacing",
    "latex": "L_{d}",
@@ -6412,6 +6462,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "drainage_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -8139,6 +8190,7 @@
      "organic_matter_from_carbon",
      "potential_per_mass",
      "miller_head",
+     "drainage_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -8486,6 +8538,7 @@
      "organic_matter_from_carbon",
      "water_storage_layer",
      "miller_head",
+     "drainage_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -10998,6 +11051,7 @@
      "organic_matter_from_carbon",
      "water_storage_layer",
      "potential_per_mass",
+     "drainage_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -14304,6 +14358,315 @@
    }
   },
   {
+   "id": "infiltration_from_rain",
+   "name": "Infiltration from precipitation, irrigation, and runoff",
+   "layer": "balance",
+   "basis": "law",
+   "topic": "Water balance",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "I_c = P_r + I_r - R_o",
+   "where": {},
+   "latex": "I = P + I_{r} - R_{o}",
+   "variables": [
+    "I_c",
+    "R_o",
+    "P_r",
+    "I_r"
+   ],
+   "gives": [
+    "I_c",
+    "R_o",
+    "P_r"
+   ],
+   "inputs": [
+    "R_o",
+    "P_r",
+    "I_r"
+   ],
+   "inverse": {
+    "R_o": "P_r + I_r - I_c",
+    "P_r": "I_c + R_o - I_r"
+   },
+   "python": "def infiltration_from_rain(R_o, P_r, I_r):\n    return ((P_r + I_r) - R_o)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "The surface holds no ponded water at the end of the period.",
+   "note": "P_r is the precipitation that reaches the soil; subtract what plants and residue intercept. Water still ponded at the surface counts as neither runoff nor infiltration. With I_c from an infiltration equation it gives the runoff, if the rain is always more intense than the soil can take in.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "hillel1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "P_r": "50 mm",
+      "I_r": "20 mm",
+      "R_o": "5 mm"
+     },
+     "expect": "65 mm",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "green_ampt_rate",
+     "green_ampt_time",
+     "talsma_parlange",
+     "haverkamp_infiltration"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "crop_evapotranspiration",
+   "name": "Evapotranspiration of a crop from the reference rate (FAO-56)",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Water balance",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "ET = K_st*K_c*ET_0*t",
+   "where": {},
+   "latex": "\\mathrm{ET} = K_{st} \\, K_{c} \\, \\mathrm{ET}_{0} \\, t",
+   "variables": [
+    "ET",
+    "t",
+    "ET_0",
+    "K_st",
+    "K_c"
+   ],
+   "gives": [
+    "ET",
+    "K_c",
+    "K_st"
+   ],
+   "inputs": [
+    "t",
+    "ET_0",
+    "K_st",
+    "K_c"
+   ],
+   "inverse": {
+    "K_c": "ET/(K_st*ET_0*t)",
+    "K_st": "ET/(K_c*ET_0*t)"
+   },
+   "python": "def crop_evapotranspiration(t, ET_0, K_st, K_c):\n    return (((K_st * K_c) * ET_0) * t)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "For a period t over which the three factors are constant; add up daily values otherwise. K_c depends on the crop and its stage, and K_st falls below 1 when the soil limits transpiration. This single coefficient does not separate evaporation from the soil, so it is weak for bare or partly covered soil after rain.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "K_st": 0.8,
+      "K_c": 1.15,
+      "ET_0": "6 mm d-1",
+      "t": "5 d"
+     },
+     "expect": "27.6 mm",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "profile_water_balance"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "drainage_from_rate",
+   "name": "Drainage below the profile from a drainage rate",
+   "layer": "balance",
+   "basis": "definition",
+   "topic": "Water balance",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "D_r = q_d*t",
+   "where": {},
+   "latex": "D_{r} = q_{d} \\, t",
+   "variables": [
+    "D_r",
+    "q_d",
+    "t"
+   ],
+   "gives": [
+    "D_r",
+    "q_d"
+   ],
+   "inputs": [
+    "q_d",
+    "t"
+   ],
+   "inverse": {
+    "q_d": "D_r/t"
+   },
+   "python": "def drainage_from_rate(q_d, t):\n    return (q_d * t)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "For a constant or mean rate; q_d from unit_gradient_drainage falls quickly as the soil dries, so add up short periods in a draining soil. Upward flow from a water table makes the net drainage smaller and is not included in q_d.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "hillel1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "q_d": "2.5 mm d-1",
+      "t": "4 d"
+     },
+     "expect": "10 mm",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "profile_water_balance"
+    ],
+    "same_form": [
+     "organic_matter_from_carbon",
+     "water_storage_layer",
+     "potential_per_mass",
+     "miller_head",
+     "vapor_density",
+     "partial_pressure",
+     "henry_law",
+     "gas_diffusivity_soil",
+     "gas_surface_flux_production",
+     "mass_concentration",
+     "linear_isotherm",
+     "kd_from_koc"
+    ]
+   }
+  },
+  {
+   "id": "curve_number_runoff",
+   "name": "Runoff from a storm (curve number method)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Water balance",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "R_o = max(P_r - f_ia*S_cn, 0)**2/(P_r + (1 - f_ia)*S_cn)",
+   "where": {
+    "S_cn": "0.0254*(1000/CN - 10)"
+   },
+   "latex": "\\begin{gathered} R_{o} = \\frac{{\\left( \\max \\left( P - \\lambda \\, S_{cn} ,\\, 0 \\right) \\right)}^{2}}{P + \\left( 1 - \\lambda \\right) \\, S_{cn}} \\\\ S_{cn} = 0.0254 \\, \\left( \\frac{1000}{\\mathrm{CN}} - 10 \\right) \\end{gathered}",
+   "variables": [
+    "R_o",
+    "CN",
+    "P_r",
+    "f_ia"
+   ],
+   "gives": [
+    "R_o"
+   ],
+   "inputs": [
+    "CN",
+    "P_r",
+    "f_ia"
+   ],
+   "inverse": {},
+   "python": "def curve_number_runoff(CN, P_r, f_ia):\n    S_cn = (0.0254 * ((1000.0 / CN) - 10.0))\n    return ((max((P_r - (f_ia * S_cn)), 0.0) ** 2.0) / (P_r + ((1.0 - f_ia) * S_cn)))",
+   "fixed_units": {
+    "R_o": "m",
+    "P_r": "m",
+    "f_ia": "1",
+    "CN": "1"
+   },
+   "requires": [
+    "P_r > 0",
+    "CN <= 100"
+   ],
+   "valid": [
+    "CN >= 30"
+   ],
+   "assumptions": [],
+   "conditions": "The total of one storm on a small catchment, not a daily mean, a month, or a year.",
+   "note": "An empirical method of hydrology for catchments, without the intensity or the duration of the rain. CN comes from tables by soil group, cover, and wetness, not from soil hydraulic properties. The tables belong to f_ia = 0.2; with 0.05, the retention S_cn must be converted first. For a soil with known hydraulic properties prefer an infiltration equation together with infiltration_from_rain.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ponce1996",
+    "scs1986"
+   ],
+   "tests": [
+    {
+     "given": {
+      "P_r": "81.28 mm",
+      "CN": 78,
+      "f_ia": 0.2
+     },
+     "expect": "32.34325429 mm",
+     "kind": "hand",
+     "why": "Calculated in inches"
+    },
+    {
+     "given": {
+      "P_r": "5 mm",
+      "CN": 70,
+      "f_ia": 0.2
+     },
+     "expect": "0 mm",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "profile_water_balance",
+     "infiltration_from_rain"
+    ],
+    "same_form": []
+   }
+  },
+  {
    "id": "richards_mixed",
    "name": "Richards' equation, mixed form",
    "layer": "governing",
@@ -16481,6 +16844,8 @@
      "constant_head",
      "falling_head",
      "continuity",
+     "crop_evapotranspiration",
+     "drainage_from_rate",
      "richards_mixed",
      "richards_head",
      "richards_theta",
@@ -17956,6 +18321,8 @@
      "constant_head",
      "falling_head",
      "continuity",
+     "crop_evapotranspiration",
+     "drainage_from_rate",
      "richards_mixed",
      "richards_head",
      "richards_theta",
@@ -18110,6 +18477,8 @@
      "constant_head",
      "falling_head",
      "continuity",
+     "crop_evapotranspiration",
+     "drainage_from_rate",
      "richards_mixed",
      "richards_head",
      "richards_theta",
@@ -18645,7 +19014,9 @@
     ],
     "leads_to": [],
     "alternatives": [],
-    "output_used_by": [],
+    "output_used_by": [
+     "drainage_from_rate"
+    ],
     "same_form": []
    }
   },
@@ -19815,7 +20186,9 @@
     ],
     "leads_to": [],
     "alternatives": [],
-    "output_used_by": [],
+    "output_used_by": [
+     "crop_evapotranspiration"
+    ],
     "same_form": []
    }
   },
@@ -20654,6 +21027,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "drainage_from_rate",
      "partial_pressure",
      "henry_law",
      "gas_diffusivity_soil",
@@ -30375,6 +30749,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "drainage_from_rate",
      "vapor_density",
      "henry_law",
      "gas_diffusivity_soil",
@@ -30699,6 +31074,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "drainage_from_rate",
      "vapor_density",
      "partial_pressure",
      "gas_diffusivity_soil",
@@ -31636,6 +32012,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "drainage_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -33451,6 +33828,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "drainage_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -34184,6 +34562,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "drainage_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -34371,6 +34750,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "drainage_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -34612,6 +34992,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "drainage_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -38983,6 +39364,19 @@
    "title": "Rosetta: a computer program for estimating soil hydraulic parameters with hierarchical pedotransfer functions",
    "where": "Journal of Hydrology 251:163-176",
    "doi": "10.1016/S0022-1694(01)00466-8"
+  },
+  "ponce1996": {
+   "authors": "Ponce, V.M., Hawkins, R.H.",
+   "year": 1996,
+   "title": "Runoff curve number: Has it reached maturity?",
+   "where": "Journal of Hydrologic Engineering 1:11-19",
+   "doi": "10.1061/(ASCE)1084-0699(1996)1:1(11)"
+  },
+  "scs1986": {
+   "authors": "Soil Conservation Service",
+   "year": 1986,
+   "title": "Urban hydrology for small watersheds",
+   "where": "Technical Release 55, 2nd edition, USDA, Washington, DC"
   }
  },
  "soils": {

@@ -211,6 +211,10 @@ I_r:    {name: Irrigation, latex: 'I_{r}', unit: m, kind: state, range: [0, null
 ET:     {name: Evapotranspiration, latex: '\mathrm{ET}', unit: m, kind: state, show: mm}
 R_o:    {name: Runoff, latex: 'R_{o}', unit: m, kind: state, show: mm}
 D_r:    {name: Net drainage below the profile, latex: 'D_{r}', unit: m, kind: state, show: mm}
+K_c:    {name: Crop coefficient, latex: 'K_{c}', unit: '1', kind: parameter, range: [0, 2]}
+K_st:   {name: Water stress coefficient of transpiration, latex: 'K_{st}', unit: '1', kind: state, range: [0, 1], default: 1.0}
+CN:     {name: Runoff curve number, latex: '\mathrm{CN}', unit: '1', kind: parameter, range: [0, 100]}
+f_ia:   {name: Initial abstraction as a fraction of the retention, latex: '\lambda', unit: '1', kind: parameter, range: [0, 1], default: 0.2}
 L_d:    {name: Drain spacing, latex: 'L_{d}', unit: m, kind: parameter, range: [0, null]}
 q_dr:   {name: Design drainage rate, latex: 'q_{d}', unit: m s-1, kind: parameter, range: [0, null], show: mm d-1}
 d_e:    {name: Equivalent depth of the aquifer below drains, latex: 'd_{e}', unit: m, kind: parameter, range: [0, null]}

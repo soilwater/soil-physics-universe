@@ -311,3 +311,15 @@ def test_water_held_at_wilting_point_rises_with_clay(universe):
     for network in ("oklahoma_mesonet", "kansas_mesonet"):
         soils = [universe.soil(network, s) for s in universe.soils[network]["soils"]]
         assert spearmanr([s["f_clay"] for s in soils], [s["theta_1500"] for s in soils]).statistic > 0.93
+
+
+def test_from_weather_and_soil_to_the_water_balance(universe):
+    """The terms of the soil water balance follow from weather and soil properties, and the infiltration closes it."""
+    soil = universe.soil("carsel_parrish_1988", "loam")
+    runoff = universe.compute("R_o", P_r="60 mm", CN=75)
+    crop = universe.compute("ET", ET_0="5 mm d-1", K_c=1.1, t="3 d")
+    drainage = universe.evaluate("drainage_from_rate", q_d=universe.evaluate("unit_gradient_drainage", K=universe.compute("K", h="-1 m", **soil).value).value, t="3 d")
+    change = universe.compute("dW", P_r="60 mm", I_r=0.0, ET=crop.value, R_o=runoff.value, D_r=drainage.value)
+    infiltrated = universe.evaluate("infiltration_from_rain", P_r="60 mm", I_r=0.0, R_o=runoff.value)
+    assert 0 < runoff.value < 0.06 and crop.to("mm").value == pytest.approx(16.5)
+    assert change.value == pytest.approx(infiltrated.value - crop.value - drainage.value, rel=1e-12)

@@ -80,6 +80,73 @@
   tests:
     - {given: {P_r: 50 mm, I_r: 20 mm, ET: 40 mm, R_o: 5 mm, D_r: 10 mm}, expect: 15 mm, kind: exact}
 
+- id: infiltration_from_rain
+  name: Infiltration from precipitation, irrigation, and runoff
+  layer: balance
+  basis: law
+  topic: Water balance
+  domains: [water]
+  expr: 'I_c = P_r + I_r - R_o'
+  inverse: {R_o: 'P_r + I_r - I_c', P_r: 'I_c + R_o - I_r'}
+  conditions: The surface holds no ponded water at the end of the period.
+  source: [hillel1998]
+  note: >-
+    P_r is the precipitation that reaches the soil; subtract what plants and residue intercept. Water still ponded at the surface counts as neither runoff nor infiltration.
+    With I_c from an infiltration equation it gives the runoff, if the rain is always more intense than the soil can take in.
+  tests:
+    - {given: {P_r: 50 mm, I_r: 20 mm, R_o: 5 mm}, expect: 65 mm, kind: exact}
+
+- id: crop_evapotranspiration
+  name: Evapotranspiration of a crop from the reference rate (FAO-56)
+  layer: estimation
+  basis: semi_empirical
+  topic: Water balance
+  domains: [water]
+  expr: 'ET = K_st*K_c*ET_0*t'
+  inverse: {K_c: 'ET/(K_st*ET_0*t)', K_st: 'ET/(K_c*ET_0*t)'}
+  source: [allen1998]
+  note: >-
+    For a period t over which the three factors are constant; add up daily values otherwise. K_c depends on the crop and its stage, and K_st falls below 1 when the soil limits
+    transpiration. This single coefficient does not separate evaporation from the soil, so it is weak for bare or partly covered soil after rain.
+  tests:
+    - {given: {K_st: 0.8, K_c: 1.15, ET_0: 6 mm d-1, t: 5 d}, expect: 27.6 mm, kind: hand}
+
+- id: drainage_from_rate
+  name: Drainage below the profile from a drainage rate
+  layer: balance
+  basis: definition
+  topic: Water balance
+  domains: [water]
+  expr: 'D_r = q_d*t'
+  inverse: {q_d: 'D_r/t'}
+  source: [hillel1998]
+  note: >-
+    For a constant or mean rate; q_d from unit_gradient_drainage falls quickly as the soil dries, so add up short periods in a draining soil. Upward flow from a water table
+    makes the net drainage smaller and is not included in q_d.
+  tests:
+    - {given: {q_d: 2.5 mm d-1, t: 4 d}, expect: 10 mm, kind: exact}
+
+- id: curve_number_runoff
+  name: Runoff from a storm (curve number method)
+  layer: estimation
+  basis: regression
+  topic: Water balance
+  domains: [water]
+  expr: 'R_o = max(P_r - f_ia*S_cn, 0)**2/(P_r + (1 - f_ia)*S_cn)'
+  where: {S_cn: '0.0254*(1000/CN - 10)'}
+  units: {R_o: m, P_r: m, f_ia: '1', CN: '1'}
+  requires: ['P_r > 0', 'CN <= 100']
+  valid: ['CN >= 30']
+  conditions: The total of one storm on a small catchment, not a daily mean, a month, or a year.
+  source: [ponce1996, scs1986]
+  note: >-
+    An empirical method of hydrology for catchments, without the intensity or the duration of the rain. CN comes from tables by soil group, cover, and wetness, not from soil
+    hydraulic properties. The tables belong to f_ia = 0.2; with 0.05, the retention S_cn must be converted first. For a soil with known hydraulic properties prefer an infiltration
+    equation together with infiltration_from_rain.
+  tests:
+    - {given: {P_r: 81.28 mm, CN: 78, f_ia: 0.2}, expect: 32.34325429 mm, kind: hand, why: "Calculated in inches"}
+    - {given: {P_r: 5 mm, CN: 70, f_ia: 0.2}, expect: 0 mm, kind: exact}
+
 - id: richards_mixed
   name: Richards' equation, mixed form
   layer: governing

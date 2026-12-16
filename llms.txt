@@ -160,6 +160,10 @@ hold only in those. evaluate, compute, and function() convert for you; convert y
 ### Water balance
 - continuity: Conservation of water [water]. `D(theta, t) = -D(q, z) - S_r`
 - profile_water_balance: Water balance of a soil profile [water]. `dW = P_r + I_r - ET - R_o - D_r`
+- infiltration_from_rain: Infiltration from precipitation, irrigation, and runoff [water]. `I_c = P_r + I_r - R_o`
+- crop_evapotranspiration: Evapotranspiration of a crop from the reference rate (FAO-56) [water]. `ET = K_st*K_c*ET_0*t`
+- drainage_from_rate: Drainage below the profile from a drainage rate [water]. `D_r = q_d*t`
+- curve_number_runoff: Runoff from a storm (curve number method) [water]. `R_o = max(P_r - f_ia*S_cn, 0)**2/(P_r + (1 - f_ia)*S_cn)` where `S_cn = 0.0254*(1000/CN - 10)` Fixed units: R_o m, P_r m, f_ia 1, CN 1.
 ### Richards' equation
 - richards_mixed: Richards' equation, mixed form [water]. `D(theta, t) = D(K(h)*(D(h, z) + 1), z) - S_r`
 - richards_head: Richards' equation, head form [water]. `C_h(h)*D(h, t) = D(K(h)*(D(h, z) + 1), z) - S_r`
@@ -697,6 +701,10 @@ Format: id [SI unit]: name
 - ET [m]: Evapotranspiration
 - R_o [m]: Runoff
 - D_r [m]: Net drainage below the profile
+- K_c [1]: Crop coefficient
+- K_st [1]: Water stress coefficient of transpiration, default 1
+- CN [1]: Runoff curve number
+- f_ia [1]: Initial abstraction as a fraction of the retention, default 0.2
 - L_d [m]: Drain spacing
 - q_dr [m s-1]: Design drainage rate
 - d_e [m]: Equivalent depth of the aquifer below drains
