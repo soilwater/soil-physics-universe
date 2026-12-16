@@ -592,6 +592,55 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - inflection_water_content: Water content at the inflection point (optimum for tillage) [soil, water; van_genuchten]. `theta_in = theta_r + (theta_s - theta_r)*(1 + 1/m_vg)**(-m_vg)` (dexter2001)
 - tillage_wet_limit: Wet limit for tillage [soil, water]. `theta_wl = theta_in + 0.4*(theta_s - theta_in)` (dexter2001)
 - tillage_dry_limit: Pressure head at the dry limit for tillage [soil, water; van_genuchten]. `h_dl = 2*h_in*n_vg**1.1` (dexter2005)
+### Raindrops
+- raindrop_size_distribution: Size distribution of raindrops (Marshall-Palmer) [water]. `N_dp = N_0dp*exp(-Lambda_dp*D_dp)` (marshall1948)
+- raindrop_slope: Slope of the raindrop size distribution from the rainfall rate [water]. `Lambda_dp = 4.1*r_r**(-0.21)` Fixed units: Lambda_dp mm-1, r_r mm h-1. (marshall1948)
+- raindrop_median_diameter: Median volume diameter of raindrops [water]. `D_50 = 3.67/Lambda_dp` (ulbrich1983)
+- drop_volume: Volume of a drop from its diameter [water]. `V_dp = pi*D_dp**3/6` (degennes2004)
+- raindrop_terminal_velocity: Terminal velocity of raindrops (Atlas) [water, gas]. `v_t = 9.65 - 10.3*exp(-0.6*D_dp)` Fixed units: v_t m s-1, D_dp mm. (atlas1973)
+- drop_fall_velocity: Velocity of a drop after a given height of fall [water, gas]. `v_dp = v_t*sqrt(1 - exp(-2*g*h_fl/v_t**2))` Only for: The drop starts at rest in still air, and its drag coefficient is constant. (atlas1973)
+- rain_inclination: Inclination of rain in wind [water, gas]. `beta_rn = acos(v_t/sqrt(v_t**2 + u_z**2))` Only for: The drop moves sideways as fast as the air. (atlas1973)
+### Energy of rain and drip
+- drop_kinetic_energy: Kinetic energy of a drop [water]. `E_dp = rho_w*V_dp*v_dp**2/2` (vandijk2002)
+- drip_energy: Kinetic energy of drip per depth of water [water]. `E_ld = rho_w*v_dp**2/2` Only for: All drops fall with the same velocity. (vandijk2002)
+- rain_kinetic_energy: Kinetic energy of rain from the rainfall rate (van Dijk) [water]. `E_rn = 28.3*(1 - 0.52*exp(-0.042*r_r))` Fixed units: E_rn J m-2 mm-1, r_r mm h-1. (vandijk2002)
+- leaf_drip_energy_height: Kinetic energy of leaf drip from the height of the canopy (Brandt) [water]. `E_ld = max(0, 15.8*sqrt(h_cr) - 5.87)` Fixed units: E_ld J m-2 mm-1, h_cr m. (brandt1990)
+### Wind in canopies
+- wind_profile_log: Wind speed above a surface (logarithmic profile) [gas, heat]. `u_z = u_a*log((z - d_0)/z_0m)/log((z_u - d_0)/z_0m)` Only for: Neutral air, and both heights above the same surface. (allen1998)
+- canopy_wind_profile: Wind speed within a canopy (Inoue-Cionco) [gas, heat]. `u_z = u_ct*exp(a_wc*(z/h_cr - 1))` Only for: Leaves distributed evenly with height. (inoue1963, cionco1965)
+### Impact of drops
+- weber_number: Weber number of a drop that hits a surface [water]. `We = rho_w*v_n**2*D_dp/sigma_w` (mundo1995)
+- drop_reynolds_number: Reynolds number of a drop that hits a surface [water]. `Re_dp = rho_w*v_n*D_dp/mu_w` (mundo1995)
+- splash_parameter: Splash parameter (Mundo) [water]. `K_sp = sqrt(We)*Re_dp**(1/4)` (mundo1995)
+### Droplets on leaves
+- capillary_length_water: Capillary length of a water droplet [water]. `l_ca = sqrt(sigma_w/(rho_w*g))` (degennes2004)
+- contact_angle_from_height: Contact angle from the height and radius of a droplet [water]. `gamma_d = acos((a_dp**2 - h_dp**2)/(a_dp**2 + h_dp**2))` Only for: The droplet is a spherical cap on a level surface. (degennes2004)
+- droplet_volume_height: Volume of a droplet from its height and radius [water]. `V_dp = pi*h_dp*(3*a_dp**2 + h_dp**2)/6` Only for: The droplet is a spherical cap. (degennes2004)
+- droplet_volume_angle: Volume of a droplet from its contact angle and radius [water]. `V_dp = pi*a_dp**3*(2 - 3*cos(gamma_d) + cos(gamma_d)**3)/(3*sin(gamma_d)**3)` Only for: The droplet is a spherical cap. (picknett1977)
+- puddle_height: Greatest height of a puddle on a flat surface [water]. `h_pd = 2*l_ca*sin(gamma_d/2)` (degennes2004)
+- droplet_retention_force: Force that holds a droplet on a leaf (Furmidge) [water]. `F_dp = k_dp*sigma_w*w_dp*(cos(gamma_re) - cos(gamma_ad))` (furmidge1962)
+- droplet_sliding_angle: Inclination of a leaf at which a droplet starts to slide [water]. `alpha_lf = acos(sqrt(1 - (F_dp/(rho_w*g*V_dp))**2))` Only for: No wind and no motion of the leaf. (furmidge1962)
+- largest_retained_droplet: Largest droplet that stays on an inclined leaf [water]. `V_dmx = (2*k_dp*sigma_w*c*(cos(gamma_re) - cos(gamma_ad))/(rho_w*g*sin(alpha_lf)))**(3/2)` where `m = (gamma_ad + gamma_re)/2; c = sin(m)*(3/(pi*(2 - 3*cos(m) + cos(m)**3)))**(1/3)` Only for: The droplet is a spherical cap with the mean of the two contact angles. No wind and no motion of the leaf. (furmidge1962)
+- droplet_sliding_velocity: Velocity of a droplet that slides on a leaf [water]. `v_sl = max(0, rho_w*g*V_dp*sin(alpha_lf) - F_dp)*gamma_ad/(6*pi*mu_w*lnL_dp*a_dp)` Only for: Viscous friction acts only in the wedge of water along a circular contact line. (voinov1976, cox1986, degennes2004)
+- capillary_number: Capillary number of a moving droplet [water]. `Ca_dp = mu_w*v_sl/sigma_w` (snoeijer2013)
+- landau_levich_film: Film left behind by moving water (Landau-Levich) [water]. `h_LL = 0.94*l_ca*Ca_dp**(2/3)` (landau1942, snoeijer2013)
+- drip_volume: Volume of a drop that falls from a leaf (Tate) [water]. `V_dr = f_HB*pi*w_nk*sigma_w/(rho_w*g)` (tate1864, harkins1919)
+### Evaporation of droplets
+- droplet_capacitance: Effect of the contact angle on the evaporation of a droplet (Picknett-Bexon) [water, gas]. `C_lr = Piecewise((0.6366*gamma_d + 0.09591*gamma_d**2 - 0.06144*gamma_d**3, gamma_d < 0.175), (0.00008957 + 0.6333*gamma_d + 0.1160*gamma_d**2 - 0.08878*gamma_d**3 + 0.01033*gamma_d**4, True))` (picknett1977)
+- ventilation_factor: Effect of wind on the evaporation of a drop (Ranz-Marshall) [water, gas]. `f_vt = 1 + 0.3*sqrt(rho_a*u_z*D_dp/mu_g)*(mu_g/(rho_a*D_va))**(1/3)` (ranz1952)
+- droplet_vapor_conductance: Conductance of a droplet on a leaf to water vapor [water, gas]. `G_dp = 2*pi*D_va*a_dp/sin(gamma_d)*C_lr*f_vt` Only for: The droplet is a spherical cap on a wide flat leaf, far from other droplets. (picknett1977)
+- wet_patch_conductance: Conductance of a thin wet patch on a leaf to water vapor [water, gas]. `G_dp = 4*D_va*sqrt(A_wp/pi)*f_vt` Only for: A flat film in the shape of a disk on a wide leaf. (picknett1977)
+- droplet_evaporation_diffusion: Evaporation of a droplet at the temperature of the air [water, gas]. `E_vd = G_dp*(rho_vs - rho_va)/rho_w` Only for: The leaf supplies enough heat to keep the droplet as warm as the air. (picknett1977)
+- droplet_evaporation: Evaporation of a droplet from its energy balance (Penman) [water, heat, gas]. `E_vd = (s_e*R_dp*A_wp + rho_a*c_p*(e_s - e_a)*G_dp)/((s_e + gamma_p)*rho_w*L_v)` Only for: The droplet exchanges heat only with the air and by radiation, and the air carries heat and vapor equally well. (penman1948, picknett1977)
+### Canopy interception
+- interception_balance: Interception from rain, throughfall, and stemflow [water]. `I_cn = P_r - P_tf - P_sf` Only for: The canopy is dry before and after the storm. (gash1979)
+- canopy_water_balance: Water balance of a canopy (Rutter) [water]. `Dt(W_cn, t) = f_cv*r_r - E_wc - D_cn` (rutter1971)
+- canopy_drainage: Drainage of a canopy (Rutter) [water]. `D_cn = D_sn*exp(b_cn*(W_cn - S_cg))` (rutter1971)
+- wet_canopy_evaporation: Evaporation from a partly wet canopy (Rutter) [water]. `E_wc = E_ws*min(1, W_cn/S_cg)` (rutter1971)
+- canopy_saturation_rain: Rain needed to saturate a canopy (Gash) [water]. `P_cs = -r_r*S_cv/E_cs*log(1 - E_cs/r_r)` Only for: Constant rates of rain and evaporation, a dry canopy at the start, and no drip before saturation. (gash1979, gash1995)
+- gash_interception: Interception of a storm (Gash) [water]. `I_cn = Piecewise((f_cv*P_r, P_r <= P_cs), (f_cv*(P_cs + E_cs/r_r*(P_r - P_cs)), True))` Only for: One storm a day that starts and ends with a dry canopy. (gash1979, gash1995)
+- crop_interception: Daily interception of crops (von Hoyningen-Huene and Braden) [water]. `I_cn = a_hb*LAI*(1 - 1/(1 + f_cv*P_r/(a_hb*LAI)))` Only for: Rain of one day. (hoyningen1983, braden1985)
+- turfgrass_interception: Daily interception of turfgrass (Dyer) [water]. `I_cn = Piecewise((P_r, P_r <= P_tg), (P_tg + 0.16*(P_r - P_tg), True))` Fixed units: I_cn mm, P_r mm, P_tg mm. (dyer2022)
 
 ## Soil data
 
@@ -1328,6 +1377,67 @@ Format: id [SI unit]: name
 - theta_in [m3 m-3]: Water content at the inflection point of the retention curve
 - theta_wl [m3 m-3]: Water content at the wet limit for tillage
 - h_dl [m]: Pressure head at the dry limit for tillage
+- D_dp [m]: Diameter of a drop (sphere of the same volume)
+- V_dp [m3]: Volume of a drop
+- N_dp [m-4]: Number of raindrops per volume of air and per increment of diameter
+- N_0dp [m-4]: Intercept of the size distribution of raindrops, default 8e+06
+- Lambda_dp [m-1]: Slope of the size distribution of raindrops
+- D_50 [m]: Median volume diameter of raindrops
+- v_t [m s-1]: Terminal velocity of a raindrop in still air
+- v_dp [m s-1]: Velocity of a drop
+- v_n [m s-1]: Velocity of a drop perpendicular to the surface that it hits
+- h_fl [m]: Height of fall of a drop
+- E_dp [J]: Kinetic energy of a drop
+- E_rn [J m-3]: Kinetic energy of rain per area and depth
+- E_ld [J m-3]: Kinetic energy of leaf drip per area and depth
+- beta_rn [rad]: Inclination of rain from the vertical
+- u_z [m s-1]: Wind speed at height z
+- u_ct [m s-1]: Wind speed at the top of the canopy
+- a_wc [1]: Attenuation coefficient of wind in a canopy
+- We [1]: Weber number of a drop
+- Re_dp [1]: Reynolds number of a drop that hits a surface
+- K_sp [1]: Splash parameter
+- l_ca [m]: Capillary length of a water droplet
+- gamma_d [rad]: Contact angle of a droplet on a leaf
+- gamma_ad [rad]: Advancing contact angle
+- gamma_re [rad]: Receding contact angle
+- a_dp [m]: Radius of the area where a droplet touches the leaf
+- h_dp [m]: Height of a droplet above the leaf
+- h_pd [m]: Greatest height of a puddle on a flat surface
+- alpha_lf [rad]: Inclination of a leaf from the horizontal
+- w_dp [m]: Width of a droplet across the slope
+- k_dp [1]: Retention factor of a droplet, default 1
+- F_dp [N]: Force that holds a droplet on a leaf
+- V_dmx [m3]: Largest droplet that stays on an inclined leaf
+- v_sl [m s-1]: Velocity of a droplet that slides
+- lnL_dp [1]: Logarithm of the ratio of the size of a droplet to the molecular cutoff length
+- w_nk [m]: Diameter of the neck from which a drop hangs
+- f_HB [1]: Fraction of a hanging drop that falls (Harkins-Brown), default 0.6
+- V_dr [m3]: Volume of a drop that falls from a leaf
+- Ca_dp [1]: Capillary number
+- h_LL [m]: Thickness of the film behind a moving contact line
+- C_lr [1]: Capacitance of a droplet and its mirror image per radius of curvature
+- f_vt [1]: Ventilation factor, default 1
+- G_dp [m3 s-1]: Conductance of a droplet to water vapor
+- A_wp [m2]: Area of a wet patch or of a droplet seen from above
+- R_dp [W m-2]: Net radiation absorbed by a droplet per area seen from above
+- E_vd [m3 s-1]: Evaporation rate of a droplet (volume of liquid per time)
+- LAI [m2 m-2]: Leaf area index
+- I_cn [m]: Rain intercepted by the canopy and lost by evaporation
+- P_tf [m]: Throughfall
+- P_sf [m]: Stemflow
+- W_cn [m]: Water on the canopy (volume per area of ground)
+- S_cg [m]: Storage capacity of the canopy per area of ground
+- S_cv [m]: Storage capacity of the canopy per area that it covers
+- E_wc [m s-1]: Evaporation rate of water from a wet canopy
+- E_ws [m s-1]: Evaporation rate of water from a saturated canopy per area of ground
+- E_cs [m s-1]: Mean evaporation rate during rain from a saturated canopy per area that it covers
+- D_cn [m s-1]: Drainage rate of the canopy
+- D_sn [m s-1]: Drainage rate of the canopy when filled to its storage capacity
+- b_cn [m-1]: Drainage coefficient of the canopy
+- P_cs [m]: Rain needed to saturate the canopy
+- a_hb [m]: Interception at saturation per unit of leaf area index, default 0.00025
+- P_tg [m]: Rain at which throughfall begins below turfgrass, default 0.0044
 
 ## References
 
@@ -1541,5 +1651,29 @@ Format: id [SI unit]: name
 - dexter2001: Dexter, A.R., Bird, N.R.A. 2001. Methods for predicting the optimum and the range of soil water contents for tillage based on the water retention curve. Soil and Tillage Research 57:203-212. doi:10.1016/s0167-1987(00)00154-9
 - dexter2005: Dexter, A.R., et al. 2005. SIDASS project Part 3. The optimum and the range of water content for tillage - further developments. Soil and Tillage Research 82:29-37. doi:10.1016/j.still.2005.01.005
 - dejongvanlier2014: de Jong van Lier, Q. 2014. Revisiting the S-index for soil physical quality and its use in Brazil. Revista Brasileira de Ciência do Solo 38:1-10. doi:10.1590/s0100-06832014000100001
+- marshall1948: Marshall, J.S., Palmer, W.M. 1948. The distribution of raindrops with size. Journal of Meteorology 5:165-166. doi:10.1175/1520-0469(1948)005<0165:TDORWS>2.0.CO;2
+- ulbrich1983: Ulbrich, C.W. 1983. Natural variations in the analytical form of the raindrop size distribution. Journal of Climate and Applied Meteorology 22:1764-1775. doi:10.1175/1520-0450(1983)022<1764:NVITAF>2.0.CO;2
+- atlas1973: Atlas, D., Srivastava, R.C., Sekhon, R.S. 1973. Doppler radar characteristics of precipitation at vertical incidence. Reviews of Geophysics 11:1-35. doi:10.1029/RG011i001p00001
+- vandijk2002: van Dijk, A.I.J.M., Bruijnzeel, L.A., Rosewell, C.J. 2002. Rainfall intensity-kinetic energy relationships: a critical literature appraisal. Journal of Hydrology 261:1-23. doi:10.1016/S0022-1694(02)00020-3
+- brandt1990: Brandt, C.J. 1990. Simulation of the size distribution and erosivity of raindrops and throughfall drops. Earth Surface Processes and Landforms 15:687-698. doi:10.1002/esp.3290150803
+- inoue1963: Inoue, E. 1963. On the turbulent structure of airflow within crop canopies. Journal of the Meteorological Society of Japan 41:317-326. doi:10.2151/jmsj1923.41.6_317
+- cionco1965: Cionco, R.M. 1965. A mathematical model for air flow in a vegetative canopy. Journal of Applied Meteorology 4:517-522. doi:10.1175/1520-0450(1965)004<0517:AMMFAF>2.0.CO;2
+- mundo1995: Mundo, C., Sommerfeld, M., Tropea, C. 1995. Droplet-wall collisions: Experimental studies of the deformation and breakup process. International Journal of Multiphase Flow 21:151-173. doi:10.1016/0301-9322(94)00069-V
+- degennes2004: de Gennes, P.-G., Brochard-Wyart, F., Quéré, D. 2004. Capillarity and wetting phenomena. Springer, New York. doi:10.1007/978-0-387-21656-0
+- furmidge1962: Furmidge, C.G.L. 1962. Studies at phase interfaces. I. The sliding of liquid drops on solid surfaces and a theory for spray retention. Journal of Colloid Science 17:309-324. doi:10.1016/0095-8522(62)90011-9
+- cox1986: Cox, R.G. 1986. The dynamics of the spreading of liquids on a solid surface. Part 1. Viscous flow. Journal of Fluid Mechanics 168:169-194. doi:10.1017/S0022112086000332
+- voinov1976: Voinov, O.V. 1976. Hydrodynamics of wetting. Fluid Dynamics 11:714-721. doi:10.1007/BF01012963
+- tate1864: Tate, T. 1864. On the magnitude of a drop of liquid formed under different circumstances. Philosophical Magazine 27:176-180. doi:10.1080/14786446408643645
+- harkins1919: Harkins, W.D., Brown, F.E. 1919. The determination of surface tension (free surface energy), and the weight of falling drops: The surface tension of water and benzene by the capillary height method. Journal of the American Chemical Society 41:499-524. doi:10.1021/ja01461a003
+- landau1942: Landau, L., Levich, B. 1942. Dragging of a liquid by a moving plate. Acta Physicochimica URSS 17:42-54.
+- snoeijer2013: Snoeijer, J.H., Andreotti, B. 2013. Moving contact lines: Scales, regimes, and dynamical transitions. Annual Review of Fluid Mechanics 45:269-292. doi:10.1146/annurev-fluid-011212-140734
+- picknett1977: Picknett, R.G., Bexon, R. 1977. The evaporation of sessile or pendant drops in still air. Journal of Colloid and Interface Science 61:336-350. doi:10.1016/0021-9797(77)90396-4
+- ranz1952: Ranz, W.E., Marshall, W.R. 1952. Evaporation from drops. Chemical Engineering Progress 48:141-146, 173-180.
+- rutter1971: Rutter, A.J., et al. 1971. A predictive model of rainfall interception in forests, 1. Derivation of the model from observations in a plantation of Corsican pine. Agricultural Meteorology 9:367-384. doi:10.1016/0002-1571(71)90034-3
+- gash1979: Gash, J.H.C. 1979. An analytical model of rainfall interception by forests. Quarterly Journal of the Royal Meteorological Society 105:43-55. doi:10.1002/qj.49710544304
+- gash1995: Gash, J.H.C., Lloyd, C.R., Lachaud, G. 1995. Estimating sparse forest rainfall interception with an analytical model. Journal of Hydrology 170:79-86. doi:10.1016/0022-1694(95)02697-N
+- hoyningen1983: von Hoyningen-Huene, J. 1983. Die Interzeption des Niederschlags in landwirtschaftlichen Pflanzenbeständen. Schriftenreihe des DVWK 57:1-53.
+- braden1985: Braden, H. 1985. Ein Energiehaushalts- und Verdunstungsmodell für Wasser- und Stoffhaushaltsuntersuchungen landwirtschaftlich genutzter Einzugsgebiete. Mitteilungen der Deutschen Bodenkundlichen Gesellschaft 42:294-299.
+- dyer2022: Dyer, D.W., Patrignani, A., Bremer, D. 2022. Measuring turfgrass canopy interception and throughfall using co-located pluviometers. PLOS ONE 17:e0271236. doi:10.1371/journal.pone.0271236
 
 End of file

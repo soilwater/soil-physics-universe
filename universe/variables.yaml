@@ -714,3 +714,66 @@ h_in:     {name: Pressure head at the inflection point of the retention curve, l
 theta_in: {name: Water content at the inflection point of the retention curve, latex: '\theta_{inf}', unit: m3 m-3, kind: state, state_of: theta, range: [0, 1]}
 theta_wl: {name: Water content at the wet limit for tillage, latex: '\theta_{wet}', unit: m3 m-3, kind: state, state_of: theta, range: [0, 1]}
 h_dl:     {name: Pressure head at the dry limit for tillage, latex: 'h_{dry}', unit: m, kind: state, state_of: h, show: cm}
+
+# ---- raindrops, droplets on leaves, and canopy interception ------------------------------------------
+D_dp:     {name: Diameter of a drop (sphere of the same volume), latex: 'D', unit: m, kind: parameter, range: [0, null], show: mm}
+V_dp:     {name: Volume of a drop, latex: 'V', unit: m3, kind: state, range: [0, null], show: mm3}
+N_dp:     {name: Number of raindrops per volume of air and per increment of diameter, latex: 'N', unit: m-4, kind: state, range: [0, null], show: m-3 mm-1}
+N_0dp:    {name: Intercept of the size distribution of raindrops, latex: 'N_{0}', unit: m-4, kind: parameter, range: [0, null], default: 8000000.0, show: m-3 mm-1}
+Lambda_dp: {name: Slope of the size distribution of raindrops, latex: '\Lambda', unit: m-1, kind: parameter, range: [0, null], show: mm-1}
+D_50:     {name: Median volume diameter of raindrops, latex: 'D_{50}', unit: m, kind: state, range: [0, null], show: mm, note: 'Half of the rain water in the air is in larger drops.'}
+v_t:      {name: Terminal velocity of a raindrop in still air, latex: 'v_{t}', unit: m s-1, kind: parameter, range: [0, null]}
+v_dp:     {name: Velocity of a drop, latex: 'v', unit: m s-1, kind: state, range: [0, null]}
+v_n:      {name: Velocity of a drop perpendicular to the surface that it hits, latex: 'v_{n}', unit: m s-1, kind: state, range: [0, null]}
+h_fl:     {name: Height of fall of a drop, latex: 'h_{f}', unit: m, kind: parameter, range: [0, null]}
+E_dp:     {name: Kinetic energy of a drop, latex: 'e_{k}', unit: J, kind: state, range: [0, null]}
+E_rn:     {name: Kinetic energy of rain per area and depth, latex: 'E_{k}', unit: J m-3, kind: state, range: [0, null], show: J m-2 mm-1}
+E_ld:     {name: Kinetic energy of leaf drip per area and depth, latex: 'E_{d}', unit: J m-3, kind: state, range: [0, null], show: J m-2 mm-1}
+beta_rn:  {name: Inclination of rain from the vertical, latex: '\beta', unit: rad, kind: state, range: [0, 1.5707963267948966], show: deg}
+u_z:      {name: Wind speed at height z, latex: 'u_{z}', unit: m s-1, kind: state, range: [0, null]}
+u_ct:     {name: Wind speed at the top of the canopy, latex: 'u_{h}', unit: m s-1, kind: parameter, range: [0, null]}
+a_wc:     {name: Attenuation coefficient of wind in a canopy, latex: 'a', unit: '1', kind: parameter, range: [0, null], note: 'About 2 to 4; higher in dense canopies.'}
+We:       {name: Weber number of a drop, latex: '\mathrm{We}', unit: '1', kind: state, range: [0, null]}
+Re_dp:    {name: Reynolds number of a drop that hits a surface, latex: '\mathrm{Re}', unit: '1', kind: state, range: [0, null]}
+K_sp:     {name: Splash parameter, latex: 'K', unit: '1', kind: state, range: [0, null]}
+l_ca:     {name: Capillary length of a water droplet, latex: '\ell_{c}', unit: m, kind: state, range: [0, null], show: mm}
+gamma_d:  {name: Contact angle of a droplet on a leaf, latex: '\gamma', unit: rad, kind: parameter, state_of: gamma_c, range: [0, 3.141592653589793], show: deg}
+gamma_ad: {name: Advancing contact angle, latex: '\gamma_{a}', unit: rad, kind: parameter, state_of: gamma_c, range: [0, 3.141592653589793], show: deg, note: 'Contact angle at the front of a droplet that starts to slide.'}
+gamma_re: {name: Receding contact angle, latex: '\gamma_{r}', unit: rad, kind: parameter, state_of: gamma_c, range: [0, 3.141592653589793], show: deg, note: 'Contact angle at the rear of a droplet that starts to slide.'}
+a_dp:     {name: Radius of the area where a droplet touches the leaf, latex: 'a', unit: m, kind: state, range: [0, null], show: mm}
+h_dp:     {name: Height of a droplet above the leaf, latex: 'h_{d}', unit: m, kind: state, range: [0, null], show: mm}
+h_pd:     {name: Greatest height of a puddle on a flat surface, latex: 'h_{max}', unit: m, kind: state, range: [0, null], show: mm}
+alpha_lf: {name: Inclination of a leaf from the horizontal, latex: '\alpha', unit: rad, kind: parameter, range: [0, 1.5707963267948966], show: deg}
+w_dp:     {name: Width of a droplet across the slope, latex: 'w', unit: m, kind: parameter, range: [0, null], show: mm}
+k_dp:     {name: Retention factor of a droplet, latex: 'k', unit: '1', kind: parameter, range: [0, null], default: 1.0, note: 'Depends on the shape of the contact area; 1 in the equation of Furmidge.'}
+F_dp:     {name: Force that holds a droplet on a leaf, latex: 'F_{r}', unit: N, kind: state, range: [0, null], show: mN}
+V_dmx:    {name: Largest droplet that stays on an inclined leaf, latex: 'V_{max}', unit: m3, kind: state, range: [0, null], show: mm3}
+v_sl:     {name: Velocity of a droplet that slides, latex: 'v_{s}', unit: m s-1, kind: state, range: [0, null]}
+lnL_dp:   {name: Logarithm of the ratio of the size of a droplet to the molecular cutoff length, latex: '\ell_{n}', unit: '1', kind: parameter, range: [0, null], note: 'About 10 to 15.'}
+w_nk:     {name: Diameter of the neck from which a drop hangs, latex: 'w', unit: m, kind: parameter, range: [0, null], show: mm}
+f_HB:     {name: Fraction of a hanging drop that falls (Harkins-Brown), latex: 'f', unit: '1', kind: parameter, range: [0, 1], default: 0.6}
+V_dr:     {name: Volume of a drop that falls from a leaf, latex: 'V_{d}', unit: m3, kind: state, state_of: V_dp, range: [0, null], show: mm3}
+Ca_dp:    {name: Capillary number, latex: '\mathrm{Ca}', unit: '1', kind: state, range: [0, null]}
+h_LL:     {name: Thickness of the film behind a moving contact line, latex: 'h_{\infty}', unit: m, kind: state, range: [0, null], show: um}
+C_lr:     {name: Capacitance of a droplet and its mirror image per radius of curvature, latex: 'C_{r}', unit: '1', kind: state, range: [0, null]}
+f_vt:     {name: Ventilation factor, latex: 'f_{v}', unit: '1', kind: parameter, range: [1, null], default: 1.0, note: 'Increase of vapor flow by wind; 1 in still air.'}
+G_dp:     {name: Conductance of a droplet to water vapor, latex: 'G', unit: m3 s-1, kind: state, range: [0, null], show: mm3 s-1}
+A_wp:     {name: Area of a wet patch or of a droplet seen from above, latex: 'A', unit: m2, kind: parameter, range: [0, null], show: mm2}
+R_dp:     {name: Net radiation absorbed by a droplet per area seen from above, latex: 'R_{d}', unit: W m-2, kind: parameter}
+E_vd:     {name: Evaporation rate of a droplet (volume of liquid per time), latex: 'E_{d}', unit: m3 s-1, kind: state, show: mm3 h-1}
+LAI:      {name: Leaf area index, latex: '\mathrm{LAI}', unit: m2 m-2, kind: parameter, range: [0, null]}
+I_cn:     {name: Rain intercepted by the canopy and lost by evaporation, latex: 'I', unit: m, kind: state, range: [0, null], show: mm}
+P_tf:     {name: Throughfall, latex: 'T_{f}', unit: m, kind: state, range: [0, null], show: mm, note: 'Rain that reaches the soil through gaps in the canopy and as drip.'}
+P_sf:     {name: Stemflow, latex: 'S_{f}', unit: m, kind: state, range: [0, null], show: mm}
+W_cn:     {name: Water on the canopy (volume per area of ground), latex: 'C', unit: m, kind: state, range: [0, null], show: mm}
+S_cg:     {name: Storage capacity of the canopy per area of ground, latex: 'S', unit: m, kind: parameter, range: [0, null], show: mm}
+S_cv:     {name: Storage capacity of the canopy per area that it covers, latex: 'S_{c}', unit: m, kind: parameter, range: [0, null], show: mm}
+E_wc:     {name: Evaporation rate of water from a wet canopy, latex: 'E_{w}', unit: m s-1, kind: state, range: [0, null], show: mm h-1}
+E_ws:     {name: Evaporation rate of water from a saturated canopy per area of ground, latex: 'E_{p}', unit: m s-1, kind: parameter, range: [0, null], show: mm h-1}
+E_cs:     {name: Mean evaporation rate during rain from a saturated canopy per area that it covers, latex: 'E_{c}', unit: m s-1, kind: parameter, range: [0, null], show: mm h-1}
+D_cn:     {name: Drainage rate of the canopy, latex: 'D', unit: m s-1, kind: state, range: [0, null], show: mm h-1}
+D_sn:     {name: Drainage rate of the canopy when filled to its storage capacity, latex: 'D_{s}', unit: m s-1, kind: parameter, range: [0, null], show: mm h-1}
+b_cn:     {name: Drainage coefficient of the canopy, latex: 'b', unit: m-1, kind: parameter, range: [0, null], show: mm-1}
+P_cs:     {name: Rain needed to saturate the canopy, latex: "P'", unit: m, kind: state, range: [0, null], show: mm}
+a_hb:     {name: Interception at saturation per unit of leaf area index, latex: 'a', unit: m, kind: parameter, range: [0, null], default: 0.00025, show: mm, note: 'Per day. The default is for ordinary crops.'}
+P_tg:     {name: Rain at which throughfall begins below turfgrass, latex: 'P_{t}', unit: m, kind: parameter, range: [0, null], default: 0.0044, show: mm}

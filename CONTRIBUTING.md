@@ -40,6 +40,8 @@ paper:
 | `surface_vapor_flux`, `soil_surface_resistance` | The published forms (Saito et al., 2006; van de Griend and Owe, 1994). They were read in later papers; one prints 0.3565 instead of 0.3563 |
 | `root_uptake_flux_potential` | The form in De Jong van Lier et al. (2008). It was derived here and agrees within 5% with a simulation of a loam that dries around a root; a later paper prints squares inside the logarithm |
 | `drainage_characteristic` | The attribution to Sisson et al. (1980) |
+| `leaf_drip_energy_height`, `rain_kinetic_energy`, `splash_parameter`, `ventilation_factor` | The coefficients and limits (Brandt, 1990; van Dijk et al., 2002; Mundo et al., 1995; Ranz and Marshall, 1952), read in later papers |
+| `crop_interception`, `canopy_saturation_rain`, `gash_interception` | The published forms, read in later papers and in the manual of SWAP. The equations of Gash were also derived again from the water balance of the canopy |
 
 Also unconfirmed: the conductivity of soil constituents in `soils.yaml` and the default specific heats, which are common handbook values;
 the recommended temperature ranges in `water_density`, `latent_heat_vaporization`, and

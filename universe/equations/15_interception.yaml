@@ -1,0 +1,644 @@
+# Rain and plants: raindrops and their energy, wind in canopies, droplets on leaves, and canopy interception.
+# z is positive upward from the soil surface. Droplets are small enough to keep the shape of a spherical cap, unless noted.
+
+# ---- raindrops ----------------------------------------------------------------------------------
+
+- id: raindrop_size_distribution
+  name: Size distribution of raindrops (Marshall-Palmer)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Raindrops
+  domains: [water]
+  expr: 'N_dp = N_0dp*exp(-Lambda_dp*D_dp)'
+  source: [marshall1948]
+  note: >-
+    Drops in a volume of air. The drops that reach the ground per time are N_dp*v_t, which favors large drops. The equation gives too many drops smaller than about 1 mm.
+  tests:
+    - {given: {D_dp: 2 mm, Lambda_dp: 2.5 mm-1}, expect: 53.90357599 m-3 mm-1, kind: hand}
+
+- id: raindrop_slope
+  name: Slope of the raindrop size distribution from the rainfall rate
+  layer: estimation
+  basis: regression
+  topic: Raindrops
+  domains: [water]
+  expr: 'Lambda_dp = 4.1*r_r**(-0.21)'
+  units: {Lambda_dp: mm-1, r_r: mm h-1}
+  inverse: {r_r: '(4.1/Lambda_dp)**(1/0.21)'}
+  requires: ['r_r > 0']
+  source: [marshall1948]
+  note: An average for steady rain. Drizzle and thunderstorms with the same rate have more small or more large drops.
+  tests:
+    - {given: {r_r: 1 mm h-1}, expect: 4.1 mm-1, kind: exact}
+    - {given: {r_r: 25 mm h-1}, expect: 2.085506571 mm-1, kind: hand}
+
+- id: raindrop_median_diameter
+  name: Median volume diameter of raindrops
+  layer: solution
+  basis: theory
+  topic: Raindrops
+  domains: [water]
+  expr: 'D_50 = 3.67/Lambda_dp'
+  inverse: {Lambda_dp: '3.67/D_50'}
+  derived_from: [raindrop_size_distribution]
+  source: [ulbrich1983]
+  note: Holds for an exponential distribution without an upper limit of diameter. It refers to the water in the air; the median of the rain that reaches the ground is larger.
+  tests:
+    - {given: {Lambda_dp: 3.67 mm-1}, expect: 1 mm, kind: exact}
+
+- id: drop_volume
+  name: Volume of a drop from its diameter
+  layer: definition
+  basis: definition
+  topic: Raindrops
+  domains: [water]
+  expr: 'V_dp = pi*D_dp**3/6'
+  inverse: {D_dp: '(6*V_dp/pi)**(1/3)'}
+  source: [degennes2004]
+  tests:
+    - {given: {D_dp: 3 mm}, expect: 14.13716694 mm3, kind: hand}
+
+- id: raindrop_terminal_velocity
+  name: Terminal velocity of raindrops (Atlas)
+  layer: constitutive
+  basis: regression
+  topic: Raindrops
+  domains: [water, gas]
+  expr: 'v_t = 9.65 - 10.3*exp(-0.6*D_dp)'
+  units: {v_t: m s-1, D_dp: mm}
+  inverse: {D_dp: '-log((9.65 - v_t)/10.3)/0.6'}
+  requires: ['D_dp > 0.11']
+  valid: ['D_dp >= 0.6', 'D_dp <= 5.8']
+  source: [atlas1973]
+  note: In still air near sea level. Drops that fall from leaves usually hit the soil before they reach it; see drop_fall_velocity.
+  tests:
+    - {given: {D_dp: 1 mm}, expect: 3.997240148 m s-1, kind: hand}
+
+- id: drop_fall_velocity
+  name: Velocity of a drop after a given height of fall
+  layer: solution
+  basis: theory
+  topic: Raindrops
+  domains: [water, gas]
+  expr: 'v_dp = v_t*sqrt(1 - exp(-2*g*h_fl/v_t**2))'
+  inverse: {h_fl: '-v_t**2*log(1 - (v_dp/v_t)**2)/(2*g)'}
+  requires: ['v_t > 0']
+  conditions: The drop starts at rest in still air, and its drag coefficient is constant.
+  derived_from: [raindrop_terminal_velocity]
+  source: [atlas1973]
+  note: >-
+    Derived for this collection from the balance of weight and drag, with the drag coefficient that gives the terminal velocity; the source is for that velocity. Use it for drip from leaves. Without drag the velocity would be sqrt(2*g*h_fl).
+  tests:
+    - {given: {v_t: 9 m s-1, h_fl: 1 m}, expect: 4.173645904 m s-1, kind: hand}
+    - {given: {v_t: 9 m s-1, h_fl: 1 mm}, expect: 0.1400345 m s-1, rtol: 0.0002, kind: exact, why: Free fall from a small height}
+
+- id: rain_inclination
+  name: Inclination of rain in wind
+  layer: solution
+  basis: theory
+  topic: Raindrops
+  domains: [water, gas]
+  expr: 'beta_rn = acos(v_t/sqrt(v_t**2 + u_z**2))'
+  inverse: {u_z: 'v_t*tan(beta_rn)'}
+  requires: ['v_t > 0']
+  assumptions: [steady_state]
+  conditions: The drop moves sideways as fast as the air.
+  derived_from: [raindrop_terminal_velocity]
+  source: [atlas1973]
+  note: Follows from the balance of drag and weight; the source is for the terminal velocity. Small drops lean more. Close to the ground or in a canopy the wind slows down faster than the drops.
+  tests:
+    - {given: {v_t: 5 m s-1, u_z: 5 m s-1}, expect: 45 deg, kind: exact}
+
+# ---- energy of rain and drip ---------------------------------------------------------------------
+
+- id: drop_kinetic_energy
+  name: Kinetic energy of a drop
+  layer: definition
+  basis: law
+  topic: Energy of rain and drip
+  domains: [water]
+  expr: 'E_dp = rho_w*V_dp*v_dp**2/2'
+  inverse: {v_dp: 'sqrt(2*E_dp/(rho_w*V_dp))'}
+  source: [vandijk2002]
+  note: Use the terminal velocity for rain in still air, and drop_fall_velocity for drip.
+  tests:
+    - {given: {rho_w: 1000 kg m-3, V_dp: 10 mm3, v_dp: 8 m s-1}, expect: 0.00032 J, kind: exact}
+
+- id: drip_energy
+  name: Kinetic energy of drip per depth of water
+  layer: definition
+  basis: law
+  topic: Energy of rain and drip
+  domains: [water]
+  expr: 'E_ld = rho_w*v_dp**2/2'
+  inverse: {v_dp: 'sqrt(2*E_ld/rho_w)'}
+  conditions: All drops fall with the same velocity.
+  derived_from: [drop_kinetic_energy]
+  source: [vandijk2002]
+  note: For drops of similar size, such as drip from leaves, with the velocity of drop_fall_velocity. Multiply by the depth of drip to get the energy per area.
+  tests:
+    - {given: {rho_w: 1000 kg m-3, v_dp: 4 m s-1}, expect: 8 J m-2 mm-1, kind: exact}
+
+- id: rain_kinetic_energy
+  name: Kinetic energy of rain from the rainfall rate (van Dijk)
+  layer: estimation
+  basis: regression
+  topic: Energy of rain and drip
+  domains: [water]
+  expr: 'E_rn = 28.3*(1 - 0.52*exp(-0.042*r_r))'
+  units: {E_rn: J m-2 mm-1, r_r: mm h-1}
+  inverse: {r_r: '-log((1 - E_rn/28.3)/0.52)/0.042'}
+  source: [vandijk2002]
+  fitted_to: Average of published relations from many climates
+  note: Energy per area and per mm of open rain. Multiply by the depth of rain for a storm, interval by interval, because the rate changes. Single sites can differ clearly from the average.
+  tests:
+    - {given: {r_r: 0}, expect: 13.584 J m-2 mm-1, kind: exact}
+    - {given: {r_r: 25 mm h-1}, expect: 23.15036768 J m-2 mm-1, kind: hand}
+
+- id: leaf_drip_energy_height
+  name: Kinetic energy of leaf drip from the height of the canopy (Brandt)
+  layer: estimation
+  basis: regression
+  topic: Energy of rain and drip
+  domains: [water]
+  expr: 'E_ld = max(0, 15.8*sqrt(h_cr) - 5.87)'
+  units: {E_ld: J m-2 mm-1, h_cr: m}
+  source: [brandt1990]
+  note: >-
+    Multiply by the depth of drip only, not by all the rain. Under tall plants drip can carry more energy than open rain, because its drops are large; under short crops it carries little. Zero below 0.14 m.
+  tests:
+    - {given: {h_cr: 1 m}, expect: 9.93 J m-2 mm-1, kind: exact}
+    - {given: {h_cr: 0.1 m}, expect: 0 J m-2 mm-1, kind: exact}
+
+# ---- wind in canopies ---------------------------------------------------------------------------
+
+- id: wind_profile_log
+  name: Wind speed above a surface (logarithmic profile)
+  layer: solution
+  basis: semi_empirical
+  topic: Wind in canopies
+  domains: [gas, heat]
+  expr: 'u_z = u_a*log((z - d_0)/z_0m)/log((z_u - d_0)/z_0m)'
+  inverse: {u_a: 'u_z*log((z_u - d_0)/z_0m)/log((z - d_0)/z_0m)'}
+  requires: ['z - d_0 > z_0m', 'z_u - d_0 > z_0m', 'z_0m > 0']
+  conditions: Neutral air, and both heights above the same surface.
+  source: [allen1998]
+  note: >-
+    Holds only above the canopy. At z = h_cr it gives the wind speed u_ct of canopy_wind_profile. Common estimates are d_0 = 0.67*h_cr and z_0m = 0.1 to 0.123*h_cr. Wind measured over grass at a weather station does not apply directly to a tall canopy.
+  tests:
+    - {given: {u_a: 3 m s-1, z_u: 2 m, z: 2 m, d_0: 0.67 m, z_0m: 0.1 m}, expect: 3 m s-1, kind: exact}
+    - {given: {u_a: 3 m s-1, z_u: 2 m, z: 1 m, d_0: 0.67 m, z_0m: 0.1 m}, expect: 1.384116696 m s-1, kind: hand}
+
+- id: canopy_wind_profile
+  name: Wind speed within a canopy (Inoue-Cionco)
+  layer: solution
+  basis: semi_empirical
+  topic: Wind in canopies
+  domains: [gas, heat]
+  expr: 'u_z = u_ct*exp(a_wc*(z/h_cr - 1))'
+  inverse: {u_ct: 'u_z*exp(-a_wc*(z/h_cr - 1))'}
+  requires: ['z >= 0', 'z <= h_cr', 'h_cr > 0']
+  conditions: Leaves distributed evenly with height.
+  source: [inoue1963, cionco1965]
+  note: The profile does not reach zero at the soil. Open stems below a dense crown can have faster wind than it predicts.
+  tests:
+    - {given: {u_ct: 2 m s-1, a_wc: 2.8, z: 1 m, h_cr: 1 m}, expect: 2 m s-1, kind: exact}
+    - {given: {u_ct: 2 m s-1, a_wc: 2.8, z: 0.5 m, h_cr: 1 m}, expect: 0.4931939279 m s-1, kind: hand}
+
+# ---- impact of drops ----------------------------------------------------------------------------
+
+- id: weber_number
+  name: Weber number of a drop that hits a surface
+  layer: definition
+  basis: definition
+  topic: Impact of drops
+  domains: [water]
+  expr: 'We = rho_w*v_n**2*D_dp/sigma_w'
+  inverse: {v_n: 'sqrt(We*sigma_w/(rho_w*D_dp))'}
+  source: [mundo1995]
+  note: Inertia relative to surface tension. On strongly water-repellent leaves, drops with a low Weber number can bounce off.
+  tests:
+    - {given: {rho_w: 1000 kg m-3, v_n: 2 m s-1, D_dp: 2 mm, sigma_w: 0.08 N m-1}, expect: 100, kind: exact}
+
+- id: drop_reynolds_number
+  name: Reynolds number of a drop that hits a surface
+  layer: definition
+  basis: definition
+  topic: Impact of drops
+  domains: [water]
+  expr: 'Re_dp = rho_w*v_n*D_dp/mu_w'
+  inverse: {v_n: 'Re_dp*mu_w/(rho_w*D_dp)'}
+  source: [mundo1995]
+  tests:
+    - {given: {rho_w: 1000 kg m-3, v_n: 2 m s-1, D_dp: 2 mm, mu_w: 0.001 Pa s}, expect: 4000, kind: exact}
+
+- id: splash_parameter
+  name: Splash parameter (Mundo)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Impact of drops
+  domains: [water]
+  expr: 'K_sp = sqrt(We)*Re_dp**(1/4)'
+  inverse: {We: '(K_sp/Re_dp**(1/4))**2'}
+  source: [mundo1995]
+  note: >-
+    Drops splash when K_sp exceeds about 57.7, measured on dry walls. The limit for leaves differs with hairs, wax, and flexibility, and it is lower on wet surfaces. Use the velocity perpendicular to the leaf.
+  tests:
+    - {given: {We: 100, Re_dp: 10000}, expect: 100, kind: exact}
+
+# ---- droplets on leaves -------------------------------------------------------------------------
+
+- id: capillary_length_water
+  name: Capillary length of a water droplet
+  layer: definition
+  basis: definition
+  topic: Droplets on leaves
+  domains: [water]
+  expr: 'l_ca = sqrt(sigma_w/(rho_w*g))'
+  source: [degennes2004]
+  note: Droplets much smaller than this, 2.7 mm for water, are spherical caps. Gravity flattens larger ones.
+  tests:
+    - {given: {sigma_w: 0.0980665 N m-1, rho_w: 1000 kg m-3}, expect: 3.16227766 mm, kind: exact}
+
+- id: contact_angle_from_height
+  name: Contact angle from the height and radius of a droplet
+  layer: solution
+  basis: theory
+  topic: Droplets on leaves
+  domains: [water]
+  expr: 'gamma_d = acos((a_dp**2 - h_dp**2)/(a_dp**2 + h_dp**2))'
+  inverse: {h_dp: 'a_dp*tan(gamma_d/2)', a_dp: 'h_dp/tan(gamma_d/2)'}
+  requires: ['a_dp > 0', 'h_dp > 0']
+  conditions: The droplet is a spherical cap on a level surface.
+  source: [degennes2004]
+  note: To measure the angle on a photo from the side. Gravity flattens large droplets and makes the angle look too small, so use droplets of a few mm3.
+  tests:
+    - {given: {a_dp: 1 mm, h_dp: 1 mm}, expect: 90 deg, kind: exact}
+    - {given: {a_dp: 1.7320508075688772 mm, h_dp: 1 mm}, expect: 60 deg, kind: exact}
+
+- id: droplet_volume_height
+  name: Volume of a droplet from its height and radius
+  layer: solution
+  basis: theory
+  topic: Droplets on leaves
+  domains: [water]
+  expr: 'V_dp = pi*h_dp*(3*a_dp**2 + h_dp**2)/6'
+  inverse: {a_dp: 'sqrt((6*V_dp/(pi*h_dp) - h_dp**2)/3)'}
+  conditions: The droplet is a spherical cap.
+  source: [degennes2004]
+  note: The radius is that of the contact area, which is smaller than the widest part when the contact angle exceeds 90 degrees.
+  tests:
+    - {given: {a_dp: 1 mm, h_dp: 1 mm}, expect: 2.094395102 mm3, kind: exact, why: A hemisphere}
+
+- id: droplet_volume_angle
+  name: Volume of a droplet from its contact angle and radius
+  layer: solution
+  basis: theory
+  topic: Droplets on leaves
+  domains: [water]
+  expr: 'V_dp = pi*a_dp**3*(2 - 3*cos(gamma_d) + cos(gamma_d)**3)/(3*sin(gamma_d)**3)'
+  inverse: {a_dp: 'sin(gamma_d)*(3*V_dp/(pi*(2 - 3*cos(gamma_d) + cos(gamma_d)**3)))**(1/3)'}
+  requires: ['gamma_d > 0', 'gamma_d < pi']
+  conditions: The droplet is a spherical cap.
+  source: [picknett1977]
+  note: >-
+    Solved for a_dp it gives the area that a droplet wets. An evaporating droplet first keeps this radius while its angle falls from the advancing to the receding angle, and then shrinks at the receding angle.
+  tests:
+    - {given: {a_dp: 1 mm, gamma_d: 90 deg}, expect: 2.094395102 mm3, kind: exact, why: A hemisphere}
+    - {given: {a_dp: 2 mm, gamma_d: 60 deg}, expect: 8.06133057 mm3, kind: hand}
+
+- id: puddle_height
+  name: Greatest height of a puddle on a flat surface
+  layer: solution
+  basis: theory
+  topic: Droplets on leaves
+  domains: [water]
+  expr: 'h_pd = 2*l_ca*sin(gamma_d/2)'
+  source: [degennes2004]
+  note: Added water makes a puddle wider but no higher. A leaf covered by one puddle would hold this depth, but real leaves hold separate droplets, with much less water.
+  tests:
+    - {given: {l_ca: 2.7 mm, gamma_d: 180 deg}, expect: 5.4 mm, kind: exact}
+    - {given: {l_ca: 2.7 mm, gamma_d: 60 deg}, expect: 2.7 mm, kind: exact}
+
+- id: droplet_retention_force
+  name: Force that holds a droplet on a leaf (Furmidge)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Droplets on leaves
+  domains: [water]
+  expr: 'F_dp = k_dp*sigma_w*w_dp*(cos(gamma_re) - cos(gamma_ad))'
+  inverse: {w_dp: 'F_dp/(k_dp*sigma_w*(cos(gamma_re) - cos(gamma_ad)))'}
+  requires: ['gamma_ad >= gamma_re']
+  source: [furmidge1962]
+  note: The difference between the two angles holds the droplet, not the angle itself. A leaf can repel water and still hold droplets.
+  tests:
+    - {given: {sigma_w: 0.07 N m-1, w_dp: 4 mm, gamma_re: 60 deg, gamma_ad: 90 deg}, expect: 0.14 mN, kind: exact}
+
+- id: droplet_sliding_angle
+  name: Inclination of a leaf at which a droplet starts to slide
+  layer: solution
+  basis: theory
+  topic: Droplets on leaves
+  domains: [water]
+  expr: 'alpha_lf = acos(sqrt(1 - (F_dp/(rho_w*g*V_dp))**2))'
+  inverse: {V_dp: 'F_dp/(rho_w*g*sin(alpha_lf))'}
+  requires: ['F_dp <= rho_w*g*V_dp']
+  conditions: No wind and no motion of the leaf.
+  derived_from: [droplet_retention_force]
+  source: [furmidge1962]
+  note: A droplet that weighs less than F_dp does not slide even on a vertical leaf.
+  tests:
+    - {given: {F_dp: 0.0980665 mN, rho_w: 1000 kg m-3, V_dp: 20 mm3}, expect: 30 deg, kind: exact}
+
+- id: largest_retained_droplet
+  name: Largest droplet that stays on an inclined leaf
+  layer: solution
+  basis: theory
+  topic: Droplets on leaves
+  domains: [water]
+  expr: 'V_dmx = (2*k_dp*sigma_w*c*(cos(gamma_re) - cos(gamma_ad))/(rho_w*g*sin(alpha_lf)))**(3/2)'
+  where:
+    m: '(gamma_ad + gamma_re)/2'
+    c: 'sin(m)*(3/(pi*(2 - 3*cos(m) + cos(m)**3)))**(1/3)'
+  requires: ['gamma_ad >= gamma_re', 'gamma_ad > 0', 'gamma_re < pi', 'alpha_lf > 0']
+  conditions: The droplet is a spherical cap with the mean of the two contact angles. No wind and no motion of the leaf.
+  derived_from: [droplet_retention_force, droplet_volume_angle]
+  source: [furmidge1962]
+  note: >-
+    Derived for this collection by setting the width of the droplet to the diameter of its contact area. Gravity widens large droplets, so the leaf can hold somewhat larger ones. Raindrops, wind, and neighboring droplets release water earlier.
+  tests:
+    - {given: {sigma_w: 0.0728 N m-1, rho_w: 998.2 kg m-3, gamma_ad: 110 deg, gamma_re: 85 deg, alpha_lf: 90 deg}, expect: 10.06551241 mm3, kind: hand, why: Balance of forces by bisection}
+
+- id: droplet_sliding_velocity
+  name: Velocity of a droplet that slides on a leaf
+  layer: solution
+  basis: semi_empirical
+  topic: Droplets on leaves
+  domains: [water]
+  expr: 'v_sl = max(0, rho_w*g*V_dp*sin(alpha_lf) - F_dp)*gamma_ad/(6*pi*mu_w*lnL_dp*a_dp)'
+  requires: ['a_dp > 0', 'lnL_dp > 0']
+  assumptions: [steady_state]
+  conditions: Viscous friction acts only in the wedge of water along a circular contact line.
+  derived_from: [droplet_retention_force]
+  source: [voinov1976, cox1986, degennes2004]
+  note: >-
+    From the dissipation in a thin wedge, so it is only an estimate for large contact angles. With a force far above F_dp it gives velocities that are too high, because the friction in the rest of the droplet is missing.
+  tests:
+    - {given: {rho_w: 1000 kg m-3, V_dp: 40 mm3, alpha_lf: 90 deg, F_dp: 0.5 mN, gamma_ad: 1, mu_w: 0.001 Pa s, lnL_dp: 15, a_dp: 2.5 mm}, expect: 0 m s-1, kind: exact}
+    - {given: {rho_w: 1000 kg m-3, V_dp: 40 mm3, alpha_lf: 90 deg, F_dp: 0.292266 mN, gamma_ad: 1, mu_w: 0.001 Pa s, lnL_dp: 15, a_dp: 2.5 mm}, expect: 0.1414710605 m s-1, kind: hand}
+
+- id: capillary_number
+  name: Capillary number of a moving droplet
+  layer: definition
+  basis: definition
+  topic: Droplets on leaves
+  domains: [water]
+  expr: 'Ca_dp = mu_w*v_sl/sigma_w'
+  inverse: {v_sl: 'Ca_dp*sigma_w/mu_w'}
+  source: [snoeijer2013]
+  note: Friction relative to surface tension.
+  tests:
+    - {given: {mu_w: 0.001 Pa s, v_sl: 0.07 m s-1, sigma_w: 0.07 N m-1}, expect: 0.001, kind: exact}
+
+- id: landau_levich_film
+  name: Film left behind by moving water (Landau-Levich)
+  layer: solution
+  basis: theory
+  topic: Droplets on leaves
+  domains: [water]
+  expr: 'h_LL = 0.94*l_ca*Ca_dp**(2/3)'
+  inverse: {Ca_dp: '(h_LL/(0.94*l_ca))**(3/2)'}
+  valid: ['Ca_dp < 0.01']
+  source: [landau1942, snoeijer2013]
+  note: >-
+    Derived for a plate pulled out of a bath that it wets completely; for droplets it gives the order of magnitude. A slow droplet leaves no film. The velocity at which a film appears increases about with the cube of the receding contact angle, so repellent leaves stay dry behind it.
+  tests:
+    - {given: {l_ca: 2.7 mm, Ca_dp: 0.001}, expect: 25.38 um, kind: exact}
+
+- id: drip_volume
+  name: Volume of a drop that falls from a leaf (Tate)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Droplets on leaves
+  domains: [water]
+  expr: 'V_dr = f_HB*pi*w_nk*sigma_w/(rho_w*g)'
+  inverse: {w_nk: 'V_dr*rho_w*g/(f_HB*pi*sigma_w)'}
+  source: [tate1864, harkins1919]
+  note: >-
+    Part of the hanging water stays on the leaf, hence f_HB, which is 0.6 to 0.75 for most sizes. Necks of 2 to 8 mm give drops of about 4 to 6 mm, larger than most raindrops, whatever the rainfall rate. Get the diameter from drop_volume.
+  tests:
+    - {given: {w_nk: 4 mm, sigma_w: 0.0980665 N m-1, rho_w: 1000 kg m-3}, expect: 75.39822369 mm3, kind: hand}
+
+# ---- evaporation of droplets --------------------------------------------------------------------
+
+- id: droplet_capacitance
+  name: Effect of the contact angle on the evaporation of a droplet (Picknett-Bexon)
+  layer: solution
+  basis: theory
+  topic: Evaporation of droplets
+  domains: [water, gas]
+  expr: >-
+    C_lr = Piecewise((0.6366*gamma_d + 0.09591*gamma_d**2 - 0.06144*gamma_d**3, gamma_d < 0.175),
+    (0.00008957 + 0.6333*gamma_d + 0.1160*gamma_d**2 - 0.08878*gamma_d**3 + 0.01033*gamma_d**4, True))
+  source: [picknett1977]
+  note: Polynomials that agree with the exact series within 0.2%. The angle is in radians. Vapor diffuses from a droplet as charge spreads from a conductor of the same shape.
+  tests:
+    - {given: {gamma_d: 90 deg}, expect: 1, rtol: 0.002, kind: exact, why: A sphere}
+    - {given: {gamma_d: 180 deg}, expect: 1.386294361, rtol: 0.002, kind: exact, why: 'Two spheres that touch, 2*ln(2)'}
+
+- id: ventilation_factor
+  name: Effect of wind on the evaporation of a drop (Ranz-Marshall)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Evaporation of droplets
+  domains: [water, gas]
+  expr: 'f_vt = 1 + 0.3*sqrt(rho_a*u_z*D_dp/mu_g)*(mu_g/(rho_a*D_va))**(1/3)'
+  source: [ranz1952]
+  note: >-
+    Measured on spheres surrounded by air. On a leaf it is an approximation: use the wind speed at the leaf, which is much lower than at a weather station.
+  tests:
+    - {given: {rho_a: 1.2 kg m-3, u_z: 0, D_dp: 2 mm, mu_g: 1.8e-5 Pa s, D_va: 2.5e-5 m2 s-1}, expect: 1, kind: exact}
+    - {given: {rho_a: 1.2 kg m-3, u_z: 0.75 m s-1, D_dp: 2 mm, mu_g: 1.8e-5 Pa s, D_va: 1.5e-5 m2 s-1}, expect: 4, kind: exact}
+
+- id: droplet_vapor_conductance
+  name: Conductance of a droplet on a leaf to water vapor
+  layer: solution
+  basis: theory
+  topic: Evaporation of droplets
+  domains: [water, gas]
+  expr: 'G_dp = 2*pi*D_va*a_dp/sin(gamma_d)*C_lr*f_vt'
+  requires: ['gamma_d > 0', 'gamma_d < pi']
+  conditions: The droplet is a spherical cap on a wide flat leaf, far from other droplets.
+  derived_from: [droplet_capacitance]
+  source: [picknett1977]
+  note: Proportional to the radius of the droplet, not to its area, so many small droplets dry faster than one large one. Droplets close together shield each other and dry more slowly.
+  tests:
+    - {given: {D_va: 2.5e-5 m2 s-1, a_dp: 1 mm, gamma_d: 90 deg, C_lr: 1}, expect: 157.0796327 mm3 s-1, kind: exact, why: Half of a sphere}
+
+- id: wet_patch_conductance
+  name: Conductance of a thin wet patch on a leaf to water vapor
+  layer: solution
+  basis: theory
+  topic: Evaporation of droplets
+  domains: [water, gas]
+  expr: 'G_dp = 4*D_va*sqrt(A_wp/pi)*f_vt'
+  inverse: {A_wp: 'pi*(G_dp/(4*D_va*f_vt))**2'}
+  conditions: A flat film in the shape of a disk on a wide leaf.
+  derived_from: [droplet_vapor_conductance]
+  source: [picknett1977]
+  note: The limit of droplet_vapor_conductance for a contact angle of zero.
+  tests:
+    - {given: {D_va: 2.5e-5 m2 s-1, A_wp: 3.141592653589793 mm2}, expect: 100 mm3 s-1, kind: exact}
+
+- id: droplet_evaporation_diffusion
+  name: Evaporation of a droplet at the temperature of the air
+  layer: solution
+  basis: theory
+  topic: Evaporation of droplets
+  domains: [water, gas]
+  expr: 'E_vd = G_dp*(rho_vs - rho_va)/rho_w'
+  assumptions: [isothermal, steady_state]
+  conditions: The leaf supplies enough heat to keep the droplet as warm as the air.
+  derived_from: [droplet_vapor_conductance]
+  source: [picknett1977]
+  note: Evaporation cools the droplet, so this is an upper limit without sun. droplet_evaporation includes the cooling.
+  tests:
+    - {given: {G_dp: 100 mm3 s-1, rho_vs: 20 g m-3, rho_va: 10 g m-3, rho_w: 1000 kg m-3}, expect: 3.6 mm3 h-1, kind: exact}
+
+- id: droplet_evaporation
+  name: Evaporation of a droplet from its energy balance (Penman)
+  layer: solution
+  basis: theory
+  topic: Evaporation of droplets
+  domains: [water, heat, gas]
+  expr: 'E_vd = (s_e*R_dp*A_wp + rho_a*c_p*(e_s - e_a)*G_dp)/((s_e + gamma_p)*rho_w*L_v)'
+  assumptions: [steady_state]
+  conditions: The droplet exchanges heat only with the air and by radiation, and the air carries heat and vapor equally well.
+  derived_from: [penman_monteith, droplet_vapor_conductance]
+  source: [penman1948, picknett1977]
+  note: >-
+    The equation of Penman with the conductance of one droplet. Heat from the leaf is not included; a warm leaf dries the droplet faster. Contact radius, angle, and conductance change as the droplet shrinks, so recompute them in short time steps.
+  tests:
+    - {given: {s_e: 145 Pa K-1, R_dp: 0, A_wp: 10 mm2, rho_a: 1.2 kg m-3, c_p: 1000 J kg-1 K-1, e_s: 2300 Pa, e_a: 1300 Pa, G_dp: 100 mm3 s-1, gamma_p: 55 Pa K-1, rho_w: 1000 kg m-3, L_v: 2.4 MJ kg-1}, expect: 0.9 mm3 h-1, kind: exact}
+    - {given: {s_e: 145 Pa K-1, R_dp: 400 W m-2, A_wp: 10 mm2, rho_a: 1.2 kg m-3, c_p: 1000 J kg-1 K-1, e_s: 2300 Pa, e_a: 1300 Pa, G_dp: 100 mm3 s-1, gamma_p: 55 Pa K-1, rho_w: 1000 kg m-3, L_v: 2.4 MJ kg-1}, expect: 5.25 mm3 h-1, kind: exact}
+
+# ---- canopy interception ------------------------------------------------------------------------
+
+- id: interception_balance
+  name: Interception from rain, throughfall, and stemflow
+  layer: balance
+  basis: law
+  topic: Canopy interception
+  domains: [water]
+  expr: 'I_cn = P_r - P_tf - P_sf'
+  inverse: {P_tf: 'P_r - I_cn - P_sf', P_sf: 'P_r - I_cn - P_tf', P_r: 'I_cn + P_tf + P_sf'}
+  conditions: The canopy is dry before and after the storm.
+  source: [gash1979]
+  note: A small difference between large numbers, so errors in rain or throughfall weigh heavily. Throughfall varies much over short distances and needs many or moving gauges.
+  tests:
+    - {given: {P_r: 20 mm, P_tf: 15 mm, P_sf: 2 mm}, expect: 3 mm, kind: exact}
+
+- id: canopy_water_balance
+  name: Water balance of a canopy (Rutter)
+  layer: balance
+  basis: law
+  topic: Canopy interception
+  domains: [water]
+  expr: 'Dt(W_cn, t) = f_cv*r_r - E_wc - D_cn'
+  solutions: [canopy_saturation_rain, gash_interception]
+  source: [rutter1971]
+  note: Rain on the covered fraction fills the canopy, and evaporation and drainage empty it. Solve it in steps of minutes with canopy_drainage and wet_canopy_evaporation.
+
+- id: canopy_drainage
+  name: Drainage of a canopy (Rutter)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Canopy interception
+  domains: [water]
+  expr: 'D_cn = D_sn*exp(b_cn*(W_cn - S_cg))'
+  inverse: {W_cn: 'S_cg + log(D_cn/D_sn)/b_cn'}
+  source: [rutter1971]
+  note: It gives some drainage even from a dry canopy, so many models set it to zero when W_cn is below S_cg.
+  tests:
+    - {given: {D_sn: 0.12 mm h-1, b_cn: 3.7 mm-1, W_cn: 1 mm, S_cg: 1 mm}, expect: 0.12 mm h-1, kind: exact}
+    - {given: {D_sn: 0.12 mm h-1, b_cn: 3.7 mm-1, W_cn: 1.5 mm, S_cg: 1 mm}, expect: 0.7631783027 mm h-1, kind: hand}
+
+- id: wet_canopy_evaporation
+  name: Evaporation from a partly wet canopy (Rutter)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Canopy interception
+  domains: [water]
+  expr: 'E_wc = E_ws*min(1, W_cn/S_cg)'
+  requires: ['S_cg > 0']
+  source: [rutter1971]
+  note: Get E_ws from penman_monteith with r_s = 0. Forests and other tall canopies can evaporate intercepted water several times faster than they transpire.
+  tests:
+    - {given: {E_ws: 0.2 mm h-1, W_cn: 0.5 mm, S_cg: 1 mm}, expect: 0.1 mm h-1, kind: exact}
+    - {given: {E_ws: 0.2 mm h-1, W_cn: 2 mm, S_cg: 1 mm}, expect: 0.2 mm h-1, kind: exact}
+
+- id: canopy_saturation_rain
+  name: Rain needed to saturate a canopy (Gash)
+  layer: solution
+  basis: theory
+  topic: Canopy interception
+  domains: [water]
+  expr: 'P_cs = -r_r*S_cv/E_cs*log(1 - E_cs/r_r)'
+  inverse: {S_cv: '-P_cs*E_cs/(r_r*log(1 - E_cs/r_r))'}
+  requires: ['E_cs > 0', 'r_r > E_cs']
+  conditions: Constant rates of rain and evaporation, a dry canopy at the start, and no drip before saturation.
+  derived_from: [canopy_water_balance, wet_canopy_evaporation]
+  source: [gash1979, gash1995]
+  note: >-
+    The version for sparse canopies. S_cv and E_cs refer to the area below the canopy: divide values per area of ground by the covered fraction. r_r is the mean rate during storms. Use this rain in gash_interception.
+  tests:
+    - {given: {r_r: 2 mm h-1, E_cs: 1 mm h-1, S_cv: 1 mm}, expect: 1.386294361 mm, kind: exact, why: 2*ln(2)}
+
+- id: gash_interception
+  name: Interception of a storm (Gash)
+  layer: solution
+  basis: theory
+  topic: Canopy interception
+  domains: [water]
+  expr: 'I_cn = Piecewise((f_cv*P_r, P_r <= P_cs), (f_cv*(P_cs + E_cs/r_r*(P_r - P_cs)), True))'
+  requires: ['r_r > E_cs']
+  conditions: One storm a day that starts and ends with a dry canopy.
+  derived_from: [canopy_saturation_rain, canopy_water_balance]
+  source: [gash1979, gash1995]
+  note: >-
+    Includes the water that evaporates after the rain. The water held by trunks is left out; add it for forests. Add up the storms, because a mean storm gives the wrong total.
+  tests:
+    - {given: {f_cv: 0.8, P_r: 1 mm, P_cs: 1.5 mm, E_cs: 0.2 mm h-1, r_r: 2 mm h-1}, expect: 0.8 mm, kind: exact}
+    - {given: {f_cv: 0.8, P_r: 11.5 mm, P_cs: 1.5 mm, E_cs: 0.2 mm h-1, r_r: 2 mm h-1}, expect: 2 mm, kind: exact}
+
+- id: crop_interception
+  name: Daily interception of crops (von Hoyningen-Huene and Braden)
+  layer: estimation
+  basis: semi_empirical
+  topic: Canopy interception
+  domains: [water]
+  expr: 'I_cn = a_hb*LAI*(1 - 1/(1 + f_cv*P_r/(a_hb*LAI)))'
+  requires: ['LAI > 0', 'a_hb > 0']
+  conditions: Rain of one day.
+  source: [hoyningen1983, braden1985]
+  note: >-
+    Small rains are intercepted in proportion to the covered fraction, and large ones approach a_hb*LAI. It ignores how long the rain lasts, so it can be too low when rain falls in several showers.
+  tests:
+    - {given: {LAI: 4, f_cv: 1, P_r: 1 mm}, expect: 0.5 mm, kind: exact}
+    - {given: {LAI: 3, f_cv: 0.8, P_r: 10 mm}, expect: 0.6857142857 mm, kind: hand}
+
+- id: turfgrass_interception
+  name: Daily interception of turfgrass (Dyer)
+  layer: estimation
+  basis: regression
+  topic: Canopy interception
+  domains: [water]
+  expr: 'I_cn = Piecewise((P_r, P_r <= P_tg), (P_tg + 0.16*(P_r - P_tg), True))'
+  units: {I_cn: mm, P_r: mm, P_tg: mm}
+  valid: ['P_r <= 45']
+  source: [dyer2022]
+  fitted_to: Zoysiagrass and creeping bentgrass, 15 storms in Kansas
+  note: Includes the thatch, so it holds much more water than the leaves of a crop. The 95% confidence interval of P_tg is 3.6 to 5.3 mm.
+  tests:
+    - {given: {P_r: 3 mm}, expect: 3 mm, kind: exact}
+    - {given: {P_r: 14.4 mm}, expect: 6 mm, kind: exact}

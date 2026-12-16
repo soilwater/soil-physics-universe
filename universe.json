@@ -8079,6 +8079,790 @@
    "difference": false,
    "show": "cm",
    "state_of": "h"
+  },
+  "D_dp": {
+   "name": "Diameter of a drop (sphere of the same volume)",
+   "latex": "D",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "V_dp": {
+   "name": "Volume of a drop",
+   "latex": "V",
+   "unit": "m3",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm3"
+  },
+  "N_dp": {
+   "name": "Number of raindrops per volume of air and per increment of diameter",
+   "latex": "N",
+   "unit": "m-4",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "m-3 mm-1"
+  },
+  "N_0dp": {
+   "name": "Intercept of the size distribution of raindrops",
+   "latex": "N_{0}",
+   "unit": "m-4",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 8000000.0,
+   "unless": [],
+   "difference": false,
+   "show": "m-3 mm-1"
+  },
+  "Lambda_dp": {
+   "name": "Slope of the size distribution of raindrops",
+   "latex": "\\Lambda",
+   "unit": "m-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm-1"
+  },
+  "D_50": {
+   "name": "Median volume diameter of raindrops",
+   "latex": "D_{50}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm",
+   "note": "Half of the rain water in the air is in larger drops."
+  },
+  "v_t": {
+   "name": "Terminal velocity of a raindrop in still air",
+   "latex": "v_{t}",
+   "unit": "m s-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "v_dp": {
+   "name": "Velocity of a drop",
+   "latex": "v",
+   "unit": "m s-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "v_n": {
+   "name": "Velocity of a drop perpendicular to the surface that it hits",
+   "latex": "v_{n}",
+   "unit": "m s-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "h_fl": {
+   "name": "Height of fall of a drop",
+   "latex": "h_{f}",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "E_dp": {
+   "name": "Kinetic energy of a drop",
+   "latex": "e_{k}",
+   "unit": "J",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "E_rn": {
+   "name": "Kinetic energy of rain per area and depth",
+   "latex": "E_{k}",
+   "unit": "J m-3",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "J m-2 mm-1"
+  },
+  "E_ld": {
+   "name": "Kinetic energy of leaf drip per area and depth",
+   "latex": "E_{d}",
+   "unit": "J m-3",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "J m-2 mm-1"
+  },
+  "beta_rn": {
+   "name": "Inclination of rain from the vertical",
+   "latex": "\\beta",
+   "unit": "rad",
+   "kind": "state",
+   "range": [
+    0,
+    1.5707963267948966
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "deg"
+  },
+  "u_z": {
+   "name": "Wind speed at height z",
+   "latex": "u_{z}",
+   "unit": "m s-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "u_ct": {
+   "name": "Wind speed at the top of the canopy",
+   "latex": "u_{h}",
+   "unit": "m s-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "a_wc": {
+   "name": "Attenuation coefficient of wind in a canopy",
+   "latex": "a",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "note": "About 2 to 4; higher in dense canopies."
+  },
+  "We": {
+   "name": "Weber number of a drop",
+   "latex": "\\mathrm{We}",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "Re_dp": {
+   "name": "Reynolds number of a drop that hits a surface",
+   "latex": "\\mathrm{Re}",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "K_sp": {
+   "name": "Splash parameter",
+   "latex": "K",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "l_ca": {
+   "name": "Capillary length of a water droplet",
+   "latex": "\\ell_{c}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "gamma_d": {
+   "name": "Contact angle of a droplet on a leaf",
+   "latex": "\\gamma",
+   "unit": "rad",
+   "kind": "parameter",
+   "range": [
+    0,
+    3.141592653589793
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "deg",
+   "state_of": "gamma_c"
+  },
+  "gamma_ad": {
+   "name": "Advancing contact angle",
+   "latex": "\\gamma_{a}",
+   "unit": "rad",
+   "kind": "parameter",
+   "range": [
+    0,
+    3.141592653589793
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "deg",
+   "state_of": "gamma_c",
+   "note": "Contact angle at the front of a droplet that starts to slide."
+  },
+  "gamma_re": {
+   "name": "Receding contact angle",
+   "latex": "\\gamma_{r}",
+   "unit": "rad",
+   "kind": "parameter",
+   "range": [
+    0,
+    3.141592653589793
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "deg",
+   "state_of": "gamma_c",
+   "note": "Contact angle at the rear of a droplet that starts to slide."
+  },
+  "a_dp": {
+   "name": "Radius of the area where a droplet touches the leaf",
+   "latex": "a",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "h_dp": {
+   "name": "Height of a droplet above the leaf",
+   "latex": "h_{d}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "h_pd": {
+   "name": "Greatest height of a puddle on a flat surface",
+   "latex": "h_{max}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "alpha_lf": {
+   "name": "Inclination of a leaf from the horizontal",
+   "latex": "\\alpha",
+   "unit": "rad",
+   "kind": "parameter",
+   "range": [
+    0,
+    1.5707963267948966
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "deg"
+  },
+  "w_dp": {
+   "name": "Width of a droplet across the slope",
+   "latex": "w",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "k_dp": {
+   "name": "Retention factor of a droplet",
+   "latex": "k",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 1.0,
+   "unless": [],
+   "difference": false,
+   "note": "Depends on the shape of the contact area; 1 in the equation of Furmidge."
+  },
+  "F_dp": {
+   "name": "Force that holds a droplet on a leaf",
+   "latex": "F_{r}",
+   "unit": "N",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mN"
+  },
+  "V_dmx": {
+   "name": "Largest droplet that stays on an inclined leaf",
+   "latex": "V_{max}",
+   "unit": "m3",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm3"
+  },
+  "v_sl": {
+   "name": "Velocity of a droplet that slides",
+   "latex": "v_{s}",
+   "unit": "m s-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "lnL_dp": {
+   "name": "Logarithm of the ratio of the size of a droplet to the molecular cutoff length",
+   "latex": "\\ell_{n}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "note": "About 10 to 15."
+  },
+  "w_nk": {
+   "name": "Diameter of the neck from which a drop hangs",
+   "latex": "w",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "f_HB": {
+   "name": "Fraction of a hanging drop that falls (Harkins-Brown)",
+   "latex": "f",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "default": 0.6,
+   "unless": [],
+   "difference": false
+  },
+  "V_dr": {
+   "name": "Volume of a drop that falls from a leaf",
+   "latex": "V_{d}",
+   "unit": "m3",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm3",
+   "state_of": "V_dp"
+  },
+  "Ca_dp": {
+   "name": "Capillary number",
+   "latex": "\\mathrm{Ca}",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "h_LL": {
+   "name": "Thickness of the film behind a moving contact line",
+   "latex": "h_{\\infty}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "um"
+  },
+  "C_lr": {
+   "name": "Capacitance of a droplet and its mirror image per radius of curvature",
+   "latex": "C_{r}",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "f_vt": {
+   "name": "Ventilation factor",
+   "latex": "f_{v}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    1,
+    null
+   ],
+   "default": 1.0,
+   "unless": [],
+   "difference": false,
+   "note": "Increase of vapor flow by wind; 1 in still air."
+  },
+  "G_dp": {
+   "name": "Conductance of a droplet to water vapor",
+   "latex": "G",
+   "unit": "m3 s-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm3 s-1"
+  },
+  "A_wp": {
+   "name": "Area of a wet patch or of a droplet seen from above",
+   "latex": "A",
+   "unit": "m2",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm2"
+  },
+  "R_dp": {
+   "name": "Net radiation absorbed by a droplet per area seen from above",
+   "latex": "R_{d}",
+   "unit": "W m-2",
+   "kind": "parameter",
+   "unless": [],
+   "difference": false
+  },
+  "E_vd": {
+   "name": "Evaporation rate of a droplet (volume of liquid per time)",
+   "latex": "E_{d}",
+   "unit": "m3 s-1",
+   "kind": "state",
+   "unless": [],
+   "difference": false,
+   "show": "mm3 h-1"
+  },
+  "LAI": {
+   "name": "Leaf area index",
+   "latex": "\\mathrm{LAI}",
+   "unit": "m2 m-2",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "I_cn": {
+   "name": "Rain intercepted by the canopy and lost by evaporation",
+   "latex": "I",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "P_tf": {
+   "name": "Throughfall",
+   "latex": "T_{f}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm",
+   "note": "Rain that reaches the soil through gaps in the canopy and as drip."
+  },
+  "P_sf": {
+   "name": "Stemflow",
+   "latex": "S_{f}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "W_cn": {
+   "name": "Water on the canopy (volume per area of ground)",
+   "latex": "C",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "S_cg": {
+   "name": "Storage capacity of the canopy per area of ground",
+   "latex": "S",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "S_cv": {
+   "name": "Storage capacity of the canopy per area that it covers",
+   "latex": "S_{c}",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "E_wc": {
+   "name": "Evaporation rate of water from a wet canopy",
+   "latex": "E_{w}",
+   "unit": "m s-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm h-1"
+  },
+  "E_ws": {
+   "name": "Evaporation rate of water from a saturated canopy per area of ground",
+   "latex": "E_{p}",
+   "unit": "m s-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm h-1"
+  },
+  "E_cs": {
+   "name": "Mean evaporation rate during rain from a saturated canopy per area that it covers",
+   "latex": "E_{c}",
+   "unit": "m s-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm h-1"
+  },
+  "D_cn": {
+   "name": "Drainage rate of the canopy",
+   "latex": "D",
+   "unit": "m s-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm h-1"
+  },
+  "D_sn": {
+   "name": "Drainage rate of the canopy when filled to its storage capacity",
+   "latex": "D_{s}",
+   "unit": "m s-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm h-1"
+  },
+  "b_cn": {
+   "name": "Drainage coefficient of the canopy",
+   "latex": "b",
+   "unit": "m-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm-1"
+  },
+  "P_cs": {
+   "name": "Rain needed to saturate the canopy",
+   "latex": "P'",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "a_hb": {
+   "name": "Interception at saturation per unit of leaf area index",
+   "latex": "a",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 0.00025,
+   "unless": [],
+   "difference": false,
+   "show": "mm",
+   "note": "Per day. The default is for ordinary crops."
+  },
+  "P_tg": {
+   "name": "Rain at which throughfall begins below turfgrass",
+   "latex": "P_{t}",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 0.0044,
+   "unless": [],
+   "difference": false,
+   "show": "mm"
   }
  },
  "equations": [
@@ -9636,7 +10420,8 @@
      "vapor_water_content",
      "conductivity_temperature",
      "head_temperature",
-     "freezing_solute_concentration"
+     "freezing_solute_concentration",
+     "capillary_number"
     ]
    }
   },
@@ -9894,7 +10679,9 @@
      "retardation_volatile",
      "zero_air_voids"
     ],
-    "same_form": []
+    "same_form": [
+     "interception_balance"
+    ]
    }
   },
   {
@@ -13876,7 +14663,9 @@
      "field_capacity_nachabe",
      "field_capacity_flux"
     ],
-    "same_form": []
+    "same_form": [
+     "drop_reynolds_number"
+    ]
    }
   },
   {
@@ -18130,7 +18919,10 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [
-     "exposed_wetted_fraction"
+     "exposed_wetted_fraction",
+     "canopy_water_balance",
+     "gash_interception",
+     "crop_interception"
     ],
     "same_form": []
    }
@@ -21661,7 +22453,8 @@
      "mobile_immobile",
      "mobile_immobile_exchange",
      "convective_lognormal",
-     "pore_volumes"
+     "pore_volumes",
+     "canopy_water_balance"
     ],
     "same_form": []
    }
@@ -23406,7 +24199,8 @@
      "mobile_immobile",
      "mobile_immobile_exchange",
      "convective_lognormal",
-     "pore_volumes"
+     "pore_volumes",
+     "canopy_water_balance"
     ],
     "same_form": []
    }
@@ -23565,7 +24359,8 @@
      "mobile_immobile",
      "mobile_immobile_exchange",
      "convective_lognormal",
-     "pore_volumes"
+     "pore_volumes",
+     "canopy_water_balance"
     ],
     "same_form": []
    }
@@ -25284,7 +26079,8 @@
     "derived_from": [],
     "leads_to": [
      "priestley_taylor",
-     "fao56_reference_et"
+     "fao56_reference_et",
+     "droplet_evaporation"
     ],
     "alternatives": [
      "priestley_taylor"
@@ -25778,7 +26574,8 @@
      "fao56_reference_et",
      "vapor_pressure_slope",
      "saturated_vapor_density",
-     "moist_air_thermal_conductivity"
+     "moist_air_thermal_conductivity",
+     "droplet_evaporation"
     ],
     "same_form": []
    }
@@ -25874,7 +26671,8 @@
      "penman_monteith",
      "fao56_reference_et",
      "net_longwave_fao56",
-     "clear_sky_emissivity"
+     "clear_sky_emissivity",
+     "droplet_evaporation"
     ],
     "same_form": []
    }
@@ -26563,7 +27361,8 @@
      "penman_monteith",
      "priestley_taylor",
      "makkink_et",
-     "fao56_reference_et"
+     "fao56_reference_et",
+     "droplet_evaporation"
     ],
     "same_form": []
    }
@@ -26678,7 +27477,18 @@
      "heat_pulse_water_flux",
      "soil_energy_balance_evaporation",
      "surface_vapor_flux",
-     "zero_air_voids"
+     "zero_air_voids",
+     "drop_kinetic_energy",
+     "drip_energy",
+     "weber_number",
+     "drop_reynolds_number",
+     "capillary_length_water",
+     "droplet_sliding_angle",
+     "largest_retained_droplet",
+     "droplet_sliding_velocity",
+     "drip_volume",
+     "droplet_evaporation_diffusion",
+     "droplet_evaporation"
     ],
     "same_form": []
    }
@@ -26758,7 +27568,10 @@
      "capillary_bundle_conductivity",
      "marshall_conductivity",
      "millington_quirk_conductivity",
-     "conductivity_temperature"
+     "conductivity_temperature",
+     "drop_reynolds_number",
+     "droplet_sliding_velocity",
+     "capillary_number"
     ],
     "same_form": []
    }
@@ -26822,7 +27635,13 @@
     "alternatives": [],
     "output_used_by": [
      "capillary_rise",
-     "head_temperature"
+     "head_temperature",
+     "weber_number",
+     "capillary_length_water",
+     "droplet_retention_force",
+     "largest_retained_droplet",
+     "capillary_number",
+     "drip_volume"
     ],
     "same_form": []
    }
@@ -26894,7 +27713,8 @@
      "moist_air_thermal_conductivity",
      "total_heat_flux",
      "coupled_heat",
-     "soil_energy_balance_evaporation"
+     "soil_energy_balance_evaporation",
+     "droplet_evaporation"
     ],
     "same_form": []
    }
@@ -26978,7 +27798,8 @@
      "fao56_reference_et",
      "vapor_pressure_slope",
      "saturated_vapor_density",
-     "moist_air_thermal_conductivity"
+     "moist_air_thermal_conductivity",
+     "droplet_evaporation"
     ],
     "same_form": []
    }
@@ -27055,7 +27876,8 @@
      "priestley_taylor",
      "makkink_et",
      "fao56_reference_et",
-     "moist_air_thermal_conductivity"
+     "moist_air_thermal_conductivity",
+     "droplet_evaporation"
     ],
     "same_form": []
    }
@@ -27129,7 +27951,8 @@
     "output_used_by": [
      "vapor_density_slope",
      "vapor_density",
-     "isothermal_vapor_conductivity"
+     "isothermal_vapor_conductivity",
+     "droplet_evaporation_diffusion"
     ],
     "same_form": []
    }
@@ -27356,7 +28179,8 @@
      "water_content_conversion",
      "conductivity_temperature",
      "head_temperature",
-     "freezing_solute_concentration"
+     "freezing_solute_concentration",
+     "capillary_number"
     ]
    }
   },
@@ -27468,7 +28292,8 @@
      "water_content_conversion",
      "vapor_water_content",
      "head_temperature",
-     "freezing_solute_concentration"
+     "freezing_solute_concentration",
+     "capillary_number"
     ]
    }
   },
@@ -27592,7 +28417,8 @@
      "water_content_conversion",
      "vapor_water_content",
      "conductivity_temperature",
-     "freezing_solute_concentration"
+     "freezing_solute_concentration",
+     "capillary_number"
     ]
    }
   },
@@ -27754,7 +28580,10 @@
     "alternatives": [],
     "output_used_by": [
      "millington_quirk_vapor",
-     "moist_air_thermal_conductivity"
+     "moist_air_thermal_conductivity",
+     "ventilation_factor",
+     "droplet_vapor_conductance",
+     "wet_patch_conductance"
     ],
     "same_form": []
    }
@@ -28607,7 +29436,8 @@
      "water_content_conversion",
      "vapor_water_content",
      "conductivity_temperature",
-     "head_temperature"
+     "head_temperature",
+     "capillary_number"
     ]
    }
   },
@@ -28688,7 +29518,8 @@
     ],
     "same_form": [
      "flux_gradient",
-     "chamber_flux_linear"
+     "chamber_flux_linear",
+     "droplet_evaporation_diffusion"
     ]
    }
   },
@@ -40513,7 +41344,8 @@
     ],
     "same_form": [
      "ice_content",
-     "chamber_flux_linear"
+     "chamber_flux_linear",
+     "droplet_evaporation_diffusion"
     ]
    }
   },
@@ -42445,7 +43277,8 @@
     "output_used_by": [],
     "same_form": [
      "ice_content",
-     "flux_gradient"
+     "flux_gradient",
+     "droplet_evaporation_diffusion"
     ]
    }
   },
@@ -42675,7 +43508,8 @@
     "alternatives": [],
     "output_used_by": [
      "air_flux",
-     "pneumatic_diffusivity"
+     "pneumatic_diffusivity",
+     "ventilation_factor"
     ],
     "same_form": []
    }
@@ -48801,6 +49635,3189 @@
     "output_used_by": [],
     "same_form": []
    }
+  },
+  {
+   "id": "raindrop_size_distribution",
+   "name": "Size distribution of raindrops (Marshall-Palmer)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Raindrops",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "N_dp = N_0dp*exp(-Lambda_dp*D_dp)",
+   "where": {},
+   "latex": "N = N_{0} \\, \\exp \\left( - \\Lambda \\, D \\right)",
+   "variables": [
+    "N_dp",
+    "N_0dp",
+    "D_dp",
+    "Lambda_dp"
+   ],
+   "gives": [
+    "N_dp"
+   ],
+   "inputs": [
+    "N_0dp",
+    "D_dp",
+    "Lambda_dp"
+   ],
+   "inverse": {},
+   "python": "def raindrop_size_distribution(D_dp, Lambda_dp, N_0dp=8000000.0):\n    \"\"\"Size distribution of raindrops (Marshall-Palmer).\n    Gives N_dp: Number of raindrops per volume of air and per increment of diameter [m-4]\n      D_dp: Diameter of a drop (sphere of the same volume) [m]\n      Lambda_dp: Slope of the size distribution of raindrops [m-1]\n      N_0dp: Intercept of the size distribution of raindrops [m-4]\n    Drops in a volume of air. The drops that reach the ground per time are N_dp*v_t, which favors large drops. The\n    equation gives too many drops smaller than about 1 mm.\n    Source: marshall1948\n    \"\"\"\n    return (N_0dp * exp(((-Lambda_dp) * D_dp)))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Drops in a volume of air. The drops that reach the ground per time are N_dp*v_t, which favors large drops. The equation gives too many drops smaller than about 1 mm.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "marshall1948"
+   ],
+   "tests": [
+    {
+     "given": {
+      "D_dp": "2 mm",
+      "Lambda_dp": "2.5 mm-1"
+     },
+     "expect": "53.90357599 m-3 mm-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "raindrop_median_diameter"
+    ],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "raindrop_slope",
+   "name": "Slope of the raindrop size distribution from the rainfall rate",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Raindrops",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "Lambda_dp = 4.1*r_r**(-0.21)",
+   "where": {},
+   "latex": "\\Lambda = 4.1 \\, {r}^{- 0.21}",
+   "variables": [
+    "Lambda_dp",
+    "r_r"
+   ],
+   "gives": [
+    "Lambda_dp",
+    "r_r"
+   ],
+   "inputs": [
+    "r_r"
+   ],
+   "inverse": {
+    "r_r": "(4.1/Lambda_dp)**(1/0.21)"
+   },
+   "python": "def raindrop_slope(r_r):\n    \"\"\"Slope of the raindrop size distribution from the rainfall rate.\n    Gives Lambda_dp: Slope of the size distribution of raindrops [mm-1]\n      r_r: Rainfall rate [mm h-1]\n    An average for steady rain. Drizzle and thunderstorms with the same rate have more small or more large drops.\n    Source: marshall1948\n    \"\"\"\n    return (4.1 * (r_r ** (-0.21)))",
+   "fixed_units": {
+    "Lambda_dp": "mm-1",
+    "r_r": "mm h-1"
+   },
+   "requires": [
+    "r_r > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "An average for steady rain. Drizzle and thunderstorms with the same rate have more small or more large drops.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "marshall1948"
+   ],
+   "tests": [
+    {
+     "given": {
+      "r_r": "1 mm h-1"
+     },
+     "expect": "4.1 mm-1",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "r_r": "25 mm h-1"
+     },
+     "expect": "2.085506571 mm-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "raindrop_size_distribution",
+     "raindrop_median_diameter"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "raindrop_median_diameter",
+   "name": "Median volume diameter of raindrops",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Raindrops",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "D_50 = 3.67/Lambda_dp",
+   "where": {},
+   "latex": "D_{50} = \\frac{3.67}{\\Lambda}",
+   "variables": [
+    "D_50",
+    "Lambda_dp"
+   ],
+   "gives": [
+    "D_50",
+    "Lambda_dp"
+   ],
+   "inputs": [
+    "Lambda_dp"
+   ],
+   "inverse": {
+    "Lambda_dp": "3.67/D_50"
+   },
+   "python": "def raindrop_median_diameter(Lambda_dp):\n    \"\"\"Median volume diameter of raindrops.\n    Gives D_50: Median volume diameter of raindrops [m]\n      Lambda_dp: Slope of the size distribution of raindrops [m-1]\n    Holds for an exponential distribution without an upper limit of diameter. It refers to the water in the air;\n    the median of the rain that reaches the ground is larger.\n    Source: ulbrich1983\n    \"\"\"\n    return (3.67 / Lambda_dp)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Holds for an exponential distribution without an upper limit of diameter. It refers to the water in the air; the median of the rain that reaches the ground is larger.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ulbrich1983"
+   ],
+   "tests": [
+    {
+     "given": {
+      "Lambda_dp": "3.67 mm-1"
+     },
+     "expect": "1 mm",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "raindrop_size_distribution"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "drop_volume",
+   "name": "Volume of a drop from its diameter",
+   "layer": "definition",
+   "basis": "definition",
+   "topic": "Raindrops",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "V_dp = pi*D_dp**3/6",
+   "where": {},
+   "latex": "V = \\frac{\\pi \\, {D}^{3}}{6}",
+   "variables": [
+    "V_dp",
+    "pi",
+    "D_dp"
+   ],
+   "gives": [
+    "V_dp",
+    "D_dp"
+   ],
+   "inputs": [
+    "pi",
+    "D_dp"
+   ],
+   "inverse": {
+    "D_dp": "(6*V_dp/pi)**(1/3)"
+   },
+   "python": "def drop_volume(D_dp, pi=3.141592653589793):\n    \"\"\"Volume of a drop from its diameter.\n    Gives V_dp: Volume of a drop [m3]\n      D_dp: Diameter of a drop (sphere of the same volume) [m]\n      pi: Ratio of circumference to diameter [1]\n    Source: degennes2004\n    \"\"\"\n    return ((pi * (D_dp ** 3.0)) / 6.0)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "degennes2004"
+   ],
+   "tests": [
+    {
+     "given": {
+      "D_dp": "3 mm"
+     },
+     "expect": "14.13716694 mm3",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "drop_kinetic_energy",
+     "droplet_sliding_angle",
+     "droplet_sliding_velocity"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "raindrop_terminal_velocity",
+   "name": "Terminal velocity of raindrops (Atlas)",
+   "layer": "constitutive",
+   "basis": "regression",
+   "topic": "Raindrops",
+   "domains": [
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "v_t = 9.65 - 10.3*exp(-0.6*D_dp)",
+   "where": {},
+   "latex": "v_{t} = 9.65 - 10.3 \\, \\exp \\left( - 0.6 \\, D \\right)",
+   "variables": [
+    "v_t",
+    "D_dp"
+   ],
+   "gives": [
+    "v_t",
+    "D_dp"
+   ],
+   "inputs": [
+    "D_dp"
+   ],
+   "inverse": {
+    "D_dp": "-log((9.65 - v_t)/10.3)/0.6"
+   },
+   "python": "def raindrop_terminal_velocity(D_dp):\n    \"\"\"Terminal velocity of raindrops (Atlas).\n    Gives v_t: Terminal velocity of a raindrop in still air [m s-1]\n      D_dp: Diameter of a drop (sphere of the same volume) [mm]\n    In still air near sea level. Drops that fall from leaves usually hit the soil before they reach it; see\n    drop_fall_velocity.\n    Source: atlas1973\n    \"\"\"\n    return (9.65 - (10.3 * exp(((-0.6) * D_dp))))",
+   "fixed_units": {
+    "v_t": "m s-1",
+    "D_dp": "mm"
+   },
+   "requires": [
+    "D_dp > 0.11"
+   ],
+   "valid": [
+    "D_dp >= 0.6",
+    "D_dp <= 5.8"
+   ],
+   "assumptions": [],
+   "conditions": "",
+   "note": "In still air near sea level. Drops that fall from leaves usually hit the soil before they reach it; see drop_fall_velocity.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "atlas1973"
+   ],
+   "tests": [
+    {
+     "given": {
+      "D_dp": "1 mm"
+     },
+     "expect": "3.997240148 m s-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "drop_fall_velocity",
+     "rain_inclination"
+    ],
+    "alternatives": [],
+    "output_used_by": [
+     "drop_fall_velocity",
+     "rain_inclination"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "drop_fall_velocity",
+   "name": "Velocity of a drop after a given height of fall",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Raindrops",
+   "domains": [
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "v_dp = v_t*sqrt(1 - exp(-2*g*h_fl/v_t**2))",
+   "where": {},
+   "latex": "v = v_{t} \\, \\sqrt{1 - \\exp \\left( \\frac{- 2 \\, g \\, h_{f}}{{v_{t}}^{2}} \\right)}",
+   "variables": [
+    "v_dp",
+    "v_t",
+    "h_fl",
+    "g"
+   ],
+   "gives": [
+    "v_dp",
+    "h_fl"
+   ],
+   "inputs": [
+    "v_t",
+    "h_fl",
+    "g"
+   ],
+   "inverse": {
+    "h_fl": "-v_t**2*log(1 - (v_dp/v_t)**2)/(2*g)"
+   },
+   "python": "def drop_fall_velocity(v_t, h_fl, g=9.80665):\n    \"\"\"Velocity of a drop after a given height of fall.\n    Gives v_dp: Velocity of a drop [m s-1]\n      v_t: Terminal velocity of a raindrop in still air [m s-1]\n      h_fl: Height of fall of a drop [m]\n      g: Standard gravity [m s-2]\n    Only for: The drop starts at rest in still air, and its drag coefficient is constant.\n    Derived for this collection from the balance of weight and drag, with the drag coefficient that gives the\n    terminal velocity; the source is for that velocity. Use it for drip from leaves. Without drag the velocity\n    would be sqrt(2*g*h_fl).\n    Source: atlas1973\n    \"\"\"\n    return (v_t * sqrt((1.0 - exp(((((-2.0) * g) * h_fl) / (v_t ** 2.0))))))",
+   "fixed_units": {},
+   "requires": [
+    "v_t > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "The drop starts at rest in still air, and its drag coefficient is constant.",
+   "note": "Derived for this collection from the balance of weight and drag, with the drag coefficient that gives the terminal velocity; the source is for that velocity. Use it for drip from leaves. Without drag the velocity would be sqrt(2*g*h_fl).",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "atlas1973"
+   ],
+   "tests": [
+    {
+     "given": {
+      "v_t": "9 m s-1",
+      "h_fl": "1 m"
+     },
+     "expect": "4.173645904 m s-1",
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "v_t": "9 m s-1",
+      "h_fl": "1 mm"
+     },
+     "expect": "0.1400345 m s-1",
+     "rtol": 0.0002,
+     "kind": "exact",
+     "why": "Free fall from a small height"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "raindrop_terminal_velocity"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "drop_kinetic_energy",
+     "drip_energy"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "rain_inclination",
+   "name": "Inclination of rain in wind",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Raindrops",
+   "domains": [
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "beta_rn = acos(v_t/sqrt(v_t**2 + u_z**2))",
+   "where": {},
+   "latex": "\\beta = \\arccos \\left( \\frac{v_{t}}{\\sqrt{{v_{t}}^{2} + {u_{z}}^{2}}} \\right)",
+   "variables": [
+    "beta_rn",
+    "v_t",
+    "u_z"
+   ],
+   "gives": [
+    "beta_rn",
+    "u_z"
+   ],
+   "inputs": [
+    "v_t",
+    "u_z"
+   ],
+   "inverse": {
+    "u_z": "v_t*tan(beta_rn)"
+   },
+   "python": "def rain_inclination(v_t, u_z):\n    \"\"\"Inclination of rain in wind.\n    Gives beta_rn: Inclination of rain from the vertical [rad]\n      v_t: Terminal velocity of a raindrop in still air [m s-1]\n      u_z: Wind speed at height z [m s-1]\n    Only for: The drop moves sideways as fast as the air.\n    Follows from the balance of drag and weight; the source is for the terminal velocity. Small drops lean more.\n    Close to the ground or in a canopy the wind slows down faster than the drops.\n    Source: atlas1973\n    \"\"\"\n    return acos((v_t / sqrt(((v_t ** 2.0) + (u_z ** 2.0)))))",
+   "fixed_units": {},
+   "requires": [
+    "v_t > 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "steady_state"
+   ],
+   "conditions": "The drop moves sideways as fast as the air.",
+   "note": "Follows from the balance of drag and weight; the source is for the terminal velocity. Small drops lean more. Close to the ground or in a canopy the wind slows down faster than the drops.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "atlas1973"
+   ],
+   "tests": [
+    {
+     "given": {
+      "v_t": "5 m s-1",
+      "u_z": "5 m s-1"
+     },
+     "expect": "45 deg",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "raindrop_terminal_velocity"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "drop_kinetic_energy",
+   "name": "Kinetic energy of a drop",
+   "layer": "definition",
+   "basis": "law",
+   "topic": "Energy of rain and drip",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "E_dp = rho_w*V_dp*v_dp**2/2",
+   "where": {},
+   "latex": "e_{k} = \\frac{\\rho_{w} \\, V \\, {v}^{2}}{2}",
+   "variables": [
+    "E_dp",
+    "rho_w",
+    "V_dp",
+    "v_dp"
+   ],
+   "gives": [
+    "E_dp",
+    "v_dp"
+   ],
+   "inputs": [
+    "rho_w",
+    "V_dp",
+    "v_dp"
+   ],
+   "inverse": {
+    "v_dp": "sqrt(2*E_dp/(rho_w*V_dp))"
+   },
+   "python": "def drop_kinetic_energy(V_dp, v_dp, rho_w=1000.0):\n    \"\"\"Kinetic energy of a drop.\n    Gives E_dp: Kinetic energy of a drop [J]\n      V_dp: Volume of a drop [m3]\n      v_dp: Velocity of a drop [m s-1]\n      rho_w: Density of liquid water [kg m-3]\n    Use the terminal velocity for rain in still air, and drop_fall_velocity for drip.\n    Source: vandijk2002\n    \"\"\"\n    return (((rho_w * V_dp) * (v_dp ** 2.0)) / 2.0)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Use the terminal velocity for rain in still air, and drop_fall_velocity for drip.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "vandijk2002"
+   ],
+   "tests": [
+    {
+     "given": {
+      "rho_w": "1000 kg m-3",
+      "V_dp": "10 mm3",
+      "v_dp": "8 m s-1"
+     },
+     "expect": "0.00032 J",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "drip_energy"
+    ],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "drip_energy",
+   "name": "Kinetic energy of drip per depth of water",
+   "layer": "definition",
+   "basis": "law",
+   "topic": "Energy of rain and drip",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "E_ld = rho_w*v_dp**2/2",
+   "where": {},
+   "latex": "E_{d} = \\frac{\\rho_{w} \\, {v}^{2}}{2}",
+   "variables": [
+    "E_ld",
+    "rho_w",
+    "v_dp"
+   ],
+   "gives": [
+    "E_ld",
+    "v_dp"
+   ],
+   "inputs": [
+    "rho_w",
+    "v_dp"
+   ],
+   "inverse": {
+    "v_dp": "sqrt(2*E_ld/rho_w)"
+   },
+   "python": "def drip_energy(v_dp, rho_w=1000.0):\n    \"\"\"Kinetic energy of drip per depth of water.\n    Gives E_ld: Kinetic energy of leaf drip per area and depth [J m-3]\n      v_dp: Velocity of a drop [m s-1]\n      rho_w: Density of liquid water [kg m-3]\n    Only for: All drops fall with the same velocity.\n    For drops of similar size, such as drip from leaves, with the velocity of drop_fall_velocity. Multiply by the\n    depth of drip to get the energy per area.\n    Source: vandijk2002\n    \"\"\"\n    return ((rho_w * (v_dp ** 2.0)) / 2.0)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "All drops fall with the same velocity.",
+   "note": "For drops of similar size, such as drip from leaves, with the velocity of drop_fall_velocity. Multiply by the depth of drip to get the energy per area.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "vandijk2002"
+   ],
+   "tests": [
+    {
+     "given": {
+      "rho_w": "1000 kg m-3",
+      "v_dp": "4 m s-1"
+     },
+     "expect": "8 J m-2 mm-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "drop_kinetic_energy"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "leaf_drip_energy_height"
+    ],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "rain_kinetic_energy",
+   "name": "Kinetic energy of rain from the rainfall rate (van Dijk)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Energy of rain and drip",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "E_rn = 28.3*(1 - 0.52*exp(-0.042*r_r))",
+   "where": {},
+   "latex": "E_{k} = 28.3 \\, \\left( 1 - 0.52 \\, \\exp \\left( - 0.042 \\, r \\right) \\right)",
+   "variables": [
+    "E_rn",
+    "r_r"
+   ],
+   "gives": [
+    "E_rn",
+    "r_r"
+   ],
+   "inputs": [
+    "r_r"
+   ],
+   "inverse": {
+    "r_r": "-log((1 - E_rn/28.3)/0.52)/0.042"
+   },
+   "python": "def rain_kinetic_energy(r_r):\n    \"\"\"Kinetic energy of rain from the rainfall rate (van Dijk).\n    Gives E_rn: Kinetic energy of rain per area and depth [J m-2 mm-1]\n      r_r: Rainfall rate [mm h-1]\n    Energy per area and per mm of open rain. Multiply by the depth of rain for a storm, interval by interval,\n    because the rate changes. Single sites can differ clearly from the average.\n    Source: vandijk2002\n    \"\"\"\n    return (28.3 * (1.0 - (0.52 * exp(((-0.042) * r_r)))))",
+   "fixed_units": {
+    "E_rn": "J m-2 mm-1",
+    "r_r": "mm h-1"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Energy per area and per mm of open rain. Multiply by the depth of rain for a storm, interval by interval, because the rate changes. Single sites can differ clearly from the average.",
+   "fitted_to": "Average of published relations from many climates",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "vandijk2002"
+   ],
+   "tests": [
+    {
+     "given": {
+      "r_r": 0
+     },
+     "expect": "13.584 J m-2 mm-1",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "r_r": "25 mm h-1"
+     },
+     "expect": "23.15036768 J m-2 mm-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "leaf_drip_energy_height",
+   "name": "Kinetic energy of leaf drip from the height of the canopy (Brandt)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Energy of rain and drip",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "E_ld = max(0, 15.8*sqrt(h_cr) - 5.87)",
+   "where": {},
+   "latex": "E_{d} = \\max \\left( 0 ,\\, 15.8 \\, \\sqrt{h_{cr}} - 5.87 \\right)",
+   "variables": [
+    "E_ld",
+    "h_cr"
+   ],
+   "gives": [
+    "E_ld"
+   ],
+   "inputs": [
+    "h_cr"
+   ],
+   "inverse": {},
+   "python": "def leaf_drip_energy_height(h_cr):\n    \"\"\"Kinetic energy of leaf drip from the height of the canopy (Brandt).\n    Gives E_ld: Kinetic energy of leaf drip per area and depth [J m-2 mm-1]\n      h_cr: Height of the crop [m]\n    Multiply by the depth of drip only, not by all the rain. Under tall plants drip can carry more energy than\n    open rain, because its drops are large; under short crops it carries little. Zero below 0.14 m.\n    Source: brandt1990\n    \"\"\"\n    return max(0.0, ((15.8 * sqrt(h_cr)) - 5.87))",
+   "fixed_units": {
+    "E_ld": "J m-2 mm-1",
+    "h_cr": "m"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Multiply by the depth of drip only, not by all the rain. Under tall plants drip can carry more energy than open rain, because its drops are large; under short crops it carries little. Zero below 0.14 m.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "brandt1990"
+   ],
+   "tests": [
+    {
+     "given": {
+      "h_cr": "1 m"
+     },
+     "expect": "9.93 J m-2 mm-1",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "h_cr": "0.1 m"
+     },
+     "expect": "0 J m-2 mm-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "drip_energy"
+    ],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "wind_profile_log",
+   "name": "Wind speed above a surface (logarithmic profile)",
+   "layer": "solution",
+   "basis": "semi_empirical",
+   "topic": "Wind in canopies",
+   "domains": [
+    "gas",
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "u_z = u_a*log((z - d_0)/z_0m)/log((z_u - d_0)/z_0m)",
+   "where": {},
+   "latex": "u_{z} = \\frac{u \\, \\ln \\left( \\frac{z - d}{z_{0m}} \\right)}{\\ln \\left( \\frac{z_{u} - d}{z_{0m}} \\right)}",
+   "variables": [
+    "u_z",
+    "u_a",
+    "z_0m",
+    "z_u",
+    "d_0",
+    "z"
+   ],
+   "gives": [
+    "u_z",
+    "u_a"
+   ],
+   "inputs": [
+    "u_a",
+    "z_0m",
+    "z_u",
+    "d_0",
+    "z"
+   ],
+   "inverse": {
+    "u_a": "u_z*log((z_u - d_0)/z_0m)/log((z - d_0)/z_0m)"
+   },
+   "python": "def wind_profile_log(u_a, z_0m, z_u, z, d_0=0.0):\n    \"\"\"Wind speed above a surface (logarithmic profile).\n    Gives u_z: Wind speed at height z [m s-1]\n      u_a: Wind speed at the height z_u [m s-1]\n      z_0m: Roughness length for momentum [m]\n      z_u: Height of the wind measurement [m]\n      z: Vertical coordinate (positive upward) [m]\n      d_0: Zero plane displacement [m]\n    Only for: Neutral air, and both heights above the same surface.\n    Holds only above the canopy. At z = h_cr it gives the wind speed u_ct of canopy_wind_profile. Common estimates\n    are d_0 = 0.67*h_cr and z_0m = 0.1 to 0.123*h_cr. Wind measured over grass at a weather station does not apply\n    directly to a tall canopy.\n    Source: allen1998\n    \"\"\"\n    return ((u_a * log(((z - d_0) / z_0m))) / log(((z_u - d_0) / z_0m)))",
+   "fixed_units": {},
+   "requires": [
+    "z - d_0 > z_0m",
+    "z_u - d_0 > z_0m",
+    "z_0m > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "Neutral air, and both heights above the same surface.",
+   "note": "Holds only above the canopy. At z = h_cr it gives the wind speed u_ct of canopy_wind_profile. Common estimates are d_0 = 0.67*h_cr and z_0m = 0.1 to 0.123*h_cr. Wind measured over grass at a weather station does not apply directly to a tall canopy.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "u_a": "3 m s-1",
+      "z_u": "2 m",
+      "z": "2 m",
+      "d_0": "0.67 m",
+      "z_0m": "0.1 m"
+     },
+     "expect": "3 m s-1",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "u_a": "3 m s-1",
+      "z_u": "2 m",
+      "z": "1 m",
+      "d_0": "0.67 m",
+      "z_0m": "0.1 m"
+     },
+     "expect": "1.384116696 m s-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "canopy_wind_profile"
+    ],
+    "output_used_by": [
+     "rain_inclination",
+     "ventilation_factor"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "canopy_wind_profile",
+   "name": "Wind speed within a canopy (Inoue-Cionco)",
+   "layer": "solution",
+   "basis": "semi_empirical",
+   "topic": "Wind in canopies",
+   "domains": [
+    "gas",
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "u_z = u_ct*exp(a_wc*(z/h_cr - 1))",
+   "where": {},
+   "latex": "u_{z} = u_{h} \\, \\exp \\left( a \\, \\left( \\frac{z}{h_{cr}} - 1 \\right) \\right)",
+   "variables": [
+    "u_z",
+    "u_ct",
+    "a_wc",
+    "z",
+    "h_cr"
+   ],
+   "gives": [
+    "u_z",
+    "u_ct"
+   ],
+   "inputs": [
+    "u_ct",
+    "a_wc",
+    "z",
+    "h_cr"
+   ],
+   "inverse": {
+    "u_ct": "u_z*exp(-a_wc*(z/h_cr - 1))"
+   },
+   "python": "def canopy_wind_profile(u_ct, a_wc, z, h_cr):\n    \"\"\"Wind speed within a canopy (Inoue-Cionco).\n    Gives u_z: Wind speed at height z [m s-1]\n      u_ct: Wind speed at the top of the canopy [m s-1]\n      a_wc: Attenuation coefficient of wind in a canopy [1]\n      z: Vertical coordinate (positive upward) [m]\n      h_cr: Height of the crop [m]\n    Only for: Leaves distributed evenly with height.\n    The profile does not reach zero at the soil. Open stems below a dense crown can have faster wind than it\n    predicts.\n    Source: inoue1963, cionco1965\n    \"\"\"\n    return (u_ct * exp((a_wc * ((z / h_cr) - 1.0))))",
+   "fixed_units": {},
+   "requires": [
+    "z >= 0",
+    "z <= h_cr",
+    "h_cr > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "Leaves distributed evenly with height.",
+   "note": "The profile does not reach zero at the soil. Open stems below a dense crown can have faster wind than it predicts.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "inoue1963",
+    "cionco1965"
+   ],
+   "tests": [
+    {
+     "given": {
+      "u_ct": "2 m s-1",
+      "a_wc": 2.8,
+      "z": "1 m",
+      "h_cr": "1 m"
+     },
+     "expect": "2 m s-1",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "u_ct": "2 m s-1",
+      "a_wc": 2.8,
+      "z": "0.5 m",
+      "h_cr": "1 m"
+     },
+     "expect": "0.4931939279 m s-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "wind_profile_log"
+    ],
+    "output_used_by": [
+     "rain_inclination",
+     "ventilation_factor"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "weber_number",
+   "name": "Weber number of a drop that hits a surface",
+   "layer": "definition",
+   "basis": "definition",
+   "topic": "Impact of drops",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "We = rho_w*v_n**2*D_dp/sigma_w",
+   "where": {},
+   "latex": "\\mathrm{We} = \\frac{\\rho_{w} \\, {v_{n}}^{2} \\, D}{\\sigma_{w}}",
+   "variables": [
+    "We",
+    "sigma_w",
+    "D_dp",
+    "rho_w",
+    "v_n"
+   ],
+   "gives": [
+    "We",
+    "v_n"
+   ],
+   "inputs": [
+    "sigma_w",
+    "D_dp",
+    "rho_w",
+    "v_n"
+   ],
+   "inverse": {
+    "v_n": "sqrt(We*sigma_w/(rho_w*D_dp))"
+   },
+   "python": "def weber_number(sigma_w, D_dp, v_n, rho_w=1000.0):\n    \"\"\"Weber number of a drop that hits a surface.\n    Gives We: Weber number of a drop [1]\n      sigma_w: Surface tension of water [N m-1]\n      D_dp: Diameter of a drop (sphere of the same volume) [m]\n      v_n: Velocity of a drop perpendicular to the surface that it hits [m s-1]\n      rho_w: Density of liquid water [kg m-3]\n    Inertia relative to surface tension. On strongly water-repellent leaves, drops with a low Weber number can\n    bounce off.\n    Source: mundo1995\n    \"\"\"\n    return (((rho_w * (v_n ** 2.0)) * D_dp) / sigma_w)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Inertia relative to surface tension. On strongly water-repellent leaves, drops with a low Weber number can bounce off.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "mundo1995"
+   ],
+   "tests": [
+    {
+     "given": {
+      "rho_w": "1000 kg m-3",
+      "v_n": "2 m s-1",
+      "D_dp": "2 mm",
+      "sigma_w": "0.08 N m-1"
+     },
+     "expect": 100,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "splash_parameter"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "drop_reynolds_number",
+   "name": "Reynolds number of a drop that hits a surface",
+   "layer": "definition",
+   "basis": "definition",
+   "topic": "Impact of drops",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "Re_dp = rho_w*v_n*D_dp/mu_w",
+   "where": {},
+   "latex": "\\mathrm{Re} = \\frac{\\rho_{w} \\, v_{n} \\, D}{\\mu_{w}}",
+   "variables": [
+    "Re_dp",
+    "mu_w",
+    "D_dp",
+    "rho_w",
+    "v_n"
+   ],
+   "gives": [
+    "Re_dp",
+    "v_n"
+   ],
+   "inputs": [
+    "mu_w",
+    "D_dp",
+    "rho_w",
+    "v_n"
+   ],
+   "inverse": {
+    "v_n": "Re_dp*mu_w/(rho_w*D_dp)"
+   },
+   "python": "def drop_reynolds_number(mu_w, D_dp, v_n, rho_w=1000.0):\n    \"\"\"Reynolds number of a drop that hits a surface.\n    Gives Re_dp: Reynolds number of a drop that hits a surface [1]\n      mu_w: Dynamic viscosity of water [Pa s]\n      D_dp: Diameter of a drop (sphere of the same volume) [m]\n      v_n: Velocity of a drop perpendicular to the surface that it hits [m s-1]\n      rho_w: Density of liquid water [kg m-3]\n    Source: mundo1995\n    \"\"\"\n    return (((rho_w * v_n) * D_dp) / mu_w)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "mundo1995"
+   ],
+   "tests": [
+    {
+     "given": {
+      "rho_w": "1000 kg m-3",
+      "v_n": "2 m s-1",
+      "D_dp": "2 mm",
+      "mu_w": "0.001 Pa s"
+     },
+     "expect": 4000,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "splash_parameter"
+    ],
+    "same_form": [
+     "permeability"
+    ]
+   }
+  },
+  {
+   "id": "splash_parameter",
+   "name": "Splash parameter (Mundo)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Impact of drops",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "K_sp = sqrt(We)*Re_dp**(1/4)",
+   "where": {},
+   "latex": "K = \\sqrt{\\mathrm{We}} \\, {\\mathrm{Re}}^{1 / 4}",
+   "variables": [
+    "K_sp",
+    "We",
+    "Re_dp"
+   ],
+   "gives": [
+    "K_sp",
+    "We"
+   ],
+   "inputs": [
+    "We",
+    "Re_dp"
+   ],
+   "inverse": {
+    "We": "(K_sp/Re_dp**(1/4))**2"
+   },
+   "python": "def splash_parameter(We, Re_dp):\n    \"\"\"Splash parameter (Mundo).\n    Gives K_sp: Splash parameter [1]\n      We: Weber number of a drop [1]\n      Re_dp: Reynolds number of a drop that hits a surface [1]\n    Drops splash when K_sp exceeds about 57.7, measured on dry walls. The limit for leaves differs with hairs,\n    wax, and flexibility, and it is lower on wet surfaces. Use the velocity perpendicular to the leaf.\n    Source: mundo1995\n    \"\"\"\n    return (sqrt(We) * (Re_dp ** (1.0 / 4.0)))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Drops splash when K_sp exceeds about 57.7, measured on dry walls. The limit for leaves differs with hairs, wax, and flexibility, and it is lower on wet surfaces. Use the velocity perpendicular to the leaf.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "mundo1995"
+   ],
+   "tests": [
+    {
+     "given": {
+      "We": 100,
+      "Re_dp": 10000
+     },
+     "expect": 100,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "capillary_length_water",
+   "name": "Capillary length of a water droplet",
+   "layer": "definition",
+   "basis": "definition",
+   "topic": "Droplets on leaves",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "l_ca = sqrt(sigma_w/(rho_w*g))",
+   "where": {},
+   "latex": "\\ell_{c} = \\sqrt{\\frac{\\sigma_{w}}{\\rho_{w} \\, g}}",
+   "variables": [
+    "l_ca",
+    "sigma_w",
+    "rho_w",
+    "g"
+   ],
+   "gives": [
+    "l_ca"
+   ],
+   "inputs": [
+    "sigma_w",
+    "rho_w",
+    "g"
+   ],
+   "inverse": {},
+   "python": "def capillary_length_water(sigma_w, rho_w=1000.0, g=9.80665):\n    \"\"\"Capillary length of a water droplet.\n    Gives l_ca: Capillary length of a water droplet [m]\n      sigma_w: Surface tension of water [N m-1]\n      rho_w: Density of liquid water [kg m-3]\n      g: Standard gravity [m s-2]\n    Droplets much smaller than this, 2.7 mm for water, are spherical caps. Gravity flattens larger ones.\n    Source: degennes2004\n    \"\"\"\n    return sqrt((sigma_w / (rho_w * g)))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Droplets much smaller than this, 2.7 mm for water, are spherical caps. Gravity flattens larger ones.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "degennes2004"
+   ],
+   "tests": [
+    {
+     "given": {
+      "sigma_w": "0.0980665 N m-1",
+      "rho_w": "1000 kg m-3"
+     },
+     "expect": "3.16227766 mm",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "puddle_height",
+     "landau_levich_film"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "contact_angle_from_height",
+   "name": "Contact angle from the height and radius of a droplet",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Droplets on leaves",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "gamma_d = acos((a_dp**2 - h_dp**2)/(a_dp**2 + h_dp**2))",
+   "where": {},
+   "latex": "\\gamma = \\arccos \\left( \\frac{{a}^{2} - {h_{d}}^{2}}{{a}^{2} + {h_{d}}^{2}} \\right)",
+   "variables": [
+    "gamma_d",
+    "a_dp",
+    "h_dp"
+   ],
+   "gives": [
+    "gamma_d",
+    "h_dp",
+    "a_dp"
+   ],
+   "inputs": [
+    "a_dp",
+    "h_dp"
+   ],
+   "inverse": {
+    "h_dp": "a_dp*tan(gamma_d/2)",
+    "a_dp": "h_dp/tan(gamma_d/2)"
+   },
+   "python": "def contact_angle_from_height(a_dp, h_dp):\n    \"\"\"Contact angle from the height and radius of a droplet.\n    Gives gamma_d: Contact angle of a droplet on a leaf [rad]\n      a_dp: Radius of the area where a droplet touches the leaf [m]\n      h_dp: Height of a droplet above the leaf [m]\n    Only for: The droplet is a spherical cap on a level surface.\n    To measure the angle on a photo from the side. Gravity flattens large droplets and makes the angle look too\n    small, so use droplets of a few mm3.\n    Source: degennes2004\n    \"\"\"\n    return acos((((a_dp ** 2.0) - (h_dp ** 2.0)) / ((a_dp ** 2.0) + (h_dp ** 2.0))))",
+   "fixed_units": {},
+   "requires": [
+    "a_dp > 0",
+    "h_dp > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "The droplet is a spherical cap on a level surface.",
+   "note": "To measure the angle on a photo from the side. Gravity flattens large droplets and makes the angle look too small, so use droplets of a few mm3.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "degennes2004"
+   ],
+   "tests": [
+    {
+     "given": {
+      "a_dp": "1 mm",
+      "h_dp": "1 mm"
+     },
+     "expect": "90 deg",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "a_dp": "1.7320508075688772 mm",
+      "h_dp": "1 mm"
+     },
+     "expect": "60 deg",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "droplet_volume_angle",
+     "puddle_height",
+     "droplet_capacitance",
+     "droplet_vapor_conductance"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "droplet_volume_height",
+   "name": "Volume of a droplet from its height and radius",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Droplets on leaves",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "V_dp = pi*h_dp*(3*a_dp**2 + h_dp**2)/6",
+   "where": {},
+   "latex": "V = \\frac{\\pi \\, h_{d} \\, \\left( 3 \\, {a}^{2} + {h_{d}}^{2} \\right)}{6}",
+   "variables": [
+    "V_dp",
+    "pi",
+    "h_dp",
+    "a_dp"
+   ],
+   "gives": [
+    "V_dp",
+    "a_dp"
+   ],
+   "inputs": [
+    "pi",
+    "h_dp",
+    "a_dp"
+   ],
+   "inverse": {
+    "a_dp": "sqrt((6*V_dp/(pi*h_dp) - h_dp**2)/3)"
+   },
+   "python": "def droplet_volume_height(h_dp, a_dp, pi=3.141592653589793):\n    \"\"\"Volume of a droplet from its height and radius.\n    Gives V_dp: Volume of a drop [m3]\n      h_dp: Height of a droplet above the leaf [m]\n      a_dp: Radius of the area where a droplet touches the leaf [m]\n      pi: Ratio of circumference to diameter [1]\n    Only for: The droplet is a spherical cap.\n    The radius is that of the contact area, which is smaller than the widest part when the contact angle exceeds\n    90 degrees.\n    Source: degennes2004\n    \"\"\"\n    return (((pi * h_dp) * ((3.0 * (a_dp ** 2.0)) + (h_dp ** 2.0))) / 6.0)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "The droplet is a spherical cap.",
+   "note": "The radius is that of the contact area, which is smaller than the widest part when the contact angle exceeds 90 degrees.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "degennes2004"
+   ],
+   "tests": [
+    {
+     "given": {
+      "a_dp": "1 mm",
+      "h_dp": "1 mm"
+     },
+     "expect": "2.094395102 mm3",
+     "kind": "exact",
+     "why": "A hemisphere"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "droplet_volume_angle"
+    ],
+    "output_used_by": [
+     "drop_kinetic_energy",
+     "droplet_sliding_angle",
+     "droplet_sliding_velocity"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "droplet_volume_angle",
+   "name": "Volume of a droplet from its contact angle and radius",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Droplets on leaves",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "V_dp = pi*a_dp**3*(2 - 3*cos(gamma_d) + cos(gamma_d)**3)/(3*sin(gamma_d)**3)",
+   "where": {},
+   "latex": "V = \\frac{\\pi \\, {a}^{3} \\, \\left( 2 - 3 \\, \\cos \\left( \\gamma \\right) + {\\left( \\cos \\left( \\gamma \\right) \\right)}^{3} \\right)}{3 \\, {\\left( \\sin \\left( \\gamma \\right) \\right)}^{3}}",
+   "variables": [
+    "V_dp",
+    "pi",
+    "a_dp",
+    "gamma_d"
+   ],
+   "gives": [
+    "V_dp",
+    "a_dp"
+   ],
+   "inputs": [
+    "pi",
+    "a_dp",
+    "gamma_d"
+   ],
+   "inverse": {
+    "a_dp": "sin(gamma_d)*(3*V_dp/(pi*(2 - 3*cos(gamma_d) + cos(gamma_d)**3)))**(1/3)"
+   },
+   "python": "def droplet_volume_angle(a_dp, gamma_d, pi=3.141592653589793):\n    \"\"\"Volume of a droplet from its contact angle and radius.\n    Gives V_dp: Volume of a drop [m3]\n      a_dp: Radius of the area where a droplet touches the leaf [m]\n      gamma_d: Contact angle of a droplet on a leaf [rad]\n      pi: Ratio of circumference to diameter [1]\n    Only for: The droplet is a spherical cap.\n    Solved for a_dp it gives the area that a droplet wets. An evaporating droplet first keeps this radius while\n    its angle falls from the advancing to the receding angle, and then shrinks at the receding angle.\n    Source: picknett1977\n    \"\"\"\n    return (((pi * (a_dp ** 3.0)) * ((2.0 - (3.0 * cos(gamma_d))) + (cos(gamma_d) ** 3.0))) / (3.0 * (sin(gamma_d) ** 3.0)))",
+   "fixed_units": {},
+   "requires": [
+    "gamma_d > 0",
+    "gamma_d < pi"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "The droplet is a spherical cap.",
+   "note": "Solved for a_dp it gives the area that a droplet wets. An evaporating droplet first keeps this radius while its angle falls from the advancing to the receding angle, and then shrinks at the receding angle.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "picknett1977"
+   ],
+   "tests": [
+    {
+     "given": {
+      "a_dp": "1 mm",
+      "gamma_d": "90 deg"
+     },
+     "expect": "2.094395102 mm3",
+     "kind": "exact",
+     "why": "A hemisphere"
+    },
+    {
+     "given": {
+      "a_dp": "2 mm",
+      "gamma_d": "60 deg"
+     },
+     "expect": "8.06133057 mm3",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "largest_retained_droplet"
+    ],
+    "alternatives": [
+     "droplet_volume_height"
+    ],
+    "output_used_by": [
+     "drop_kinetic_energy",
+     "droplet_sliding_angle",
+     "droplet_sliding_velocity"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "puddle_height",
+   "name": "Greatest height of a puddle on a flat surface",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Droplets on leaves",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "h_pd = 2*l_ca*sin(gamma_d/2)",
+   "where": {},
+   "latex": "h_{max} = 2 \\, \\ell_{c} \\, \\sin \\left( \\frac{\\gamma}{2} \\right)",
+   "variables": [
+    "h_pd",
+    "l_ca",
+    "gamma_d"
+   ],
+   "gives": [
+    "h_pd"
+   ],
+   "inputs": [
+    "l_ca",
+    "gamma_d"
+   ],
+   "inverse": {},
+   "python": "def puddle_height(l_ca, gamma_d):\n    \"\"\"Greatest height of a puddle on a flat surface.\n    Gives h_pd: Greatest height of a puddle on a flat surface [m]\n      l_ca: Capillary length of a water droplet [m]\n      gamma_d: Contact angle of a droplet on a leaf [rad]\n    Added water makes a puddle wider but no higher. A leaf covered by one puddle would hold this depth, but real\n    leaves hold separate droplets, with much less water.\n    Source: degennes2004\n    \"\"\"\n    return ((2.0 * l_ca) * sin((gamma_d / 2.0)))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Added water makes a puddle wider but no higher. A leaf covered by one puddle would hold this depth, but real leaves hold separate droplets, with much less water.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "degennes2004"
+   ],
+   "tests": [
+    {
+     "given": {
+      "l_ca": "2.7 mm",
+      "gamma_d": "180 deg"
+     },
+     "expect": "5.4 mm",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "l_ca": "2.7 mm",
+      "gamma_d": "60 deg"
+     },
+     "expect": "2.7 mm",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "droplet_retention_force",
+   "name": "Force that holds a droplet on a leaf (Furmidge)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Droplets on leaves",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "F_dp = k_dp*sigma_w*w_dp*(cos(gamma_re) - cos(gamma_ad))",
+   "where": {},
+   "latex": "F_{r} = k \\, \\sigma_{w} \\, w \\, \\left( \\cos \\left( \\gamma_{r} \\right) - \\cos \\left( \\gamma_{a} \\right) \\right)",
+   "variables": [
+    "F_dp",
+    "w_dp",
+    "k_dp",
+    "sigma_w",
+    "gamma_re",
+    "gamma_ad"
+   ],
+   "gives": [
+    "F_dp",
+    "w_dp"
+   ],
+   "inputs": [
+    "w_dp",
+    "k_dp",
+    "sigma_w",
+    "gamma_re",
+    "gamma_ad"
+   ],
+   "inverse": {
+    "w_dp": "F_dp/(k_dp*sigma_w*(cos(gamma_re) - cos(gamma_ad)))"
+   },
+   "python": "def droplet_retention_force(w_dp, sigma_w, gamma_re, gamma_ad, k_dp=1.0):\n    \"\"\"Force that holds a droplet on a leaf (Furmidge).\n    Gives F_dp: Force that holds a droplet on a leaf [N]\n      w_dp: Width of a droplet across the slope [m]\n      sigma_w: Surface tension of water [N m-1]\n      gamma_re: Receding contact angle [rad]\n      gamma_ad: Advancing contact angle [rad]\n      k_dp: Retention factor of a droplet [1]\n    The difference between the two angles holds the droplet, not the angle itself. A leaf can repel water and\n    still hold droplets.\n    Source: furmidge1962\n    \"\"\"\n    return (((k_dp * sigma_w) * w_dp) * (cos(gamma_re) - cos(gamma_ad)))",
+   "fixed_units": {},
+   "requires": [
+    "gamma_ad >= gamma_re"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The difference between the two angles holds the droplet, not the angle itself. A leaf can repel water and still hold droplets.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "furmidge1962"
+   ],
+   "tests": [
+    {
+     "given": {
+      "sigma_w": "0.07 N m-1",
+      "w_dp": "4 mm",
+      "gamma_re": "60 deg",
+      "gamma_ad": "90 deg"
+     },
+     "expect": "0.14 mN",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "droplet_sliding_angle",
+     "largest_retained_droplet",
+     "droplet_sliding_velocity"
+    ],
+    "alternatives": [],
+    "output_used_by": [
+     "droplet_sliding_angle",
+     "droplet_sliding_velocity"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "droplet_sliding_angle",
+   "name": "Inclination of a leaf at which a droplet starts to slide",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Droplets on leaves",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "alpha_lf = acos(sqrt(1 - (F_dp/(rho_w*g*V_dp))**2))",
+   "where": {},
+   "latex": "\\alpha = \\arccos \\left( \\sqrt{1 - {\\left( \\frac{F_{r}}{\\rho_{w} \\, g \\, V} \\right)}^{2}} \\right)",
+   "variables": [
+    "alpha_lf",
+    "F_dp",
+    "V_dp",
+    "rho_w",
+    "g"
+   ],
+   "gives": [
+    "alpha_lf",
+    "V_dp"
+   ],
+   "inputs": [
+    "F_dp",
+    "V_dp",
+    "rho_w",
+    "g"
+   ],
+   "inverse": {
+    "V_dp": "F_dp/(rho_w*g*sin(alpha_lf))"
+   },
+   "python": "def droplet_sliding_angle(F_dp, V_dp, rho_w=1000.0, g=9.80665):\n    \"\"\"Inclination of a leaf at which a droplet starts to slide.\n    Gives alpha_lf: Inclination of a leaf from the horizontal [rad]\n      F_dp: Force that holds a droplet on a leaf [N]\n      V_dp: Volume of a drop [m3]\n      rho_w: Density of liquid water [kg m-3]\n      g: Standard gravity [m s-2]\n    Only for: No wind and no motion of the leaf.\n    A droplet that weighs less than F_dp does not slide even on a vertical leaf.\n    Source: furmidge1962\n    \"\"\"\n    return acos(sqrt((1.0 - ((F_dp / ((rho_w * g) * V_dp)) ** 2.0))))",
+   "fixed_units": {},
+   "requires": [
+    "F_dp <= rho_w*g*V_dp"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "No wind and no motion of the leaf.",
+   "note": "A droplet that weighs less than F_dp does not slide even on a vertical leaf.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "furmidge1962"
+   ],
+   "tests": [
+    {
+     "given": {
+      "F_dp": "0.0980665 mN",
+      "rho_w": "1000 kg m-3",
+      "V_dp": "20 mm3"
+     },
+     "expect": "30 deg",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "droplet_retention_force"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "largest_retained_droplet",
+     "droplet_sliding_velocity"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "largest_retained_droplet",
+   "name": "Largest droplet that stays on an inclined leaf",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Droplets on leaves",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "V_dmx = (2*k_dp*sigma_w*c*(cos(gamma_re) - cos(gamma_ad))/(rho_w*g*sin(alpha_lf)))**(3/2)",
+   "where": {
+    "m": "(gamma_ad + gamma_re)/2",
+    "c": "sin(m)*(3/(pi*(2 - 3*cos(m) + cos(m)**3)))**(1/3)"
+   },
+   "latex": "\\begin{gathered} V_{max} = {\\left( \\frac{2 \\, k \\, \\sigma_{w} \\, c \\, \\left( \\cos \\left( \\gamma_{r} \\right) - \\cos \\left( \\gamma_{a} \\right) \\right)}{\\rho_{w} \\, g \\, \\sin \\left( \\alpha \\right)} \\right)}^{3 / 2} \\\\ m = \\frac{\\gamma_{a} + \\gamma_{r}}{2} \\\\ c = \\sin \\left( m \\right) \\, {\\left( \\frac{3}{\\pi \\, \\left( 2 - 3 \\, \\cos \\left( m \\right) + {\\left( \\cos \\left( m \\right) \\right)}^{3} \\right)} \\right)}^{1 / 3} \\end{gathered}",
+   "variables": [
+    "V_dmx",
+    "gamma_ad",
+    "gamma_re",
+    "pi",
+    "rho_w",
+    "g",
+    "alpha_lf",
+    "sigma_w",
+    "k_dp"
+   ],
+   "gives": [
+    "V_dmx"
+   ],
+   "inputs": [
+    "gamma_ad",
+    "gamma_re",
+    "pi",
+    "rho_w",
+    "g",
+    "alpha_lf",
+    "sigma_w",
+    "k_dp"
+   ],
+   "inverse": {},
+   "python": "def largest_retained_droplet(gamma_ad, gamma_re, alpha_lf, sigma_w, rho_w=1000.0, k_dp=1.0, pi=3.141592653589793, g=9.80665):\n    \"\"\"Largest droplet that stays on an inclined leaf.\n    Gives V_dmx: Largest droplet that stays on an inclined leaf [m3]\n      gamma_ad: Advancing contact angle [rad]\n      gamma_re: Receding contact angle [rad]\n      alpha_lf: Inclination of a leaf from the horizontal [rad]\n      sigma_w: Surface tension of water [N m-1]\n      rho_w: Density of liquid water [kg m-3]\n      k_dp: Retention factor of a droplet [1]\n      pi: Ratio of circumference to diameter [1]\n      g: Standard gravity [m s-2]\n    Only for: The droplet is a spherical cap with the mean of the two contact angles. No wind and no motion of the\n    leaf.\n    Derived for this collection by setting the width of the droplet to the diameter of its contact area. Gravity\n    widens large droplets, so the leaf can hold somewhat larger ones. Raindrops, wind, and neighboring droplets\n    release water earlier.\n    Source: furmidge1962\n    \"\"\"\n    m = ((gamma_ad + gamma_re) / 2.0)\n    c = (sin(m) * ((3.0 / (pi * ((2.0 - (3.0 * cos(m))) + (cos(m) ** 3.0)))) ** (1.0 / 3.0)))\n    return ((((((2.0 * k_dp) * sigma_w) * c) * (cos(gamma_re) - cos(gamma_ad))) / ((rho_w * g) * sin(alpha_lf))) ** (3.0 / 2.0))",
+   "fixed_units": {},
+   "requires": [
+    "gamma_ad >= gamma_re",
+    "gamma_ad > 0",
+    "gamma_re < pi",
+    "alpha_lf > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "The droplet is a spherical cap with the mean of the two contact angles. No wind and no motion of the leaf.",
+   "note": "Derived for this collection by setting the width of the droplet to the diameter of its contact area. Gravity widens large droplets, so the leaf can hold somewhat larger ones. Raindrops, wind, and neighboring droplets release water earlier.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "furmidge1962"
+   ],
+   "tests": [
+    {
+     "given": {
+      "sigma_w": "0.0728 N m-1",
+      "rho_w": "998.2 kg m-3",
+      "gamma_ad": "110 deg",
+      "gamma_re": "85 deg",
+      "alpha_lf": "90 deg"
+     },
+     "expect": "10.06551241 mm3",
+     "kind": "hand",
+     "why": "Balance of forces by bisection"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "droplet_retention_force",
+     "droplet_volume_angle"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "droplet_sliding_velocity",
+   "name": "Velocity of a droplet that slides on a leaf",
+   "layer": "solution",
+   "basis": "semi_empirical",
+   "topic": "Droplets on leaves",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "v_sl = max(0, rho_w*g*V_dp*sin(alpha_lf) - F_dp)*gamma_ad/(6*pi*mu_w*lnL_dp*a_dp)",
+   "where": {},
+   "latex": "v_{s} = \\frac{\\max \\left( 0 ,\\, \\rho_{w} \\, g \\, V \\, \\sin \\left( \\alpha \\right) - F_{r} \\right) \\, \\gamma_{a}}{6 \\, \\pi \\, \\mu_{w} \\, \\ell_{n} \\, a}",
+   "variables": [
+    "v_sl",
+    "gamma_ad",
+    "a_dp",
+    "lnL_dp",
+    "F_dp",
+    "mu_w",
+    "pi",
+    "V_dp",
+    "alpha_lf",
+    "rho_w",
+    "g"
+   ],
+   "gives": [
+    "v_sl"
+   ],
+   "inputs": [
+    "gamma_ad",
+    "a_dp",
+    "lnL_dp",
+    "F_dp",
+    "mu_w",
+    "pi",
+    "V_dp",
+    "alpha_lf",
+    "rho_w",
+    "g"
+   ],
+   "inverse": {},
+   "python": "def droplet_sliding_velocity(gamma_ad, a_dp, lnL_dp, F_dp, mu_w, V_dp, alpha_lf, rho_w=1000.0, pi=3.141592653589793, g=9.80665):\n    \"\"\"Velocity of a droplet that slides on a leaf.\n    Gives v_sl: Velocity of a droplet that slides [m s-1]\n      gamma_ad: Advancing contact angle [rad]\n      a_dp: Radius of the area where a droplet touches the leaf [m]\n      lnL_dp: Logarithm of the ratio of the size of a droplet to the molecular cutoff length [1]\n      F_dp: Force that holds a droplet on a leaf [N]\n      mu_w: Dynamic viscosity of water [Pa s]\n      V_dp: Volume of a drop [m3]\n      alpha_lf: Inclination of a leaf from the horizontal [rad]\n      rho_w: Density of liquid water [kg m-3]\n      pi: Ratio of circumference to diameter [1]\n      g: Standard gravity [m s-2]\n    Only for: Viscous friction acts only in the wedge of water along a circular contact line.\n    From the dissipation in a thin wedge, so it is only an estimate for large contact angles. With a force far\n    above F_dp it gives velocities that are too high, because the friction in the rest of the droplet is missing.\n    Source: voinov1976, cox1986, degennes2004\n    \"\"\"\n    return ((max(0.0, ((((rho_w * g) * V_dp) * sin(alpha_lf)) - F_dp)) * gamma_ad) / ((((6.0 * pi) * mu_w) * lnL_dp) * a_dp))",
+   "fixed_units": {},
+   "requires": [
+    "a_dp > 0",
+    "lnL_dp > 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "steady_state"
+   ],
+   "conditions": "Viscous friction acts only in the wedge of water along a circular contact line.",
+   "note": "From the dissipation in a thin wedge, so it is only an estimate for large contact angles. With a force far above F_dp it gives velocities that are too high, because the friction in the rest of the droplet is missing.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "voinov1976",
+    "cox1986",
+    "degennes2004"
+   ],
+   "tests": [
+    {
+     "given": {
+      "rho_w": "1000 kg m-3",
+      "V_dp": "40 mm3",
+      "alpha_lf": "90 deg",
+      "F_dp": "0.5 mN",
+      "gamma_ad": 1,
+      "mu_w": "0.001 Pa s",
+      "lnL_dp": 15,
+      "a_dp": "2.5 mm"
+     },
+     "expect": "0 m s-1",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "rho_w": "1000 kg m-3",
+      "V_dp": "40 mm3",
+      "alpha_lf": "90 deg",
+      "F_dp": "0.292266 mN",
+      "gamma_ad": 1,
+      "mu_w": "0.001 Pa s",
+      "lnL_dp": 15,
+      "a_dp": "2.5 mm"
+     },
+     "expect": "0.1414710605 m s-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "droplet_retention_force"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "capillary_number"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "capillary_number",
+   "name": "Capillary number of a moving droplet",
+   "layer": "definition",
+   "basis": "definition",
+   "topic": "Droplets on leaves",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "Ca_dp = mu_w*v_sl/sigma_w",
+   "where": {},
+   "latex": "\\mathrm{Ca} = \\frac{\\mu_{w} \\, v_{s}}{\\sigma_{w}}",
+   "variables": [
+    "Ca_dp",
+    "sigma_w",
+    "mu_w",
+    "v_sl"
+   ],
+   "gives": [
+    "Ca_dp",
+    "v_sl"
+   ],
+   "inputs": [
+    "sigma_w",
+    "mu_w",
+    "v_sl"
+   ],
+   "inverse": {
+    "v_sl": "Ca_dp*sigma_w/mu_w"
+   },
+   "python": "def capillary_number(sigma_w, mu_w, v_sl):\n    \"\"\"Capillary number of a moving droplet.\n    Gives Ca_dp: Capillary number [1]\n      sigma_w: Surface tension of water [N m-1]\n      mu_w: Dynamic viscosity of water [Pa s]\n      v_sl: Velocity of a droplet that slides [m s-1]\n    Friction relative to surface tension.\n    Source: snoeijer2013\n    \"\"\"\n    return ((mu_w * v_sl) / sigma_w)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Friction relative to surface tension.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "snoeijer2013"
+   ],
+   "tests": [
+    {
+     "given": {
+      "mu_w": "0.001 Pa s",
+      "v_sl": "0.07 m s-1",
+      "sigma_w": "0.07 N m-1"
+     },
+     "expect": 0.001,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "landau_levich_film"
+    ],
+    "same_form": [
+     "water_content_conversion",
+     "vapor_water_content",
+     "conductivity_temperature",
+     "head_temperature",
+     "freezing_solute_concentration"
+    ]
+   }
+  },
+  {
+   "id": "landau_levich_film",
+   "name": "Film left behind by moving water (Landau-Levich)",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Droplets on leaves",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "h_LL = 0.94*l_ca*Ca_dp**(2/3)",
+   "where": {},
+   "latex": "h_{\\infty} = 0.94 \\, \\ell_{c} \\, {\\mathrm{Ca}}^{2 / 3}",
+   "variables": [
+    "h_LL",
+    "l_ca",
+    "Ca_dp"
+   ],
+   "gives": [
+    "h_LL",
+    "Ca_dp"
+   ],
+   "inputs": [
+    "l_ca",
+    "Ca_dp"
+   ],
+   "inverse": {
+    "Ca_dp": "(h_LL/(0.94*l_ca))**(3/2)"
+   },
+   "python": "def landau_levich_film(l_ca, Ca_dp):\n    \"\"\"Film left behind by moving water (Landau-Levich).\n    Gives h_LL: Thickness of the film behind a moving contact line [m]\n      l_ca: Capillary length of a water droplet [m]\n      Ca_dp: Capillary number [1]\n    Derived for a plate pulled out of a bath that it wets completely; for droplets it gives the order of\n    magnitude. A slow droplet leaves no film. The velocity at which a film appears increases about with the cube\n    of the receding contact angle, so repellent leaves stay dry behind it.\n    Source: landau1942, snoeijer2013\n    \"\"\"\n    return ((0.94 * l_ca) * (Ca_dp ** (2.0 / 3.0)))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [
+    "Ca_dp < 0.01"
+   ],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Derived for a plate pulled out of a bath that it wets completely; for droplets it gives the order of magnitude. A slow droplet leaves no film. The velocity at which a film appears increases about with the cube of the receding contact angle, so repellent leaves stay dry behind it.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "landau1942",
+    "snoeijer2013"
+   ],
+   "tests": [
+    {
+     "given": {
+      "l_ca": "2.7 mm",
+      "Ca_dp": 0.001
+     },
+     "expect": "25.38 um",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "drip_volume",
+   "name": "Volume of a drop that falls from a leaf (Tate)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Droplets on leaves",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "V_dr = f_HB*pi*w_nk*sigma_w/(rho_w*g)",
+   "where": {},
+   "latex": "V_{d} = \\frac{f \\, \\pi \\, w \\, \\sigma_{w}}{\\rho_{w} \\, g}",
+   "variables": [
+    "V_dr",
+    "sigma_w",
+    "rho_w",
+    "g",
+    "w_nk",
+    "f_HB",
+    "pi"
+   ],
+   "gives": [
+    "V_dr",
+    "w_nk"
+   ],
+   "inputs": [
+    "sigma_w",
+    "rho_w",
+    "g",
+    "w_nk",
+    "f_HB",
+    "pi"
+   ],
+   "inverse": {
+    "w_nk": "V_dr*rho_w*g/(f_HB*pi*sigma_w)"
+   },
+   "python": "def drip_volume(sigma_w, w_nk, rho_w=1000.0, f_HB=0.6, g=9.80665, pi=3.141592653589793):\n    \"\"\"Volume of a drop that falls from a leaf (Tate).\n    Gives V_dr: Volume of a drop that falls from a leaf [m3]\n      sigma_w: Surface tension of water [N m-1]\n      w_nk: Diameter of the neck from which a drop hangs [m]\n      rho_w: Density of liquid water [kg m-3]\n      f_HB: Fraction of a hanging drop that falls (Harkins-Brown) [1]\n      g: Standard gravity [m s-2]\n      pi: Ratio of circumference to diameter [1]\n    Part of the hanging water stays on the leaf, hence f_HB, which is 0.6 to 0.75 for most sizes. Necks of 2 to 8\n    mm give drops of about 4 to 6 mm, larger than most raindrops, whatever the rainfall rate. Get the diameter\n    from drop_volume.\n    Source: tate1864, harkins1919\n    \"\"\"\n    return ((((f_HB * pi) * w_nk) * sigma_w) / (rho_w * g))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Part of the hanging water stays on the leaf, hence f_HB, which is 0.6 to 0.75 for most sizes. Necks of 2 to 8 mm give drops of about 4 to 6 mm, larger than most raindrops, whatever the rainfall rate. Get the diameter from drop_volume.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "tate1864",
+    "harkins1919"
+   ],
+   "tests": [
+    {
+     "given": {
+      "w_nk": "4 mm",
+      "sigma_w": "0.0980665 N m-1",
+      "rho_w": "1000 kg m-3"
+     },
+     "expect": "75.39822369 mm3",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "droplet_capacitance",
+   "name": "Effect of the contact angle on the evaporation of a droplet (Picknett-Bexon)",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Evaporation of droplets",
+   "domains": [
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "C_lr = Piecewise((0.6366*gamma_d + 0.09591*gamma_d**2 - 0.06144*gamma_d**3, gamma_d < 0.175), (0.00008957 + 0.6333*gamma_d + 0.1160*gamma_d**2 - 0.08878*gamma_d**3 + 0.01033*gamma_d**4, True))",
+   "where": {},
+   "latex": "C_{r} = \\begin{cases} 0.6366 \\, \\gamma + 0.09591 \\, {\\gamma}^{2} - 0.06144 \\, {\\gamma}^{3} & \\gamma < 0.175 \\\\ 8.957\\times 10^{-5} + 0.6333 \\, \\gamma + 0.116 \\, {\\gamma}^{2} - 0.08878 \\, {\\gamma}^{3} + 0.01033 \\, {\\gamma}^{4} & \\text{otherwise} \\end{cases}",
+   "variables": [
+    "C_lr",
+    "gamma_d"
+   ],
+   "gives": [
+    "C_lr"
+   ],
+   "inputs": [
+    "gamma_d"
+   ],
+   "inverse": {},
+   "python": "def droplet_capacitance(gamma_d):\n    \"\"\"Effect of the contact angle on the evaporation of a droplet (Picknett-Bexon).\n    Gives C_lr: Capacitance of a droplet and its mirror image per radius of curvature [1]\n      gamma_d: Contact angle of a droplet on a leaf [rad]\n    Polynomials that agree with the exact series within 0.2%. The angle is in radians. Vapor diffuses from a\n    droplet as charge spreads from a conductor of the same shape.\n    Source: picknett1977\n    \"\"\"\n    return where(((gamma_d < 0.175)), (((0.6366 * gamma_d) + (0.09591 * (gamma_d ** 2.0))) - (0.06144 * (gamma_d ** 3.0))), ((((8.957e-05 + (0.6333 * gamma_d)) + (0.116 * (gamma_d ** 2.0))) - (0.08878 * (gamma_d ** 3.0))) + (0.01033 * (gamma_d ** 4.0))))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Polynomials that agree with the exact series within 0.2%. The angle is in radians. Vapor diffuses from a droplet as charge spreads from a conductor of the same shape.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "picknett1977"
+   ],
+   "tests": [
+    {
+     "given": {
+      "gamma_d": "90 deg"
+     },
+     "expect": 1,
+     "rtol": 0.002,
+     "kind": "exact",
+     "why": "A sphere"
+    },
+    {
+     "given": {
+      "gamma_d": "180 deg"
+     },
+     "expect": 1.386294361,
+     "rtol": 0.002,
+     "kind": "exact",
+     "why": "Two spheres that touch, 2*ln(2)"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "droplet_vapor_conductance"
+    ],
+    "alternatives": [],
+    "output_used_by": [
+     "droplet_vapor_conductance"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "ventilation_factor",
+   "name": "Effect of wind on the evaporation of a drop (Ranz-Marshall)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Evaporation of droplets",
+   "domains": [
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "f_vt = 1 + 0.3*sqrt(rho_a*u_z*D_dp/mu_g)*(mu_g/(rho_a*D_va))**(1/3)",
+   "where": {},
+   "latex": "f_{v} = 1 + 0.3 \\, \\sqrt{\\frac{\\rho_{a} \\, u_{z} \\, D}{\\mu_{g}}} \\, {\\left( \\frac{\\mu_{g}}{\\rho_{a} \\, D_{va}} \\right)}^{1 / 3}",
+   "variables": [
+    "f_vt",
+    "mu_g",
+    "rho_a",
+    "D_va",
+    "D_dp",
+    "u_z"
+   ],
+   "gives": [
+    "f_vt"
+   ],
+   "inputs": [
+    "mu_g",
+    "rho_a",
+    "D_va",
+    "D_dp",
+    "u_z"
+   ],
+   "inverse": {},
+   "python": "def ventilation_factor(mu_g, rho_a, D_va, D_dp, u_z):\n    \"\"\"Effect of wind on the evaporation of a drop (Ranz-Marshall).\n    Gives f_vt: Ventilation factor [1]\n      mu_g: Dynamic viscosity of air [Pa s]\n      rho_a: Density of air [kg m-3]\n      D_va: Diffusivity of water vapor in free air [m2 s-1]\n      D_dp: Diameter of a drop (sphere of the same volume) [m]\n      u_z: Wind speed at height z [m s-1]\n    Measured on spheres surrounded by air. On a leaf it is an approximation: use the wind speed at the leaf, which\n    is much lower than at a weather station.\n    Source: ranz1952\n    \"\"\"\n    return (1.0 + ((0.3 * sqrt((((rho_a * u_z) * D_dp) / mu_g))) * ((mu_g / (rho_a * D_va)) ** (1.0 / 3.0))))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Measured on spheres surrounded by air. On a leaf it is an approximation: use the wind speed at the leaf, which is much lower than at a weather station.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ranz1952"
+   ],
+   "tests": [
+    {
+     "given": {
+      "rho_a": "1.2 kg m-3",
+      "u_z": 0,
+      "D_dp": "2 mm",
+      "mu_g": "1.8e-5 Pa s",
+      "D_va": "2.5e-5 m2 s-1"
+     },
+     "expect": 1,
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "rho_a": "1.2 kg m-3",
+      "u_z": "0.75 m s-1",
+      "D_dp": "2 mm",
+      "mu_g": "1.8e-5 Pa s",
+      "D_va": "1.5e-5 m2 s-1"
+     },
+     "expect": 4,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "droplet_vapor_conductance",
+     "wet_patch_conductance"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "droplet_vapor_conductance",
+   "name": "Conductance of a droplet on a leaf to water vapor",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Evaporation of droplets",
+   "domains": [
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "G_dp = 2*pi*D_va*a_dp/sin(gamma_d)*C_lr*f_vt",
+   "where": {},
+   "latex": "G = \\frac{2 \\, \\pi \\, D_{va} \\, a}{\\sin \\left( \\gamma \\right)} \\, C_{r} \\, f_{v}",
+   "variables": [
+    "G_dp",
+    "f_vt",
+    "C_lr",
+    "a_dp",
+    "gamma_d",
+    "D_va",
+    "pi"
+   ],
+   "gives": [
+    "G_dp"
+   ],
+   "inputs": [
+    "f_vt",
+    "C_lr",
+    "a_dp",
+    "gamma_d",
+    "D_va",
+    "pi"
+   ],
+   "inverse": {},
+   "python": "def droplet_vapor_conductance(C_lr, a_dp, gamma_d, D_va, f_vt=1.0, pi=3.141592653589793):\n    \"\"\"Conductance of a droplet on a leaf to water vapor.\n    Gives G_dp: Conductance of a droplet to water vapor [m3 s-1]\n      C_lr: Capacitance of a droplet and its mirror image per radius of curvature [1]\n      a_dp: Radius of the area where a droplet touches the leaf [m]\n      gamma_d: Contact angle of a droplet on a leaf [rad]\n      D_va: Diffusivity of water vapor in free air [m2 s-1]\n      f_vt: Ventilation factor [1]\n      pi: Ratio of circumference to diameter [1]\n    Only for: The droplet is a spherical cap on a wide flat leaf, far from other droplets.\n    Proportional to the radius of the droplet, not to its area, so many small droplets dry faster than one large\n    one. Droplets close together shield each other and dry more slowly.\n    Source: picknett1977\n    \"\"\"\n    return ((((((2.0 * pi) * D_va) * a_dp) / sin(gamma_d)) * C_lr) * f_vt)",
+   "fixed_units": {},
+   "requires": [
+    "gamma_d > 0",
+    "gamma_d < pi"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "The droplet is a spherical cap on a wide flat leaf, far from other droplets.",
+   "note": "Proportional to the radius of the droplet, not to its area, so many small droplets dry faster than one large one. Droplets close together shield each other and dry more slowly.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "picknett1977"
+   ],
+   "tests": [
+    {
+     "given": {
+      "D_va": "2.5e-5 m2 s-1",
+      "a_dp": "1 mm",
+      "gamma_d": "90 deg",
+      "C_lr": 1
+     },
+     "expect": "157.0796327 mm3 s-1",
+     "kind": "exact",
+     "why": "Half of a sphere"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "droplet_capacitance"
+    ],
+    "leads_to": [
+     "wet_patch_conductance",
+     "droplet_evaporation_diffusion",
+     "droplet_evaporation"
+    ],
+    "alternatives": [
+     "wet_patch_conductance"
+    ],
+    "output_used_by": [
+     "droplet_evaporation_diffusion",
+     "droplet_evaporation"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "wet_patch_conductance",
+   "name": "Conductance of a thin wet patch on a leaf to water vapor",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Evaporation of droplets",
+   "domains": [
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "G_dp = 4*D_va*sqrt(A_wp/pi)*f_vt",
+   "where": {},
+   "latex": "G = 4 \\, D_{va} \\, \\sqrt{\\frac{A}{\\pi}} \\, f_{v}",
+   "variables": [
+    "G_dp",
+    "f_vt",
+    "D_va",
+    "A_wp",
+    "pi"
+   ],
+   "gives": [
+    "G_dp",
+    "A_wp"
+   ],
+   "inputs": [
+    "f_vt",
+    "D_va",
+    "A_wp",
+    "pi"
+   ],
+   "inverse": {
+    "A_wp": "pi*(G_dp/(4*D_va*f_vt))**2"
+   },
+   "python": "def wet_patch_conductance(D_va, A_wp, f_vt=1.0, pi=3.141592653589793):\n    \"\"\"Conductance of a thin wet patch on a leaf to water vapor.\n    Gives G_dp: Conductance of a droplet to water vapor [m3 s-1]\n      D_va: Diffusivity of water vapor in free air [m2 s-1]\n      A_wp: Area of a wet patch or of a droplet seen from above [m2]\n      f_vt: Ventilation factor [1]\n      pi: Ratio of circumference to diameter [1]\n    Only for: A flat film in the shape of a disk on a wide leaf.\n    The limit of droplet_vapor_conductance for a contact angle of zero.\n    Source: picknett1977\n    \"\"\"\n    return (((4.0 * D_va) * sqrt((A_wp / pi))) * f_vt)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "A flat film in the shape of a disk on a wide leaf.",
+   "note": "The limit of droplet_vapor_conductance for a contact angle of zero.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "picknett1977"
+   ],
+   "tests": [
+    {
+     "given": {
+      "D_va": "2.5e-5 m2 s-1",
+      "A_wp": "3.141592653589793 mm2"
+     },
+     "expect": "100 mm3 s-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "droplet_vapor_conductance"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "droplet_vapor_conductance"
+    ],
+    "output_used_by": [
+     "droplet_evaporation_diffusion",
+     "droplet_evaporation"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "droplet_evaporation_diffusion",
+   "name": "Evaporation of a droplet at the temperature of the air",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Evaporation of droplets",
+   "domains": [
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "E_vd = G_dp*(rho_vs - rho_va)/rho_w",
+   "where": {},
+   "latex": "E_{d} = \\frac{G \\, \\left( \\rho_{vs} - \\rho_{va} \\right)}{\\rho_{w}}",
+   "variables": [
+    "E_vd",
+    "rho_w",
+    "G_dp",
+    "rho_vs",
+    "rho_va"
+   ],
+   "gives": [
+    "E_vd"
+   ],
+   "inputs": [
+    "rho_w",
+    "G_dp",
+    "rho_vs",
+    "rho_va"
+   ],
+   "inverse": {},
+   "python": "def droplet_evaporation_diffusion(G_dp, rho_vs, rho_va, rho_w=1000.0):\n    \"\"\"Evaporation of a droplet at the temperature of the air.\n    Gives E_vd: Evaporation rate of a droplet (volume of liquid per time) [m3 s-1]\n      G_dp: Conductance of a droplet to water vapor [m3 s-1]\n      rho_vs: Saturated vapor density [kg m-3]\n      rho_va: Vapor density in the air above the soil [kg m-3]\n      rho_w: Density of liquid water [kg m-3]\n    Only for: The leaf supplies enough heat to keep the droplet as warm as the air.\n    Evaporation cools the droplet, so this is an upper limit without sun. droplet_evaporation includes the\n    cooling.\n    Source: picknett1977\n    \"\"\"\n    return ((G_dp * (rho_vs - rho_va)) / rho_w)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [
+    "isothermal",
+    "steady_state"
+   ],
+   "conditions": "The leaf supplies enough heat to keep the droplet as warm as the air.",
+   "note": "Evaporation cools the droplet, so this is an upper limit without sun. droplet_evaporation includes the cooling.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "picknett1977"
+   ],
+   "tests": [
+    {
+     "given": {
+      "G_dp": "100 mm3 s-1",
+      "rho_vs": "20 g m-3",
+      "rho_va": "10 g m-3",
+      "rho_w": "1000 kg m-3"
+     },
+     "expect": "3.6 mm3 h-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "droplet_vapor_conductance"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "droplet_evaporation"
+    ],
+    "output_used_by": [],
+    "same_form": [
+     "ice_content",
+     "flux_gradient",
+     "chamber_flux_linear"
+    ]
+   }
+  },
+  {
+   "id": "droplet_evaporation",
+   "name": "Evaporation of a droplet from its energy balance (Penman)",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Evaporation of droplets",
+   "domains": [
+    "water",
+    "heat",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "E_vd = (s_e*R_dp*A_wp + rho_a*c_p*(e_s - e_a)*G_dp)/((s_e + gamma_p)*rho_w*L_v)",
+   "where": {},
+   "latex": "E_{d} = \\frac{\\Delta \\, R_{d} \\, A + \\rho_{a} \\, c_{p} \\, \\left( e_{s} - e_{a} \\right) \\, G}{\\left( \\Delta + \\gamma \\right) \\, \\rho_{w} \\, L_{v}}",
+   "variables": [
+    "E_vd",
+    "L_v",
+    "A_wp",
+    "G_dp",
+    "rho_w",
+    "s_e",
+    "R_dp",
+    "gamma_p",
+    "rho_a",
+    "c_p",
+    "e_s",
+    "e_a"
+   ],
+   "gives": [
+    "E_vd"
+   ],
+   "inputs": [
+    "L_v",
+    "A_wp",
+    "G_dp",
+    "rho_w",
+    "s_e",
+    "R_dp",
+    "gamma_p",
+    "rho_a",
+    "c_p",
+    "e_s",
+    "e_a"
+   ],
+   "inverse": {},
+   "python": "def droplet_evaporation(L_v, A_wp, G_dp, s_e, R_dp, gamma_p, rho_a, e_s, e_a, rho_w=1000.0, c_p=1005.0):\n    \"\"\"Evaporation of a droplet from its energy balance (Penman).\n    Gives E_vd: Evaporation rate of a droplet (volume of liquid per time) [m3 s-1]\n      L_v: Latent heat of vaporization of water [J kg-1]\n      A_wp: Area of a wet patch or of a droplet seen from above [m2]\n      G_dp: Conductance of a droplet to water vapor [m3 s-1]\n      s_e: Slope of saturation vapor pressure with temperature [Pa K-1]\n      R_dp: Net radiation absorbed by a droplet per area seen from above [W m-2]\n      gamma_p: Psychrometric constant [Pa K-1]\n      rho_a: Density of air [kg m-3]\n      e_s: Saturation vapor pressure over water [Pa]\n      e_a: Actual vapor pressure of the air [Pa]\n      rho_w: Density of liquid water [kg m-3]\n      c_p: Specific heat of air at constant pressure [J kg-1 K-1]\n    Only for: The droplet exchanges heat only with the air and by radiation, and the air carries heat and vapor\n    equally well.\n    The equation of Penman with the conductance of one droplet. Heat from the leaf is not included; a warm leaf\n    dries the droplet faster. Contact radius, angle, and conductance change as the droplet shrinks, so recompute\n    them in short time steps.\n    Source: penman1948, picknett1977\n    \"\"\"\n    return ((((s_e * R_dp) * A_wp) + (((rho_a * c_p) * (e_s - e_a)) * G_dp)) / (((s_e + gamma_p) * rho_w) * L_v))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [
+    "steady_state"
+   ],
+   "conditions": "The droplet exchanges heat only with the air and by radiation, and the air carries heat and vapor equally well.",
+   "note": "The equation of Penman with the conductance of one droplet. Heat from the leaf is not included; a warm leaf dries the droplet faster. Contact radius, angle, and conductance change as the droplet shrinks, so recompute them in short time steps.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "penman1948",
+    "picknett1977"
+   ],
+   "tests": [
+    {
+     "given": {
+      "s_e": "145 Pa K-1",
+      "R_dp": 0,
+      "A_wp": "10 mm2",
+      "rho_a": "1.2 kg m-3",
+      "c_p": "1000 J kg-1 K-1",
+      "e_s": "2300 Pa",
+      "e_a": "1300 Pa",
+      "G_dp": "100 mm3 s-1",
+      "gamma_p": "55 Pa K-1",
+      "rho_w": "1000 kg m-3",
+      "L_v": "2.4 MJ kg-1"
+     },
+     "expect": "0.9 mm3 h-1",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "s_e": "145 Pa K-1",
+      "R_dp": "400 W m-2",
+      "A_wp": "10 mm2",
+      "rho_a": "1.2 kg m-3",
+      "c_p": "1000 J kg-1 K-1",
+      "e_s": "2300 Pa",
+      "e_a": "1300 Pa",
+      "G_dp": "100 mm3 s-1",
+      "gamma_p": "55 Pa K-1",
+      "rho_w": "1000 kg m-3",
+      "L_v": "2.4 MJ kg-1"
+     },
+     "expect": "5.25 mm3 h-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "penman_monteith",
+     "droplet_vapor_conductance"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "droplet_evaporation_diffusion"
+    ],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "interception_balance",
+   "name": "Interception from rain, throughfall, and stemflow",
+   "layer": "balance",
+   "basis": "law",
+   "topic": "Canopy interception",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "I_cn = P_r - P_tf - P_sf",
+   "where": {},
+   "latex": "I = P - T_{f} - S_{f}",
+   "variables": [
+    "I_cn",
+    "P_sf",
+    "P_r",
+    "P_tf"
+   ],
+   "gives": [
+    "I_cn",
+    "P_tf",
+    "P_sf",
+    "P_r"
+   ],
+   "inputs": [
+    "P_sf",
+    "P_r",
+    "P_tf"
+   ],
+   "inverse": {
+    "P_tf": "P_r - I_cn - P_sf",
+    "P_sf": "P_r - I_cn - P_tf",
+    "P_r": "I_cn + P_tf + P_sf"
+   },
+   "python": "def interception_balance(P_sf, P_r, P_tf):\n    \"\"\"Interception from rain, throughfall, and stemflow.\n    Gives I_cn: Rain intercepted by the canopy and lost by evaporation [m]\n      P_sf: Stemflow [m]\n      P_r: Precipitation [m]\n      P_tf: Throughfall [m]\n    Only for: The canopy is dry before and after the storm.\n    A small difference between large numbers, so errors in rain or throughfall weigh heavily. Throughfall varies\n    much over short distances and needs many or moving gauges.\n    Source: gash1979\n    \"\"\"\n    return ((P_r - P_tf) - P_sf)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "The canopy is dry before and after the storm.",
+   "note": "A small difference between large numbers, so errors in rain or throughfall weigh heavily. Throughfall varies much over short distances and needs many or moving gauges.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "gash1979"
+   ],
+   "tests": [
+    {
+     "given": {
+      "P_r": "20 mm",
+      "P_tf": "15 mm",
+      "P_sf": "2 mm"
+     },
+     "expect": "3 mm",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "gash_interception",
+     "crop_interception",
+     "turfgrass_interception"
+    ],
+    "output_used_by": [],
+    "same_form": [
+     "air_filled_porosity"
+    ]
+   }
+  },
+  {
+   "id": "canopy_water_balance",
+   "name": "Water balance of a canopy (Rutter)",
+   "layer": "balance",
+   "basis": "law",
+   "topic": "Canopy interception",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": false,
+   "expression": "Dt(W_cn, t) = f_cv*r_r - E_wc - D_cn",
+   "where": {},
+   "latex": "\\frac{\\mathrm{d} C}{\\mathrm{d} t} = f_{c} \\, r - E_{w} - D",
+   "variables": [
+    "W_cn",
+    "t",
+    "D_cn",
+    "E_wc",
+    "f_cv",
+    "r_r"
+   ],
+   "gives": [],
+   "inputs": [
+    "W_cn",
+    "t",
+    "D_cn",
+    "E_wc",
+    "f_cv",
+    "r_r"
+   ],
+   "inverse": {},
+   "python": null,
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Rain on the covered fraction fills the canopy, and evaporation and drainage empty it. Solve it in steps of minutes with canopy_drainage and wet_canopy_evaporation.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [
+    "canopy_saturation_rain",
+    "gash_interception"
+   ],
+   "source": [
+    "rutter1971"
+   ],
+   "tests": [],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "canopy_saturation_rain",
+     "gash_interception"
+    ],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "canopy_drainage",
+   "name": "Drainage of a canopy (Rutter)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Canopy interception",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "D_cn = D_sn*exp(b_cn*(W_cn - S_cg))",
+   "where": {},
+   "latex": "D = D_{s} \\, \\exp \\left( b \\, \\left( C - S \\right) \\right)",
+   "variables": [
+    "D_cn",
+    "D_sn",
+    "b_cn",
+    "W_cn",
+    "S_cg"
+   ],
+   "gives": [
+    "D_cn",
+    "W_cn"
+   ],
+   "inputs": [
+    "D_sn",
+    "b_cn",
+    "W_cn",
+    "S_cg"
+   ],
+   "inverse": {
+    "W_cn": "S_cg + log(D_cn/D_sn)/b_cn"
+   },
+   "python": "def canopy_drainage(D_sn, b_cn, W_cn, S_cg):\n    \"\"\"Drainage of a canopy (Rutter).\n    Gives D_cn: Drainage rate of the canopy [m s-1]\n      D_sn: Drainage rate of the canopy when filled to its storage capacity [m s-1]\n      b_cn: Drainage coefficient of the canopy [m-1]\n      W_cn: Water on the canopy (volume per area of ground) [m]\n      S_cg: Storage capacity of the canopy per area of ground [m]\n    It gives some drainage even from a dry canopy, so many models set it to zero when W_cn is below S_cg.\n    Source: rutter1971\n    \"\"\"\n    return (D_sn * exp((b_cn * (W_cn - S_cg))))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "It gives some drainage even from a dry canopy, so many models set it to zero when W_cn is below S_cg.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "rutter1971"
+   ],
+   "tests": [
+    {
+     "given": {
+      "D_sn": "0.12 mm h-1",
+      "b_cn": "3.7 mm-1",
+      "W_cn": "1 mm",
+      "S_cg": "1 mm"
+     },
+     "expect": "0.12 mm h-1",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "D_sn": "0.12 mm h-1",
+      "b_cn": "3.7 mm-1",
+      "W_cn": "1.5 mm",
+      "S_cg": "1 mm"
+     },
+     "expect": "0.7631783027 mm h-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "canopy_water_balance"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "wet_canopy_evaporation",
+   "name": "Evaporation from a partly wet canopy (Rutter)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Canopy interception",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "E_wc = E_ws*min(1, W_cn/S_cg)",
+   "where": {},
+   "latex": "E_{w} = E_{p} \\, \\min \\left( 1 ,\\, \\frac{C}{S} \\right)",
+   "variables": [
+    "E_wc",
+    "E_ws",
+    "W_cn",
+    "S_cg"
+   ],
+   "gives": [
+    "E_wc"
+   ],
+   "inputs": [
+    "E_ws",
+    "W_cn",
+    "S_cg"
+   ],
+   "inverse": {},
+   "python": "def wet_canopy_evaporation(E_ws, W_cn, S_cg):\n    \"\"\"Evaporation from a partly wet canopy (Rutter).\n    Gives E_wc: Evaporation rate of water from a wet canopy [m s-1]\n      E_ws: Evaporation rate of water from a saturated canopy per area of ground [m s-1]\n      W_cn: Water on the canopy (volume per area of ground) [m]\n      S_cg: Storage capacity of the canopy per area of ground [m]\n    Get E_ws from penman_monteith with r_s = 0. Forests and other tall canopies can evaporate intercepted water\n    several times faster than they transpire.\n    Source: rutter1971\n    \"\"\"\n    return (E_ws * min(1.0, (W_cn / S_cg)))",
+   "fixed_units": {},
+   "requires": [
+    "S_cg > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Get E_ws from penman_monteith with r_s = 0. Forests and other tall canopies can evaporate intercepted water several times faster than they transpire.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "rutter1971"
+   ],
+   "tests": [
+    {
+     "given": {
+      "E_ws": "0.2 mm h-1",
+      "W_cn": "0.5 mm",
+      "S_cg": "1 mm"
+     },
+     "expect": "0.1 mm h-1",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "E_ws": "0.2 mm h-1",
+      "W_cn": "2 mm",
+      "S_cg": "1 mm"
+     },
+     "expect": "0.2 mm h-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "canopy_saturation_rain"
+    ],
+    "alternatives": [],
+    "output_used_by": [
+     "canopy_water_balance"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "canopy_saturation_rain",
+   "name": "Rain needed to saturate a canopy (Gash)",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Canopy interception",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "P_cs = -r_r*S_cv/E_cs*log(1 - E_cs/r_r)",
+   "where": {},
+   "latex": "P' = \\frac{- r \\, S_{c}}{E_{c}} \\, \\ln \\left( 1 - \\frac{E_{c}}{r} \\right)",
+   "variables": [
+    "P_cs",
+    "E_cs",
+    "S_cv",
+    "r_r"
+   ],
+   "gives": [
+    "P_cs",
+    "S_cv"
+   ],
+   "inputs": [
+    "E_cs",
+    "S_cv",
+    "r_r"
+   ],
+   "inverse": {
+    "S_cv": "-P_cs*E_cs/(r_r*log(1 - E_cs/r_r))"
+   },
+   "python": "def canopy_saturation_rain(E_cs, S_cv, r_r):\n    \"\"\"Rain needed to saturate a canopy (Gash).\n    Gives P_cs: Rain needed to saturate the canopy [m]\n      E_cs: Mean evaporation rate during rain from a saturated canopy per area that it covers [m s-1]\n      S_cv: Storage capacity of the canopy per area that it covers [m]\n      r_r: Rainfall rate [m s-1]\n    Only for: Constant rates of rain and evaporation, a dry canopy at the start, and no drip before saturation.\n    The version for sparse canopies. S_cv and E_cs refer to the area below the canopy: divide values per area of\n    ground by the covered fraction. r_r is the mean rate during storms. Use this rain in gash_interception.\n    Source: gash1979, gash1995\n    \"\"\"\n    return ((((-r_r) * S_cv) / E_cs) * log((1.0 - (E_cs / r_r))))",
+   "fixed_units": {},
+   "requires": [
+    "E_cs > 0",
+    "r_r > E_cs"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "Constant rates of rain and evaporation, a dry canopy at the start, and no drip before saturation.",
+   "note": "The version for sparse canopies. S_cv and E_cs refer to the area below the canopy: divide values per area of ground by the covered fraction. r_r is the mean rate during storms. Use this rain in gash_interception.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "gash1979",
+    "gash1995"
+   ],
+   "tests": [
+    {
+     "given": {
+      "r_r": "2 mm h-1",
+      "E_cs": "1 mm h-1",
+      "S_cv": "1 mm"
+     },
+     "expect": "1.386294361 mm",
+     "kind": "exact",
+     "why": "2*ln(2)"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "canopy_water_balance",
+     "wet_canopy_evaporation"
+    ],
+    "leads_to": [
+     "gash_interception"
+    ],
+    "alternatives": [],
+    "output_used_by": [
+     "gash_interception"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "gash_interception",
+   "name": "Interception of a storm (Gash)",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Canopy interception",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "I_cn = Piecewise((f_cv*P_r, P_r <= P_cs), (f_cv*(P_cs + E_cs/r_r*(P_r - P_cs)), True))",
+   "where": {},
+   "latex": "I = \\begin{cases} f_{c} \\, P & P \\le  P' \\\\ f_{c} \\, \\left( P' + \\frac{E_{c}}{r} \\, \\left( P - P' \\right) \\right) & \\text{otherwise} \\end{cases}",
+   "variables": [
+    "I_cn",
+    "f_cv",
+    "P_r",
+    "P_cs",
+    "E_cs",
+    "r_r"
+   ],
+   "gives": [
+    "I_cn"
+   ],
+   "inputs": [
+    "f_cv",
+    "P_r",
+    "P_cs",
+    "E_cs",
+    "r_r"
+   ],
+   "inverse": {},
+   "python": "def gash_interception(f_cv, P_r, P_cs, E_cs, r_r):\n    \"\"\"Interception of a storm (Gash).\n    Gives I_cn: Rain intercepted by the canopy and lost by evaporation [m]\n      f_cv: Fraction of the soil covered by plants [1]\n      P_r: Precipitation [m]\n      P_cs: Rain needed to saturate the canopy [m]\n      E_cs: Mean evaporation rate during rain from a saturated canopy per area that it covers [m s-1]\n      r_r: Rainfall rate [m s-1]\n    Only for: One storm a day that starts and ends with a dry canopy.\n    Includes the water that evaporates after the rain. The water held by trunks is left out; add it for forests.\n    Add up the storms, because a mean storm gives the wrong total.\n    Source: gash1979, gash1995\n    \"\"\"\n    return where(((P_r <= P_cs)), (f_cv * P_r), (f_cv * (P_cs + ((E_cs / r_r) * (P_r - P_cs)))))",
+   "fixed_units": {},
+   "requires": [
+    "r_r > E_cs"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "One storm a day that starts and ends with a dry canopy.",
+   "note": "Includes the water that evaporates after the rain. The water held by trunks is left out; add it for forests. Add up the storms, because a mean storm gives the wrong total.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "gash1979",
+    "gash1995"
+   ],
+   "tests": [
+    {
+     "given": {
+      "f_cv": 0.8,
+      "P_r": "1 mm",
+      "P_cs": "1.5 mm",
+      "E_cs": "0.2 mm h-1",
+      "r_r": "2 mm h-1"
+     },
+     "expect": "0.8 mm",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "f_cv": 0.8,
+      "P_r": "11.5 mm",
+      "P_cs": "1.5 mm",
+      "E_cs": "0.2 mm h-1",
+      "r_r": "2 mm h-1"
+     },
+     "expect": "2 mm",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "canopy_saturation_rain",
+     "canopy_water_balance"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "interception_balance",
+     "crop_interception",
+     "turfgrass_interception"
+    ],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "crop_interception",
+   "name": "Daily interception of crops (von Hoyningen-Huene and Braden)",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Canopy interception",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "I_cn = a_hb*LAI*(1 - 1/(1 + f_cv*P_r/(a_hb*LAI)))",
+   "where": {},
+   "latex": "I = a \\, \\mathrm{LAI} \\, \\left( 1 - \\frac{1}{1 + \\frac{f_{c} \\, P}{a \\, \\mathrm{LAI}}} \\right)",
+   "variables": [
+    "I_cn",
+    "a_hb",
+    "LAI",
+    "f_cv",
+    "P_r"
+   ],
+   "gives": [
+    "I_cn"
+   ],
+   "inputs": [
+    "a_hb",
+    "LAI",
+    "f_cv",
+    "P_r"
+   ],
+   "inverse": {},
+   "python": "def crop_interception(LAI, f_cv, P_r, a_hb=0.00025):\n    \"\"\"Daily interception of crops (von Hoyningen-Huene and Braden).\n    Gives I_cn: Rain intercepted by the canopy and lost by evaporation [m]\n      LAI: Leaf area index [m2 m-2]\n      f_cv: Fraction of the soil covered by plants [1]\n      P_r: Precipitation [m]\n      a_hb: Interception at saturation per unit of leaf area index [m]\n    Only for: Rain of one day.\n    Small rains are intercepted in proportion to the covered fraction, and large ones approach a_hb*LAI. It\n    ignores how long the rain lasts, so it can be too low when rain falls in several showers.\n    Source: hoyningen1983, braden1985\n    \"\"\"\n    return ((a_hb * LAI) * (1.0 - (1.0 / (1.0 + ((f_cv * P_r) / (a_hb * LAI))))))",
+   "fixed_units": {},
+   "requires": [
+    "LAI > 0",
+    "a_hb > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "Rain of one day.",
+   "note": "Small rains are intercepted in proportion to the covered fraction, and large ones approach a_hb*LAI. It ignores how long the rain lasts, so it can be too low when rain falls in several showers.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "hoyningen1983",
+    "braden1985"
+   ],
+   "tests": [
+    {
+     "given": {
+      "LAI": 4,
+      "f_cv": 1,
+      "P_r": "1 mm"
+     },
+     "expect": "0.5 mm",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "LAI": 3,
+      "f_cv": 0.8,
+      "P_r": "10 mm"
+     },
+     "expect": "0.6857142857 mm",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "interception_balance",
+     "gash_interception",
+     "turfgrass_interception"
+    ],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "turfgrass_interception",
+   "name": "Daily interception of turfgrass (Dyer)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Canopy interception",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "I_cn = Piecewise((P_r, P_r <= P_tg), (P_tg + 0.16*(P_r - P_tg), True))",
+   "where": {},
+   "latex": "I = \\begin{cases} P & P \\le  P_{t} \\\\ P_{t} + 0.16 \\, \\left( P - P_{t} \\right) & \\text{otherwise} \\end{cases}",
+   "variables": [
+    "I_cn",
+    "P_r",
+    "P_tg"
+   ],
+   "gives": [
+    "I_cn"
+   ],
+   "inputs": [
+    "P_r",
+    "P_tg"
+   ],
+   "inverse": {},
+   "python": "def turfgrass_interception(P_r, P_tg=4.4):\n    \"\"\"Daily interception of turfgrass (Dyer).\n    Gives I_cn: Rain intercepted by the canopy and lost by evaporation [mm]\n      P_r: Precipitation [mm]\n      P_tg: Rain at which throughfall begins below turfgrass [mm]\n    Includes the thatch, so it holds much more water than the leaves of a crop. The 95% confidence interval of\n    P_tg is 3.6 to 5.3 mm.\n    Source: dyer2022\n    \"\"\"\n    return where(((P_r <= P_tg)), P_r, (P_tg + (0.16 * (P_r - P_tg))))",
+   "fixed_units": {
+    "I_cn": "mm",
+    "P_r": "mm",
+    "P_tg": "mm"
+   },
+   "requires": [],
+   "valid": [
+    "P_r <= 45"
+   ],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Includes the thatch, so it holds much more water than the leaves of a crop. The 95% confidence interval of P_tg is 3.6 to 5.3 mm.",
+   "fitted_to": "Zoysiagrass and creeping bentgrass, 15 storms in Kansas",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "dyer2022"
+   ],
+   "tests": [
+    {
+     "given": {
+      "P_r": "3 mm"
+     },
+     "expect": "3 mm",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "P_r": "14.4 mm"
+     },
+     "expect": "6 mm",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "interception_balance",
+     "gash_interception",
+     "crop_interception"
+    ],
+    "output_used_by": [],
+    "same_form": []
+   }
   }
  ],
  "assumptions": {
@@ -50344,6 +54361,170 @@
    "title": "Revisiting the S-index for soil physical quality and its use in Brazil",
    "where": "Revista Brasileira de Ciência do Solo 38:1-10",
    "doi": "10.1590/s0100-06832014000100001"
+  },
+  "marshall1948": {
+   "authors": "Marshall, J.S., Palmer, W.M.",
+   "year": 1948,
+   "title": "The distribution of raindrops with size",
+   "where": "Journal of Meteorology 5:165-166",
+   "doi": "10.1175/1520-0469(1948)005<0165:TDORWS>2.0.CO;2"
+  },
+  "ulbrich1983": {
+   "authors": "Ulbrich, C.W.",
+   "year": 1983,
+   "title": "Natural variations in the analytical form of the raindrop size distribution",
+   "where": "Journal of Climate and Applied Meteorology 22:1764-1775",
+   "doi": "10.1175/1520-0450(1983)022<1764:NVITAF>2.0.CO;2"
+  },
+  "atlas1973": {
+   "authors": "Atlas, D., Srivastava, R.C., Sekhon, R.S.",
+   "year": 1973,
+   "title": "Doppler radar characteristics of precipitation at vertical incidence",
+   "where": "Reviews of Geophysics 11:1-35",
+   "doi": "10.1029/RG011i001p00001"
+  },
+  "vandijk2002": {
+   "authors": "van Dijk, A.I.J.M., Bruijnzeel, L.A., Rosewell, C.J.",
+   "year": 2002,
+   "title": "Rainfall intensity-kinetic energy relationships: a critical literature appraisal",
+   "where": "Journal of Hydrology 261:1-23",
+   "doi": "10.1016/S0022-1694(02)00020-3"
+  },
+  "brandt1990": {
+   "authors": "Brandt, C.J.",
+   "year": 1990,
+   "title": "Simulation of the size distribution and erosivity of raindrops and throughfall drops",
+   "where": "Earth Surface Processes and Landforms 15:687-698",
+   "doi": "10.1002/esp.3290150803"
+  },
+  "inoue1963": {
+   "authors": "Inoue, E.",
+   "year": 1963,
+   "title": "On the turbulent structure of airflow within crop canopies",
+   "where": "Journal of the Meteorological Society of Japan 41:317-326",
+   "doi": "10.2151/jmsj1923.41.6_317"
+  },
+  "cionco1965": {
+   "authors": "Cionco, R.M.",
+   "year": 1965,
+   "title": "A mathematical model for air flow in a vegetative canopy",
+   "where": "Journal of Applied Meteorology 4:517-522",
+   "doi": "10.1175/1520-0450(1965)004<0517:AMMFAF>2.0.CO;2"
+  },
+  "mundo1995": {
+   "authors": "Mundo, C., Sommerfeld, M., Tropea, C.",
+   "year": 1995,
+   "title": "Droplet-wall collisions: Experimental studies of the deformation and breakup process",
+   "where": "International Journal of Multiphase Flow 21:151-173",
+   "doi": "10.1016/0301-9322(94)00069-V"
+  },
+  "degennes2004": {
+   "authors": "de Gennes, P.-G., Brochard-Wyart, F., Quéré, D.",
+   "year": 2004,
+   "title": "Capillarity and wetting phenomena",
+   "where": "Springer, New York",
+   "doi": "10.1007/978-0-387-21656-0"
+  },
+  "furmidge1962": {
+   "authors": "Furmidge, C.G.L.",
+   "year": 1962,
+   "title": "Studies at phase interfaces. I. The sliding of liquid drops on solid surfaces and a theory for spray retention",
+   "where": "Journal of Colloid Science 17:309-324",
+   "doi": "10.1016/0095-8522(62)90011-9"
+  },
+  "cox1986": {
+   "authors": "Cox, R.G.",
+   "year": 1986,
+   "title": "The dynamics of the spreading of liquids on a solid surface. Part 1. Viscous flow",
+   "where": "Journal of Fluid Mechanics 168:169-194",
+   "doi": "10.1017/S0022112086000332"
+  },
+  "voinov1976": {
+   "authors": "Voinov, O.V.",
+   "year": 1976,
+   "title": "Hydrodynamics of wetting",
+   "where": "Fluid Dynamics 11:714-721",
+   "doi": "10.1007/BF01012963"
+  },
+  "tate1864": {
+   "authors": "Tate, T.",
+   "year": 1864,
+   "title": "On the magnitude of a drop of liquid formed under different circumstances",
+   "where": "Philosophical Magazine 27:176-180",
+   "doi": "10.1080/14786446408643645"
+  },
+  "harkins1919": {
+   "authors": "Harkins, W.D., Brown, F.E.",
+   "year": 1919,
+   "title": "The determination of surface tension (free surface energy), and the weight of falling drops: The surface tension of water and benzene by the capillary height method",
+   "where": "Journal of the American Chemical Society 41:499-524",
+   "doi": "10.1021/ja01461a003"
+  },
+  "landau1942": {
+   "authors": "Landau, L., Levich, B.",
+   "year": 1942,
+   "title": "Dragging of a liquid by a moving plate",
+   "where": "Acta Physicochimica URSS 17:42-54"
+  },
+  "snoeijer2013": {
+   "authors": "Snoeijer, J.H., Andreotti, B.",
+   "year": 2013,
+   "title": "Moving contact lines: Scales, regimes, and dynamical transitions",
+   "where": "Annual Review of Fluid Mechanics 45:269-292",
+   "doi": "10.1146/annurev-fluid-011212-140734"
+  },
+  "picknett1977": {
+   "authors": "Picknett, R.G., Bexon, R.",
+   "year": 1977,
+   "title": "The evaporation of sessile or pendant drops in still air",
+   "where": "Journal of Colloid and Interface Science 61:336-350",
+   "doi": "10.1016/0021-9797(77)90396-4"
+  },
+  "ranz1952": {
+   "authors": "Ranz, W.E., Marshall, W.R.",
+   "year": 1952,
+   "title": "Evaporation from drops",
+   "where": "Chemical Engineering Progress 48:141-146, 173-180"
+  },
+  "rutter1971": {
+   "authors": "Rutter, A.J., Kershaw, K.A., Robins, P.C., Morton, A.J.",
+   "year": 1971,
+   "title": "A predictive model of rainfall interception in forests, 1. Derivation of the model from observations in a plantation of Corsican pine",
+   "where": "Agricultural Meteorology 9:367-384",
+   "doi": "10.1016/0002-1571(71)90034-3"
+  },
+  "gash1979": {
+   "authors": "Gash, J.H.C.",
+   "year": 1979,
+   "title": "An analytical model of rainfall interception by forests",
+   "where": "Quarterly Journal of the Royal Meteorological Society 105:43-55",
+   "doi": "10.1002/qj.49710544304"
+  },
+  "gash1995": {
+   "authors": "Gash, J.H.C., Lloyd, C.R., Lachaud, G.",
+   "year": 1995,
+   "title": "Estimating sparse forest rainfall interception with an analytical model",
+   "where": "Journal of Hydrology 170:79-86",
+   "doi": "10.1016/0022-1694(95)02697-N"
+  },
+  "hoyningen1983": {
+   "authors": "von Hoyningen-Huene, J.",
+   "year": 1983,
+   "title": "Die Interzeption des Niederschlags in landwirtschaftlichen Pflanzenbeständen",
+   "where": "Schriftenreihe des DVWK 57:1-53"
+  },
+  "braden1985": {
+   "authors": "Braden, H.",
+   "year": 1985,
+   "title": "Ein Energiehaushalts- und Verdunstungsmodell für Wasser- und Stoffhaushaltsuntersuchungen landwirtschaftlich genutzter Einzugsgebiete",
+   "where": "Mitteilungen der Deutschen Bodenkundlichen Gesellschaft 42:294-299"
+  },
+  "dyer2022": {
+   "authors": "Dyer, D.W., Patrignani, A., Bremer, D.",
+   "year": 2022,
+   "title": "Measuring turfgrass canopy interception and throughfall using co-located pluviometers",
+   "where": "PLOS ONE 17:e0271236",
+   "doi": "10.1371/journal.pone.0271236"
   }
  },
  "soils": {

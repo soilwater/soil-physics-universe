@@ -3,7 +3,7 @@
 A machine-readable collection of soil physics equations and soil data for the storage and transport of water, heat, gases, and solutes, built for
 researchers and AI models.
 
-The collection has 458 equations, 332 of which involve water and 127 heat, 94 gases, and 60 solutes. Each equation is a record with its units,
+The collection has 500 equations, 372 of which involve water and 130 heat, 105 gases, and 60 solutes. Each equation is a record with its units,
 assumptions, limits, source, and tests, and is linked to the others through shared variables. Together with published soil properties, the
 records are building blocks that can be combined to solve problems in soil physics and vadose zone hydrology.
 
