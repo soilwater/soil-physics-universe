@@ -1,0 +1,442 @@
+# Flux laws, conservation of water, and Richards' equation in its different forms
+
+- id: darcy
+  name: Darcy's law
+  layer: flux
+  basis: law
+  topic: Flux laws
+  domains: [water]
+  expr: 'q = -K_s*D(H, z)'
+  solutions: [darcy_column]
+  assumptions: [laminar_flow, incompressible_water, rigid_matrix]
+  derived_from: [hydraulic_head]
+  source: [darcy1856]
+
+- id: darcy_column
+  name: Darcy's law between two points
+  layer: solution
+  basis: theory
+  topic: Flux laws
+  domains: [water]
+  expr: 'q = -K_s*(H_2 - H_1)/L_c'
+  assumptions: [steady_state, homogeneous, laminar_flow]
+  conditions: Saturated, uniform column; H1 at the lower end and H2 at the upper end.
+  derived_from: [darcy]
+  source: [jury2004]
+  tests:
+    - {given: {K_s: 10 cm d-1, H_2: 30 cm, H_1: 10 cm, L_c: 10 cm}, expect: -20 cm d-1, kind: exact, why: Higher head at the top drives flow downward}
+
+- id: buckingham_darcy
+  name: Buckingham-Darcy law
+  layer: flux
+  basis: law
+  topic: Flux laws
+  domains: [water]
+  expr: 'q = -K(h)*(D(h, z) + 1)'
+  solutions: [unit_gradient_drainage, gardner_steady_profile]
+  assumptions: [vertical_1d, isothermal, laminar_flow, atmospheric_air, rigid_matrix]
+  derived_from: [darcy, hydraulic_head]
+  source: [buckingham1907]
+  note: With z positive upward the gravity term is +1. Texts with depth positive downward write (dh/dz - 1).
+
+- id: pore_water_velocity
+  name: Average pore water velocity
+  layer: definition
+  basis: definition
+  topic: Flux laws
+  domains: [water]
+  expr: 'v = q/theta'
+  inverse: {q: 'v*theta'}
+  requires: ['theta > 0']
+  source: [jury2004]
+  note: Water moves faster than the flux density because it flows only through the wet part of the cross section.
+  tests:
+    - {given: {q: 3 cm d-1, theta: 0.3}, expect: 10 cm d-1, kind: exact}
+
+- id: continuity
+  name: Conservation of water
+  layer: balance
+  basis: law
+  topic: Water balance
+  domains: [water]
+  expr: 'D(theta, t) = -D(q, z) - S_r'
+  assumptions: [vertical_1d, incompressible_water, rigid_matrix]
+  source: [richards1931]
+
+- id: profile_water_balance
+  name: Water balance of a soil profile
+  layer: balance
+  basis: law
+  topic: Water balance
+  domains: [water]
+  expr: 'dW = P_r + I_r - ET - R_o - D_r'
+  inverse:
+    ET: 'P_r + I_r - R_o - D_r - dW'
+    D_r: 'P_r + I_r - ET - R_o - dW'
+  assumptions: [no_lateral_flow]
+  derived_from: [continuity, water_storage_profile]
+  source: [hillel1998]
+  note: Net drainage is positive downward, so capillary rise makes it negative. A term found by difference carries the errors of all the others.
+  tests:
+    - {given: {P_r: 50 mm, I_r: 20 mm, ET: 40 mm, R_o: 5 mm, D_r: 10 mm}, expect: 15 mm, kind: exact}
+
+- id: richards_mixed
+  name: Richards' equation, mixed form
+  layer: governing
+  basis: theory
+  topic: Richards' equation
+  domains: [water]
+  expr: 'D(theta, t) = D(K(h)*(D(h, z) + 1), z) - S_r'
+  solver: soiluniverse.richards.solve
+  solutions: [hydrostatic_profile, gardner_steady_profile, linear_infiltration, green_ampt_time, philip_infiltration]
+  assumptions: [vertical_1d, isothermal, local_equilibrium, atmospheric_air, incompressible_water, rigid_matrix, no_preferential_flow]
+  derived_from: [continuity, buckingham_darcy]
+  source: [richards1931, celia1990]
+  note: The form to use in numerical work; it conserves mass and holds in saturated and unsaturated soil.
+
+- id: richards_head
+  name: Richards' equation, head form
+  layer: governing
+  basis: theory
+  topic: Richards' equation
+  domains: [water]
+  expr: 'C_h(h)*D(h, t) = D(K(h)*(D(h, z) + 1), z) - S_r'
+  solver: soiluniverse.richards.solve
+  assumptions: [vertical_1d, isothermal, local_equilibrium, atmospheric_air, incompressible_water, rigid_matrix, no_preferential_flow, no_hysteresis]
+  derived_from: [richards_mixed, water_capacity]
+  source: [richards1931]
+  note: Equivalent to the mixed form in exact calculus, but standard discretizations of it lose mass.
+
+- id: richards_theta
+  name: Richards' equation, water content form
+  layer: governing
+  basis: theory
+  topic: Richards' equation
+  domains: [water]
+  expr: 'D(theta, t) = D(D_w(theta)*D(theta, z) + K(theta), z) - S_r'
+  solver: soiluniverse.richards.solve
+  solutions: [philip_infiltration, talsma_parlange, haverkamp_infiltration]
+  assumptions: [vertical_1d, isothermal, local_equilibrium, atmospheric_air, incompressible_water, rigid_matrix, no_preferential_flow, no_hysteresis, homogeneous]
+  derived_from: [richards_mixed, diffusivity]
+  source: [philip1969]
+  note: Fails in saturated soil, where diffusivity is undefined, and across layers, where water content is discontinuous.
+
+- id: richards_storage
+  name: Richards' equation with specific storage
+  layer: governing
+  basis: theory
+  topic: Richards' equation
+  domains: [water]
+  expr: 'D(theta, t) + S*S_s*D(h, t) = D(K(h)*(D(h, z) + 1), z) - S_r'
+  solver: soiluniverse.richards.solve
+  assumptions: [vertical_1d, isothermal, local_equilibrium, atmospheric_air, no_preferential_flow]
+  derived_from: [continuity, buckingham_darcy]
+  source: [bear1972]
+  note: >-
+    Adds elastic storage, which matters when part of the profile is saturated. It relaxes the rigid matrix and the
+    incompressible water assumed in the simpler forms.
+
+- id: richards_axisymmetric
+  name: Richards' equation, axisymmetric
+  layer: governing
+  basis: theory
+  topic: Richards' equation
+  domains: [water]
+  expr: 'D(theta, t) = 1/r*D(r*K(h)*D(h, r), r) + D(K(h)*(D(h, z) + 1), z) - S_r'
+  solutions: [wooding, root_flux_potential_profile, root_uptake_flux_potential]
+  assumptions: [isotropic, isothermal, local_equilibrium, atmospheric_air, incompressible_water, rigid_matrix, no_preferential_flow]
+  derived_from: [continuity, buckingham_darcy]
+  source: [warrick2003]
+  note: For drip emitters, disc infiltrometers, and flow to single roots.
+
+- id: horizontal_absorption
+  name: Horizontal absorption
+  layer: governing
+  basis: theory
+  topic: Richards' equation
+  domains: [water]
+  expr: 'D(theta, t) = D(D_w(theta)*D(theta, x), x)'
+  solutions: [philip_absorption, sorptivity_parlange]
+  assumptions: [horizontal_1d, isothermal, local_equilibrium, atmospheric_air, rigid_matrix, homogeneous, no_hysteresis]
+  derived_from: [continuity, buckingham_darcy, diffusivity]
+  source: [bruce1956]
+
+- id: kinematic_wave
+  name: Kinematic wave (gravity flow)
+  layer: governing
+  basis: theory
+  topic: Richards' equation
+  domains: [water]
+  expr: 'D(theta, t) = D(K(theta), z)'
+  solutions: [drainage_characteristic]
+  assumptions: [vertical_1d, unit_gradient, rigid_matrix]
+  derived_from: [richards_mixed]
+  source: [sisson1980]
+  note: Drops capillary gradients. Useful for redistribution and drainage, not for evaporation or sharp wetting fronts.
+
+- id: steady_profile
+  name: Steady pressure head profile
+  layer: governing
+  basis: theory
+  topic: Steady flow
+  domains: [water]
+  expr: 'Dt(h, z) = -1 - q/K(h)'
+  solutions: [hydrostatic_profile, gardner_steady_profile, gardner_evaporation]
+  assumptions: [vertical_1d, steady_state, isothermal]
+  derived_from: [buckingham_darcy]
+  source: [gardner1958]
+
+- id: gardner_steady_profile
+  name: Steady profile above a water table
+  layer: solution
+  basis: theory
+  topic: Steady flow
+  domains: [water]
+  model: gardner
+  expr: 'h = log((1 + q/K_s)*exp(-alpha_G*z_w) - q/K_s)/alpha_G'
+  requires: ['q >= -K_s', '(1 + q/K_s)*exp(-alpha_G*z_w) > q/K_s']
+  assumptions: [vertical_1d, steady_state, homogeneous, isothermal]
+  conditions: h = 0 at the water table (z_w = 0); constant flux q, positive upward.
+  derived_from: [steady_profile, gardner_exponential]
+  source: [gardner1958]
+  note: If the requested upward flux exceeds what the soil can carry to that height, there is no solution.
+  tests:
+    - {given: {q: 0, K_s: 10 cm d-1, alpha_G: 0.05 cm-1, z_w: 80 cm}, expect: -80 cm, kind: exact, why: No flow is the hydrostatic profile}
+    - {given: {q: -5 cm d-1, K_s: 10 cm d-1, alpha_G: 1 m-1, z_w: 1 m}, expect: -0.3798855 m, kind: hand}
+
+- id: water_transfer_dual
+  name: Water transfer between mobile and immobile regions
+  layer: flux
+  basis: semi_empirical
+  topic: Preferential flow
+  domains: [water]
+  expr: 'Gamma_w = omega_w*(Se_m - Se_im)'
+  source: [simunek2003]
+  note: Couples two pore regions in dual-porosity models. Positive from the mobile to the immobile region.
+  tests:
+    - {given: {omega_w: 0.1 d-1, Se_m: 0.9, Se_im: 0.4}, expect: 0.05 d-1, kind: exact}
+
+- id: hooghoudt
+  name: Hooghoudt drain spacing
+  layer: solution
+  basis: theory
+  topic: Steady flow
+  domains: [water]
+  expr: 'L_d = sqrt((8*K_2*d_e*m_d + 4*K_1*m_d**2)/q_dr)'
+  assumptions: [steady_state, isotropic]
+  conditions: Steady recharge to parallel drains; K1 above and K2 below drain level.
+  derived_from: [darcy]
+  source: [hooghoudt1940]
+  note: Assumes horizontal flow (Dupuit). The equivalent depth corrects for radial flow near the drains and itself depends on the spacing, so iteration is needed.
+  tests:
+    - {given: {K_1: 1 m d-1, K_2: 1 m d-1, d_e: 2 m, m_d: 0.5 m, q_dr: 5 mm d-1}, expect: 42.42641 m, kind: hand}
+
+# ---- two and three dimensions ----
+
+- id: continuity_3d
+  name: Conservation of water in three dimensions
+  layer: balance
+  basis: law
+  topic: Flow in two and three dimensions
+  domains: [water]
+  expr: 'D(theta, t) = -D(q_x, x) - D(q_y, y) - D(q, z) - S_r'
+  assumptions: [incompressible_water, rigid_matrix]
+  source: [warrick2003]
+  note: q is the vertical flux, positive upward. For a vertical plane drop the term in y.
+
+- id: buckingham_darcy_horizontal
+  name: Buckingham-Darcy law for a horizontal flux
+  layer: flux
+  basis: law
+  topic: Flow in two and three dimensions
+  domains: [water]
+  expr: 'q_x = -A_x*K(h)*D(h, x)'
+  solutions: [buried_line_source, buried_point_source]
+  assumptions: [isothermal, atmospheric_air]
+  source: [warrick2003]
+  note: For q_y use A_y and y. Gravity acts only on the vertical flux; see buckingham_darcy.
+
+- id: richards_3d
+  name: Richards' equation in three dimensions, for anisotropic soil
+  layer: governing
+  basis: theory
+  topic: Flow in two and three dimensions
+  domains: [water]
+  expr: 'D(theta, t) = D(A_x*K(h)*D(h, x), x) + D(A_y*K(h)*D(h, y), y) + D(A_z*K(h)*(D(h, z) + 1), z) - S_r'
+  solutions: [buried_line_source, buried_point_source, buried_point_source_transient]
+  assumptions: [isothermal, local_equilibrium, atmospheric_air, incompressible_water, rigid_matrix, no_preferential_flow]
+  derived_from: [continuity_3d, buckingham_darcy_horizontal, buckingham_darcy]
+  source: [warrick2003]
+  note: >-
+    For a vertical plane drop the term in y; with radial symmetry use richards_axisymmetric. A_x, A_y, and A_z multiply K along the
+    axes, which must be the principal directions. They are taken as constant, although anisotropy can change with water content.
+    Retention and conductivity are the same records as in one dimension. Test your solver with the problems in u.benchmarks.
+
+- id: buried_line_source
+  name: Steady flow from a buried line source (two dimensions)
+  layer: solution
+  basis: theory
+  topic: Flow in two and three dimensions
+  domains: [water]
+  model: gardner
+  expr: 'h = log(exp(alpha_G*h_i) + alpha_G*Phi_s/K_s)/alpha_G'
+  where:
+    dist: 'sqrt(x**2 + z**2)'
+    Phi_s: 'Q_ls/(2*pi)*exp(-alpha_G*z/2)*K0(alpha_G*dist/2)'
+  requires: ['h < 0', 'h_i < 0']
+  assumptions: [homogeneous, isotropic, isothermal, no_hysteresis, steady_state]
+  conditions: Unbounded soil with a line source along y at x = z = 0, and downward flow under a unit gradient at the pressure head h_i far away.
+  derived_from: [richards_3d, gardner_exponential]
+  source: [raats1970, philip1968]
+  note: >-
+    z is positive upward and zero at the source. Adding the uniform flow keeps h finite far away. The soil is saturated near the source, where the solution does not hold and is refused.
+  tests:
+    - {given: {x: 0.2 m, z: -0.15 m, Q_ls: 2.0e-7 m2 s-1, alpha_G: 5 m-1, K_s: 1.0e-5 m s-1, h_i: -1 m}, expect: -0.745861325 m, kind: hand}
+
+- id: buried_point_source
+  name: Steady flow from a buried point source (three dimensions)
+  layer: solution
+  basis: theory
+  topic: Flow in two and three dimensions
+  domains: [water]
+  model: gardner
+  expr: 'h = log(exp(alpha_G*h_i) + alpha_G*Phi_s/K_s)/alpha_G'
+  where:
+    dist: 'sqrt(x**2 + y**2 + z**2)'
+    Phi_s: 'Q_ps/(4*pi*dist)*exp(-alpha_G*(z + dist)/2)'
+  requires: ['h < 0', 'h_i < 0']
+  assumptions: [homogeneous, isotropic, isothermal, no_hysteresis, steady_state]
+  conditions: Unbounded soil with a point source at x = y = z = 0, and downward flow under a unit gradient at the pressure head h_i far away.
+  derived_from: [richards_3d, gardner_exponential]
+  source: [philip1968]
+  note: >-
+    z is positive upward and zero at the source. The soil is saturated near the source, where the solution does not hold and is refused.
+  tests:
+    - {given: {x: 0.2 m, y: 0.1 m, z: -0.15 m, Q_ps: 1.0e-7 m3 s-1, alpha_G: 5 m-1, K_s: 1.0e-5 m s-1, h_i: -1 m}, expect: -0.806776445 m, kind: hand}
+
+- id: buried_point_source_transient
+  name: Transient flow from a buried point source (three dimensions, linear soil)
+  layer: solution
+  basis: theory
+  topic: Flow in two and three dimensions
+  domains: [water]
+  model: gardner
+  expr: 'h = log(exp(alpha_G*h_i) + alpha_G*Phi_s/K_s)/alpha_G'
+  where:
+    dist: 'sqrt(x**2 + y**2 + z**2)'
+    s_D: 'sqrt(K_s*t/(alpha_G*(theta_s - theta_r)))'
+    Phi_s: 'Q_ps/(8*pi*dist)*exp(-alpha_G*z/2)*(exp(-alpha_G*dist/2)*erfc(dist/(2*s_D) - alpha_G*s_D/2) + exp(alpha_G*dist/2)*erfc(dist/(2*s_D) + alpha_G*s_D/2))'
+  requires: ['h < 0', 'h_i < 0']
+  assumptions: [homogeneous, isotropic, isothermal, no_hysteresis]
+  conditions: Unbounded soil at a uniform pressure head h_i; a point source at x = y = z = 0 starts at t = 0. Conductivity and water content are both exponential in h.
+  derived_from: [richards_3d, gardner_exponential]
+  source: [warrick1974]
+  note: >-
+    Needs gardner_exponential together with gardner_retention with the same alpha_G, so that K is linear in theta. Real soils are not linear; this is for testing solvers. Becomes buried_point_source at long times.
+  tests:
+    - {given: {x: 0.2 m, y: 0.1 m, z: -0.15 m, t: 1 h, Q_ps: 1.0e-7 m3 s-1, theta_s: 0.45, theta_r: 0.05, alpha_G: 5 m-1, K_s: 1.0e-5 m s-1, h_i: -1 m}, expect: -0.923910434 m, kind: hand}
+
+# ---- moisture waves -----------------------------------------------------------------------------
+
+- id: richards_linearized
+  name: Small changes of water content around steady drainage (linearized Richards' equation)
+  layer: governing
+  basis: theory
+  topic: Moisture waves
+  domains: [water]
+  expr: 'D(theta, t) = D_w*D(D(theta, z), z) + k_th*D(theta, z)'
+  solutions: [moisture_wave_amplitude, moisture_wave_lag, moisture_wave_diffusivity, moisture_wave_velocity]
+  assumptions: [vertical_1d, isothermal, homogeneous, no_hysteresis, no_preferential_flow, unit_gradient]
+  derived_from: [richards_theta]
+  source: [bakker2009]
+  note: >-
+    D_w and k_th are constants taken at the mean water content. The same mathematics as heat conduction with water flow and as
+    solute transport, so their solutions carry over.
+
+- id: moisture_wave_amplitude
+  name: Amplitude of a moisture wave at depth
+  layer: solution
+  basis: theory
+  topic: Moisture waves
+  domains: [water]
+  expr: 'A_w2 = A_w1*exp(-(sqrt((sqrt(u_h**4 + (omega_m/D_w)**2) + u_h**2)/2) - u_h)*dz_T)'
+  where: {u_h: 'k_th/(2*D_w)'}
+  requires: ['D_w > 0']
+  assumptions: [vertical_1d, homogeneous, semi_infinite, no_hysteresis, unit_gradient]
+  conditions: One sinusoidal wave that has lasted many periods, small enough for D_w and k_th to be constant, around steady drainage.
+  derived_from: [richards_linearized]
+  source: [bakker2009]
+  tests:
+    - {given: {A_w1: 0.02, D_w: 1.0e-7 m2 s-1, k_th: 1.0e-6 m s-1, omega_m: 1.4544e-5 s-1, dz_T: 0.2 m}, expect: 0.00848179138, kind: hand}
+
+- id: moisture_wave_lag
+  name: Time lag of a moisture wave at depth
+  layer: solution
+  basis: theory
+  topic: Moisture waves
+  domains: [water]
+  expr: 't_lag = sqrt((sqrt(u_h**4 + (omega_m/D_w)**2) - u_h**2)/2)*dz_T/omega_m'
+  where: {u_h: 'k_th/(2*D_w)'}
+  requires: ['D_w > 0']
+  assumptions: [vertical_1d, homogeneous, semi_infinite, no_hysteresis, unit_gradient]
+  conditions: One sinusoidal wave that has lasted many periods, small enough for D_w and k_th to be constant, around steady drainage.
+  derived_from: [richards_linearized]
+  source: [bakker2009]
+  tests:
+    - {given: {D_w: 1.0e-7 m2 s-1, k_th: 1.0e-6 m s-1, omega_m: 1.4544e-5 s-1, dz_T: 0.2 m}, expect: 107653.6 s, kind: hand}
+
+- id: moisture_wave_diffusivity
+  name: Soil water diffusivity from a moisture wave at two depths
+  layer: solution
+  basis: theory
+  topic: Moisture waves
+  domains: [water]
+  expr: 'D_w = omega_m*k_a/(k_l*(k_a**2 + k_l**2))'
+  where: {k_a: 'log(A_w1/A_w2)/dz_T', k_l: 'omega_m*t_lag/dz_T'}
+  requires: ['A_w1 > A_w2', 'A_w2 > 0', 't_lag > 0']
+  valid: ['omega_m*t_lag <= 2*pi']
+  assumptions: [vertical_1d, homogeneous, semi_infinite, no_hysteresis, unit_gradient]
+  conditions: Water content measured at two depths below the roots during regular wetting and drying (irrigation, rain) around steady drainage.
+  derived_from: [moisture_wave_amplitude, moisture_wave_lag]
+  source: [bakker2009, communar2014]
+  note: >-
+    The conductivity follows without a flux measurement: K = D_w*C_h (record diffusivity), with C_h from the retention curve. This inversion was
+    derived for this collection by analogy with tracer_diffusivity; we did not find it in a publication and claim no priority.
+    In simulations with the nonlinear equation (loam, sandy loam, silt loam, flux waves of 10 to 50%) K was within 5%. It was within
+    10% in sand, and only if the lag was about one period or less; longer lags are ambiguous. Random errors of 0.001 and 0.01 m3 m-3
+    in hourly readings (ten cycles of five days, loam) gave errors in K of about 2% and 22%. It has not been tested in the field.
+  tests:
+    - {given: {A_w1: 0.02, A_w2: 0.008, t_lag: 20 h, omega_m: 1.4544e-5 s-1, dz_T: 0.2 m}, expect: 2.62918953e-07 m2 s-1, kind: hand}
+
+- id: moisture_wave_velocity
+  name: Slope of the conductivity curve from a moisture wave at two depths
+  layer: solution
+  basis: theory
+  topic: Moisture waves
+  domains: [water]
+  expr: 'k_th = omega_m*(k_l**2 - k_a**2)/(k_l*(k_a**2 + k_l**2))'
+  where: {k_a: 'log(A_w1/A_w2)/dz_T', k_l: 'omega_m*t_lag/dz_T'}
+  requires: ['A_w1 > A_w2', 'A_w2 > 0', 't_lag > 0']
+  valid: ['omega_m*t_lag <= 2*pi']
+  assumptions: [vertical_1d, homogeneous, semi_infinite, no_hysteresis, unit_gradient]
+  conditions: Water content measured at two depths below the roots during regular wetting and drying (irrigation, rain) around steady drainage.
+  derived_from: [moisture_wave_amplitude, moisture_wave_lag]
+  source: [bakker2009, communar2014]
+  note: Needs only water content sensors. See moisture_wave_diffusivity for its origin and its limits. A negative value means that the assumptions fail.
+  tests:
+    - {given: {A_w1: 0.02, A_w2: 0.008, t_lag: 20 h, omega_m: 1.4544e-5 s-1, dz_T: 0.2 m}, expect: 3.68675777e-07 m s-1, kind: hand}
+
+- id: log_conductivity_slope
+  name: Slope of ln K with pressure head
+  layer: definition
+  basis: theory
+  topic: Moisture waves
+  domains: [water]
+  expr: 'a_lnK = k_th/D_w'
+  inverse: {k_th: 'a_lnK*D_w', D_w: 'k_th/a_lnK'}
+  requires: ['D_w > 0']
+  derived_from: [diffusivity]
+  source: [jury2004]
+  note: Follows from D_w = K*Dt(h, theta). Equals alpha_G in a soil with exponential conductivity.
+  tests:
+    - {given: {k_th: 1.0e-6 m s-1, D_w: 1.0e-7 m2 s-1}, expect: 10 m-1, kind: exact}

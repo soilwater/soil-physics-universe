@@ -1,0 +1,30 @@
+# Controlled vocabulary of assumptions. Records refer to these IDs.
+# conflicts_with: assumptions that cannot hold in the same chain of equations.
+
+rigid_matrix: {text: "The solid matrix does not swell, shrink, or consolidate."}
+homogeneous: {text: "Soil properties do not vary in space."}
+isotropic: {text: "Soil properties do not vary with direction."}
+isothermal: {text: "The temperature is uniform, so its gradients do not drive flow.", conflicts_with: [nonisothermal]}
+nonisothermal: {text: "Temperature gradients drive flow.", conflicts_with: [isothermal]}
+no_hysteresis: {text: "Hydraulic functions are single valued; wetting and drying follow the same curve."}
+local_equilibrium: {text: "Phases at one place are in instantaneous equilibrium: liquid water with vapor, and where it applies solution with solids and air."}
+atmospheric_air: {text: "Soil air is connected to the atmosphere and moves freely, so air flow does not affect water flow."}
+incompressible_water: {text: "Water density does not depend on pressure."}
+laminar_flow: {text: "Flow is slow enough for inertia to be negligible."}
+vertical_1d: {text: "Flow is vertical and one dimensional.", conflicts_with: [horizontal_1d]}
+horizontal_1d: {text: "Flow is horizontal and one dimensional; gravity has no effect.", conflicts_with: [vertical_1d]}
+steady_state: {text: "Nothing changes with time."}
+steady_water_flow: {text: "The water flux and the water content do not change with time; the solute may."}
+semi_infinite: {text: "The soil is deep enough that the lower boundary has no effect."}
+uniform_initial: {text: "The initial water content is uniform with depth."}
+sharp_front: {text: "A sharp wetting front separates wetted soil from soil at the initial water content."}
+constant_surface_head: {text: "The pressure head at the soil surface is constant."}
+capillary_bundle: {text: "Pores act as cylindrical capillaries."}
+mualem_pores: {text: "Pore connectivity follows Mualem's statistical model.", conflicts_with: [burdine_pores]}
+burdine_pores: {text: "Pore connectivity follows Burdine's statistical model.", conflicts_with: [mualem_pores]}
+dilute_solution: {text: "Solutes behave ideally."}
+ideal_gas: {text: "Gases and water vapor follow the ideal gas law."}
+ice_at_atmospheric_pressure: {text: "Ice in the pores is at atmospheric pressure."}
+no_preferential_flow: {text: "Water does not bypass the matrix through macropores or fingers."}
+no_lateral_flow: {text: "Water enters and leaves only through the top and the bottom."}
+unit_gradient: {text: "The hydraulic gradient equals one; gravity alone drives flow."}

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this collection, please cite it together with the original publication of each equation."
+title: "Soil Physics Universe"
+type: dataset
+version: 0.1.0
+date-released: 2026-12-15
+authors:
+  - name: "Soil Physics Universe contributors"
+url: https://soilwater.github.io/soil-physics-universe/
+repository-code: https://github.com/soilwater/soil-physics-universe
+keywords:
+  - soil physics
+  - vadose zone
+  - hydrology
+  - soil moisture
+  - heat transfer
+  - solute transport
+  - pedotransfer functions
+  - equations
+  - open data
+  - AI for science
+license: CC0-1.0

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soil Physics Universe</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/">Soil Physics Universe</a>
+  <nav aria-label="Main">
+    <a href="#/" data-view="equations">Equations</a>
+    <a href="#/variables" data-view="variables">Variables</a>
+    <a href="#/web" data-view="web">Web</a>
+    <a href="#/map" data-view="map">Map</a>
+    <a href="#/soils" data-view="soils">Soil data</a>
+  </nav>
+  <span class="version" id="version"></span>
+</header>
+
+<main id="equations" class="split" hidden>
+  <aside aria-label="Find an equation">
+    <input id="search" type="search" placeholder="Search name, symbol, author" aria-label="Search equations">
+    <div class="filters">
+      <select id="filter-domain" aria-label="Domain"></select>
+      <select id="filter-layer" aria-label="Layer"></select>
+      <select id="filter-basis" aria-label="Basis"></select>
+    </div>
+    <p id="count" class="quiet" aria-live="polite"></p>
+    <div id="list"></div>
+  </aside>
+  <article id="detail" tabindex="-1"></article>
+</main>
+
+<main id="variables" class="page" hidden></main>
+<main id="web" class="page" hidden></main>
+<main id="map" hidden></main>
+<main id="soils" class="page" hidden></main>
+
+<noscript>This explorer needs JavaScript. The same records are in universe.json.</noscript>
+<script src="data.js"></script>
+<script src="map.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

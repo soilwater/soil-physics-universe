@@ -1,0 +1,251 @@
+# Pedotransfer functions. Each one predicts parameters of a named model, in the units of the original paper.
+
+# ---- Cosby et al. (1984): Campbell parameters from texture --------------------------------------
+
+- id: cosby_b
+  name: Campbell b from texture (Cosby)
+  layer: estimation
+  basis: regression
+  topic: Pedotransfer functions
+  domains: [water, soil]
+  model: campbell
+  expr: 'b_c = 3.10 + 0.157*f_clay - 0.003*f_sand'
+  units: {f_clay: '%', f_sand: '%'}
+  source: [cosby1984]
+  tests:
+    - {given: {f_clay: 0.2, f_sand: 0.4}, expect: 6.12, kind: hand}
+
+- id: cosby_air_entry
+  name: Campbell air-entry suction from texture (Cosby)
+  layer: estimation
+  basis: regression
+  topic: Pedotransfer functions
+  domains: [water, soil]
+  model: campbell
+  expr: 'h_e = 10**(1.54 - 0.0095*f_sand + 0.0063*f_silt)'
+  units: {h_e: cm, f_sand: '%', f_silt: '%'}
+  source: [cosby1984]
+  tests:
+    - {given: {f_sand: 0.4, f_silt: 0.4}, expect: 25.8226 cm, kind: hand}
+
+- id: cosby_theta_s
+  name: Saturated water content from texture (Cosby)
+  layer: estimation
+  basis: regression
+  topic: Pedotransfer functions
+  domains: [water, soil]
+  model: campbell
+  expr: 'theta_s = 50.5 - 0.142*f_sand - 0.037*f_clay'
+  units: {theta_s: '%', f_sand: '%', f_clay: '%'}
+  source: [cosby1984]
+  tests:
+    - {given: {f_sand: 0.4, f_clay: 0.2}, expect: 0.4408, kind: hand}
+
+- id: cosby_ks
+  name: Saturated conductivity from texture (Cosby)
+  layer: estimation
+  basis: regression
+  topic: Pedotransfer functions
+  domains: [water, soil]
+  model: campbell
+  expr: 'K_s = 10**(-0.60 + 0.0126*f_sand - 0.0064*f_clay)'
+  units: {K_s: inch h-1, f_sand: '%', f_clay: '%'}
+  source: [cosby1984]
+  note: In inches per hour in the paper. Back-transforming a logarithm gives a geometric mean, not an arithmetic one.
+  tests:
+    - {given: {f_sand: 0.4, f_clay: 0.2}, expect: 0.597035 inch h-1, kind: hand}
+
+# ---- Saxton and Rawls (2006) ------------------------------------------------------------------------
+
+- id: saxton_rawls_1500
+  name: Water content at 1500 kPa (Saxton-Rawls)
+  layer: estimation
+  basis: regression
+  topic: Pedotransfer functions
+  domains: [water, soil]
+  model: campbell
+  expr: 'theta_1500 = first + 0.14*first - 0.02'
+  where: {first: '-0.024*f_sand + 0.487*f_clay + 0.006*f_om + 0.005*f_sand*f_om - 0.013*f_clay*f_om + 0.068*f_sand*f_clay + 0.031'}
+  units: {f_om: '%'}
+  valid: ['f_om <= 8', 'f_clay <= 0.6']
+  source: [saxton2006]
+  note: Sand and clay are fractions but organic matter is in percent. Mixing them up is the usual mistake.
+  tests:
+    - {given: {f_sand: 0.4, f_clay: 0.2, f_om: 0.025}, expect: 0.14, rtol: 0.04, kind: published, why: Table of the paper for loam}
+
+- id: saxton_rawls_33
+  name: Water content at 33 kPa (Saxton-Rawls)
+  layer: estimation
+  basis: regression
+  topic: Pedotransfer functions
+  domains: [water, soil]
+  model: campbell
+  expr: 'theta_33 = first + 1.283*first**2 - 0.374*first - 0.015'
+  where: {first: '-0.251*f_sand + 0.195*f_clay + 0.011*f_om + 0.006*f_sand*f_om - 0.027*f_clay*f_om + 0.452*f_sand*f_clay + 0.299'}
+  units: {f_om: '%'}
+  valid: ['f_om <= 8', 'f_clay <= 0.6']
+  source: [saxton2006]
+  tests:
+    - {given: {f_sand: 0.4, f_clay: 0.2, f_om: 0.025}, expect: 0.28, rtol: 0.02, kind: published, why: Table of the paper for loam}
+
+- id: saxton_rawls_theta_s
+  name: Saturated water content (Saxton-Rawls)
+  layer: estimation
+  basis: regression
+  topic: Pedotransfer functions
+  domains: [water, soil]
+  model: campbell
+  expr: 'theta_s = theta_33 + first + 0.636*first - 0.107 - 0.097*f_sand + 0.043'
+  where: {first: '0.278*f_sand + 0.034*f_clay + 0.022*f_om - 0.018*f_sand*f_om - 0.027*f_clay*f_om - 0.584*f_sand*f_clay + 0.078'}
+  units: {f_om: '%'}
+  valid: ['f_om <= 8', 'f_clay <= 0.6']
+  source: [saxton2006]
+  tests:
+    - {given: {theta_33: 0.2796102, f_sand: 0.4, f_clay: 0.2, f_om: 0.025}, expect: 0.46, rtol: 0.01, kind: published, why: Table of the paper for loam}
+
+- id: saxton_rawls_b
+  name: Slope of the log-log retention curve (Saxton-Rawls)
+  layer: estimation
+  basis: theory
+  topic: Pedotransfer functions
+  domains: [water, soil]
+  model: campbell
+  expr: 'b_c = log(1500/33)/log(theta_33/theta_1500)'
+  requires: ['theta_33 > theta_1500']
+  derived_from: [campbell_retention]
+  source: [saxton2006]
+  tests:
+    - {given: {theta_33: 0.2796102, theta_1500: 0.1370236}, expect: 5.35121, kind: hand}
+
+- id: saxton_rawls_air_entry
+  name: Campbell air-entry suction that goes with the slope of Saxton-Rawls
+  layer: estimation
+  basis: theory
+  topic: Pedotransfer functions
+  domains: [water, soil]
+  model: campbell
+  expr: 'h_e = 33000/(rho_w*g)*(theta_33/theta_s)**b_c'
+  units: {h_e: m, rho_w: kg m-3, g: m s-2, theta_33: '1', theta_s: '1', b_c: '1'}
+  requires: ['theta_33 <= theta_s']
+  derived_from: [campbell_retention, saxton_rawls_b]
+  source: [saxton2006]
+  note: >-
+    The suction at which the power law through the water contents at 33 and 1500 kPa reaches saturation. Saxton and Rawls use a
+    separate regression and a straight line near saturation instead. Do not combine their slope with the air entry of cosby_air_entry.
+  tests:
+    - {given: {theta_33: 0.28, theta_s: 0.46, b_c: 5.35}, expect: 0.236338423 m, kind: hand}
+
+- id: saxton_rawls_ks
+  name: Saturated conductivity (Saxton-Rawls)
+  layer: estimation
+  basis: regression
+  topic: Pedotransfer functions
+  domains: [water, soil]
+  model: campbell
+  expr: 'K_s = 1930*(theta_s - theta_33)**(3 - 1/b_c)'
+  units: {K_s: mm h-1}
+  requires: ['theta_s > theta_33']
+  source: [saxton2006]
+  tests:
+    - {given: {theta_s: 0.4594783, theta_33: 0.2796102, b_c: 5.350838}, expect: 15.5 mm h-1, rtol: 0.005, kind: published, why: Table of the paper for loam}
+
+# ---- Wösten et al. (1999), HYPRES: van Genuchten parameters -------------------------------------------
+
+- id: wosten_theta_s
+  name: Saturated water content from texture and bulk density (Wösten et al., 1999)
+  layer: estimation
+  basis: regression
+  topic: Pedotransfer functions
+  domains: [water, soil]
+  model: van_genuchten
+  expr: >-
+    theta_s = 0.7919 + 0.001691*f_clay - 0.29619*rho_b - 0.000001491*f_silt**2 + 0.0000821*f_om**2 + 0.02427/f_clay
+    + 0.01113/f_silt + 0.01472*log(f_silt) - 0.0000733*f_om*f_clay - 0.000619*rho_b*f_clay - 0.001183*rho_b*f_om
+    - 0.0001664*topsoil*f_silt
+  units: {f_clay: '%', f_silt: '%', f_om: '%', rho_b: g cm-3}
+  requires: ['f_clay > 0', 'f_silt > 0', 'f_om > 0']
+  fitted_to: HYPRES dataset
+  source: [wosten1999]
+  note: Fitted to HYPRES, a database of hydraulic properties of European soils. Silt is 2 to 50 um. The residual water content that goes with these functions is commonly set to 0.01.
+  tests:
+    - {given: {f_clay: 0.2, f_silt: 0.4, f_om: 0.02, rho_b: 1.4 g cm-3, topsoil: 1}, expect: 0.434556, kind: hand}
+
+- id: wosten_alpha
+  name: van Genuchten α from texture and bulk density (Wösten et al., 1999)
+  layer: estimation
+  basis: regression
+  topic: Pedotransfer functions
+  domains: [water, soil]
+  model: van_genuchten
+  expr: >-
+    alpha_vg = exp(-14.96 + 0.03135*f_clay + 0.0351*f_silt + 0.646*f_om + 15.29*rho_b - 0.192*topsoil - 4.671*rho_b**2
+    - 0.000781*f_clay**2 - 0.00687*f_om**2 + 0.0449/f_om + 0.0663*log(f_silt) + 0.1482*log(f_om) - 0.04546*rho_b*f_silt
+    - 0.4852*rho_b*f_om + 0.00673*topsoil*f_clay)
+  units: {alpha_vg: cm-1, f_clay: '%', f_silt: '%', f_om: '%', rho_b: g cm-3}
+  requires: ['f_clay > 0', 'f_silt > 0', 'f_om > 0']
+  fitted_to: HYPRES dataset
+  source: [wosten1999]
+  note: Fitted to HYPRES, a database of hydraulic properties of European soils.
+  tests:
+    - {given: {f_clay: 0.2, f_silt: 0.4, f_om: 0.02, rho_b: 1.4 g cm-3, topsoil: 1}, expect: 0.0362247 cm-1, kind: hand}
+
+- id: wosten_n
+  name: van Genuchten n from texture and bulk density (Wösten et al., 1999)
+  layer: estimation
+  basis: regression
+  topic: Pedotransfer functions
+  domains: [water, soil]
+  model: van_genuchten
+  expr: >-
+    n_vg = 1 + exp(-25.23 - 0.02195*f_clay + 0.0074*f_silt - 0.1940*f_om + 45.5*rho_b - 7.24*rho_b**2
+    + 0.0003658*f_clay**2 + 0.002885*f_om**2 - 12.81/rho_b - 0.1524/f_silt - 0.01958/f_om - 0.2876*log(f_silt)
+    - 0.0709*log(f_om) - 44.6*log(rho_b) - 0.02264*rho_b*f_clay + 0.0896*rho_b*f_om + 0.00718*topsoil*f_clay)
+  units: {f_clay: '%', f_silt: '%', f_om: '%', rho_b: g cm-3}
+  requires: ['f_clay > 0', 'f_silt > 0', 'f_om > 0']
+  fitted_to: HYPRES dataset
+  source: [wosten1999]
+  note: Fitted to HYPRES, a database of hydraulic properties of European soils.
+  tests:
+    - {given: {f_clay: 0.2, f_silt: 0.4, f_om: 0.02, rho_b: 1.4 g cm-3, topsoil: 1}, expect: 1.199228, kind: hand}
+
+- id: wosten_ks
+  name: Saturated conductivity from texture and bulk density (Wösten et al., 1999)
+  layer: estimation
+  basis: regression
+  topic: Pedotransfer functions
+  domains: [water, soil]
+  model: van_genuchten
+  expr: >-
+    K_s = exp(7.755 + 0.0352*f_silt + 0.93*topsoil - 0.967*rho_b**2 - 0.000484*f_clay**2 - 0.000322*f_silt**2
+    + 0.001/f_silt - 0.0748/f_om - 0.643*log(f_silt) - 0.01398*rho_b*f_clay - 0.1673*rho_b*f_om
+    + 0.02986*topsoil*f_clay - 0.03305*topsoil*f_silt)
+  units: {K_s: cm d-1, f_clay: '%', f_silt: '%', f_om: '%', rho_b: g cm-3}
+  requires: ['f_clay > 0', 'f_silt > 0', 'f_om > 0']
+  fitted_to: HYPRES dataset
+  source: [wosten1999]
+  note: Fitted to HYPRES, a database of hydraulic properties of European soils. The conductivity curve needs l_p from wosten_l; the default 0.5 does not belong to this set.
+  tests:
+    - {given: {f_clay: 0.2, f_silt: 0.4, f_om: 0.02, rho_b: 1.4 g cm-3, topsoil: 1}, expect: 32.9462 cm d-1, kind: hand}
+    - {given: {f_clay: 0.1, f_silt: 0.6, f_om: 0.03, rho_b: 1.5 g cm-3, topsoil: 0}, expect: 17.52309596 cm d-1, kind: hand, why: "Subsoil"}
+
+- id: wosten_l
+  name: Pore-connectivity parameter from texture and bulk density (Wösten et al., 1999)
+  layer: estimation
+  basis: regression
+  topic: Pedotransfer functions
+  domains: [water, soil]
+  model: van_genuchten
+  expr: 'l_p = 10*(exp(l_star) - 1)/(exp(l_star) + 1)'
+  where:
+    l_star: >-
+      0.0202 + 0.0006193*f_clay**2 - 0.001136*f_om**2 - 0.2316*log(f_om) - 0.03544*rho_b*f_clay
+      + 0.00283*rho_b*f_silt + 0.0488*rho_b*f_om
+  units: {f_clay: '%', f_silt: '%', f_om: '%', rho_b: g cm-3}
+  requires: ['f_clay > 0', 'f_silt > 0', 'f_om > 0']
+  fitted_to: HYPRES dataset
+  source: [wosten1999]
+  note: >-
+    Fitted to HYPRES, a database of hydraulic properties of European soils. Explains little of the variation (about 12%). compute uses the default l_p = 0.5
+    unless you pass this result in as l_p. In dry soil the difference in K exceeds a factor of 10.
+  tests:
+    - {given: {f_clay: 0.2, f_silt: 0.4, f_om: 0.02, rho_b: 1.4 g cm-3}, expect: -2.88728385, kind: hand}

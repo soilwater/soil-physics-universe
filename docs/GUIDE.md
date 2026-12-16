@@ -1,0 +1,96 @@
+# Guide
+
+Examples in Python, how the collection is tested, and its limits. Start with the [README](../README.md).
+
+## Examples
+
+At what suction does vapor flow overtake liquid flow? The answer needs retention, conductivity, vapor
+pressure, humidity, and gas diffusion. The universe finds the equations that connect them:
+
+```python
+import numpy as np
+import soiluniverse
+
+universe = soiluniverse.load()
+h = -np.logspace(-1, 4, 500)                                             # pressure head, m
+for name in ("sand", "loam", "clay"):
+    soil = universe.soil("carsel_parrish_1988", name)
+    liquid = universe.compute("K", h=h, **soil)
+    vapor = universe.compute("K_vh", h=h, T="20 degC", phi=soil["theta_s"], **soil)   # assumes porosity = theta_s
+    print(f"{name}: {-h[np.argmax(vapor.value > liquid.value)]:.3g} m")
+
+print(len(vapor.steps), "equations:", [step["equation"] for step in vapor.steps])
+print(vapor.warnings, vapor.assumptions, vapor.references)
+```
+
+How deep does the daily temperature wave reach at a suction of 1 m, and how much does that vary among real soils? Measured soils
+load as arrays that go straight into the equations:
+
+```python
+soils = universe.dataset("gshp", need=["rho_b", "f_sand", "f_clay"])     # 9,957 samples with texture and density
+keep = soils["rho_b"] > 1000                                             # mineral soils
+inputs = {v: soils[v][keep] for v in ("theta_r", "theta_s", "alpha_vg", "n_vg", "rho_b", "f_sand", "f_clay")}
+depth = universe.compute("d_T", h="-1 m", P_d="24 h", using="lu2014_conductivity", **inputs)
+print(np.quantile(depth.to("cm").value, [0.05, 0.5, 0.95]), "cm")        # damping depth
+```
+
+Several models give the thermal conductivity, and `using` picks one. Without it, `compute` lists how far they disagree.
+
+Every result carries the equations used, their conditions and assumptions, the warnings, and the references. If several valid
+chains disagree, `compute` raises an error that lists them instead of choosing one.
+
+Solve Richards' equation with any matching pair of retention and conductivity records:
+
+```python
+from soiluniverse.richards import SoilModel, solve
+
+model = SoilModel(universe, "vg_retention", "vg_mualem", universe.soil("carsel_parrish_1988", "loam"))
+run = solve(model, depth=1.0, nodes=401, initial=-10.0, duration=6 * 3600, top=("head", 0.0))
+print(run.infiltration[-1], run.balance_error)     # m of water, relative mass balance error
+```
+
+Refine the grid until the result stops changing. The mass balance error does not show a grid that is too coarse.
+
+Take any equation into other tools:
+
+```python
+equation = universe["vg_retention"]
+equation.sympy()                        # symbolic work
+equation.function()                     # plain NumPy function
+equation.function(backend="torch")      # differentiable, for physics-informed learning (needs PyTorch)
+equation.latex()
+```
+
+## How it is tested
+
+- Every equation is dimensionally homogeneous, or declares the fixed units of its regression.
+- Every evaluable equation reproduces at least one published, exact, or independently calculated value.
+- Closed-form conductivity models agree with numerical integration of the Mualem and Burdine models.
+- The Richards solver converges to an exact transient solution and reproduces the boundary water contents and
+  grid-converged fronts of the Celia et al. (1990) problems.
+- Solutions of the heat, gas, and solute equations satisfy those equations and conserve mass. On nine measured soils, the mean error of the thermal
+  conductivity models is 10 to 15%.
+
+Run the tests with `pip install -e ".[test]"` and `python -m pytest`.
+
+## Limits
+
+- The collection is broad, not exhaustive. Known gaps in water: hysteresis, permeameter analyses,
+  three-dimensional transient infiltration, and preferential flow beyond a first-order exchange term.
+- The Richards solver is one dimensional, for one uniform soil, without hysteresis, and does not switch
+  boundary conditions by itself. Under ponding on clays (van Genuchten n near 1.1) infiltration can be 10% off at
+  the default time step; see `help(solve)`.
+- There is no numerical solver for heat, gases, or solutes, only their equations and exact solutions. Freezing and coupled heat and water flow need one. The surface energy balance has no stability correction.
+- No open dataset of measured thermal conductivity with a licence that allows reuse was found. Thermal properties of the soils in the
+  datasets are therefore estimates from texture and bulk density; only nine soils have measured curves (`sepaskhah_2024`).
+- Known gaps in gases and solutes: diffusion of several gases at high concentration (Stefan-Maxwell), ion exchange and chemical
+  equilibrium, carbon and nitrogen turnover, colloids, and density-driven flow. There are no measured datasets of gas diffusivity or sorption.
+- Averages by texture class hide most of the variation: within a class, K_s commonly varies by a factor of 4 to 8 (one standard deviation).
+- Half of the soils in GSHP come from Florida. Do not read its statistics as those of the world.
+- Pedotransfer functions apply to soils like those they were fitted to.
+
+## Two and three dimensions
+
+The universe gives the field equations, the closures, and exact solutions, not a 2D or 3D solver. Good ones exist; write or choose one, and
+test it first with the problems in `universe/benchmarks.yaml` (`universe.benchmarks`). They have exact solutions for water, heat, and solutes in
+one, two, and three dimensions, and for gases in one and three.

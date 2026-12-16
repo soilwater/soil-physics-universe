@@ -1,0 +1,317 @@
+# Soil water retention and water capacity
+
+- id: vg_retention
+  name: van Genuchten retention
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water]
+  model: van_genuchten
+  expr: 'Se = Piecewise(((1 + (-alpha_vg*h)**n_vg)**(-m_vg), h < 0), (1, True))'
+  inverse: {h: '-(Se**(-1/m_vg) - 1)**(1/n_vg)/alpha_vg'}
+  requires: ['n_vg > 1']
+  assumptions: [local_equilibrium, no_hysteresis, rigid_matrix]
+  source: [vangenuchten1980]
+  note: >-
+    The parameters belong together. A set fitted with m = 1 - 1/n cannot be used with a free m or with the Burdine form.
+  tests:
+    - {given: {h: -1 m, alpha_vg: 1 m-1, n_vg: 2, m_vg: 0.5}, expect: 0.70710678, rtol: 1.0e-7, kind: exact, why: At alpha|h| = 1 the equation reduces to 2^-m}
+    - {given: {h: 10 cm, alpha_vg: 0.036 cm-1, n_vg: 1.56, m_vg: 0.359}, expect: 1, kind: exact, why: Saturated at positive pressure head}
+    - {given: {h: -3 m, alpha_vg: 2 m-1, n_vg: 1.7, m_vg: 0.4}, expect: 0.2902601291, kind: hand}
+
+- id: vg_mualem_constraint
+  name: van Genuchten m for the Mualem conductivity model
+  layer: constitutive
+  basis: theory
+  topic: Water retention
+  domains: [water]
+  expr: 'm_vg = 1 - 1/n_vg'
+  inverse: {n_vg: '1/(1 - m_vg)'}
+  requires: ['n_vg > 1']
+  assumptions: [mualem_pores]
+  source: [vangenuchten1980]
+  note: Also for the model with an air-entry value. The Burdine form needs vg_burdine_constraint and a separate fit.
+  tests:
+    - {given: {n_vg: 2}, expect: 0.5, kind: exact}
+
+- id: vg_burdine_constraint
+  name: van Genuchten m for the Burdine conductivity model
+  layer: constitutive
+  basis: theory
+  topic: Water retention
+  domains: [water]
+  model: van_genuchten
+  expr: 'm_vg = 1 - 2/n_vg'
+  inverse: {n_vg: '2/(1 - m_vg)'}
+  requires: ['n_vg > 2']
+  assumptions: [burdine_pores]
+  conditions: The conductivity follows Burdine's model, and the retention curve was fitted with this constraint.
+  source: [vangenuchten1980]
+  note: Most published parameters, including those in this collection, were fitted with vg_mualem_constraint and cannot be used here.
+  tests:
+    - {given: {n_vg: 4}, expect: 0.5, kind: exact}
+
+- id: vg_air_entry_retention
+  name: van Genuchten retention with air entry (Ippisch)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water]
+  model: van_genuchten_air_entry
+  expr: 'Se = Piecewise(((1 + (-alpha_vg*h)**n_vg)**(-m_vg)/S_c, h < -h_s), (1, True))'
+  where: {S_c: '(1 + (alpha_vg*h_s)**n_vg)**(-m_vg)'}
+  inverse: {h: '-((Se*(1 + (alpha_vg*h_s)**n_vg)**(-m_vg))**(-1/m_vg) - 1)**(1/n_vg)/alpha_vg'}
+  requires: ['n_vg > 1']
+  assumptions: [local_equilibrium, no_hysteresis, rigid_matrix]
+  derived_from: [vg_retention]
+  source: [ippisch2006]
+  note: Needed when n < 2 or alpha times the air-entry suction exceeds 1; otherwise the Mualem conductivity drops unrealistically near saturation.
+  tests:
+    - {given: {h: -2 cm, h_s: 2 cm, alpha_vg: 0.01 cm-1, n_vg: 1.1, m_vg: 0.0909}, expect: 1, kind: exact}
+    - {given: {h: -1 m, h_s: 0, alpha_vg: 1 m-1, n_vg: 2, m_vg: 0.5}, expect: 0.70710678, kind: exact, why: Without air entry it is the van Genuchten equation}
+    - {given: {h: -3 m, h_s: 0.2 m, alpha_vg: 2 m-1, n_vg: 1.7, m_vg: 0.4}, expect: 0.3133218537, kind: hand}
+
+- id: bc_retention
+  name: Brooks-Corey retention
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water]
+  model: brooks_corey
+  expr: 'Se = Piecewise(((-h_b/h)**lambda_bc, h < -h_b), (1, True))'
+  inverse: {h: '-h_b*Se**(-1/lambda_bc)'}
+  assumptions: [local_equilibrium, no_hysteresis, rigid_matrix]
+  source: [brooks1964]
+  tests:
+    - {given: {h: -40 cm, h_b: 20 cm, lambda_bc: 2}, expect: 0.25, kind: exact}
+
+- id: campbell_retention
+  name: Campbell retention
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water]
+  model: campbell
+  expr: 'theta = Piecewise((theta_s*(-h_e/h)**(1/b_c), h < -h_e), (theta_s, True))'
+  inverse: {h: '-h_e*(theta/theta_s)**(-b_c)'}
+  assumptions: [local_equilibrium, no_hysteresis, rigid_matrix]
+  source: [campbell1974]
+  note: Brooks-Corey with no residual water content and lambda = 1/b. Clapp and Hornberger (1978) add a parabola near saturation.
+  tests:
+    - {given: {h: -80 cm, h_e: 10 cm, b_c: 3, theta_s: 0.4}, expect: 0.2, kind: exact}
+
+- id: haverkamp_retention
+  name: Haverkamp retention
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water]
+  model: haverkamp
+  expr: 'Se = Piecewise((1/(1 + (-h/h_A)**beta_h), h < 0), (1, True))'
+  inverse: {h: '-h_A*(1/Se - 1)**(1/beta_h)'}
+  assumptions: [local_equilibrium, no_hysteresis, rigid_matrix]
+  source: [haverkamp1977]
+  note: >-
+    Published as Se = a/(a + |h|^beta), where the units of a depend on beta. Here h_A = a^(1/beta). For the sand of
+    Haverkamp et al., a = 1.611e6 and beta = 3.96 with h in cm, so h_A = 36.94 cm.
+    The published parameters of the Yolo light clay (a = 739, beta = 4) do not fit in this equation: there Se = a/(a + (ln|h|)^beta), h in cm.
+  tests:
+    - {given: {h: -61.5 cm, h_A: 36.936 cm, beta_h: 3.96}, expect: 0.1179, rtol: 0.01, kind: published, why: "Celia et al. (1990) give theta = 0.10 at h = -61.5 cm for theta_r = 0.075 and theta_s = 0.287"}
+    - {given: {h: -20.7 cm, h_A: 36.936 cm, beta_h: 3.96}, expect: 0.9057, rtol: 0.005, kind: published, why: "Celia et al. (1990) give theta = 0.267 at h = -20.7 cm"}
+
+- id: gardner_retention
+  name: Exponential retention (linear soil)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water]
+  model: gardner
+  expr: 'Se = Piecewise((exp(alpha_G*h), h < 0), (1, True))'
+  inverse: {h: 'log(Se)/alpha_G'}
+  assumptions: [local_equilibrium, no_hysteresis, rigid_matrix]
+  source: [srivastava1991]
+  note: A convenience. With Gardner's exponential conductivity it makes Richards' equation linear and solvable exactly.
+  tests:
+    - {given: {h: -1 m, alpha_G: 1 m-1}, expect: 0.36787944, kind: exact}
+
+- id: kosugi_retention
+  name: Kosugi lognormal retention
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water]
+  model: kosugi
+  expr: 'Se = Piecewise((1/2*erfc(log(-h/h_med)/(sqrt(2)*sigma_k)), h < 0), (1, True))'
+  solve_for: {h: [-1.0e+7, -1.0e-7]}
+  requires: ['sigma_k > 0']
+  assumptions: [local_equilibrium, no_hysteresis, rigid_matrix, capillary_bundle]
+  source: [kosugi1996]
+  note: The parameters have physical meaning. They are the median and the standard deviation of a lognormal pore-size distribution.
+  tests:
+    - {given: {h: -50 cm, h_med: 50 cm, sigma_k: 1.2}, expect: 0.5, kind: exact}
+    - {given: {h: -2 m, h_med: 0.5 m, sigma_k: 1.2}, expect: 0.1239949943, kind: hand}
+
+- id: fredlund_xing_retention
+  name: Fredlund-Xing retention
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water]
+  model: fredlund_xing
+  expr: 'theta = Piecewise((theta_s*C_r/log(exp(1) + (-h/a_fx)**n_fx)**m_fx, h < 0), (theta_s, True))'
+  where: {C_r: '1 - log(1 - h/h_rfx)/log(1 + h_dry/h_rfx)'}
+  solve_for: {h: [-1.0e+5, -1.0e-7]}
+  valid: ['h >= -h_dry']
+  assumptions: [local_equilibrium, no_hysteresis, rigid_matrix]
+  source: [fredlund1994]
+  note: Covers the whole range, from saturation to oven dryness at 1e6 kPa. Published with suction in kPa; a and h_r are heads here.
+  tests:
+    - {given: {h: -1 m, a_fx: 1 m, n_fx: 2, m_fx: 1, h_rfx: 100 m, theta_s: 0.45, h_dry: 101971.6 m}, expect: 0.342166, kind: hand}
+    - {given: {h: -3 m, a_fx: 1 m, n_fx: 2.5, m_fx: 0.8, h_rfx: 100 m, theta_s: 0.45, h_dry: 101971.6 m}, expect: 0.1907952101, kind: hand}
+
+- id: durner_retention
+  name: Durner bimodal retention
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water]
+  model: durner
+  expr: 'Se = Piecewise((w_1*S_1 + (1 - w_1)*S_2, h < 0), (1, True))'
+  where:
+    S_1: '(1 + (-alpha_1*h)**n_1)**(1/n_1 - 1)'
+    S_2: '(1 + (-alpha_2*h)**n_2)**(1/n_2 - 1)'
+  solve_for: {h: [-1.0e+7, -1.0e-7]}
+  requires: ['n_1 > 1', 'n_2 > 1']
+  assumptions: [local_equilibrium, no_hysteresis, rigid_matrix]
+  derived_from: [vg_retention]
+  source: [durner1994]
+  note: For structured soils with two pore systems. Uses m = 1 - 1/n in each.
+  tests:
+    - {given: {h: -1 m, w_1: 1, alpha_1: 1 m-1, n_1: 2, alpha_2: 0.1 m-1, n_2: 1.5}, expect: 0.70710678, kind: exact, why: With one pore system it is the van Genuchten equation}
+    - {given: {h: -1.5 m, w_1: 0.6, alpha_1: 3 m-1, n_1: 2, alpha_2: 0.3 m-1, n_2: 1.6}, expect: 0.494930273, kind: hand}
+
+- id: pdi_retention
+  name: Peters-Durner-Iden retention
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water]
+  model: pdi
+  expr: 'theta = Piecewise(((theta_s - theta_ad)*S_cap + theta_ad*S_ncap, h < 0), (theta_s, True))'
+  where:
+    Gamma_h: '(1 + (-alpha_pdi*h)**n_pdi)**(1/n_pdi - 1)'
+    Gamma_0: '(1 + (alpha_pdi*h_od)**n_pdi)**(1/n_pdi - 1)'
+    S_cap: '(Gamma_h - Gamma_0)/(1 - Gamma_0)'
+    b: '0.1 + 0.2/n_pdi**2*(1 - exp(-(theta_ad/(theta_s - theta_ad))**2))'
+    u: 'log10(-alpha_pdi*h)'
+    S_ncap: '1 - (u + b*log(1 + exp(-u/b)))/log10(alpha_pdi*h_od)'
+  solve_for: {h: [-6.0e+4, -1.0e-5]}
+  requires: ['n_pdi > 1', 'alpha_pdi*h_od > 10']
+  valid: ['h >= -h_od']
+  assumptions: [local_equilibrium, no_hysteresis, rigid_matrix]
+  derived_from: [vg_retention]
+  source: [peters2013, iden2014]
+  note: >-
+    Capillary water plus adsorbed water that falls linearly with pF to zero at oven dryness. Here theta_ad is the capacity for
+    adsorbed water, not a lower limit. The authors use h_od = 10^6.8 cm. The base function is van Genuchten with m = 1 - 1/n.
+    The smoothing term is written with ln; u is log10 of alpha times suction.
+  tests:
+    - {given: {h: -63095.7344 m, h_od: 63095.7344 m, alpha_pdi: 1 m-1, n_pdi: 2, theta_s: 0.4, theta_ad: 0.1}, expect: 0, atol: 1.0e-9, kind: exact, why: Zero water content at oven dryness}
+    - {given: {h: 0 m, h_od: 63095.7344 m, alpha_pdi: 1 m-1, n_pdi: 2, theta_s: 0.4, theta_ad: 0.1}, expect: 0.4, kind: exact}
+    - {given: {h: -3 m, alpha_pdi: 2 m-1, n_pdi: 1.8, h_od: 63095.7344480193 m, theta_s: 0.42, theta_ad: 0.08}, expect: 0.1474692466, kind: hand}
+
+- id: water_capacity
+  name: Water capacity
+  layer: definition
+  basis: definition
+  topic: Water capacity
+  domains: [water]
+  expr: 'C_h = Dt(theta, h)'
+  solutions: [vg_capacity, bc_capacity]
+  source: [richards1931]
+
+- id: vg_capacity
+  name: van Genuchten water capacity
+  layer: constitutive
+  basis: theory
+  topic: Water capacity
+  domains: [water]
+  model: van_genuchten
+  expr: 'C_h = Piecewise((alpha_vg*m_vg*n_vg*(theta_s - theta_r)*(-alpha_vg*h)**(n_vg - 1)*(1 + (-alpha_vg*h)**n_vg)**(-m_vg - 1), h < 0), (0, True))'
+  requires: ['n_vg > 1', 'theta_s > theta_r']
+  derived_from: [water_capacity, vg_retention, effective_saturation]
+  source: [vangenuchten1980]
+  note: Positive with respect to h. Papers that differentiate with respect to suction have the opposite sign.
+  tests:
+    - {given: {h: -1 m, alpha_vg: 1 m-1, n_vg: 2, m_vg: 0.5, theta_s: 0.45, theta_r: 0.05}, expect: 0.14142136 m-1, kind: hand}
+
+- id: bc_capacity
+  name: Brooks-Corey water capacity
+  layer: constitutive
+  basis: theory
+  topic: Water capacity
+  domains: [water]
+  model: brooks_corey
+  expr: 'C_h = Piecewise((lambda_bc/h_b*(theta_s - theta_r)*(-h_b/h)**(lambda_bc + 1), h < -h_b), (0, True))'
+  requires: ['theta_s > theta_r']
+  derived_from: [water_capacity, bc_retention, effective_saturation]
+  source: [brooks1964]
+  tests:
+    - {given: {h: -40 cm, h_b: 20 cm, lambda_bc: 2, theta_s: 0.45, theta_r: 0.05}, expect: 0.005 cm-1, kind: hand}
+
+- id: s_index
+  name: Dexter S index of soil physical quality
+  layer: constitutive
+  basis: theory
+  topic: Water capacity
+  domains: [water, soil]
+  model: van_genuchten
+  expr: 'S_i = n_vg*(theta_gs - theta_gr)*(1 + 1/m_vg)**(-1 - m_vg)'
+  requires: ['theta_gs > theta_gr']
+  derived_from: [vg_retention]
+  source: [dexter2004]
+  note: >-
+    Magnitude of the slope of gravimetric water content against the natural logarithm of suction, at the inflection point.
+    Using log10 or volumetric water content gives a different number.
+  tests:
+    - {given: {n_vg: 2, m_vg: 0.5, theta_gs: 0.35, theta_gr: 0.05}, expect: 0.11547005, kind: hand}
+
+- id: miller_head
+  name: Miller scaling of pressure head
+  layer: constitutive
+  basis: theory
+  topic: Scaling
+  domains: [water]
+  expr: 'h_star = lambda_M*h'
+  inverse: {h: 'h_star/lambda_M'}
+  source: [miller1956]
+  note: For geometrically similar media, at the same degree of saturation.
+  tests:
+    - {given: {lambda_M: 2, h: -50 cm}, expect: -100 cm, kind: exact}
+
+- id: miller_conductivity
+  name: Miller scaling of hydraulic conductivity
+  layer: constitutive
+  basis: theory
+  topic: Scaling
+  domains: [water]
+  expr: 'K_star = K/lambda_M**2'
+  inverse: {K: 'K_star*lambda_M**2'}
+  source: [miller1956]
+  tests:
+    - {given: {lambda_M: 2, K: 40 cm d-1}, expect: 10 cm d-1, kind: exact}
+
+- id: campbell_b_local
+  name: Campbell b of any retention curve at one pressure head
+  layer: definition
+  basis: theory
+  topic: Water capacity
+  domains: [water]
+  model: campbell
+  expr: 'b_c = -theta/(h*C_h)'
+  requires: ['h < 0', 'C_h > 0']
+  derived_from: [water_capacity]
+  source: [campbell1974]
+  note: The slope of ln(-h) against ln(theta), with the sign changed. Use it to pass a soil described by another model to an equation that needs b_c; evaluate it at the head where that equation is used.
+  tests:
+    - {given: {theta: 0.3, h: -1 m, C_h: 0.06 m-1}, expect: 5, kind: exact}

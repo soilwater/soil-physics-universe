@@ -1,0 +1,1089 @@
+# Heat: thermal properties, conduction and convection, the surface energy balance, and measurement methods
+#
+# Temperature differences and amplitudes are in K ("5 K"); degC is refused for them.
+
+# ---- heat capacity -----------------------------------------------------------------------------------
+
+- id: heat_capacity
+  name: Volumetric heat capacity of soil (de Vries)
+  layer: definition
+  basis: law
+  topic: Thermal properties
+  domains: [heat, water, soil]
+  expr: 'C_T = rho_b*c_so + rho_w*c_w*theta + rho_ice*c_ice*theta_ice'
+  inverse: {theta: '(C_T - rho_b*c_so - rho_ice*c_ice*theta_ice)/(rho_w*c_w)'}
+  source: [devries1963, simunek2013]
+  note: >-
+    The air is neglected. The inverse gives the water content from a heat pulse measurement. While ice forms or melts,
+    use apparent_heat_capacity.
+  tests:
+    - {given: {rho_b: 1300 kg m-3, c_so: 725 J kg-1 K-1, theta: 0.25, rho_w: 1000 kg m-3, c_w: 4182 J kg-1 K-1, theta_ice: 0}, expect: 1988000 J m-3 K-1, kind: hand}
+    - {given: {rho_b: 1300 kg m-3, c_so: 725 J kg-1 K-1, theta: 0.1, rho_w: 1000 kg m-3, c_w: 4182 J kg-1 K-1, theta_ice: 0.2, c_ice: 2100 J kg-1 K-1}, expect: 1745840 J m-3 K-1, kind: hand}
+
+- id: solids_specific_heat
+  name: Specific heat of soil solids with organic matter
+  layer: definition
+  basis: law
+  topic: Thermal properties
+  domains: [heat, soil]
+  expr: 'c_so = (1 - f_om)*c_min + f_om*c_om'
+  source: [devries1963, simunek2013]
+  note: >-
+    The defaults of the two components are 1.92 MJ m-3 K-1 over 2650 kg m-3, and 2.51 MJ m-3 K-1 over 1300 kg m-3.
+    Compute this first for organic soils, because c_so has a default that is meant for mineral soils.
+  tests:
+    - {given: {f_om: 0.05, c_min: 725 J kg-1 K-1, c_om: 1930 J kg-1 K-1}, expect: 785.25 J kg-1 K-1, kind: hand}
+
+- id: apparent_heat_capacity
+  name: Apparent heat capacity of freezing soil
+  layer: constitutive
+  basis: theory
+  topic: Freezing
+  domains: [heat, water]
+  expr: 'C_app = C_T + rho_w*L_f**2/(g*T)*C_h'
+  requires: ['T <= T_0']
+  assumptions: [local_equilibrium, ice_at_atmospheric_pressure]
+  conditions: Ice and liquid water are both present in the pores, without solutes.
+  derived_from: [freezing_head, heat_capacity]
+  source: [hansson2004]
+  note: >-
+    C_h is the slope of the retention curve at the pressure head given by freezing_head. Use it only below the temperature
+    at which the total water starts to freeze; above that there is no ice. The term is so steep near 0 °C that a numerical
+    solution must conserve the latent heat itself, not only use this slope. The change of L_f with temperature is neglected.
+  tests:
+    - {given: {C_T: 2.5e6 J m-3 K-1, rho_w: 1000 kg m-3, T: 272.15 K, C_h: 1.0e-4 m-1}, expect: 6672375.62 J m-3 K-1, kind: hand}
+
+# ---- thermal conductivity ----------------------------------------------------------------------------
+
+- id: solids_thermal_conductivity
+  name: Thermal conductivity of soil solids (Johansen)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Thermal conductivity
+  domains: [heat, soil]
+  expr: 'lambda_so = 7.7**f_q*Piecewise((2.0, f_q > 0.2), (3.0, True))**(1 - f_q)'
+  units: {lambda_so: W m-1 K-1, f_q: '1'}
+  source: [johansen1975, sepaskhah2024]
+  note: >-
+    The result rises by 38% where f_q falls to 0.2 or below, which is a feature of the original rule. Quartz is rarely measured. Authors have used the sand fraction or half of it. Half fits the nine measured soils in
+    sepaskhah_2024 better (mean error of lu2007_conductivity 10% instead of 14%). De Vries gives 8.8 W m-1 K-1 for quartz instead of 7.7.
+  tests:
+    - {given: {f_q: 0.4}, expect: 3.42936955 W m-1 K-1, kind: hand}
+
+- id: saturated_thermal_conductivity
+  name: Thermal conductivity of saturated soil (geometric mean)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Thermal conductivity
+  domains: [heat, water, soil]
+  expr: 'lambda_sat = lambda_so**(1 - phi)*lambda_wa**phi'
+  units: {lambda_sat: W m-1 K-1, lambda_so: W m-1 K-1, lambda_wa: W m-1 K-1, phi: '1'}
+  source: [johansen1975, sepaskhah2024]
+  note: For frozen soil use frozen_saturated_conductivity.
+  tests:
+    - {given: {lambda_so: 4 W m-1 K-1, lambda_wa: 0.594 W m-1 K-1, phi: 0.4}, expect: 1.86530809 W m-1 K-1, kind: hand}
+
+- id: johansen_conductivity
+  name: Thermal conductivity of soil (Johansen)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Thermal conductivity
+  domains: [heat, water, soil]
+  expr: 'lambda_T = (lambda_sat - lambda_d)*K_e + lambda_d'
+  where:
+    lambda_d: '(0.135*rho_b + 64.7)/(2700 - 0.947*rho_b)'
+    K_e: 'Piecewise((max(0, 0.7*log10(max(S, 1e-9)) + 1), f_clay <= 0.05), (max(0, log10(max(S, 1e-9)) + 1), True))'
+  units: {lambda_T: W m-1 K-1, lambda_sat: W m-1 K-1, rho_b: kg m-3, S: '1', f_clay: '1'}
+  source: [johansen1975, sepaskhah2024, bertermann2024]
+  note: >-
+    For unfrozen soil. Soils with at most 5% clay use the coarse branch (Bertermann et al., 2024). Poor in dry fine-textured
+    soil, where it falls to the dry conductivity below 10% saturation.
+  tests:
+    - {given: {lambda_sat: 2 W m-1 K-1, rho_b: 1300 kg m-3, S: 0.5, f_clay: 0.2}, expect: 1.44716555 W m-1 K-1, kind: hand}
+    - {given: {lambda_sat: 2 W m-1 K-1, rho_b: 1300 kg m-3, S: 0.5, f_clay: 0.02}, expect: 1.613015888 W m-1 K-1, kind: hand, why: "Coarse soil"}
+
+- id: frozen_saturated_conductivity
+  name: Conductivity of soil with pores full of water and ice (geometric mean)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Freezing
+  domains: [heat, water, soil]
+  expr: 'lambda_satf = lambda_so**(1 - phi)*lambda_ic**(phi - theta)*lambda_wa**theta'
+  units: {lambda_satf: W m-1 K-1, lambda_so: W m-1 K-1, lambda_ic: W m-1 K-1, lambda_wa: W m-1 K-1, phi: '1', theta: '1'}
+  requires: ['theta <= phi']
+  source: [johansen1975, dai2019]
+  note: theta is the liquid water that remains. With theta = 0 all pore water is ice.
+  tests:
+    - {given: {lambda_so: 4 W m-1 K-1, lambda_ic: 2.29 W m-1 K-1, lambda_wa: 0.594 W m-1 K-1, phi: 0.4, theta: 0.1}, expect: 2.79618102 W m-1 K-1, kind: hand}
+
+- id: johansen_frozen_conductivity
+  name: Thermal conductivity of frozen or partly frozen soil (Johansen)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Freezing
+  domains: [heat, water, soil]
+  expr: 'lambda_fr = (lambda_satf - lambda_d)*(theta + theta_ice)/phi + lambda_d'
+  where: {lambda_d: '(0.135*rho_b + 64.7)/(2700 - 0.947*rho_b)'}
+  units: {lambda_fr: W m-1 K-1, lambda_satf: W m-1 K-1, rho_b: kg m-3, theta: '1', theta_ice: '1', phi: '1'}
+  requires: ['theta + theta_ice <= phi']
+  conditions: The soil contains ice; theta is the liquid water that remains.
+  source: [johansen1975, dai2019]
+  note: theta_ice is the volume of ice, 9% more than the volume of the water it came from. Pass the result on as lambda_T to the equations of heat flow. Not for soil with only traces of ice.
+  tests:
+    - {given: {lambda_satf: 2.2 W m-1 K-1, rho_b: 1300 kg m-3, theta: 0.05, theta_ice: 0.2, phi: 0.5}, expect: 1.18176186 W m-1 K-1, kind: hand}
+
+- id: cote_konrad_conductivity
+  name: Thermal conductivity of soil (Côté-Konrad)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Thermal conductivity
+  domains: [heat, water, soil]
+  expr: 'lambda_T = (lambda_sat - lambda_d)*kappa_ck*S/(1 + (kappa_ck - 1)*S) + lambda_d'
+  where: {lambda_d: 'chi_ck*10**(-eta_ck*phi)'}
+  source: [cote2005, bertermann2024, dai2019]
+  note: Parameters by soil type are in the soil set cote_konrad_2005. Covers the range from dry to saturated, also for peat and gravel.
+  tests:
+    - {given: {lambda_sat: 2 W m-1 K-1, kappa_ck: 1.9, S: 0.5, chi_ck: 0.75 W m-1 K-1, eta_ck: 1.2, phi: 0.5}, expect: 1.37530741 W m-1 K-1, kind: hand}
+
+- id: lu2007_conductivity
+  name: Thermal conductivity of soil (Lu et al., 2007)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Thermal conductivity
+  domains: [heat, water, soil]
+  expr: 'lambda_T = (lambda_sat - lambda_d)*exp(alpha_lu*(1 - S**(alpha_lu - 1.33))) + lambda_d'
+  where: {lambda_d: '0.51 - 0.56*phi'}
+  units: {lambda_T: W m-1 K-1, lambda_sat: W m-1 K-1, alpha_lu: '1', S: '1', phi: '1'}
+  requires: ['S > 0']
+  valid: ['phi < 0.6']
+  source: [lu2007, sepaskhah2024]
+  note: alpha_lu is 0.96 for coarse and 0.27 for fine-textured soils; the limit is commonly set at 40% sand.
+  tests:
+    - {given: {lambda_sat: 2 W m-1 K-1, alpha_lu: 0.27, S: 0.5, phi: 0.5}, expect: 1.55054963 W m-1 K-1, kind: hand}
+    - {given: {lambda_sat: 2 W m-1 K-1, alpha_lu: 0.27, S: 1, phi: 0.5}, expect: 2 W m-1 K-1, kind: exact, why: Saturated soil}
+
+- id: lu2014_conductivity
+  name: Thermal conductivity from texture and bulk density (Lu et al., 2014)
+  layer: estimation
+  basis: regression
+  topic: Thermal conductivity
+  domains: [heat, water, soil]
+  expr: 'lambda_T = 0.51 - 0.56*phi + exp(b_lu - theta**(-a_lu))'
+  where:
+    a_lu: '0.67*f_clay + 0.24'
+    b_lu: '1.97*f_sand + 1.87*rho_b - 1.36*f_sand*rho_b - 0.95'
+  units: {lambda_T: W m-1 K-1, theta: '1', phi: '1', f_clay: '1', f_sand: '1', rho_b: g cm-3}
+  requires: ['theta > 0']
+  valid: ['phi < 0.6']
+  source: [lu2014, bertermann2024]
+  note: >-
+    Needs no quartz content, so it works with the texture and bulk density found in most soil databases. For unfrozen
+    mineral soil near room temperature.
+  tests:
+    - {given: {theta: 0.25, phi: 0.5, f_clay: 0.2, f_sand: 0.4, rho_b: 1.3 g cm-3}, expect: 1.11899561 W m-1 K-1, kind: hand}
+
+- id: campbell_thermal_conductivity
+  name: Thermal conductivity from clay and bulk density (Campbell)
+  layer: estimation
+  basis: regression
+  topic: Thermal conductivity
+  domains: [heat, water, soil]
+  expr: 'lambda_T = a_c + 1.06*rho_b*theta - (a_c - d_c)*exp(-((1 + 2.6/sqrt(f_clay))*theta)**4)'
+  where: {a_c: '0.65 - 0.78*rho_b + 0.60*rho_b**2', d_c: '0.03 + 0.1*rho_b**2'}
+  units: {lambda_T: W m-1 K-1, rho_b: g cm-3, theta: '1', f_clay: '1'}
+  requires: ['f_clay > 0']
+  source: [campbell1985, xiong2023]
+  note: Fitted to a few silt, loam, and forest litter soils. It ignores quartz, so it can be too low in sandy soil.
+  tests:
+    - {given: {theta: 0.25, rho_b: 1.3 g cm-3, f_clay: 0.2}, expect: 0.994400592 W m-1 K-1, kind: hand}
+    - {given: {theta: 0.08, rho_b: 1.5 g cm-3, f_clay: 0.2}, expect: 0.43079018 W m-1 K-1, kind: hand}
+
+- id: chung_horton_conductivity
+  name: Thermal conductivity as a function of water content (Chung-Horton)
+  layer: constitutive
+  basis: regression
+  topic: Thermal conductivity
+  domains: [heat, water]
+  expr: 'lambda_T = b_1 + b_2*theta + b_3*sqrt(theta)'
+  source: [chung1987, saito2006]
+  note: The form used in HYDRUS. It is not constrained near dryness, so fitted coefficients can give negative values there.
+  tests:
+    - {given: {b_1: 0.2 W m-1 K-1, b_2: 0.4 W m-1 K-1, b_3: 1.5 W m-1 K-1, theta: 0.25}, expect: 1.05 W m-1 K-1, kind: exact}
+
+- id: sigmoidal_conductivity
+  name: Thermal conductivity as a sigmoidal function of water content
+  layer: constitutive
+  basis: regression
+  topic: Thermal conductivity
+  domains: [heat, water]
+  expr: 'lambda_T = K_sg/(1 + A_sg*exp(-B_sg*theta))'
+  source: [sepaskhah2024]
+  note: Parameters fitted to measurements of nine soils are in the soil set sepaskhah_2024. Use them to test other models.
+  tests:
+    - {given: {K_sg: 1.073 W m-1 K-1, A_sg: 5.91, B_sg: 15.97, theta: 0.25}, expect: 0.967485701 W m-1 K-1, kind: hand}
+
+- id: devries_conductivity
+  name: Thermal conductivity of soil with water as the continuous phase (de Vries)
+  layer: constitutive
+  basis: theory
+  topic: Thermal conductivity
+  domains: [heat, water, gas, soil]
+  expr: 'lambda_T = (theta*lambda_wa + k_s*(1 - phi)*lambda_so + k_a*(phi - theta)*lambda_ai)/(theta + k_s*(1 - phi) + k_a*(phi - theta))'
+  where:
+    k_s: '(2/(1 + (lambda_so/lambda_wa - 1)*g_so) + 1/(1 + (lambda_so/lambda_wa - 1)*(1 - 2*g_so)))/3'
+    k_a: '(2/(1 + (lambda_ai/lambda_wa - 1)*g_ai) + 1/(1 + (lambda_ai/lambda_wa - 1)*(1 - 2*g_ai)))/3'
+  requires: ['theta <= phi']
+  valid: ['theta >= 0.05']
+  source: [devries1963]
+  note: >-
+    Grains and air bubbles are ellipsoids in water. The shape factor of air falls as the soil dries (about 1/3 at
+    saturation), and vapor flow raises the apparent conductivity of air. Not for dry soil, where air is the continuous phase.
+  tests:
+    - {given: {theta: 0.25, phi: 0.5, lambda_wa: 0.594 W m-1 K-1, lambda_so: 4 W m-1 K-1, lambda_ai: 0.025 W m-1 K-1, g_so: 0.125, g_ai: 0.2}, expect: 1.2087799 W m-1 K-1, kind: hand}
+    - {given: {theta: 0.3, phi: 0.5, lambda_wa: 0.6 W m-1 K-1, lambda_so: 0.6 W m-1 K-1, lambda_ai: 0.6 W m-1 K-1, g_so: 0.125, g_ai: 0.2}, expect: 0.6 W m-1 K-1, kind: exact, why: One material}
+
+- id: dispersive_thermal_conductivity
+  name: Apparent thermal conductivity with dispersion
+  layer: constitutive
+  basis: semi_empirical
+  topic: Thermal conductivity
+  domains: [heat, water]
+  expr: 'lambda_app = lambda_T + beta_T*rho_w*c_w*abs(q)'
+  source: [simunek2013]
+  note: Matters only at high water fluxes, such as under streambeds or ponded sand.
+  tests:
+    - {given: {lambda_T: 1.5 W m-1 K-1, beta_T: 0.05 m, rho_w: 1000 kg m-3, c_w: 4182 J kg-1 K-1, q: 1.0e-6 m s-1}, expect: 1.7091 W m-1 K-1, kind: hand}
+
+- id: thermal_diffusivity
+  name: Thermal diffusivity
+  layer: definition
+  basis: definition
+  topic: Thermal properties
+  domains: [heat]
+  expr: 'D_T = lambda_T/C_T'
+  inverse: {lambda_T: 'D_T*C_T', C_T: 'lambda_T/D_T'}
+  source: [jury2004]
+  tests:
+    - {given: {lambda_T: 1.25 W m-1 K-1, C_T: 2.5e6 J m-3 K-1}, expect: 5.0e-7 m2 s-1, kind: exact}
+
+- id: thermal_inertia
+  name: Thermal inertia
+  layer: definition
+  basis: definition
+  topic: Thermal properties
+  domains: [heat]
+  expr: 'P_T = sqrt(lambda_T*C_T)'
+  inverse: {lambda_T: 'P_T**2/C_T', C_T: 'P_T**2/lambda_T'}
+  source: [jury2004]
+  note: Links surface temperature and heat flux, so it can be estimated by remote sensing.
+  tests:
+    - {given: {lambda_T: 1.5 W m-1 K-1, C_T: 2.5e6 J m-3 K-1}, expect: 1936.49167 J m-2 K-1 s-0.5, kind: hand}
+
+# ---- fluxes and balances -------------------------------------------------------------------------------
+
+- id: fourier
+  name: Heat conduction (Fourier)
+  layer: flux
+  basis: law
+  topic: Heat flow
+  domains: [heat]
+  expr: 'q_H = -lambda_T*D(T, z)'
+  assumptions: [vertical_1d]
+  solutions: [fourier_steady, sinusoidal_heat_flux]
+  source: [jury2004]
+
+- id: fourier_steady
+  name: Steady heat conduction through a layer
+  layer: flux
+  basis: law
+  topic: Heat flow
+  domains: [heat]
+  expr: 'q_H = -lambda_T*(T_2 - T_1)/L_z'
+  inverse: {lambda_T: '-q_H*L_z/(T_2 - T_1)'}
+  assumptions: [vertical_1d, steady_state, homogeneous]
+  derived_from: [fourier]
+  source: [jury2004]
+  note: Positive upward; T_2 is at the upper end. For layers in series, add the values of L_z/lambda_T.
+  tests:
+    - {given: {lambda_T: 1.5 W m-1 K-1, T_2: 25 degC, T_1: 20 degC, L_z: 10 cm}, expect: -75 W m-2, kind: exact}
+
+- id: total_heat_flux
+  name: Heat flux by conduction, flowing water, and vapor
+  layer: flux
+  basis: theory
+  topic: Heat flow
+  domains: [heat, water, gas]
+  expr: 'q_H = -lambda_T*D(T, z) + rho_w*c_w*(T - T_ref)*q + rho_w*c_vap*(T - T_ref)*q_v + rho_w*L_v*q_v'
+  assumptions: [vertical_1d, nonisothermal, local_equilibrium]
+  derived_from: [fourier, vapor_flux]
+  source: [devries1958, saito2006]
+  note: lambda_T must then exclude the latent heat carried by vapor. Most laboratory values include part of it. L_v is the value at T_ref here, because the vapor carries c_vap*(T - T_ref) on top of it.
+
+- id: heat_balance
+  name: Conservation of heat
+  layer: balance
+  basis: law
+  topic: Heat flow
+  domains: [heat]
+  expr: 'C_T*D(T, t) = -D(q_H, z) + S_H'
+  assumptions: [vertical_1d, rigid_matrix]
+  solutions: [sinusoidal_temperature, step_temperature]
+  source: [jury2004]
+  note: Holds without water flow. With flowing water use conduction_convection.
+
+- id: heat_equation
+  name: Heat conduction equation
+  layer: governing
+  basis: theory
+  topic: Heat flow
+  domains: [heat]
+  expr: 'C_T*D(T, t) = D(lambda_T*D(T, z), z)'
+  assumptions: [vertical_1d, rigid_matrix]
+  derived_from: [heat_balance, fourier]
+  solutions: [sinusoidal_temperature, step_temperature]
+  source: [jury2004]
+
+- id: heat_diffusion
+  name: Heat conduction in uniform soil
+  layer: governing
+  basis: theory
+  topic: Heat flow
+  domains: [heat]
+  expr: 'D(T, t) = D_T*D(D(T, z), z)'
+  assumptions: [vertical_1d, rigid_matrix, homogeneous]
+  derived_from: [heat_equation, thermal_diffusivity]
+  solutions: [sinusoidal_temperature, step_temperature]
+  source: [jury2004]
+
+- id: conduction_convection
+  name: Heat conduction and convection by water
+  layer: governing
+  basis: theory
+  topic: Heat flow
+  domains: [heat, water]
+  expr: 'C_T*D(T, t) = D(lambda_T*D(T, z), z) - rho_w*c_w*q*D(T, z)'
+  assumptions: [vertical_1d, rigid_matrix]
+  derived_from: [heat_equation, continuity]
+  solutions: [stallman, bredehoeft_papadopulos]
+  source: [simunek2013]
+  note: Holds also when the water content changes, because the water balance was used to remove that term.
+
+- id: coupled_heat
+  name: Heat flow coupled with liquid water and vapor
+  layer: governing
+  basis: theory
+  topic: Heat flow
+  domains: [heat, water, gas]
+  expr: 'C_T*D(T, t) + rho_w*L_v*D(theta_vap, t) = D(lambda_T*D(T, z), z) - rho_w*c_w*q*D(T, z) - rho_w*c_vap*q_v*D(T, z) - rho_w*L_v*D(q_v, z)'
+  assumptions: [vertical_1d, nonisothermal, local_equilibrium, rigid_matrix]
+  derived_from: [total_heat_flux, philip_de_vries]
+  source: [saito2006, simunek2013]
+  note: The heat half of the coupled problem. Solve it together with philip_de_vries. lambda_T must exclude the latent heat carried by vapor, which most laboratory values and conductivity models include in part.
+
+- id: heat_equation_freezing
+  name: Heat flow with freezing and thawing
+  layer: governing
+  basis: theory
+  topic: Freezing
+  domains: [heat, water]
+  expr: 'C_T*D(T, t) - rho_ice*L_f*D(theta_ice, t) = D(lambda_T*D(T, z), z) - rho_w*c_w*q*D(T, z)'
+  assumptions: [vertical_1d, local_equilibrium, rigid_matrix]
+  derived_from: [conduction_convection]
+  solutions: [stefan]
+  source: [hansson2004]
+  note: >-
+    With the Clapeyron relation the ice term moves into apparent_heat_capacity, except where water flow also changes the
+    ice content.
+
+# ---- two and three dimensions ---------------------------------------------------------------------------
+
+- id: heat_equation_3d
+  name: Heat conduction and convection by water in three dimensions
+  layer: governing
+  basis: theory
+  topic: Heat flow in two and three dimensions
+  domains: [heat, water]
+  expr: 'C_T*D(T, t) = D(lambda_x*D(T, x), x) + D(lambda_y*D(T, y), y) + D(lambda_z*D(T, z), z) - rho_w*c_w*(q_x*D(T, x) + q_y*D(T, y) + q*D(T, z)) + S_H'
+  solutions: [line_heat_source_flow, point_heat_source_flow]
+  assumptions: [rigid_matrix]
+  derived_from: [fourier, continuity_3d]
+  source: [simunek2013, carslaw1959]
+  note: >-
+    For a vertical plane drop the terms in y. In isotropic soil lambda_x = lambda_y = lambda_z = lambda_T. Take the fluxes from richards_3d.
+    Test your solver with the problems in u.benchmarks.
+
+- id: heat_equation_axisymmetric
+  name: Heat conduction with radial symmetry
+  layer: governing
+  basis: theory
+  topic: Heat flow in two and three dimensions
+  domains: [heat]
+  expr: 'C_T*D(T, t) = 1/r*D(r*lambda_T*D(T, r), r) + D(lambda_T*D(T, z), z) + S_H'
+  solutions: [heat_pulse_temperature, heat_pulse_rise, heat_pulse_finite_heater]
+  assumptions: [rigid_matrix, isotropic]
+  derived_from: [heat_equation_3d]
+  source: [carslaw1959]
+  note: For heat pulse probes, buried pipes, and ground heat exchangers. Without water flow.
+
+- id: line_heat_source_flow
+  name: Temperature rise from an instantaneous line source in flowing water (two dimensions)
+  layer: solution
+  basis: theory
+  topic: Heat flow in two and three dimensions
+  domains: [heat, water]
+  expr: 'dT_h = Q_l/(4*pi*lambda_T*t)*exp(-(x**2 + (z - v_h*t)**2)*C_T/(4*lambda_T*t))'
+  where: {v_h: 'rho_w*c_w*q/C_T'}
+  requires: ['t > 0']
+  assumptions: [homogeneous, isotropic]
+  conditions: Unbounded soil with a line source along y at x = z = 0, and steady uniform vertical water flow.
+  derived_from: [heat_equation_3d]
+  source: [carslaw1959]
+  note: With q = 0 it is heat_pulse_temperature.
+  tests:
+    - {given: {Q_l: 600 J m-1, x: 2 cm, z: 3 cm, lambda_T: 1.2 W m-1 K-1, C_T: 2.4e6 J m-3 K-1, rho_w: 1000 kg m-3, c_w: 4182 J kg-1 K-1, q: 2.0e-6 m s-1, t: 600 s}, expect: 0.0248282613 K, kind: hand}
+
+- id: point_heat_source_flow
+  name: Temperature rise from an instantaneous point source in flowing water (three dimensions)
+  layer: solution
+  basis: theory
+  topic: Heat flow in two and three dimensions
+  domains: [heat, water]
+  expr: 'dT_h = Q_p/(C_T*(4*pi*lambda_T*t/C_T)**1.5)*exp(-(x**2 + y**2 + (z - v_h*t)**2)*C_T/(4*lambda_T*t))'
+  where: {v_h: 'rho_w*c_w*q/C_T'}
+  requires: ['t > 0']
+  assumptions: [homogeneous, isotropic]
+  conditions: Unbounded soil with a point source at x = y = z = 0, and steady uniform vertical water flow.
+  derived_from: [heat_equation_3d]
+  source: [carslaw1959]
+  note: Add or integrate this solution over space and time for sources of any shape and duration.
+  tests:
+    - {given: {Q_p: 5000 J, x: 2 cm, y: 1 cm, z: 3 cm, lambda_T: 1.2 W m-1 K-1, C_T: 2.4e6 J m-3 K-1, rho_w: 1000 kg m-3, c_w: 4182 J kg-1 K-1, q: 2.0e-6 m s-1, t: 600 s}, expect: 3.10033266 K, kind: hand}
+
+# ---- solutions -------------------------------------------------------------------------------------------
+
+- id: angular_frequency
+  name: Angular frequency of a periodic signal
+  layer: definition
+  basis: definition
+  topic: Soil temperature
+  domains: [heat]
+  expr: 'omega_T = 2*pi/P_d'
+  inverse: {P_d: '2*pi/omega_T'}
+  source: [jury2004]
+  tests:
+    - {given: {P_d: 24 h}, expect: 7.272205e-5 s-1, kind: hand}
+
+- id: damping_depth
+  name: Damping depth
+  layer: solution
+  basis: theory
+  topic: Soil temperature
+  domains: [heat]
+  expr: 'd_T = sqrt(2*D_T/omega_T)'
+  inverse: {D_T: 'd_T**2*omega_T/2'}
+  assumptions: [vertical_1d, homogeneous, semi_infinite]
+  derived_from: [sinusoidal_temperature]
+  source: [jury2004]
+  note: The amplitude falls to 37% at one damping depth. The annual depth is 19 times the daily one.
+  tests:
+    - {given: {D_T: 5.0e-7 m2 s-1, omega_T: 7.2722e-5 s-1}, expect: 0.117264645 m, kind: hand}
+
+- id: sinusoidal_temperature
+  name: Soil temperature below a sinusoidal surface temperature
+  layer: solution
+  basis: theory
+  topic: Soil temperature
+  domains: [heat]
+  expr: 'T = T_m + A_T*exp(z/d_T)*sin(omega_T*t + z/d_T + phi_T)'
+  requires: ['z <= 0']
+  assumptions: [vertical_1d, homogeneous, semi_infinite]
+  conditions: Sinusoidal surface temperature that has lasted many periods.
+  derived_from: [heat_diffusion]
+  source: [jury2004, horton1983]
+  note: Add one term per harmonic for real surface temperatures.
+  tests:
+    - {given: {T_m: 293.15 K, A_T: 10 K, z: -0.1 m, d_T: 0.1 m, omega_T: 1 s-1, t: 1.5707963268 s, phi_T: 0}, expect: 21.9876611 degC, kind: hand}
+    - {given: {T_m: 293.15 K, A_T: 10 K, z: -0.1 m, d_T: 0.12 m, omega_T: 7.2722e-5 s-1, t: 5 h, phi_T: 0.3}, expect: 296.1930103 K, kind: hand}
+
+- id: sinusoidal_heat_flux
+  name: Soil heat flux below a sinusoidal surface temperature
+  layer: solution
+  basis: theory
+  topic: Soil temperature
+  domains: [heat]
+  expr: 'q_H = -A_T*P_T*sqrt(omega_T)*exp(z/d_T)*sin(omega_T*t + z/d_T + phi_T + pi/4)'
+  requires: ['z <= 0']
+  assumptions: [vertical_1d, homogeneous, semi_infinite]
+  conditions: Sinusoidal surface temperature that has lasted many periods.
+  derived_from: [sinusoidal_temperature, fourier]
+  source: [jury2004, horton1983]
+  note: The flux leads the temperature by one eighth of a period, 3 h for the daily wave.
+  tests:
+    - {given: {A_T: 10 K, P_T: 1936.49167 J m-2 K-1 s-0.5, omega_T: 7.2722e-5 s-1, z: 0, d_T: 0.1 m, t: 0, phi_T: 0}, expect: -116.770608 W m-2, kind: hand}
+    - {given: {A_T: 10 K, P_T: 1900 J m-2 K-1 s-0.5, omega_T: 7.2722e-5 s-1, z: -0.1 m, d_T: 0.12 m, t: 5 h, phi_T: 0.3}, expect: -70.41316378 W m-2, kind: hand}
+
+- id: step_temperature
+  name: Soil temperature after a step change at the surface
+  layer: solution
+  basis: theory
+  topic: Soil temperature
+  domains: [heat]
+  expr: 'T = T_i + (T_sf - T_i)*erfc(-z/(2*sqrt(D_T*t)))'
+  requires: ['z <= 0', 't > 0']
+  assumptions: [vertical_1d, homogeneous, semi_infinite]
+  conditions: Uniform initial temperature; the surface temperature changes once and then stays constant.
+  derived_from: [heat_diffusion]
+  source: [carslaw1959]
+  tests:
+    - {given: {T_i: 10 degC, T_sf: 20 degC, z: -10 cm, D_T: 5.0e-7 m2 s-1, t: 1 h}, expect: 10.955807 degC, rtol: 1.0e-7, kind: hand}
+
+- id: step_heat_flux
+  name: Surface heat flux after a step change in temperature
+  layer: solution
+  basis: theory
+  topic: Soil temperature
+  domains: [heat]
+  expr: 'G_0 = lambda_T*(T_sf - T_i)/sqrt(pi*D_T*t)'
+  requires: ['t > 0']
+  assumptions: [vertical_1d, homogeneous, semi_infinite]
+  conditions: Uniform initial temperature; the surface temperature changes once and then stays constant.
+  derived_from: [step_temperature, fourier]
+  source: [carslaw1959]
+  tests:
+    - {given: {lambda_T: 1.5 W m-1 K-1, T_sf: 20 degC, T_i: 10 degC, D_T: 5.0e-7 m2 s-1, t: 1 h}, expect: 199.47114 W m-2, kind: hand}
+
+- id: stallman
+  name: Periodic soil temperature with steady water flow (Stallman)
+  layer: solution
+  basis: theory
+  topic: Heat as a tracer of water flow
+  domains: [heat, water]
+  expr: 'T = T_m + A_T*exp((v_h + k_d)*z)*sin(omega_T*t + k_p*z + phi_T)'
+  where:
+    v_h: 'rho_w*c_w*q/(2*lambda_T)'
+    m_h: 'omega_T*C_T/(2*lambda_T)'
+    k_d: 'sqrt((sqrt(v_h**4 + 4*m_h**2) + v_h**2)/2)'
+    k_p: 'sqrt((sqrt(v_h**4 + 4*m_h**2) - v_h**2)/2)'
+  requires: ['z <= 0']
+  assumptions: [vertical_1d, homogeneous, semi_infinite]
+  conditions: Steady uniform water flux; sinusoidal surface temperature that has lasted many periods.
+  derived_from: [conduction_convection]
+  source: [stallman1965]
+  note: >-
+    Downward flow (negative q) carries the wave deeper. To get the flux from temperature records use tracer_flux, which
+    does not need lambda_T.
+  tests:
+    - {given: {T_m: 20 degC, A_T: 10 K, z: -0.1 m, q: 1.0e-7 m s-1, rho_w: 1000 kg m-3, c_w: 4180 J kg-1 K-1, lambda_T: 1.5 W m-1 K-1, C_T: 3.0e6 J m-3 K-1, omega_T: 7.2722e-5 s-1, t: 21600.0155 s, phi_T: 0}, expect: 22.7653932 degC, rtol: 1.0e-6, kind: hand}
+    - {given: {T_m: 20 degC, A_T: 10 K, z: -0.1 m, q: 1.0e-6 m s-1, rho_w: 1000 kg m-3, c_w: 4180 J kg-1 K-1, lambda_T: 1.5 W m-1 K-1, C_T: 3.0e6 J m-3 K-1, omega_T: 7.2722e-5 s-1, t: 5 h, phi_T: 0.3}, expect: 22.54500578 degC, kind: hand, why: "Complex root of the characteristic equation"}
+
+- id: tracer_amplitude
+  name: Amplitude of a temperature wave at depth with water flow
+  layer: solution
+  basis: theory
+  topic: Heat as a tracer of water flow
+  domains: [heat, water]
+  expr: 'A_T2 = A_T1*exp(-(v_h + sqrt((sqrt(v_h**4 + 4*m_h**2) + v_h**2)/2))*dz_T)'
+  where:
+    v_h: 'rho_w*c_w*q/(2*lambda_T)'
+    m_h: 'omega_T*C_T/(2*lambda_T)'
+  solve_for: {q: [-2.0e-5 m s-1, 2.0e-5 m s-1]}
+  assumptions: [vertical_1d, homogeneous, semi_infinite]
+  conditions: Steady uniform water flux and one sinusoidal wave that has lasted many periods.
+  derived_from: [stallman]
+  source: [stallman1965, luce2013]
+  note: The flux found from the amplitude alone depends strongly on lambda_T. If the time lag is known, use tracer_flux.
+  tests:
+    - {given: {A_T1: 10 K, q: -2.0e-7 m s-1, rho_w: 1000 kg m-3, c_w: 4180 J kg-1 K-1, lambda_T: 1.5 W m-1 K-1, C_T: 3.0e6 J m-3 K-1, omega_T: 7.2722e-5 s-1, dz_T: 0.2 m}, expect: 1.91998842 K, kind: hand}
+
+- id: tracer_lag
+  name: Time lag of a temperature wave at depth with water flow
+  layer: solution
+  basis: theory
+  topic: Heat as a tracer of water flow
+  domains: [heat, water]
+  expr: 't_lag = sqrt((sqrt(v_h**4 + 4*m_h**2) - v_h**2)/2)*dz_T/omega_T'
+  where:
+    v_h: 'rho_w*c_w*q/(2*lambda_T)'
+    m_h: 'omega_T*C_T/(2*lambda_T)'
+  assumptions: [vertical_1d, homogeneous, semi_infinite]
+  conditions: Steady uniform water flux and one sinusoidal wave that has lasted many periods.
+  derived_from: [stallman]
+  source: [stallman1965, luce2013]
+  note: The lag is the same for upward and downward flow, and it hardly changes at small fluxes.
+  tests:
+    - {given: {q: -2.0e-7 m s-1, rho_w: 1000 kg m-3, c_w: 4180 J kg-1 K-1, lambda_T: 1.5 W m-1 K-1, C_T: 3.0e6 J m-3 K-1, omega_T: 7.2722e-5 s-1, dz_T: 0.2 m}, expect: 23446.6689 s, kind: hand}
+
+- id: tracer_flux
+  name: Water flux from the amplitudes and the time lag of a temperature wave
+  layer: solution
+  basis: theory
+  topic: Heat as a tracer of water flow
+  domains: [heat, water]
+  expr: 'q = omega_T*C_T*(k_a**2 - k_l**2)/(rho_w*c_w*k_l*(k_a**2 + k_l**2))'
+  where: {k_a: 'log(A_T1/A_T2)/dz_T', k_l: 'omega_T*t_lag/dz_T'}
+  requires: ['A_T1 > A_T2', 'A_T2 > 0', 't_lag > 0']
+  assumptions: [vertical_1d, homogeneous, semi_infinite]
+  conditions: Steady uniform water flux and one sinusoidal wave that has lasted many periods.
+  derived_from: [stallman]
+  source: [stallman1965, luce2013]
+  note: >-
+    Needs no thermal conductivity. Without flow log(A_T1/A_T2) equals omega_T*t_lag, whatever the thermal properties and the depth,
+    so a difference between the two reveals flow. It can also reveal layers or more than one harmonic.
+  tests:
+    - {given: {A_T1: 10 K, A_T2: 4 K, t_lag: 2.5 h, dz_T: 0.2 m, omega_T: 7.2722e-5 s-1, C_T: 2.5e6 J m-3 K-1, rho_w: 1000 kg m-3, c_w: 4182 J kg-1 K-1}, expect: 4.30838525e-06 m s-1, kind: hand}
+
+- id: tracer_diffusivity
+  name: Thermal diffusivity from the amplitudes and the time lag, with water flow
+  layer: solution
+  basis: theory
+  topic: Heat as a tracer of water flow
+  domains: [heat, water]
+  expr: 'D_T = omega_T*k_a/(k_l*(k_a**2 + k_l**2))'
+  where: {k_a: 'log(A_T1/A_T2)/dz_T', k_l: 'omega_T*t_lag/dz_T'}
+  requires: ['A_T1 > A_T2', 'A_T2 > 0', 't_lag > 0']
+  assumptions: [vertical_1d, homogeneous, semi_infinite]
+  conditions: Steady uniform water flux and one sinusoidal wave that has lasted many periods.
+  derived_from: [stallman]
+  source: [stallman1965, luce2013]
+  note: Holds with or without flow, unlike diffusivity_amplitude and diffusivity_phase.
+  tests:
+    - {given: {A_T1: 10 K, A_T2: 4 K, t_lag: 2.5 h, dz_T: 0.2 m, omega_T: 7.2722e-5 s-1}, expect: 3.21178509e-06 m2 s-1, kind: hand}
+
+- id: bredehoeft_papadopulos
+  name: Steady temperature profile with vertical water flow (Bredehoeft-Papadopulos)
+  layer: solution
+  basis: theory
+  topic: Heat as a tracer of water flow
+  domains: [heat, water]
+  expr: 'T = T_1 + (T_2 - T_1)*(exp(B_h*z_b/L_z) - 1)/(exp(B_h) - 1)'
+  where: {B_h: 'rho_w*c_w*q*L_z/lambda_T'}
+  requires: ['z_b >= 0', 'z_b <= L_z']
+  solve_for: {q: [-1.0e-6 m s-1, 1.0e-6 m s-1]}
+  assumptions: [vertical_1d, homogeneous, steady_state]
+  conditions: Steady water flux and constant temperatures at both ends of the layer.
+  derived_from: [conduction_convection]
+  source: [bredehoeft1965]
+  note: >-
+    Give q to get the profile, or a temperature within the layer to get q. Undefined at q = 0, where the profile is linear.
+  tests:
+    - {given: {T_1: 10 degC, T_2: 20 degC, z_b: 0.5 m, L_z: 1 m, rho_w: 1000 kg m-3, c_w: 4000 J kg-1 K-1, q: 5.0e-7 m s-1, lambda_T: 2 W m-1 K-1}, expect: 13.7754067 degC, rtol: 1.0e-7, kind: hand}
+
+- id: stefan
+  name: Depth of freezing or thawing (Stefan)
+  layer: solution
+  basis: theory
+  topic: Freezing
+  domains: [heat, water]
+  expr: 'z_f = sqrt(2*lambda_T*dT_f*t/(rho_w*L_f*theta_fr))'
+  inverse: {dT_f: 'z_f**2*rho_w*L_f*theta_fr/(2*lambda_T*t)', t: 'z_f**2*rho_w*L_f*theta_fr/(2*lambda_T*dT_f)'}
+  requires: ['theta_fr > 0']
+  assumptions: [vertical_1d, homogeneous]
+  conditions: All latent heat is exchanged at one front, the soil starts at 0 °C, and sensible heat is neglected.
+  derived_from: [heat_equation_freezing]
+  source: [carslaw1959]
+  note: >-
+    theta_fr is the water that really freezes, theta_tot minus the liquid water left at the surface temperature. With
+    it, the depth is overestimated, because sensible heat is neglected; with theta_tot instead it can be underestimated. Use
+    lambda_fr of the frozen layer for freezing, and lambda_T of the thawed layer for thawing.
+  tests:
+    - {given: {lambda_T: 1.5 W m-1 K-1, dT_f: 5 K, t: 10 d, rho_w: 1000 kg m-3, theta_fr: 0.3}, expect: 0.359802163 m, kind: hand}
+
+# ---- measurement ------------------------------------------------------------------------------------------
+
+- id: diffusivity_amplitude
+  name: Thermal diffusivity from temperature amplitudes
+  layer: solution
+  basis: theory
+  topic: Measuring thermal properties
+  domains: [heat]
+  expr: 'D_T = omega_T/2*(dz_T/log(A_T1/A_T2))**2'
+  requires: ['A_T1 > A_T2', 'A_T2 > 0']
+  assumptions: [vertical_1d, homogeneous, semi_infinite]
+  conditions: One sinusoidal wave and no heat carried by water.
+  derived_from: [sinusoidal_temperature]
+  source: [horton1983]
+  note: Compare with diffusivity_phase. If the two disagree, the soil is not uniform or water carries heat; then use stallman.
+  tests:
+    - {given: {omega_T: 7.2722e-5 s-1, dz_T: 10 cm, A_T1: 10 K, A_T2: 5 K}, expect: 7.56806575e-07 m2 s-1, kind: hand}
+
+- id: diffusivity_phase
+  name: Thermal diffusivity from the time lag
+  layer: solution
+  basis: theory
+  topic: Measuring thermal properties
+  domains: [heat]
+  expr: 'D_T = (dz_T/t_lag)**2/(2*omega_T)'
+  requires: ['t_lag > 0']
+  assumptions: [vertical_1d, homogeneous, semi_infinite]
+  conditions: One sinusoidal wave and no heat carried by water.
+  derived_from: [sinusoidal_temperature]
+  source: [horton1983]
+  tests:
+    - {given: {omega_T: 7.2722e-5 s-1, dz_T: 10 cm, t_lag: 3 h}, expect: 5.89463175e-07 m2 s-1, kind: hand}
+
+- id: heat_pulse_temperature
+  name: Temperature rise after an instantaneous heat pulse (infinite line source)
+  layer: solution
+  basis: theory
+  topic: Measuring thermal properties
+  domains: [heat]
+  expr: 'dT_h = Q_l/(4*pi*lambda_T*t)*exp(-r**2/(4*D_T*t))'
+  requires: ['t > 0']
+  assumptions: [homogeneous, isotropic]
+  conditions: Instantaneous pulse from an infinite line source in uniform soil, without water flow.
+  source: [campbell1991, carslaw1959]
+  note: Q_l is the heat per length of heater. For pulses that last several seconds, use heat_pulse_rise.
+  tests:
+    - {given: {Q_l: 600 J m-1, lambda_T: 1.2 W m-1 K-1, t: 30 s, r: 6 mm, D_T: 5.0e-7 m2 s-1}, expect: 0.727884039 K, kind: hand}
+
+- id: heat_pulse_capacity
+  name: Heat capacity from the maximum temperature rise of an instantaneous heat pulse (Campbell)
+  layer: solution
+  basis: theory
+  topic: Measuring thermal properties
+  domains: [heat]
+  expr: 'C_T = Q_l/(exp(1)*pi*r**2*dT_max)'
+  inverse: {dT_max: 'Q_l/(exp(1)*pi*r**2*C_T)'}
+  assumptions: [homogeneous, isotropic]
+  conditions: Instantaneous pulse from an infinite line source in uniform soil, without water flow.
+  derived_from: [heat_pulse_temperature]
+  source: [campbell1991]
+  note: >-
+    For pulses that last several seconds use single_point_capacity. An error of 1% in the probe spacing gives an error of 2% in
+    the heat capacity. The water content then follows from heat_capacity.
+  tests:
+    - {given: {Q_l: 600 J m-1, r: 6 mm, dT_max: 1 K}, expect: 1951661.05 J m-3 K-1, kind: hand}
+
+- id: heat_pulse_diffusivity
+  name: Thermal diffusivity from the time of the maximum of an instantaneous heat pulse (Campbell)
+  layer: solution
+  basis: theory
+  topic: Measuring thermal properties
+  domains: [heat]
+  expr: 'D_T = r**2/(4*t_max)'
+  inverse: {t_max: 'r**2/(4*D_T)'}
+  requires: ['t_max > 0']
+  assumptions: [homogeneous, isotropic]
+  conditions: Instantaneous pulse from an infinite line source in uniform soil, without water flow.
+  derived_from: [heat_pulse_temperature]
+  source: [campbell1991]
+  note: For pulses that last several seconds use single_point_diffusivity.
+  tests:
+    - {given: {r: 6 mm, t_max: 20 s}, expect: 4.5e-07 m2 s-1, kind: hand}
+
+- id: heat_pulse_rise
+  name: Temperature rise during and after a heat pulse (infinite line source)
+  layer: solution
+  basis: theory
+  topic: Measuring thermal properties
+  domains: [heat]
+  expr: 'dT_h = P_l/(4*pi*lambda_T)*(E1(r**2/(4*D_T*t)) - Piecewise((E1(r**2/(4*D_T*(t - t_h))), t > t_h), (0, True)))'
+  requires: ['t > 0', 't_h > 0', 'r > 0']
+  assumptions: [homogeneous, isotropic]
+  conditions: Constant heating of an infinite line source from t = 0 to t_h, in uniform soil without water flow.
+  source: [bristow1994]
+  note: >-
+    Abbreviated PILS or ILS in papers. The standard model of dual-probe sensors. Fit it to the whole curve with lambda_T and C_T as unknowns (D_T = lambda_T/C_T),
+    which is more repeatable than reading the maximum. r enters only as r**2/D_T, so an error in the spacing changes C_T and D_T
+    but not lambda_T; an error in P_l changes lambda_T and C_T but not D_T. Thick needles bias the result; see heat_pulse_icpc.
+  tests:
+    - {given: {P_l: 40 W m-1, lambda_T: 1.2 W m-1 K-1, D_T: 5.0e-7 m2 s-1, r: 6 mm, t: 30 s, t_h: 8 s}, expect: 0.407939921 K, kind: hand}
+    - {given: {P_l: 40 W m-1, lambda_T: 1.2 W m-1 K-1, D_T: 5.0e-7 m2 s-1, r: 6 mm, t: 5 s, t_h: 8 s}, expect: 0.0163410065 K, kind: hand, why: During heating}
+
+- id: single_point_diffusivity
+  name: Thermal diffusivity from the time of the maximum of a heat pulse (single point method, Bristow)
+  layer: solution
+  basis: theory
+  topic: Measuring thermal properties
+  domains: [heat]
+  expr: 'D_T = r**2/4*(1/(t_max - t_h) - 1/t_max)/log(t_max/(t_max - t_h))'
+  requires: ['t_h > 0', 't_max > t_h']
+  assumptions: [homogeneous, isotropic]
+  conditions: Constant heating of an infinite line source from t = 0 to t_h, in uniform soil without water flow.
+  derived_from: [heat_pulse_rise]
+  source: [bristow1994]
+  note: >-
+    t_max counts from the start of heating. The maximum is flat, so find it by fitting a curve to the readings around it: with a coarse
+    temperature resolution the largest reading comes too early and D_T is too high.
+  tests:
+    - {given: {r: 6 mm, t_max: 20 s, t_h: 8 s}, expect: 5.87284557e-07 m2 s-1, kind: hand}
+
+- id: single_point_capacity
+  name: Heat capacity from the maximum temperature rise of a heat pulse (single point method, Bristow)
+  layer: solution
+  basis: theory
+  topic: Measuring thermal properties
+  domains: [heat]
+  expr: 'C_T = P_l/(4*pi*D_T*dT_max)*(E1(r**2/(4*D_T*t_max)) - E1(r**2/(4*D_T*(t_max - t_h))))'
+  requires: ['t_h > 0', 't_max > t_h', 'dT_max > 0']
+  assumptions: [homogeneous, isotropic]
+  conditions: Constant heating of an infinite line source from t = 0 to t_h, in uniform soil without water flow.
+  derived_from: [heat_pulse_rise, single_point_diffusivity]
+  source: [bristow1994]
+  note: Take D_T from single_point_diffusivity with the same t_max and t_h. Then lambda_T = D_T*C_T.
+  tests:
+    - {given: {P_l: 40 W m-1, D_T: 5.0e-7 m2 s-1, dT_max: 0.8 K, r: 6 mm, t_max: 20 s, t_h: 8 s}, expect: 1274547.46 J m-3 K-1, kind: hand}
+
+- id: heat_pulse_finite_heater
+  name: Temperature rise after a heat pulse from a heater of finite length (finite line source)
+  layer: solution
+  basis: theory
+  topic: Measuring thermal properties
+  domains: [heat]
+  expr: 'dT_h = Q_l/(4*pi*lambda_T*t)*exp(-r**2/(4*D_T*t))*(1 - (erfc(z_h/sqrt(4*D_T*t)) + erfc((L_h - z_h)/sqrt(4*D_T*t)))/2)'
+  requires: ['t > 0', 'z_h >= 0', 'z_h <= L_h']
+  assumptions: [homogeneous, isotropic]
+  conditions: Instantaneous pulse from a line source of finite length in uniform soil that continues beyond both ends of the heater.
+  derived_from: [heat_pulse_temperature]
+  source: [kluitenberg1993]
+  note: >-
+    Abbreviated FLS in papers. For constant heating during t_h, take the average of this solution over the times t - t_h to t (from 0 while heating), with Q_l =
+    P_l*t_h. Short heaters and long records need it.
+  tests:
+    - {given: {Q_l: 600 J m-1, lambda_T: 1.2 W m-1 K-1, D_T: 5.0e-7 m2 s-1, r: 6 mm, t: 60 s, L_h: 34 mm, z_h: 19 mm}, expect: 0.474817967 K, kind: hand}
+
+- id: heat_pulse_icpc
+  name: Heat pulse between needles with a radius and a heat capacity (semi-analytical solution of Knight)
+  layer: solution
+  basis: theory
+  topic: Measuring thermal properties
+  domains: [heat]
+  expr: 'dT_L = P_l*K0(k_L*r)/(2*pi*lambda_T*p_L*(k_L*r_n*(K1(k_L*r_n) + k_L*r_n*C_n/(2*C_T)*K0(k_L*r_n)))**2)'
+  where: {k_L: 'sqrt(p_L*C_T/lambda_T)'}
+  requires: ['p_L > 0', 'r_n > 0', 'r > 2*r_n']
+  assumptions: [homogeneous, isotropic]
+  conditions: Continuous heating of one of two identical, perfectly conducting cylindrical needles in uniform soil without water flow.
+  source: [knight2012, parajuli2027]
+  note: >-
+    Abbreviated ICPC in papers (identical cylindrical perfect conductors). For the temperature use soiluniverse.laplace.invert, f = lambda t:
+    invert(lambda p: model(p_L=p, ...), t) with model = u["heat_pulse_icpc"].function(), and for a pulse take f(t) - f(t - t_h). It becomes
+    heat_pulse_rise when r_n is close to zero. heat_pulse_rise fitted to thick needles gives a biased conductivity: too high by a few percent in moist soil, too low in dry soil, where the heat capacity comes out too high as well.
+  tests:
+    - {given: {P_l: 40 W m-1, lambda_T: 1.2 W m-1 K-1, C_T: 2.4e6 J m-3 K-1, r: 6 mm, r_n: 1.05 mm, C_n: 2.8e6 J m-3 K-1, p_L: 0.02 s-1}, expect: 85.2453564 K s, kind: hand}
+
+- id: needle_heat_capacity
+  name: Heat capacity of a filled tubular needle
+  layer: definition
+  basis: law
+  topic: Measuring thermal properties
+  domains: [heat]
+  expr: 'C_n = (a_in/r_n)**2*C_fi + (1 - (a_in/r_n)**2)*C_wa'
+  requires: ['a_in <= r_n']
+  source: [parajuli2027]
+  note: An average weighted by volume, for heat_pulse_icpc.
+  tests:
+    - {given: {a_in: 0.8 mm, r_n: 1.05 mm, C_fi: 2.0e6 J m-3 K-1, C_wa: 4.0e6 J m-3 K-1}, expect: 2839002.27 J m-3 K-1, kind: hand}
+
+- id: apparent_needle_spacing
+  name: Apparent needle spacing from a medium of known heat capacity
+  layer: estimation
+  basis: theory
+  topic: Measuring thermal properties
+  domains: [heat]
+  expr: 'r_app = r*sqrt(C_fit/C_ref)'
+  assumptions: [homogeneous, isotropic]
+  derived_from: [heat_pulse_rise]
+  source: [bristow1994]
+  note: >-
+    Exact for heat_pulse_rise and the single point equations, where C_T is proportional to 1/r**2. The usual medium is water with agar.
+    The spacing then also absorbs errors of the heat input, so measure P_l on its own.
+  tests:
+    - {given: {r: 8 mm, C_fit: 4.6e6 J m-3 K-1, C_ref: 4.18e6 J m-3 K-1}, expect: 8.3922954 mm, kind: hand}
+
+- id: heater_needle_cooling
+  name: Temperature of the heater needle long after a heat pulse
+  layer: solution
+  basis: theory
+  topic: Measuring thermal properties
+  domains: [heat]
+  expr: 'dT_h = P_l/(4*pi*lambda_T)*log(t/(t - t_h))'
+  inverse: {lambda_T: 'P_l/(4*pi*dT_h)*log(t/(t - t_h))'}
+  requires: ['t_h > 0', 't > t_h']
+  assumptions: [homogeneous, isotropic]
+  conditions: Late times, when the radius, the heat capacity, and the contact resistance of the heater needle no longer matter.
+  derived_from: [heat_pulse_rise]
+  source: [carslaw1959]
+  note: >-
+    Does not need the needle spacing. In practice take lambda_T from the slope of the rise against log(t/(t - t_h)), which removes
+    a constant offset.
+  tests:
+    - {given: {P_l: 40 W m-1, lambda_T: 1.2 W m-1 K-1, t: 200 s, t_h: 8 s}, expect: 0.108283704 K, kind: hand}
+
+- id: heat_pulse_water_flux
+  name: Water flux from the ratio of temperature rises above and below a heater
+  layer: solution
+  basis: theory
+  topic: Measuring thermal properties
+  domains: [heat, water]
+  expr: 'q = lambda_T/(r*rho_w*c_w)*log(dT_up/dT_lo)'
+  requires: ['dT_up > 0', 'dT_lo > 0', 'r > 0']
+  assumptions: [homogeneous, isotropic]
+  conditions: Steady uniform flow along the line of three needles, at the same distance r above and below the heater; dispersion is neglected.
+  derived_from: [conduction_convection]
+  source: [wang2002]
+  note: >-
+    The ratio does not change with time, for any heating time. Positive upward. With the needles in a horizontal line it gives the horizontal
+    flux in the same way. Unequal spacings give a false flux, so check the ratio without flow.
+  tests:
+    - {given: {lambda_T: 1.2 W m-1 K-1, r: 6 mm, rho_w: 1000 kg m-3, c_w: 4182 J kg-1 K-1, dT_up: 1.1 K, dT_lo: 1 K}, expect: 4.55811477e-06 m s-1, kind: hand}
+
+- id: soil_energy_balance_evaporation
+  name: Evaporation within a soil layer from its energy balance
+  layer: balance
+  basis: law
+  topic: Surface energy balance
+  domains: [heat, water]
+  expr: 'E_l = (G_u - G_l - C_T*L_z*dT_s/t)/(rho_w*L_v)'
+  requires: ['t > 0']
+  assumptions: [vertical_1d]
+  source: [heitman2008, parajuli2027]
+  note: >-
+    G_u and G_l come from fourier_steady with measured gradients and the conductivity from heat pulses; they are positive downward, the
+    opposite of q_H. dT_s is the change in mean temperature over the time t. Evaporation above the uppermost sensor is missed. Negative values
+    mean condensation or error.
+  tests:
+    - {given: {G_u: 120 W m-2, G_l: 40 W m-2, C_T: 2.0e6 J m-3 K-1, L_z: 3 cm, dT_s: 0.5 K, t: 30 min, rho_w: 1000 kg m-3, L_v: 2.45e6 J kg-1}, expect: 2.58503401e-08 m s-1, kind: hand}
+
+- id: single_probe_conductivity
+  name: Thermal conductivity from a single heated probe
+  layer: solution
+  basis: theory
+  topic: Measuring thermal properties
+  domains: [heat]
+  expr: 'lambda_T = P_l/(4*pi)*log(t_b/t_a)/(dT_b - dT_a)'
+  requires: ['t_b > t_a', 't_a > 0']
+  assumptions: [homogeneous, isotropic]
+  conditions: Constant heating of a long thin probe, after the early transient has passed.
+  source: [carslaw1959]
+  tests:
+    - {given: {P_l: 20 W m-1, t_a: 10 s, t_b: 100 s, dT_a: 1 K, dT_b: 3.5 K}, expect: 1.4658712 W m-1 K-1, kind: hand}
+
+- id: surface_heat_flux_storage
+  name: Soil heat flux at the surface from a buried flux plate
+  layer: balance
+  basis: law
+  topic: Surface energy balance
+  domains: [heat]
+  expr: 'G_0 = G_z + C_T*L_z*dT_s/t'
+  requires: ['t > 0']
+  assumptions: [vertical_1d]
+  source: [jury2004]
+  note: >-
+    dT_s is the change in mean temperature of the layer above the plate over the time t. For hourly data the storage term can
+    be as large as the plate reading. Does not include evaporation below the surface.
+  tests:
+    - {given: {G_z: 30 W m-2, C_T: 2.0e6 J m-3 K-1, L_z: 9 cm, dT_s: 1 K, t: 1 h}, expect: 80 W m-2, kind: exact}
+
+# ---- surface energy balance --------------------------------------------------------------------------------
+
+- id: surface_energy_balance
+  name: Surface energy balance
+  layer: balance
+  basis: law
+  topic: Surface energy balance
+  domains: [heat, water, gas]
+  expr: 'R_n = H_s + LE + G_0'
+  inverse: {H_s: 'R_n - LE - G_0', LE: 'R_n - H_s - G_0', G_0: 'R_n - H_s - LE'}
+  source: [saito2006]
+  note: R_n and G_0 are positive toward the soil; H_s and LE are positive toward the air. Measured terms often fail to close.
+  tests:
+    - {given: {H_s: 100 W m-2, LE: 250 W m-2, G_0: 50 W m-2}, expect: 400 W m-2, kind: exact}
+
+- id: net_radiation
+  name: Net radiation at the soil surface
+  layer: balance
+  basis: law
+  topic: Surface energy balance
+  domains: [heat]
+  expr: 'R_n = (1 - a_sf)*R_s + eps_sf*(R_ld - sigma_SB*T_sf**4)'
+  source: [saito2006]
+  tests:
+    - {given: {a_sf: 0.2, R_s: 800 W m-2, eps_sf: 0.95, R_ld: 350 W m-2, T_sf: 300 K}, expect: 536.164688 W m-2, kind: hand}
+
+- id: clear_sky_longwave
+  name: Longwave radiation from a clear sky
+  layer: constitutive
+  basis: law
+  topic: Surface energy balance
+  domains: [heat, gas]
+  expr: 'R_ld = eps_at*sigma_SB*T_air**4'
+  source: [brutsaert1975]
+  conditions: Cloudless sky.
+  tests:
+    - {given: {eps_at: 0.8, T_air: 300 K}, expect: 367.440262 W m-2, kind: hand}
+
+- id: clear_sky_emissivity
+  name: Emissivity of a clear sky (Brutsaert)
+  layer: constitutive
+  basis: theory
+  topic: Surface energy balance
+  domains: [heat, gas]
+  expr: 'eps_at = 1.24*(e_a/T_air)**(1/7)'
+  units: {eps_at: '1', e_a: hPa, T_air: K}
+  source: [brutsaert1975]
+  conditions: Cloudless sky.
+  tests:
+    - {given: {e_a: 15 hPa, T_air: 20 degC}, expect: 0.810948562, kind: hand}
+
+- id: sensible_heat_flux
+  name: Sensible heat flux from the surface
+  layer: flux
+  basis: semi_empirical
+  topic: Surface energy balance
+  domains: [heat, gas]
+  expr: 'H_s = rho_a*c_p*(T_sf - T_air)/r_a'
+  requires: ['r_a > 0']
+  source: [saito2006]
+  note: The aerodynamic resistance depends on wind, roughness, and the stability of the air.
+  tests:
+    - {given: {rho_a: 1.2 kg m-3, c_p: 1005 J kg-1 K-1, T_sf: 30 degC, T_air: 20 degC, r_a: 100 s m-1}, expect: 120.6 W m-2, kind: hand}
+
+- id: surface_vapor_flux
+  name: Vapor flux from the soil surface to the air
+  layer: flux
+  basis: semi_empirical
+  topic: Surface energy balance
+  domains: [water, heat, gas]
+  expr: 'E_r = (rho_v0 - rho_va)/(rho_w*(r_a + r_s))'
+  inverse: {rho_v0: 'rho_va + E_r*rho_w*(r_a + r_s)'}
+  requires: ['r_a + r_s > 0']
+  source: [saito2006, vandegriend1994]
+  note: >-
+    The upper boundary of coupled water, vapor, and heat flow: at z = 0 the liquid and vapor fluxes q + q_v together equal E_r. Positive upward; negative means
+    condensation. rho_v0 is vapor_density with the humidity (kelvin) and the temperature of the soil surface, and rho_va the same with those of the air. Omit r_s
+    (set it to 0) if the model itself resolves vapor diffusion through the dry surface layer, or that resistance counts twice. The same r_a belongs in sensible_heat_flux.
+  tests:
+    - {given: {rho_v0: 13.4 g m-3, rho_va: 8.6 g m-3, rho_w: 1000 kg m-3, r_a: 60 s m-1, r_s: 40 s m-1}, expect: 4.8e-08 m s-1, kind: hand}
+
+- id: aerodynamic_resistance
+  name: Aerodynamic resistance from wind speed and roughness
+  layer: constitutive
+  basis: semi_empirical
+  topic: Surface energy balance
+  domains: [heat, gas, water]
+  expr: 'r_a = log((z_u - d_0)/z_0m)*log((z_a - d_0)/z_0h)/(k_K**2*u_a)'
+  inverse: {u_a: 'log((z_u - d_0)/z_0m)*log((z_a - d_0)/z_0h)/(k_K**2*r_a)'}
+  requires: ['u_a > 0', 'z_u - d_0 > z_0m', 'z_a - d_0 > z_0h', 'z_0m > 0', 'z_0h > 0']
+  conditions: Neutral air, so that the surface is about as warm as the air, or the wind is strong.
+  source: [allen1998]
+  note: >-
+    Over a surface warmer than the air the true resistance is lower, over a cooler one higher, strongly so in light wind. For bare soil d_0 = 0; published roughness
+    lengths range from about 1 mm to 2 cm, and that of heat and vapor is usually the smaller one. A choice of 1 mm or 1 cm changes r_a by more than a factor of 2.
+  tests:
+    - {given: {z_u: 2.1 m, z_a: 1.6 m, d_0: 0.1 m, z_0m: 1 cm, z_0h: 1 mm, u_a: 3 m s-1}, expect: 76.83474635 s m-1, kind: hand}
+
+- id: soil_surface_resistance
+  name: Resistance of a drying soil surface to evaporation (van de Griend-Owe)
+  layer: constitutive
+  basis: regression
+  topic: Surface energy balance
+  domains: [water, gas, soil]
+  expr: 'r_s = 10*exp(35.63*max(0.15 - theta_top, 0))'
+  units: {r_s: s m-1, theta_top: '1'}
+  source: [vandegriend1994]
+  note: >-
+    theta_top is the mean water content of the upper 1 cm, not of a sensor at 5 cm. Above 0.15 the resistance stays at 10 s m-1. Fitted in a semiarid climate;
+    the threshold of 0.15 depends on texture and should be fitted again for other soils.
+  tests:
+    - {given: {theta_top: 0.06}, expect: 246.9745001 s m-1, kind: hand}
+    - {given: {theta_top: 0.25}, expect: 10 s m-1, kind: exact}

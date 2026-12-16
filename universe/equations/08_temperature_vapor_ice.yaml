@@ -1,0 +1,372 @@
+# Records that couple water with heat and gas: fluid properties, vapor flow, and freezing
+
+# ---- properties of water and vapor --------------------------------------------------------------
+
+- id: water_density
+  name: Density of water
+  layer: constitutive
+  basis: regression
+  topic: Properties of water
+  domains: [water, heat]
+  expr: 'rho_w = 1000*(1 - (T + 288.9414)/(508929.2*(T + 68.12963))*(T - 3.9863)**2)'
+  units: {rho_w: kg m-3, T: degC}
+  valid: ['T >= 0', 'T <= 50']
+  source: [mccutcheon1993]
+  tests:
+    - {given: {T: 20 degC}, expect: 998.2 kg m-3, rtol: 1.0e-4, kind: published}
+    - {given: {T: 4 degC}, expect: 1000 kg m-3, rtol: 1.0e-5, kind: published}
+
+- id: water_viscosity
+  name: Viscosity of water
+  layer: constitutive
+  basis: regression
+  topic: Properties of water
+  domains: [water, heat]
+  expr: 'mu_w = 1.002e-3*10**((20 - T)/(T + 96)*(1.2364 - 1.37e-3*(20 - T) + 5.7e-6*(20 - T)**2))'
+  units: {mu_w: Pa s, T: degC}
+  valid: ['T >= 0', 'T <= 40']
+  source: [kestin1978]
+  tests:
+    - {given: {T: 20 degC}, expect: 1.002e-3 Pa s, kind: published}
+    - {given: {T: 25 degC}, expect: 0.890e-3 Pa s, rtol: 0.002, kind: published}
+
+- id: surface_tension
+  name: Surface tension of water
+  layer: constitutive
+  basis: regression
+  topic: Properties of water
+  domains: [water, heat]
+  expr: 'sigma_w = 0.2358*(1 - T/647.15)**1.256*(1 - 0.625*(1 - T/647.15))'
+  units: {sigma_w: N m-1, T: K}
+  source: [vargaftik1983]
+  note: For pure water. Dissolved organic matter lowers it and contributes to the strong temperature dependence seen in soil.
+  tests:
+    - {given: {T: 20 degC}, expect: 72.75 mN m-1, rtol: 2.0e-4, kind: published}
+
+- id: latent_heat_vaporization
+  name: Latent heat of vaporization
+  layer: constitutive
+  basis: regression
+  topic: Properties of water
+  domains: [water, heat]
+  expr: 'L_v = 2.501e6 - 2361*T'
+  units: {L_v: J kg-1, T: degC}
+  valid: ['T >= -10', 'T <= 50']
+  source: [allen1998]
+  tests:
+    - {given: {T: 20 degC}, expect: 2.453 MJ kg-1, rtol: 0.001, kind: published, why: FAO-56 uses 2.45 MJ/kg at 20 °C}
+
+- id: saturation_vapor_pressure
+  name: Saturation vapor pressure
+  layer: constitutive
+  basis: regression
+  topic: Properties of water
+  domains: [water, heat, gas]
+  expr: 'e_s = 611.21*exp(17.502*T/(240.97 + T))'
+  units: {e_s: Pa, T: degC}
+  valid: ['T >= -20', 'T <= 50']
+  inverse: {T: '240.97*log(e_s/611.21)/(17.502 - log(e_s/611.21))'}
+  source: [buck1981]
+  tests:
+    - {given: {T: 20 degC}, expect: 2338 Pa, rtol: 0.001, kind: published, why: Steam tables}
+    - {given: {T: 0 degC}, expect: 611.21 Pa, kind: exact}
+
+- id: vapor_pressure_slope
+  name: Slope of the saturation vapor pressure curve
+  layer: constitutive
+  basis: theory
+  topic: Properties of water
+  domains: [water, heat, gas]
+  expr: 's_e = e_s*4217.457/(T + 240.97)**2'
+  units: {s_e: Pa K-1, e_s: Pa, T: degC}
+  derived_from: [saturation_vapor_pressure]
+  source: [buck1981]
+  tests:
+    - {given: {e_s: 2338 Pa, T: 20 degC}, expect: 145 Pa K-1, rtol: 0.003, kind: published, why: FAO-56 lists 0.145 kPa per °C at 20 °C}
+
+- id: saturated_vapor_density
+  name: Saturated vapor density
+  layer: constitutive
+  basis: law
+  topic: Properties of water
+  domains: [water, heat, gas]
+  expr: 'rho_vs = e_s*M_H2O/(R_gas*T)'
+  assumptions: [ideal_gas]
+  source: [philip1957devries]
+  tests:
+    - {given: {e_s: 2338 Pa, T: 20 degC}, expect: 17.3 g m-3, rtol: 0.002, kind: published}
+
+- id: vapor_density_slope
+  name: Slope of saturated vapor density
+  layer: constitutive
+  basis: theory
+  topic: Properties of water
+  domains: [water, heat, gas]
+  expr: 's_rho = rho_vs*(4217.457/(T - 32.18)**2 - 1/T)'
+  units: {s_rho: kg m-3 K-1, rho_vs: kg m-3, T: K}
+  assumptions: [ideal_gas]
+  derived_from: [saturated_vapor_density, vapor_pressure_slope]
+  source: [philip1957devries]
+  note: The 1/T term comes from the expansion of the gas and is sometimes forgotten.
+  tests:
+    - {given: {rho_vs: 17.3 g m-3, T: 20 degC}, expect: 1.0122 g m-3 K-1, rtol: 0.002, kind: hand}
+
+- id: vapor_density
+  name: Vapor density in soil air
+  layer: definition
+  basis: definition
+  topic: Vapor flow
+  domains: [water, gas]
+  expr: 'rho_v = h_r*rho_vs'
+  inverse: {h_r: 'rho_v/rho_vs'}
+  source: [philip1957devries]
+  tests:
+    - {given: {h_r: 0.5, rho_vs: 17.3 g m-3}, expect: 8.65 g m-3, kind: exact}
+
+- id: vapor_water_content
+  name: Water vapor content as liquid volume
+  layer: definition
+  basis: definition
+  topic: Vapor flow
+  domains: [water, gas]
+  expr: 'theta_vap = rho_v*eps_a/rho_w'
+  source: [saito2006]
+  note: About five orders of magnitude smaller than the liquid water content. It matters as a flux, not as storage.
+  tests:
+    - {given: {rho_v: 17 g m-3, eps_a: 0.2, rho_w: 1000 kg m-3}, expect: 3.4e-6, kind: exact}
+
+# ---- temperature effects on liquid water -----------------------------------------------------------
+
+- id: conductivity_temperature
+  name: Temperature correction of conductivity
+  layer: constitutive
+  basis: theory
+  topic: Temperature effects
+  domains: [water, heat]
+  expr: 'K_s = K_sref*mu_ref/mu_w'
+  inverse: {K_sref: 'K_s*mu_w/mu_ref'}
+  assumptions: [rigid_matrix]
+  derived_from: [permeability]
+  source: [saito2006]
+  note: Neglects the small change in density. Conductivity rises about 2% per °C.
+  tests:
+    - {given: {K_sref: 10 cm d-1, mu_ref: 1.002e-3 Pa s, mu_w: 0.501e-3 Pa s}, expect: 20 cm d-1, kind: exact}
+
+- id: head_temperature
+  name: Temperature correction of pressure head
+  layer: constitutive
+  basis: theory
+  topic: Temperature effects
+  domains: [water, heat]
+  expr: 'h = h_ref*sigma_w/sigma_ref'
+  inverse: {h_ref: 'h*sigma_ref/sigma_w'}
+  assumptions: [capillary_bundle, local_equilibrium]
+  derived_from: [capillary_rise]
+  source: [philip1957devries]
+  note: At constant water content. Measured effects are several times larger than surface tension alone explains.
+  tests:
+    - {given: {h_ref: -100 cm, sigma_w: 71.0 mN m-1, sigma_ref: 72.75 mN m-1}, expect: -97.59450 cm, kind: hand}
+
+- id: thermal_liquid_conductivity
+  name: Thermal conductivity for liquid water flow
+  layer: constitutive
+  basis: semi_empirical
+  topic: Temperature effects
+  domains: [water, heat]
+  expr: 'K_LT = K*h*G_T*(-1.425e-4 - 4.76e-7*T)/0.07189'
+  units: {K_LT: m2 s-1 K-1, K: m s-1, h: m, T: degC}
+  requires: ['h <= 0']
+  assumptions: [nonisothermal]
+  derived_from: [head_temperature]
+  source: [saito2006]
+  note: Positive, because head and the slope of surface tension are both negative. The gain factor (7 for sand) is empirical.
+  tests:
+    - {given: {K: 1 cm d-1, h: -1 m, G_T: 1, T: 0 degC}, expect: 0.19821950 cm2 d-1 K-1, kind: hand}
+    - {given: {K: 1 cm d-1, h: -1 m, G_T: 4, T: 25 degC}, expect: 9.9431745e-10 m2 s-1 K-1, kind: hand}
+
+# ---- vapor flow ------------------------------------------------------------------------------------
+
+- id: vapor_diffusivity_air
+  name: Diffusivity of water vapor in air
+  layer: constitutive
+  basis: regression
+  topic: Vapor flow
+  domains: [water, heat, gas]
+  expr: 'D_va = 2.12e-5*(T/273.15)**2'
+  units: {D_va: m2 s-1, T: K}
+  source: [saito2006]
+  note: At standard atmospheric pressure. Diffusivity is inversely proportional to pressure.
+  tests:
+    - {given: {T: 0 degC}, expect: 0.212 cm2 s-1, kind: exact}
+    - {given: {T: 30 degC}, expect: 2.611250862e-05 m2 s-1, kind: hand}
+
+- id: millington_quirk_vapor
+  name: Effective vapor diffusivity in soil (Millington-Quirk)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Vapor flow
+  domains: [water, gas]
+  expr: 'D_vs = D_va*eps_a**(10/3)/phi**2'
+  source: [millington1961]
+  note: The exponent 10/3 already includes the air-filled cross section. The tortuosity factor alone has the exponent 7/3.
+  tests:
+    - {given: {D_va: 1 cm2 s-1, eps_a: 0.125, phi: 0.5}, expect: 3.90625e-3 cm2 s-1, kind: exact, why: "0.125^(10/3) = 2^-10"}
+
+- id: vapor_diffusion
+  name: Vapor diffusion in soil (Fick)
+  layer: flux
+  basis: law
+  topic: Vapor flow
+  domains: [water, gas]
+  expr: 'J_v = -D_vs*D(rho_v, z)'
+  solutions: [vapor_flux]
+  assumptions: [vertical_1d, ideal_gas]
+  source: [philip1957devries]
+  note: A mass flux. Divide by the density of liquid water to compare it with Darcy's flux.
+
+- id: isothermal_vapor_conductivity
+  name: Isothermal vapor conductivity
+  layer: constitutive
+  basis: theory
+  topic: Vapor flow
+  domains: [water, gas]
+  expr: 'K_vh = D_vs/rho_w*rho_vs*M_H2O*g*h_r/(R_gas*T)'
+  assumptions: [local_equilibrium, ideal_gas]
+  derived_from: [vapor_diffusion, kelvin, vapor_density]
+  source: [saito2006]
+  tests:
+    - {given: {D_vs: 1.0e-6 m2 s-1, rho_w: 1000 kg m-3, rho_vs: 0.0173 kg m-3, h_r: 1, T: 293.15 K}, expect: 1.2540e-15 m s-1, rtol: 1.0e-3, kind: hand}
+    - {given: {D_vs: 1.0e-6 m2 s-1, rho_w: 1000 kg m-3, rho_vs: 0.0173 kg m-3, h_r: 0.8, T: 293.15 K}, expect: 1.003168066e-15 m s-1, kind: hand}
+
+- id: vapor_enhancement
+  name: Enhancement factor for thermal vapor flow
+  layer: constitutive
+  basis: regression
+  topic: Vapor flow
+  domains: [water, heat, gas]
+  expr: 'eta_v = 9.5 + 3*theta/theta_s - 8.5*exp(-((1 + 2.6/sqrt(f_clay))*theta/theta_s)**4)'
+  requires: ['f_clay > 0']
+  source: [cass1984, saito2006]
+  note: Accounts for flow through liquid islands and for steeper temperature gradients in the air phase.
+  tests:
+    - {given: {theta: 0, theta_s: 0.4, f_clay: 0.2}, expect: 1, kind: exact, why: No enhancement in dry soil}
+    - {given: {theta: 0.05, theta_s: 0.4, f_clay: 0.2}, expect: 4.85305796, kind: hand}
+
+- id: thermal_vapor_conductivity
+  name: Thermal vapor conductivity
+  layer: constitutive
+  basis: theory
+  topic: Vapor flow
+  domains: [water, heat, gas]
+  expr: 'K_vT = D_vs/rho_w*eta_v*h_r*s_rho'
+  assumptions: [local_equilibrium, ideal_gas, nonisothermal]
+  derived_from: [vapor_diffusion, vapor_density]
+  source: [saito2006]
+  tests:
+    - {given: {D_vs: 1.0e-6 m2 s-1, rho_w: 1000 kg m-3, eta_v: 2, h_r: 1, s_rho: 1 g m-3 K-1}, expect: 2.0e-12 m2 s-1 K-1, kind: exact}
+    - {given: {D_vs: 1.0e-6 m2 s-1, rho_w: 1000 kg m-3, eta_v: 3, h_r: 0.8, s_rho: 1 g m-3 K-1}, expect: 2.4e-12 m2 s-1 K-1, kind: hand}
+
+- id: vapor_flux
+  name: Vapor flux from head and temperature gradients
+  layer: flux
+  basis: theory
+  topic: Vapor flow
+  domains: [water, heat, gas]
+  expr: 'q_v = -K_vh*D(h, z) - K_vT*D(T, z)'
+  assumptions: [vertical_1d, local_equilibrium, ideal_gas, nonisothermal]
+  derived_from: [vapor_diffusion, isothermal_vapor_conductivity, thermal_vapor_conductivity]
+  source: [philip1957devries, saito2006]
+
+- id: liquid_flux_nonisothermal
+  name: Liquid flux with a temperature gradient
+  layer: flux
+  basis: theory
+  topic: Temperature effects
+  domains: [water, heat]
+  expr: 'q = -K(h)*(D(h, z) + 1) - K_LT*D(T, z)'
+  assumptions: [vertical_1d, nonisothermal, atmospheric_air, rigid_matrix]
+  derived_from: [buckingham_darcy, thermal_liquid_conductivity]
+  source: [philip1957devries, saito2006]
+
+- id: philip_de_vries
+  name: Coupled liquid and vapor flow (Philip-de Vries)
+  layer: governing
+  basis: theory
+  topic: Vapor flow
+  domains: [water, heat, gas]
+  expr: 'D(theta, t) + D(theta_vap, t) = D(K(h)*(D(h, z) + 1) + K_LT*D(T, z) + K_vh*D(h, z) + K_vT*D(T, z), z) - S_r'
+  assumptions: [vertical_1d, nonisothermal, local_equilibrium, atmospheric_air, ideal_gas, rigid_matrix]
+  derived_from: [continuity, liquid_flux_nonisothermal, vapor_flux]
+  source: [philip1957devries, saito2006]
+  note: The water half of the coupled problem. Solve it together with coupled_heat.
+
+# ---- freezing --------------------------------------------------------------------------------------
+
+- id: freezing_head
+  name: Pressure head of unfrozen water, with solutes (Clapeyron, freezing point depression)
+  layer: definition
+  basis: law
+  topic: Freezing
+  domains: [water, heat, solute]
+  expr: 'h = L_f/g*log(T/T_0) - psi_o/(rho_w*g)'
+  inverse: {T: 'T_0*exp(g*(h + psi_o/(rho_w*g))/L_f)'}
+  requires: ['T <= T_0']
+  assumptions: [local_equilibrium, ice_at_atmospheric_pressure]
+  conditions: Ice and liquid water are both present in the pores.
+  source: [koopmans1966, hansson2004]
+  note: >-
+    About -125 m (-1.2 MPa) per °C below zero without solutes. The osmotic potential belongs here, although it does not drive
+    liquid flow in Darcy's law. With a retention curve h gives the liquid water content, if ice-water interfaces
+    hold water as air-water interfaces do. Where capillarity dominates, multiply the suction by the ratio of the two
+    surface tensions, about 2.2, before it enters the retention curve. Salt concentrates in the liquid, so solve this together with
+    freezing_solute_concentration and osmotic_potential. The liquid water cannot exceed theta_tot: if the retention curve
+    gives more, no ice has formed yet.
+  tests:
+    - {given: {T: 272.15 K, psi_o: 0, rho_w: 1000 kg m-3}, expect: -124.80 m, rtol: 1.0e-4, kind: hand}
+    - {given: {T: 271.15 K, psi_o: -500 kPa, rho_w: 1000 kg m-3}, expect: -199.0831 m, rtol: 1.0e-5, kind: hand, why: The osmotic term raises the head by 50.99 m}
+
+- id: freezing_solute_concentration
+  name: Solute concentration in partly frozen soil
+  layer: balance
+  basis: law
+  topic: Freezing
+  domains: [water, solute]
+  expr: 'c_s = c_s0*theta_tot/theta'
+  inverse: {theta: 'c_s0*theta_tot/c_s'}
+  requires: ['theta > 0', 'theta <= theta_tot']
+  conditions: Ice excludes the solutes, and neither water nor solutes have moved since freezing began.
+  source: [hillel1998]
+  note: Assumes that all the liquid, including the residual water, holds solutes.
+  tests:
+    - {given: {c_s0: 50 mol m-3, theta_tot: 0.3, theta: 0.1}, expect: 150 mol m-3, kind: exact}
+
+- id: ice_content
+  name: Ice content
+  layer: definition
+  basis: definition
+  topic: Freezing
+  domains: [water]
+  expr: 'theta_ice = (theta_tot - theta)*rho_w/rho_ice'
+  inverse: {theta: 'theta_tot - theta_ice*rho_ice/rho_w', theta_tot: 'theta + theta_ice*rho_ice/rho_w'}
+  requires: ['theta <= theta_tot']
+  source: [hansson2004]
+  note: Volume of ice, 9% more than that of the water it came from. Check that liquid plus ice still fits in the pores.
+  tests:
+    - {given: {theta_tot: 0.3, theta: 0.1, rho_w: 917 kg m-3}, expect: 0.2, kind: exact}
+
+- id: frozen_conductivity
+  name: Hydraulic conductivity of frozen soil (ice impedance)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Freezing
+  domains: [water]
+  expr: 'K_f = K*10**(-Omega_f*theta_ice/(theta_tot - theta_r))'
+  requires: ['theta_tot > theta_r', 'Omega_f >= 0']
+  conditions: Partly frozen soil; K is the conductivity of unfrozen soil at the same liquid water content.
+  source: [lundin1990, hansson2004]
+  note: >-
+    Omega is a calibration factor (7 in Hansson et al., 2004), and some authors reject the correction as arbitrary. It
+    spans orders of magnitude, so report a range that includes Omega = 0. K at the liquid content already
+    excludes the pores that ice emptied, but not that ice may block the paths of melt water.
+  tests:
+    - {given: {K: 1 cm d-1, Omega_f: 4, theta_ice: 0.1, theta_tot: 0.25, theta_r: 0.05}, expect: 0.01 cm d-1, kind: exact}

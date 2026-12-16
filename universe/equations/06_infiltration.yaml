@@ -1,0 +1,360 @@
+# Infiltration. Rates and cumulative amounts are positive into the soil.
+
+- id: green_ampt_rate
+  name: Green-Ampt infiltration rate
+  layer: solution
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  expr: 'i_r = K_s*(1 + (h_0 + h_f)*(theta_s - theta_i)/I_c)'
+  requires: ['I_c > 0', 'theta_s >= theta_i', 'h_0 >= 0']
+  assumptions: [vertical_1d, sharp_front, uniform_initial, constant_surface_head, homogeneous, semi_infinite, atmospheric_air]
+  conditions: Ponded surface from t = 0; uniform initial water content.
+  derived_from: [buckingham_darcy, continuity]
+  source: [green1911]
+  note: The wetting-front suction is entered as a positive number. Many texts write a negative head, which flips the sign.
+  tests:
+    - {given: {K_s: 1 cm h-1, h_0: 0, h_f: 10 cm, theta_s: 0.4, theta_i: 0.1, I_c: 3 cm}, expect: 2 cm h-1, kind: exact}
+    - {given: {K_s: 1 cm h-1, h_0: 5 cm, h_f: 10 cm, theta_s: 0.4, theta_i: 0.1, I_c: 3 cm}, expect: 2.5 cm h-1, kind: hand}
+
+- id: green_ampt_time
+  name: Green-Ampt cumulative infiltration
+  layer: solution
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  expr: 't = (I_c - a*log(1 + I_c/a))/K_s'
+  where: {a: '(h_0 + h_f)*(theta_s - theta_i)'}
+  solve_for: {I_c: [1.0e-7, 100]}
+  requires: ['theta_s > theta_i', 'h_0 >= 0', 'h_0 + h_f > 0']
+  assumptions: [vertical_1d, sharp_front, uniform_initial, constant_surface_head, homogeneous, semi_infinite, atmospheric_air]
+  conditions: Ponded surface from t = 0; uniform initial water content.
+  derived_from: [green_ampt_rate]
+  source: [green1911]
+  note: Implicit in I; ask for I_c and it is found numerically.
+  tests:
+    - {given: {I_c: 3 cm, h_0: 0, h_f: 10 cm, theta_s: 0.4, theta_i: 0.1, K_s: 1 cm h-1}, expect: 0.9205585 h, kind: hand}
+    - {given: {I_c: 3 cm, h_0: 5 cm, h_f: 10 cm, theta_s: 0.4, theta_i: 0.1, K_s: 2 cm h-1}, expect: 0.3506423465 h, kind: hand}
+
+- id: green_ampt_sorptivity
+  name: Sorptivity of a Green-Ampt soil
+  layer: solution
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  expr: 'S_p = sqrt(2*K_s*(h_0 + h_f)*(theta_s - theta_i))'
+  inverse: {h_f: 'S_p**2/(2*K_s*(theta_s - theta_i)) - h_0'}
+  requires: ['theta_s >= theta_i']
+  assumptions: [sharp_front, uniform_initial, constant_surface_head, homogeneous]
+  conditions: Early time, or horizontal flow.
+  derived_from: [green_ampt_time, philip_absorption]
+  source: [philip1957]
+  tests:
+    - {given: {K_s: 2 cm h-1, h_0: 0, h_f: 10 cm, theta_s: 0.5, theta_i: 0.1}, expect: 4 cm h-0.5, kind: exact}
+    - {given: {K_s: 2 cm h-1, h_0: 5 cm, h_f: 10 cm, theta_s: 0.5, theta_i: 0.1}, expect: 4.898979486 cm h-0.5, kind: hand}
+
+- id: ponding_time
+  name: Time to ponding (Mein-Larson)
+  layer: solution
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  expr: 't_p = K_s*h_f*(theta_s - theta_i)/(r_r*(r_r - K_s))'
+  requires: ['r_r > K_s', 'theta_s >= theta_i']
+  assumptions: [vertical_1d, sharp_front, uniform_initial, homogeneous, semi_infinite]
+  conditions: Constant rainfall rate greater than Ks; uniform initial water content.
+  derived_from: [green_ampt_rate]
+  source: [mein1973]
+  note: Below Ks the soil never ponds, so there is no ponding time.
+  tests:
+    - {given: {K_s: 1 cm h-1, h_f: 10 cm, theta_s: 0.4, theta_i: 0.1, r_r: 2 cm h-1}, expect: 1.5 h, kind: exact}
+
+- id: philip_absorption
+  name: Horizontal absorption (Philip)
+  layer: solution
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  expr: 'I_h = S_p*sqrt(t)'
+  inverse: {S_p: 'I_h/sqrt(t)'}
+  assumptions: [horizontal_1d, uniform_initial, constant_surface_head, homogeneous, semi_infinite]
+  conditions: Constant head at x = 0; uniform initial water content. Exact for horizontal flow.
+  derived_from: [horizontal_absorption]
+  source: [philip1957]
+  tests:
+    - {given: {S_p: 2 cm h-0.5, t: 4 h}, expect: 4 cm, kind: exact}
+
+- id: philip_infiltration
+  name: Philip two-term cumulative infiltration
+  layer: solution
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  expr: 'I_c = S_p*sqrt(t) + A_p*t'
+  inverse: {S_p: '(I_c - A_p*t)/sqrt(t)'}
+  assumptions: [vertical_1d, uniform_initial, constant_surface_head, homogeneous, semi_infinite]
+  conditions: Constant head at the surface; uniform initial water content; short to intermediate times.
+  derived_from: [richards_theta]
+  source: [philip1957]
+  note: >-
+    A truncated series. A is not Ks; at short times it lies roughly between Ks/3 and 2Ks/3. The equation should not be
+    used beyond the gravity time.
+  tests:
+    - {given: {S_p: 2 cm h-0.5, A_p: 0.5 cm h-1, t: 4 h}, expect: 6 cm, kind: exact}
+
+- id: philip_rate
+  name: Philip two-term infiltration rate
+  layer: solution
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  expr: 'i_r = S_p/(2*sqrt(t)) + A_p'
+  requires: ['t > 0']
+  assumptions: [vertical_1d, uniform_initial, constant_surface_head, homogeneous, semi_infinite]
+  conditions: Constant head at the surface; uniform initial water content; short to intermediate times.
+  derived_from: [philip_infiltration]
+  source: [philip1957]
+  tests:
+    - {given: {S_p: 2 cm h-0.5, A_p: 0.5 cm h-1, t: 4 h}, expect: 1 cm h-1, kind: exact}
+
+- id: gravity_time
+  name: Gravity time of infiltration
+  layer: solution
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  expr: 't_g = (S_p/(K_0 - K_i))**2'
+  requires: ['K_0 > K_i']
+  derived_from: [philip_infiltration]
+  source: [philip1969]
+  note: Capillarity dominates before this time and gravity after it.
+  tests:
+    - {given: {S_p: 2 cm h-0.5, K_0: 1 cm h-1, K_i: 0}, expect: 4 h, kind: exact}
+    - {given: {S_p: 2 cm h-0.5, K_0: 1 cm h-1, K_i: 0.2 cm h-1}, expect: 6.25 h, kind: hand}
+
+- id: sorptivity_parlange
+  name: Sorptivity from diffusivity (Parlange)
+  layer: solution
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  expr: 'S_p = sqrt(Integral((theta + theta_0 - 2*theta_i)*D_w(theta), theta, theta_i, theta_0))'
+  solver: soiluniverse.richards.sorptivity
+  assumptions: [horizontal_1d, uniform_initial, constant_surface_head, homogeneous]
+  conditions: Constant water content at x = 0; uniform initial water content.
+  derived_from: [horizontal_absorption]
+  source: [parlange1975]
+  note: An approximation. It is accurate when diffusivity rises steeply with water content, as in most soils, and about 9% high in the extreme case of constant diffusivity.
+
+- id: boltzmann_transform
+  name: Boltzmann transform
+  layer: definition
+  basis: definition
+  topic: Infiltration
+  domains: [water]
+  expr: 'phi_B = x/sqrt(t)'
+  inverse: {x: 'phi_B*sqrt(t)'}
+  requires: ['t > 0']
+  source: [bruce1956]
+  note: In horizontal absorption, water content depends on this variable alone.
+  tests:
+    - {given: {x: 10 cm, t: 4 h}, expect: 5 cm h-0.5, kind: exact}
+
+- id: bruce_klute
+  name: Diffusivity from a horizontal infiltration profile (Bruce-Klute)
+  layer: solution
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  expr: 'D_w = -1/2*Dt(phi_B, theta)*Integral(phi_B(theta), theta, theta_i, theta)'
+  assumptions: [horizontal_1d, uniform_initial, constant_surface_head, homogeneous]
+  conditions: Profile measured at one time during horizontal absorption.
+  derived_from: [horizontal_absorption, boltzmann_transform]
+  source: [bruce1956]
+
+- id: capillary_length_sorptivity
+  name: Capillary length from sorptivity (White-Sully)
+  layer: solution
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  expr: 'lambda_c = b_w*S_p**2/((theta_0 - theta_i)*(K_0 - K_i))'
+  inverse: {S_p: 'sqrt(lambda_c*(theta_0 - theta_i)*(K_0 - K_i)/b_w)'}
+  requires: ['theta_0 > theta_i', 'K_0 > K_i']
+  valid: ['b_w >= 0.5', 'b_w <= 0.7853982']
+  derived_from: [capillary_length, sorptivity_parlange]
+  source: [white1987]
+  note: The shape factor lies between 1/2 and pi/4; 0.55 suits most field soils.
+  tests:
+    - {given: {b_w: 0.5, S_p: 2 cm h-0.5, theta_0: 0.45, theta_i: 0.05, K_0: 1 cm h-1, K_i: 0}, expect: 5 cm, kind: exact}
+    - {given: {b_w: 0.55, S_p: 2 cm h-0.5, theta_0: 0.45, theta_i: 0.05, K_0: 1 cm h-1, K_i: 0.2 cm h-1}, expect: 6.875 cm, kind: hand}
+
+- id: wooding
+  name: Steady infiltration from a disc (Wooding)
+  layer: solution
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  expr: 'q_st = K_0 + 4*Phi_m/(pi*r_d)'
+  assumptions: [steady_state, homogeneous, isotropic, uniform_initial]
+  conditions: Circular disc at constant head on uniform soil; steady flow. Derived for an exponential K(h); approximate otherwise.
+  derived_from: [richards_axisymmetric, matric_flux_potential, gardner_exponential]
+  source: [wooding1968]
+  note: >-
+    K0 is the conductivity at the supply head, which is below Ks in a tension infiltrometer. In a Gardner soil that starts dry,
+    the flux potential is K0/alpha, which gives the familiar K0(1 + 4/(pi r alpha)).
+  tests:
+    - {given: {K_0: 1 cm h-1, Phi_m: 3.1415927 cm2 h-1, r_d: 4 cm}, expect: 2 cm h-1, kind: exact}
+
+- id: single_ring
+  name: Steady infiltration from a single ring (Reynolds-Elrick)
+  layer: solution
+  basis: semi_empirical
+  topic: Infiltration
+  domains: [water]
+  expr: 'q_st = K_s*(1 + (h_0 + 1/alpha_G)/(0.316*pi*d_r + 0.184*pi*r_d))'
+  inverse: {K_s: 'q_st/(1 + (h_0 + 1/alpha_G)/(0.316*pi*d_r + 0.184*pi*r_d))'}
+  requires: ['h_0 >= 0']
+  valid: ['d_r >= 3 cm', 'h_0 >= 5 cm']
+  assumptions: [steady_state, homogeneous, isotropic]
+  conditions: Ring of radius r_d inserted to depth d_r, ponded at constant head; exponential K(h).
+  derived_from: [richards_axisymmetric, gardner_exponential]
+  source: [reynolds1990]
+  tests:
+    - {given: {K_s: 1 cm h-1, h_0: 5 cm, alpha_G: 0.12 cm-1, d_r: 5 cm, r_d: 10 cm}, expect: 2.240974 cm h-1, kind: hand}
+
+- id: horton_rate
+  name: Horton infiltration capacity
+  layer: solution
+  basis: semi_empirical
+  topic: Infiltration
+  domains: [water]
+  model: horton
+  expr: 'i_r = f_c + (f_0 - f_c)*exp(-k_H*t)'
+  requires: ['f_0 >= f_c']
+  source: [horton1941]
+  conditions: Water supply always exceeds the infiltration capacity.
+  note: An empirical decay curve; the parameters are fitted, not measured.
+  tests:
+    - {given: {f_0: 10 cm h-1, f_c: 2 cm h-1, k_H: 1 h-1, t: 1 h}, expect: 4.9430355 cm h-1, kind: exact}
+
+- id: horton_cumulative
+  name: Horton cumulative infiltration
+  layer: solution
+  basis: semi_empirical
+  topic: Infiltration
+  domains: [water]
+  model: horton
+  expr: 'I_c = f_c*t + (f_0 - f_c)/k_H*(1 - exp(-k_H*t))'
+  requires: ['f_0 >= f_c', 'k_H > 0']
+  conditions: Water supply always exceeds the infiltration capacity.
+  derived_from: [horton_rate]
+  source: [horton1941]
+  tests:
+    - {given: {f_0: 10 cm h-1, f_c: 2 cm h-1, k_H: 1 h-1, t: 1 h}, expect: 7.0569645 cm, kind: exact}
+
+- id: kostiakov
+  name: Kostiakov cumulative infiltration
+  layer: solution
+  basis: semi_empirical
+  topic: Infiltration
+  domains: [water]
+  model: kostiakov
+  expr: 'I_c = I_1*(t/t_1)**a_K'
+  source: [kostiakov1932]
+  note: >-
+    Published as I = k t^a, where the units of k depend on a. Here I1 is the infiltration after the reference time t1 (1 h by
+    default), so I1 = k t1^a. The rate tends to zero at long times, which is not physical.
+  tests:
+    - {given: {I_1: 3 cm, t: 4 h, t_1: 1 h, a_K: 0.5}, expect: 6 cm, kind: exact}
+
+- id: kostiakov_lewis
+  name: Kostiakov-Lewis cumulative infiltration
+  layer: solution
+  basis: semi_empirical
+  topic: Infiltration
+  domains: [water]
+  model: kostiakov
+  expr: 'I_c = I_1*(t/t_1)**a_K + f_c*t'
+  derived_from: [kostiakov]
+  source: [jury2004]
+  note: Adds a steady final rate. Common in surface irrigation.
+  tests:
+    - {given: {I_1: 3 cm, t: 4 h, t_1: 1 h, a_K: 0.5, f_c: 0.5 cm h-1}, expect: 8 cm, kind: exact}
+
+- id: swartzendruber
+  name: Swartzendruber cumulative infiltration
+  layer: solution
+  basis: semi_empirical
+  topic: Infiltration
+  domains: [water]
+  model: swartzendruber
+  expr: 'I_c = K_s*t + S_p/A_s*(1 - exp(-A_s*sqrt(t)))'
+  requires: ['A_s > 0']
+  assumptions: [vertical_1d, uniform_initial, constant_surface_head, homogeneous, semi_infinite]
+  conditions: Constant head at the surface; uniform initial water content; all times.
+  source: [swartzendruber1987]
+  note: Behaves like Philip at short times and tends to Ks at long times.
+  tests:
+    - {given: {K_s: 1 cm h-1, S_p: 2 cm h-0.5, A_s: 1 h-0.5, t: 1 h}, expect: 2.2642411 cm, kind: exact}
+
+- id: talsma_parlange
+  name: Talsma-Parlange infiltration
+  layer: solution
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  expr: 't = (I_c - a*(1 - exp(-I_c/a)))/K_s'
+  where: {a: 'S_p**2/(2*K_s)'}
+  solve_for: {I_c: [1.0e-7, 100]}
+  assumptions: [vertical_1d, uniform_initial, constant_surface_head, homogeneous, semi_infinite]
+  conditions: Constant zero head at the surface; dry initial soil; all times.
+  derived_from: [richards_theta]
+  source: [talsma1972]
+  note: >-
+    Assumes, as Green-Ampt does, that diffusivity is concentrated near saturation. Here conductivity also rises steeply near
+    saturation, whereas Green-Ampt corresponds to a conductivity that is linear in water content. Real soils lie in between.
+  tests:
+    - {given: {I_c: 2 cm, S_p: 2 cm h-0.5, K_s: 1 cm h-1}, expect: 0.7357589 h, kind: exact}
+
+- id: haverkamp_infiltration
+  name: Haverkamp three-parameter infiltration
+  layer: solution
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  expr: 't = S_p**2/(2*K_s**2*(1 - beta_i))*((1 - beta_i)*y_I - log((1 + (beta_i - 1)*exp(-beta_i*y_I))/beta_i))'
+  where: {y_I: '2*K_s*I_c/S_p**2'}
+  solve_for: {I_c: [1.0e-6, 10]}
+  requires: ['beta_i > 0', 'beta_i < 1']
+  assumptions: [vertical_1d, uniform_initial, constant_surface_head, homogeneous, semi_infinite]
+  conditions: Constant zero head at the surface; initial conductivity negligible; all times.
+  derived_from: [richards_theta]
+  source: [haverkamp1994]
+  note: >-
+    Tends to Green-Ampt as beta goes to 0 and to Talsma-Parlange as beta goes to 1. The derivation assumes beta below 1;
+    some later studies fit larger values.
+  tests:
+    - {given: {I_c: 2 cm, S_p: 2 cm h-0.5, K_s: 1 cm h-1, beta_i: 0.9999}, expect: 0.7357589 h, kind: exact, why: The limit is the Talsma-Parlange equation}
+
+- id: linear_infiltration
+  name: Infiltration into a linear soil
+  layer: solution
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  model: gardner
+  expr: 'Se = 1/2*(erfc((-z - u*t)/(2*sqrt(d*t))) + exp(-alpha_G*z)*erfc((-z + u*t)/(2*sqrt(d*t))))'
+  where:
+    u: 'K_s/(theta_s - theta_r)'
+    d: 'u/alpha_G'
+  requires: ['z <= 0', 't > 0', 'theta_s > theta_r']
+  valid: ['-alpha_G*z <= 500']
+  assumptions: [vertical_1d, uniform_initial, constant_surface_head, homogeneous, semi_infinite, isothermal]
+  conditions: Zero pressure head at the surface from t = 0; initially dry (Se = 0); exponential K(h) and retention.
+  derived_from: [richards_mixed, gardner_exponential, gardner_retention]
+  source: [philip1969, ogata1961]
+  note: An exact transient solution, used to test numerical solvers. The same mathematics describes solute transport with constant velocity and dispersion.
+  tests:
+    - {given: {z: 0, t: 1 h, alpha_G: 0.1 cm-1, K_s: 1 cm h-1, theta_s: 0.45, theta_r: 0.05}, expect: 1, kind: exact, why: The surface is saturated}
+    - {given: {z: -8 cm, t: 2 h, alpha_G: 0.1 cm-1, K_s: 1 cm h-1, theta_s: 0.45, theta_r: 0.05}, expect: 0.5975220182, kind: hand}

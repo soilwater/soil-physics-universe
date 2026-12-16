@@ -1,0 +1,429 @@
+# Saturated and unsaturated hydraulic conductivity, and quantities derived from it
+
+# ---- saturated ----------------------------------------------------------------------------------
+
+- id: permeability
+  name: Saturated conductivity from intrinsic permeability
+  layer: constitutive
+  basis: theory
+  topic: Saturated conductivity
+  domains: [water]
+  expr: 'K_s = k*rho_w*g/mu_w'
+  inverse: {k: 'K_s*mu_w/(rho_w*g)'}
+  assumptions: [laminar_flow, rigid_matrix]
+  source: [bear1972]
+  note: Permeability belongs to the soil; conductivity belongs to the soil and the fluid, so it changes with temperature.
+  tests:
+    - {given: {k: 1 um2, rho_w: 998.2 kg m-3, mu_w: 1.002e-3 Pa s}, expect: 9.76946e-6 m s-1, kind: hand}
+
+- id: poiseuille
+  name: Flow in a cylindrical tube (Hagen-Poiseuille)
+  layer: flux
+  basis: theory
+  topic: Saturated conductivity
+  domains: [water]
+  expr: 'Q_t = pi*r_p**4*rho_w*g*dH/(8*mu_w*L_c)'
+  valid: ['rho_w**2*g*r_p**3*dH/(4*mu_w**2*L_c) <= 2000']
+  assumptions: [laminar_flow]
+  source: [bear1972]
+  note: The recommended limit is a Reynolds number of 2000. Flow scales with the fourth power of the radius, which is why a few large pores dominate saturated flow.
+  tests:
+    - {given: {r_p: 0.1 mm, rho_w: 998.2 kg m-3, dH: 1 m, mu_w: 1.002e-3 Pa s, L_c: 1 m}, expect: 3.836456e-4 cm3 s-1, kind: hand}
+
+- id: kozeny_carman
+  name: Kozeny-Carman permeability
+  layer: constitutive
+  basis: semi_empirical
+  topic: Saturated conductivity
+  domains: [water, soil]
+  expr: 'k = d_p**2*phi**3/(180*(1 - phi)**2)'
+  assumptions: [capillary_bundle, laminar_flow]
+  derived_from: [poiseuille]
+  source: [bear1972, carrier2003]
+  note: Gives permeability, not conductivity. For uniform granular material; it fails for clays and structured soils.
+  tests:
+    - {given: {d_p: 100 um, phi: 0.4}, expect: 9.876543e-12 m2, kind: hand}
+
+- id: hazen
+  name: Hazen conductivity of filter sand
+  layer: estimation
+  basis: regression
+  topic: Saturated conductivity
+  domains: [water, soil]
+  expr: 'K_s = 100*d_10**2'
+  units: {K_s: cm s-1, d_10: cm}
+  valid: ['d_10 >= 0.01', 'd_10 <= 0.3']
+  source: [carrier2003]
+  note: For loose, uniform, clean sand only. Published coefficients vary by more than a factor of 10.
+  tests:
+    - {given: {d_10: 0.2 mm}, expect: 0.04 cm s-1, kind: exact}
+
+- id: constant_head
+  name: Saturated conductivity from a constant-head test
+  layer: solution
+  basis: theory
+  topic: Saturated conductivity
+  domains: [water]
+  expr: 'K_s = V_out*L_c/(A_c*t*dH)'
+  assumptions: [steady_state, rigid_matrix]
+  conditions: Saturated column with constant heads at both ends.
+  derived_from: [darcy]
+  source: [jury2004]
+  tests:
+    - {given: {V_out: 100 cm3, L_c: 10 cm, A_c: 50 cm2, t: 1 h, dH: 20 cm}, expect: 1 cm h-1, kind: exact}
+
+- id: falling_head
+  name: Saturated conductivity from a falling-head test
+  layer: solution
+  basis: theory
+  topic: Saturated conductivity
+  domains: [water]
+  expr: 'K_s = A_t*L_c/(A_c*t)*log(H_a/H_e)'
+  requires: ['H_a > H_e']
+  assumptions: [rigid_matrix]
+  conditions: Saturated column; the head difference falls from Ha to He in time t.
+  derived_from: [darcy]
+  source: [jury2004]
+  tests:
+    - {given: {A_t: 1 cm2, L_c: 10 cm, A_c: 50 cm2, t: 1 h, H_a: 271.8281828 cm, H_e: 100 cm}, expect: 0.2 cm h-1, kind: exact}
+
+- id: layers_in_series
+  name: Effective conductivity across two layers
+  layer: solution
+  basis: theory
+  topic: Saturated conductivity
+  domains: [water]
+  expr: 'K_perp = (L_1 + L_2)/(L_1/K_1 + L_2/K_2)'
+  assumptions: [steady_state]
+  conditions: Saturated steady flow normal to the layers.
+  derived_from: [darcy, continuity]
+  source: [jury2004]
+  note: The harmonic mean; the least conductive layer controls. It does not hold if a layer becomes unsaturated.
+  tests:
+    - {given: {L_1: 50 cm, K_1: 10 cm d-1, L_2: 50 cm, K_2: 1 cm d-1}, expect: 1.8181818 cm d-1, kind: hand}
+
+- id: layers_in_parallel
+  name: Effective conductivity along two layers
+  layer: solution
+  basis: theory
+  topic: Saturated conductivity
+  domains: [water]
+  expr: 'K_par = (L_1*K_1 + L_2*K_2)/(L_1 + L_2)'
+  assumptions: [steady_state]
+  conditions: Saturated steady flow parallel to the layers.
+  derived_from: [darcy, continuity]
+  source: [jury2004]
+  tests:
+    - {given: {L_1: 50 cm, K_1: 10 cm d-1, L_2: 50 cm, K_2: 1 cm d-1}, expect: 5.5 cm d-1, kind: hand}
+
+# ---- unsaturated: statistical models ------------------------------------------------------------
+
+- id: mualem_model
+  name: Mualem conductivity model
+  layer: constitutive
+  basis: semi_empirical
+  topic: Unsaturated conductivity
+  domains: [water]
+  expr: 'K = K_s*Se**l_p*(Integral(1/h(x_S), x_S, 0, Se)/Integral(1/h(x_S), x_S, 0, 1))**2'
+  solutions: [vg_mualem, bc_mualem, kosugi_mualem, durner_mualem]
+  assumptions: [mualem_pores, capillary_bundle, no_hysteresis]
+  source: [mualem1976]
+  note: h(x) is the retention curve written as a function of effective saturation.
+
+- id: burdine_model
+  name: Burdine conductivity model
+  layer: constitutive
+  basis: semi_empirical
+  topic: Unsaturated conductivity
+  domains: [water]
+  expr: 'K = K_s*Se**2*(Integral(1/h(x_S)**2, x_S, 0, Se)/Integral(1/h(x_S)**2, x_S, 0, 1))'
+  solutions: [vg_burdine, bc_burdine]
+  assumptions: [burdine_pores, capillary_bundle, no_hysteresis]
+  source: [burdine1953]
+
+- id: vg_mualem
+  name: van Genuchten-Mualem conductivity
+  layer: constitutive
+  basis: theory
+  topic: Unsaturated conductivity
+  domains: [water]
+  model: van_genuchten
+  expr: 'K = K_s*Se**l_p*one_minus_pow(Se**(1/m_vg), m_vg)**2'
+  solve_for: {Se: [1.0e-8, 1]}
+  requires: ['m_vg < 1']
+  assumptions: [mualem_pores, capillary_bundle, no_hysteresis]
+  derived_from: [mualem_model, vg_retention, vg_mualem_constraint]
+  source: [vangenuchten1980]
+  note: >-
+    Holds only if m = 1 - 1/n. For n < 2 the slope at saturation is infinite, so K just below saturation is
+    unrealistic; see the air-entry version. Ks here is a matching point and need not equal the measured value.
+  tests:
+    - {given: {K_s: 10 cm d-1, Se: 1, m_vg: 0.4}, expect: 10 cm d-1, kind: exact}
+    - {given: {K_s: 10 cm d-1, Se: 0.70710678, m_vg: 0.5, l_p: 0.5}, expect: 0.721375 cm d-1, rtol: 1.0e-5, kind: hand}
+
+- id: vg_burdine
+  name: van Genuchten-Burdine conductivity
+  layer: constitutive
+  basis: theory
+  topic: Unsaturated conductivity
+  domains: [water]
+  model: van_genuchten
+  expr: 'K = K_s*Se**2*one_minus_pow(Se**(1/m_vg), m_vg)'
+  requires: ['m_vg < 1']
+  assumptions: [burdine_pores, capillary_bundle, no_hysteresis]
+  derived_from: [burdine_model, vg_retention]
+  source: [vangenuchten1980]
+  note: Holds only if m = 1 - 2/n with n > 2 (vg_burdine_constraint). With the usual m = 1 - 1/n it is wrong by a factor of 20 or more in a sand.
+  tests:
+    - {given: {K_s: 10 cm d-1, Se: 0.70710678, m_vg: 0.5}, expect: 1.464466 cm d-1, rtol: 1.0e-5, kind: hand}
+
+- id: vg_air_entry_mualem
+  name: van Genuchten-Mualem conductivity with air entry (Ippisch)
+  layer: constitutive
+  basis: theory
+  topic: Unsaturated conductivity
+  domains: [water]
+  model: van_genuchten_air_entry
+  expr: 'K = K_s*Se**l_p*(one_minus_pow((Se*S_c)**(1/m_vg), m_vg)/one_minus_pow(S_c**(1/m_vg), m_vg))**2'
+  where: {S_c: '(1 + (alpha_vg*h_s)**n_vg)**(-m_vg)'}
+  requires: ['m_vg < 1', 'h_s > 0']
+  assumptions: [mualem_pores, capillary_bundle, no_hysteresis]
+  derived_from: [mualem_model, vg_air_entry_retention, vg_mualem_constraint]
+  source: [ippisch2006]
+  tests:
+    - {given: {K_s: 10 cm d-1, Se: 1, alpha_vg: 0.01 cm-1, h_s: 2 cm, n_vg: 1.1, m_vg: 0.0909090909}, expect: 10 cm d-1, kind: exact}
+    - {given: {K_s: 10 cm d-1, Se: 0.6271964084, alpha_vg: 2 m-1, h_s: 0.1 m, n_vg: 1.4, m_vg: 0.285714285714, l_p: 0.7}, expect: 0.08805165884 cm d-1, rtol: 1.0e-04, kind: hand, why: "Mualem integral, numerically"}
+
+- id: bc_mualem
+  name: Brooks-Corey-Mualem conductivity
+  layer: constitutive
+  basis: theory
+  topic: Unsaturated conductivity
+  domains: [water]
+  model: brooks_corey
+  expr: 'K = K_s*Se**(l_p + 2 + 2/lambda_bc)'
+  inverse: {Se: '(K/K_s)**(1/(l_p + 2 + 2/lambda_bc))'}
+  assumptions: [mualem_pores, capillary_bundle, no_hysteresis]
+  derived_from: [mualem_model, bc_retention]
+  source: [mualem1976]
+  tests:
+    - {given: {K_s: 1 m s-1, Se: 0.25, l_p: 0.5, lambda_bc: 4}, expect: 0.015625 m s-1, kind: exact, why: The exponent is 3}
+
+- id: bc_burdine
+  name: Brooks-Corey-Burdine conductivity
+  layer: constitutive
+  basis: theory
+  topic: Unsaturated conductivity
+  domains: [water]
+  model: brooks_corey
+  expr: 'K = K_s*Se**(3 + 2/lambda_bc)'
+  inverse: {Se: '(K/K_s)**(1/(3 + 2/lambda_bc))'}
+  assumptions: [burdine_pores, capillary_bundle, no_hysteresis]
+  derived_from: [burdine_model, bc_retention]
+  source: [brooks1964]
+  note: The exponent is 3 + 2/lambda with Burdine and 2.5 + 2/lambda with Mualem. The two are often mixed up.
+  tests:
+    - {given: {K_s: 1 m s-1, Se: 0.5, lambda_bc: 2}, expect: 0.0625 m s-1, kind: exact}
+
+- id: campbell_conductivity
+  name: Campbell conductivity
+  layer: constitutive
+  basis: theory
+  topic: Unsaturated conductivity
+  domains: [water]
+  model: campbell
+  expr: 'K = K_s*(theta/theta_s)**(2*b_c + 3)'
+  inverse: {theta: 'theta_s*(K/K_s)**(1/(2*b_c + 3))'}
+  requires: ['theta <= theta_s']
+  assumptions: [capillary_bundle, no_hysteresis]
+  derived_from: [campbell_retention]
+  source: [campbell1974]
+  note: The same exponent as Brooks-Corey-Burdine with lambda = 1/b.
+  tests:
+    - {given: {K_s: 1 m s-1, theta: 0.2, theta_s: 0.4, b_c: 1.5}, expect: 0.015625 m s-1, kind: exact}
+
+- id: kosugi_mualem
+  name: Kosugi-Mualem conductivity
+  layer: constitutive
+  basis: theory
+  topic: Unsaturated conductivity
+  domains: [water]
+  model: kosugi
+  expr: 'K = Piecewise((K_s*S_k**l_p*(1/2*erfc(y_k/sqrt(2) + sigma_k/sqrt(2)))**2, h < 0), (K_s, True))'
+  where:
+    y_k: 'log(-h/h_med)/sigma_k'
+    S_k: '1/2*erfc(y_k/sqrt(2))'
+  requires: ['sigma_k > 0']
+  assumptions: [mualem_pores, capillary_bundle, no_hysteresis]
+  derived_from: [mualem_model, kosugi_retention]
+  source: [kosugi1996]
+  tests:
+    - {given: {K_s: 10 cm d-1, h: -1 m, h_med: 1 m, sigma_k: 1, l_p: 0.5}, expect: 0.177989 cm d-1, kind: hand}
+
+- id: durner_mualem
+  name: Durner-Mualem bimodal conductivity
+  layer: constitutive
+  basis: theory
+  topic: Unsaturated conductivity
+  domains: [water]
+  model: durner
+  expr: 'K = Piecewise((K_s*(w_1*S_1 + (1 - w_1)*S_2)**l_p*((w_1*alpha_1*F_1 + (1 - w_1)*alpha_2*F_2)/(w_1*alpha_1 + (1 - w_1)*alpha_2))**2, h < 0), (K_s, True))'
+  where:
+    S_1: '(1 + (-alpha_1*h)**n_1)**(1/n_1 - 1)'
+    S_2: '(1 + (-alpha_2*h)**n_2)**(1/n_2 - 1)'
+    F_1: 'one_minus_pow(1/(1 + (-alpha_1*h)**n_1), 1 - 1/n_1)'
+    F_2: 'one_minus_pow(1/(1 + (-alpha_2*h)**n_2), 1 - 1/n_2)'
+  requires: ['n_1 > 1', 'n_2 > 1']
+  assumptions: [mualem_pores, capillary_bundle, no_hysteresis]
+  derived_from: [mualem_model, durner_retention]
+  source: [priesack2006]
+  tests:
+    - {given: {K_s: 10 cm d-1, h: -1 m, w_1: 1, alpha_1: 1 m-1, n_1: 2, alpha_2: 0.1 m-1, n_2: 1.5, l_p: 0.5}, expect: 0.721375 cm d-1, rtol: 1.0e-5, kind: hand, why: With one pore system it is the van Genuchten-Mualem value}
+    - {given: {K_s: 10 cm d-1, h: -1.5 m, l_p: 0.8, w_1: 0.6, alpha_1: 3 m-1, n_1: 2, alpha_2: 0.3 m-1, n_2: 1.6}, expect: 0.01397296031 cm d-1, rtol: 1.0e-04, kind: hand, why: "Mualem integral, numerically"}
+
+- id: pdi_conductivity
+  name: Peters-Durner-Iden conductivity
+  layer: constitutive
+  basis: semi_empirical
+  topic: Unsaturated conductivity
+  domains: [water]
+  model: pdi
+  expr: 'K = Piecewise((K_s*((1 - omega_f)*K_cap + omega_f*K_ncap), h < 0), (K_s, True))'
+  where:
+    m: '1 - 1/n_pdi'
+    Gamma_h: '(1 + (-alpha_pdi*h)**n_pdi)**(-m)'
+    Gamma_0: '(1 + (alpha_pdi*h_od)**n_pdi)**(-m)'
+    S_cap: '(Gamma_h - Gamma_0)/(1 - Gamma_0)'
+    K_cap: 'S_cap**l_p*(1 - ((1 - Gamma_h**(1/m))/(1 - Gamma_0**(1/m)))**m)**2'
+    b: '0.1 + 0.2/n_pdi**2*(1 - exp(-(theta_ad/(theta_s - theta_ad))**2))'
+    u: 'log10(-alpha_pdi*h)'
+    S_ncap: '1 - (u + b*log(1 + exp(-u/b)))/log10(alpha_pdi*h_od)'
+    K_ncap: '(alpha_pdi*h_od)**(-1.5*(1 - S_ncap))'
+  requires: ['n_pdi > 1', 'alpha_pdi*h_od > 10']
+  valid: ['h >= -h_od']
+  assumptions: [mualem_pores, no_hysteresis]
+  derived_from: [mualem_model, pdi_retention]
+  source: [peters2013, iden2014]
+  note: >-
+    Adds film and corner flow, which dominate in dry soil where capillary models fall far below measurements. Does not
+    include isothermal vapor conductivity, which should be added at low water content.
+  tests:
+    - {given: {K_s: 10 cm d-1, h: 0 m, h_od: 63095.7344 m, omega_f: 0.001, alpha_pdi: 1 m-1, n_pdi: 2, theta_s: 0.4, theta_ad: 0.1, l_p: 0.5}, expect: 10 cm d-1, kind: exact}
+    - {given: {K_s: 1 m s-1, h: -1000 m, h_od: 100000 m, omega_f: 1, alpha_pdi: 1 m-1, n_pdi: 2, theta_s: 0.4, theta_ad: 0.1, l_p: 0.5}, expect: 3.1622777e-5 m s-1, kind: exact, why: "Films only, far from the air entry: K falls as suction^-1.5"}
+    - {given: {K_s: 10 cm d-1, h: -3 m, omega_f: 0.001, l_p: 0.7, alpha_pdi: 2 m-1, n_pdi: 1.8, h_od: 63095.7344480193 m, theta_s: 0.42, theta_ad: 0.08}, expect: 0.001747489606 cm d-1, rtol: 1.0e-04, kind: hand, why: "Mualem integral, numerically"}
+
+# ---- unsaturated: direct functions of head ------------------------------------------------------
+
+- id: gardner_exponential
+  name: Gardner exponential conductivity
+  layer: constitutive
+  basis: semi_empirical
+  topic: Unsaturated conductivity
+  domains: [water]
+  model: gardner
+  expr: 'K = Piecewise((K_s*exp(alpha_G*h), h < 0), (K_s, True))'
+  inverse: {h: 'log(K/K_s)/alpha_G'}
+  assumptions: [no_hysteresis]
+  source: [gardner1958]
+  tests:
+    - {given: {K_s: 1 m s-1, h: -1 m, alpha_G: 1 m-1}, expect: 0.36787944 m s-1, kind: exact}
+
+- id: gardner_power
+  name: Gardner power conductivity
+  layer: constitutive
+  basis: semi_empirical
+  topic: Unsaturated conductivity
+  domains: [water]
+  model: gardner_power
+  expr: 'K = Piecewise((K_s/(1 + (-h/h_G)**n_G), h < 0), (K_s, True))'
+  inverse: {h: '-h_G*(K_s/K - 1)**(1/n_G)'}
+  assumptions: [no_hysteresis]
+  source: [gardner1958]
+  note: Published as K = a/(b + |h|^n), where the units of a and b depend on n. Here Ks = a/b and h_G = b^(1/n).
+  tests:
+    - {given: {K_s: 1 m s-1, h: -2 m, h_G: 1 m, n_G: 2}, expect: 0.2 m s-1, kind: exact}
+
+- id: haverkamp_conductivity
+  name: Haverkamp conductivity
+  layer: constitutive
+  basis: semi_empirical
+  topic: Unsaturated conductivity
+  domains: [water]
+  model: haverkamp
+  expr: 'K = Piecewise((K_s/(1 + (-h/h_B)**gamma_h), h < 0), (K_s, True))'
+  inverse: {h: '-h_B*(K_s/K - 1)**(1/gamma_h)'}
+  assumptions: [no_hysteresis]
+  source: [haverkamp1977]
+  note: >-
+    Published as K = Ks A/(A + |h|^gamma). Here h_B = A^(1/gamma). For the sand of Haverkamp et al., A = 1.175e6 and
+    gamma = 4.74 with h in cm, so h_B = 19.08 cm. The same form as Gardner's power function.
+  tests:
+    - {given: {K_s: 34 cm h-1, h: -19.08 cm, h_B: 19.08 cm, gamma_h: 4.74}, expect: 17 cm h-1, kind: exact}
+    - {given: {K_s: 34 cm h-1, h: -40 cm, h_B: 19.08 cm, gamma_h: 4.74}, expect: 0.9882032529 cm h-1, kind: hand}
+
+# ---- derived quantities -------------------------------------------------------------------------
+
+- id: diffusivity
+  name: Soil water diffusivity
+  layer: definition
+  basis: definition
+  topic: Flow integrals
+  domains: [water]
+  expr: 'D_w = K/C_h'
+  inverse: {K: 'D_w*C_h'}
+  requires: ['C_h > 0']
+  source: [jury2004]
+  note: Undefined in saturated soil, where the capacity is zero.
+  tests:
+    - {given: {K: 10 cm d-1, C_h: 0.01 cm-1}, expect: 1000 cm2 d-1, kind: exact}
+
+- id: matric_flux_potential
+  name: Matric flux potential
+  layer: definition
+  basis: definition
+  topic: Flow integrals
+  domains: [water]
+  expr: 'Phi_m = Integral(K(h), h, h_i, h_0)'
+  solutions: [matric_flux_potential_gardner]
+  source: [gardner1958]
+  note: The Kirchhoff transform. It turns steady horizontal flow into a linear problem.
+
+- id: matric_flux_potential_gardner
+  name: Matric flux potential for an exponential conductivity
+  layer: solution
+  basis: theory
+  topic: Flow integrals
+  domains: [water]
+  model: gardner
+  expr: 'Phi_m = K_s*(exp(alpha_G*h_0) - exp(alpha_G*h_i))/alpha_G'
+  requires: ['h_0 <= 0', 'h_i <= h_0']
+  derived_from: [matric_flux_potential, gardner_exponential]
+  source: [gardner1958]
+  tests:
+    - {given: {K_s: 10 cm d-1, alpha_G: 0.1 cm-1, h_0: 0, h_i: -1000 cm}, expect: 100 cm2 d-1, kind: exact}
+    - {given: {K_s: 10 cm d-1, alpha_G: 0.1 cm-1, h_0: -5 cm, h_i: -20 cm}, expect: 47.11953765 cm2 d-1, kind: hand}
+
+- id: capillary_length
+  name: Macroscopic capillary length
+  layer: definition
+  basis: definition
+  topic: Flow integrals
+  domains: [water]
+  expr: 'lambda_c = Integral(K(h), h, h_i, h_0)/(K(h_0) - K(h_i))'
+  solutions: [capillary_length_gardner, capillary_length_sorptivity]
+  derived_from: [matric_flux_potential]
+  source: [white1987]
+
+- id: capillary_length_gardner
+  name: Capillary length for an exponential conductivity
+  layer: solution
+  basis: theory
+  topic: Flow integrals
+  domains: [water]
+  model: gardner
+  expr: 'lambda_c = 1/alpha_G'
+  inverse: {alpha_G: '1/lambda_c'}
+  derived_from: [capillary_length, gardner_exponential]
+  source: [white1987]
+  tests:
+    - {given: {alpha_G: 0.1 cm-1}, expect: 10 cm, kind: exact}

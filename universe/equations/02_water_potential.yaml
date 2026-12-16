@@ -1,0 +1,180 @@
+# Energy state of soil water
+
+- id: hydraulic_head
+  name: Hydraulic head
+  layer: definition
+  basis: definition
+  topic: Water potential
+  domains: [water]
+  expr: 'H = h + z'
+  inverse: {h: 'H - z'}
+  source: [hillel1998]
+  note: Valid for water of uniform density; z is positive upward.
+  tests:
+    - {given: {h: -100 cm, z: 30 cm}, expect: -70 cm, kind: exact}
+
+- id: total_potential
+  name: Total water potential
+  layer: definition
+  basis: definition
+  topic: Water potential
+  domains: [water, solute]
+  expr: 'psi_t = psi_p + psi_g + psi_o'
+  source: [hillel1998]
+  note: >-
+    The osmotic term drives liquid water only across a membrane, such as a root or an air gap. It does not belong in
+    Darcy's law for liquid flow in soil.
+  tests:
+    - {given: {psi_p: -100 kPa, psi_g: 5 kPa, psi_o: -50 kPa}, expect: -145 kPa, kind: exact}
+
+- id: potential_per_volume
+  name: Pressure potential per volume from head
+  layer: definition
+  basis: definition
+  topic: Water potential
+  domains: [water]
+  expr: 'psi_p = rho_w*g*h'
+  inverse: {h: 'psi_p/(rho_w*g)'}
+  source: [hillel1998]
+  tests:
+    - {given: {h: -1 m, rho_w: 1000 kg m-3}, expect: -9.80665 kPa, kind: exact}
+
+- id: potential_per_mass
+  name: Pressure potential per mass from head
+  layer: definition
+  basis: definition
+  topic: Water potential
+  domains: [water]
+  expr: 'mu_p = g*h'
+  inverse: {h: 'mu_p/g'}
+  source: [hillel1998]
+  tests:
+    - {given: {h: -10 m}, expect: -98.0665 J kg-1, kind: exact}
+
+- id: gravitational_potential
+  name: Gravitational potential per volume
+  layer: definition
+  basis: definition
+  topic: Water potential
+  domains: [water]
+  expr: 'psi_g = rho_w*g*z'
+  source: [hillel1998]
+  tests:
+    - {given: {z: 1 m, rho_w: 1000 kg m-3}, expect: 9.80665 kPa, kind: exact}
+
+- id: pf_scale
+  name: pF
+  layer: definition
+  basis: definition
+  topic: Water potential
+  domains: [water]
+  expr: 'pF = log10(-h)'
+  inverse: {h: '-10**pF'}
+  units: {h: cm}
+  requires: ['h < 0']
+  source: [hillel1998]
+  tests:
+    - {given: {h: -1000 cm}, expect: 3, kind: exact}
+
+- id: osmotic_potential
+  name: Osmotic potential (van 't Hoff)
+  layer: definition
+  basis: law
+  topic: Water potential
+  domains: [water, solute]
+  expr: 'psi_o = -nu_i*c_s*R_gas*T'
+  inverse: {c_s: '-psi_o/(nu_i*R_gas*T)'}
+  valid: ['c_s <= 1000 mol m-3']
+  assumptions: [dilute_solution]
+  source: [hillel1998]
+  tests:
+    - {given: {nu_i: 1, c_s: 100 mol m-3, T: 298.15 K}, expect: -247.8957 kPa, kind: hand}
+
+- id: osmotic_potential_ec
+  name: Osmotic potential from electrical conductivity
+  layer: estimation
+  basis: regression
+  topic: Water potential
+  domains: [water, solute]
+  expr: 'psi_o = -36*EC_w'
+  units: {psi_o: kPa, EC_w: dS m-1}
+  valid: ['EC_w >= 3', 'EC_w <= 30']
+  source: [corwin2017, ussl1954]
+  note: For mixed salts at 25 °C. Handbook 60 gives 0.36 atm per mmho/cm, about 36.5 kPa per dS/m. The conductivity is that of the soil solution, not of the bulk soil or the saturation extract.
+  tests:
+    - {given: {EC_w: 4 dS m-1}, expect: -144 kPa, kind: exact}
+
+- id: capillary_rise
+  name: Capillary rise (Jurin)
+  layer: definition
+  basis: law
+  topic: Water potential
+  domains: [water]
+  expr: 'h_c = 2*sigma_w*cos(gamma_c)/(rho_w*g*r_p)'
+  inverse: {r_p: '2*sigma_w*cos(gamma_c)/(rho_w*g*h_c)'}
+  assumptions: [capillary_bundle]
+  source: [hillel1998]
+  note: >-
+    Also gives the radius of the largest pore that stays filled at suction h_c. At 20 °C and zero contact angle,
+    r (um) is about 1490 divided by the suction in cm, or 14.9 divided by the suction in m.
+  tests:
+    - {given: {sigma_w: 0.07275 N m-1, gamma_c: 0, rho_w: 998.2 kg m-3, r_p: 10 um}, expect: 148.636 cm, kind: hand}
+    - {given: {sigma_w: 0.072 N m-1, gamma_c: 0.5, rho_w: 1000 kg m-3, r_p: 10 um}, expect: 1.28863464 m, kind: hand}
+
+- id: kelvin
+  name: Relative humidity of soil air (Kelvin)
+  layer: definition
+  basis: law
+  topic: Water potential
+  domains: [water, gas]
+  expr: 'h_r = exp(M_H2O*(psi_p + psi_o)/(rho_w*R_gas*T))'
+  inverse: {psi_p: 'rho_w*R_gas*T*log(h_r)/M_H2O - psi_o'}
+  assumptions: [local_equilibrium, ideal_gas]
+  source: [philip1957devries]
+  note: The osmotic potential belongs here; the gravitational potential does not.
+  tests:
+    - {given: {psi_p: -1.5 MPa, psi_o: 0, rho_w: 998.2 kg m-3, T: 20 degC}, expect: 0.98896, rtol: 1.0e-4, kind: hand, why: Soil air stays near saturation at the wilting point}
+    - {given: {psi_p: -1.5 MPa, psi_o: -0.5 MPa, rho_w: 998.2 kg m-3, T: 20 degC}, expect: 0.985299992, kind: hand}
+
+- id: adsorbed_film
+  name: Thickness of an adsorbed water film
+  layer: constitutive
+  basis: theory
+  topic: Water potential
+  domains: [water]
+  expr: 'delta_f = (A_H/(6*pi*rho_w*mu_p))**(1/3)'
+  requires: ['mu_p < 0']
+  assumptions: [local_equilibrium]
+  source: [tuller1999]
+  note: Van der Waals forces only. A Hamaker constant of -6e-20 J is commonly used for soil.
+  tests:
+    - {given: {A_H: -6e-20 J, rho_w: 1000 kg m-3, mu_p: -100 J kg-1}, expect: 3.1692 nm, kind: hand}
+
+- id: hydrostatic_profile
+  name: Hydrostatic pressure head profile
+  layer: solution
+  basis: theory
+  topic: Water potential
+  domains: [water]
+  expr: 'h = z_wt - z'
+  inverse: {z_wt: 'h + z'}
+  assumptions: [steady_state]
+  conditions: No flow; h = 0 at the water table.
+  derived_from: [hydraulic_head, buckingham_darcy]
+  source: [hillel1998]
+  tests:
+    - {given: {z_wt: -150 cm, z: -50 cm}, expect: -100 cm, kind: exact}
+
+- id: tensiometer
+  name: Pressure head from a tensiometer
+  layer: estimation
+  basis: theory
+  topic: Water potential
+  domains: [water]
+  expr: 'h = P_g/(rho_w*g) + dz_g'
+  derived_from: [hydraulic_head]
+  valid: ['P_g >= -85 kPa']
+  source: [hillel1998]
+  note: The water column between the cup and the gauge adds suction to the reading, so the soil is wetter than the gauge suggests.
+  tests:
+    - {given: {P_g: -20 kPa, rho_w: 1000 kg m-3, dz_g: 50 cm}, expect: -153.943 cm, kind: hand}

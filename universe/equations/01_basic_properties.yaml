@@ -1,0 +1,321 @@
+# Basic soil physical properties
+
+- id: bulk_density
+  name: Bulk density
+  layer: definition
+  basis: definition
+  topic: Basic properties
+  domains: [soil]
+  expr: 'rho_b = M_s/V_t'
+  inverse: {M_s: 'rho_b*V_t', V_t: 'M_s/rho_b'}
+  source: [hillel1998]
+  note: Oven-dry mass over the field volume. Report the water content at sampling for soils that swell.
+  tests:
+    - {given: {M_s: 130 g, V_t: 100 cm3}, expect: 1.3 g cm-3, kind: exact}
+
+- id: particle_density
+  name: Particle density
+  layer: definition
+  basis: definition
+  topic: Basic properties
+  domains: [soil]
+  expr: 'rho_s = M_s/V_s'
+  inverse: {V_s: 'M_s/rho_s'}
+  source: [hillel1998]
+  tests:
+    - {given: {M_s: 265 g, V_s: 100 cm3}, expect: 2.65 g cm-3, kind: exact}
+
+- id: organic_matter_from_carbon
+  name: Organic matter from organic carbon
+  layer: estimation
+  basis: regression
+  topic: Density and porosity
+  domains: [soil]
+  expr: 'f_om = k_oc*f_oc'
+  inverse: {f_oc: 'f_om/k_oc'}
+  source: [pribyl2010]
+  note: The traditional factor is 1.724 (58% carbon). Pribyl (2010) argues that this is too low for most soils.
+  tests:
+    - {given: {f_oc: 0.01, k_oc: 1.724}, expect: 0.01724, kind: exact}
+
+- id: particle_density_mixture
+  name: Particle density from organic matter content
+  layer: definition
+  basis: theory
+  topic: Basic properties
+  domains: [soil]
+  expr: 'rho_s = 1/(f_om/rho_om + (1 - f_om)/rho_min)'
+  derived_from: [particle_density]
+  source: [adams1973]
+  note: Volumes add, densities do not; the mean is harmonic because the fractions are by mass.
+  tests:
+    - {given: {f_om: 0.05, rho_om: 1.3 g cm-3, rho_min: 2.65 g cm-3}, expect: 2.519196 g cm-3, kind: hand}
+
+- id: bulk_density_mixture
+  name: Bulk density from organic matter content
+  layer: estimation
+  basis: semi_empirical
+  topic: Basic properties
+  domains: [soil]
+  expr: 'rho_b = 1/(f_om/rho_b_om + (1 - f_om)/rho_b_min)'
+  source: [adams1973]
+  note: An organic matter bulk density of 0.224 g cm-3 is common. The mineral bulk density depends on texture and packing.
+  tests:
+    - {given: {f_om: 0.02, rho_b_om: 0.224 g cm-3, rho_b_min: 1.6 g cm-3}, expect: 1.424936 g cm-3, kind: hand}
+
+- id: porosity_volumes
+  name: Porosity from volumes
+  layer: definition
+  basis: definition
+  topic: Basic properties
+  domains: [soil]
+  expr: 'phi = (V_a + V_w)/V_t'
+  source: [hillel1998]
+  tests:
+    - {given: {V_a: 20 cm3, V_w: 30 cm3, V_t: 100 cm3}, expect: 0.5, kind: exact}
+
+- id: porosity
+  name: Porosity from bulk and particle density
+  layer: definition
+  basis: theory
+  topic: Basic properties
+  domains: [soil]
+  expr: 'phi = 1 - rho_b/rho_s'
+  inverse: {rho_b: 'rho_s*(1 - phi)', rho_s: 'rho_b/(1 - phi)'}
+  derived_from: [bulk_density, particle_density, porosity_volumes]
+  source: [hillel1998]
+  tests:
+    - {given: {rho_b: 1.325 g cm-3, rho_s: 2.65 g cm-3}, expect: 0.5, kind: exact}
+
+- id: void_ratio
+  name: Void ratio
+  layer: definition
+  basis: definition
+  topic: Basic properties
+  domains: [soil]
+  expr: 'e_v = phi/(1 - phi)'
+  inverse: {phi: 'e_v/(1 + e_v)'}
+  source: [hillel1998]
+  note: Pore volume per volume of solids. It is the natural choice for soils that swell because the denominator is constant.
+  tests:
+    - {given: {phi: 0.5}, expect: 1, kind: exact}
+
+- id: linear_extensibility
+  name: Coefficient of linear extensibility
+  layer: definition
+  basis: definition
+  topic: Basic properties
+  domains: [soil]
+  expr: 'COLE = (rho_b_dry/rho_b_moist)**(1/3) - 1'
+  source: [grossman1968]
+  tests:
+    - {given: {rho_b_dry: 1.6 g cm-3, rho_b_moist: 1.4 g cm-3}, expect: 0.045516, kind: hand}
+
+- id: fine_earth_bulk_density
+  name: Bulk density of the fine earth in stony soil
+  layer: definition
+  basis: theory
+  topic: Basic properties
+  domains: [soil]
+  expr: 'rho_f = (rho_b - R_v*rho_r)/(1 - R_v)'
+  derived_from: [bulk_density]
+  source: [jury2004]
+  tests:
+    - {given: {rho_b: 1.5 g cm-3, R_v: 0.1, rho_r: 2.65 g cm-3}, expect: 1.372222 g cm-3, kind: hand}
+
+- id: specific_surface_spheres
+  name: Specific surface area of spheres
+  layer: definition
+  basis: theory
+  topic: Solid phase
+  domains: [soil]
+  expr: 'a_m = 6/(rho_s*d_p)'
+  source: [hillel1998]
+  note: A lower bound for real particles. Platy clay minerals have orders of magnitude more surface.
+  tests:
+    - {given: {rho_s: 2.65 g cm-3, d_p: 2 um}, expect: 1.132075 m2 g-1, kind: hand}
+
+- id: settling_time
+  name: Settling time from Stokes' law
+  layer: solution
+  basis: theory
+  topic: Solid phase
+  domains: [soil]
+  expr: 't_s = 18*mu_w*L_s/((rho_s - rho_w)*g*d_p**2)'
+  requires: ['rho_s > rho_w']
+  valid: ['d_p <= 50 um']
+  assumptions: [laminar_flow]
+  source: [gee2002]
+  note: The diameter is that of an equivalent sphere. Above about 50 um, inertia and wall effects matter and sieving is used.
+  tests:
+    - {given: {mu_w: 1.002e-3 Pa s, L_s: 10 cm, rho_s: 2650 kg m-3, rho_w: 998.2 kg m-3, d_p: 2 um}, expect: 7.732 h, kind: hand, why: The usual sampling time for clay at 10 cm and 20 °C is close to 8 h}
+
+- id: geometric_mean_diameter
+  name: Geometric mean particle diameter from texture
+  layer: estimation
+  basis: theory
+  topic: Solid phase
+  domains: [soil]
+  expr: 'd_g = exp(f_clay*log(0.001) + f_silt*log(0.026) + f_sand*log(1.025))'
+  units: {d_g: mm}
+  requires: ['abs(f_sand + f_silt + f_clay - 1) < 0.01']
+  source: [shirazi1984]
+  note: USDA class limits; the constants are the arithmetic mean diameters (mm) of clay, silt, and sand.
+  tests:
+    - {given: {f_sand: 1, f_silt: 0, f_clay: 0}, expect: 1.025 mm, kind: exact}
+    - {given: {f_sand: 0.4, f_silt: 0.4, f_clay: 0.2}, expect: 0.0589222 mm, kind: hand}
+
+- id: geometric_standard_deviation
+  name: Geometric standard deviation of particle diameter from texture
+  layer: estimation
+  basis: theory
+  topic: Solid phase
+  domains: [soil]
+  expr: 'sigma_g = exp(sqrt(max(f_clay*log(0.001)**2 + f_silt*log(0.026)**2 + f_sand*log(1.025)**2 - a**2, 0)))'
+  where: {a: 'f_clay*log(0.001) + f_silt*log(0.026) + f_sand*log(1.025)'}
+  requires: ['abs(f_sand + f_silt + f_clay - 1) < 0.01']
+  source: [shirazi1984]
+  tests:
+    - {given: {f_sand: 0, f_silt: 1, f_clay: 0}, expect: 1, kind: exact, why: One size class has no spread}
+    - {given: {f_sand: 0.4, f_silt: 0.4, f_clay: 0.2}, expect: 13.70863409, kind: hand}
+
+- id: gravimetric_water_content
+  name: Gravimetric water content
+  layer: definition
+  basis: definition
+  topic: Water content
+  domains: [soil, water]
+  expr: 'theta_g = M_w/M_s'
+  inverse: {M_w: 'theta_g*M_s'}
+  source: [hillel1998]
+  note: Relative to dry mass, not wet mass.
+  tests:
+    - {given: {M_w: 20 g, M_s: 100 g}, expect: 0.2, kind: exact}
+
+- id: volumetric_water_content
+  name: Volumetric water content
+  layer: definition
+  basis: definition
+  topic: Water content
+  domains: [soil, water]
+  expr: 'theta = V_w/V_t'
+  inverse: {V_w: 'theta*V_t'}
+  source: [hillel1998]
+  tests:
+    - {given: {V_w: 25 cm3, V_t: 100 cm3}, expect: 0.25, kind: exact}
+
+- id: water_content_conversion
+  name: Volumetric from gravimetric water content
+  layer: definition
+  basis: theory
+  topic: Water content
+  domains: [soil, water]
+  expr: 'theta = theta_g*rho_b/rho_w'
+  inverse: {theta_g: 'theta*rho_w/rho_b', rho_b: 'theta*rho_w/theta_g'}
+  derived_from: [gravimetric_water_content, volumetric_water_content, bulk_density]
+  source: [hillel1998]
+  tests:
+    - {given: {theta_g: 0.2, rho_b: 1.3 g cm-3, rho_w: 1 g cm-3}, expect: 0.26, kind: exact}
+
+- id: degree_of_saturation
+  name: Degree of saturation
+  layer: definition
+  basis: definition
+  topic: Water content
+  domains: [soil, water]
+  expr: 'S = theta/phi'
+  inverse: {theta: 'S*phi'}
+  source: [hillel1998]
+  note: Relative to total porosity. Not the same as effective saturation, which uses fitted limits.
+  tests:
+    - {given: {theta: 0.2, phi: 0.4}, expect: 0.5, kind: exact}
+
+- id: effective_saturation
+  name: Effective saturation
+  layer: definition
+  basis: definition
+  topic: Water content
+  domains: [soil, water]
+  expr: 'Se = (theta - theta_r)/(theta_s - theta_r)'
+  inverse: {theta: 'theta_r + Se*(theta_s - theta_r)'}
+  requires: ['theta_s > theta_r']
+  source: [vangenuchten1980]
+  note: The residual and saturated water contents are fitted parameters of one retention model; do not carry them to another.
+  tests:
+    - {given: {theta: 0.25, theta_r: 0.05, theta_s: 0.45}, expect: 0.5, kind: exact}
+
+- id: air_filled_porosity
+  name: Air-filled porosity
+  layer: definition
+  basis: definition
+  topic: Water content
+  domains: [soil, water, gas]
+  expr: 'eps_a = phi - theta - theta_ice'
+  inverse: {theta: 'phi - eps_a - theta_ice'}
+  source: [hillel1998]
+  note: In frozen soil theta is the liquid water only, and the ice must be given.
+  tests:
+    - {given: {phi: 0.5, theta: 0.3, theta_ice: 0}, expect: 0.2, kind: exact}
+    - {given: {phi: 0.5, theta: 0.2, theta_ice: 0.1}, expect: 0.2, kind: hand}
+
+- id: wet_bulk_density
+  name: Wet bulk density
+  layer: definition
+  basis: theory
+  topic: Water content
+  domains: [soil, water]
+  expr: 'rho_t = rho_b + theta*rho_w'
+  inverse: {rho_b: 'rho_t - theta*rho_w', theta: '(rho_t - rho_b)/rho_w'}
+  derived_from: [bulk_density, volumetric_water_content]
+  source: [hillel1998]
+  tests:
+    - {given: {rho_b: 1.3 g cm-3, theta: 0.3, rho_w: 1 g cm-3}, expect: 1.6 g cm-3, kind: exact}
+
+- id: stony_soil_water_content
+  name: Water content of stony soil
+  layer: definition
+  basis: theory
+  topic: Water content
+  domains: [soil, water]
+  expr: 'theta = theta_f*(1 - R_v)'
+  inverse: {theta_f: 'theta/(1 - R_v)'}
+  source: [jury2004]
+  note: Assumes that rock fragments hold no water, which is not true for weathered or porous rock.
+  tests:
+    - {given: {theta_f: 0.3, R_v: 0.2}, expect: 0.24, kind: exact}
+
+- id: water_storage_profile
+  name: Soil water storage of a profile
+  layer: definition
+  basis: definition
+  topic: Water content
+  domains: [soil, water]
+  expr: 'W = Integral(theta(z), z, -L_z, 0)'
+  solutions: [water_storage_layer]
+  source: [hillel1998]
+
+- id: water_storage_layer
+  name: Soil water storage of a uniform layer
+  layer: definition
+  basis: theory
+  topic: Water content
+  domains: [soil, water]
+  expr: 'W = theta*L_z'
+  inverse: {theta: 'W/L_z'}
+  derived_from: [water_storage_profile]
+  source: [hillel1998]
+  tests:
+    - {given: {theta: 0.3, L_z: 100 cm}, expect: 300 mm, kind: exact}
+
+- id: available_water_capacity
+  name: Plant-available water capacity
+  layer: definition
+  basis: definition
+  topic: Water content
+  domains: [soil, water]
+  expr: 'W_p = (theta_fc - theta_1500)*L_z'
+  requires: ['theta_fc >= theta_1500']
+  source: [hillel1998]
+  note: The limits are conventions, not soil constants. Field capacity depends on the drainage rate that is considered negligible.
+  tests:
+    - {given: {theta_fc: 0.3, theta_1500: 0.15, L_z: 1 m}, expect: 150 mm, kind: exact}

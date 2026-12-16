@@ -1,0 +1,98 @@
+# Water content from measured signals
+
+- id: travel_time_permittivity
+  name: Permittivity from travel time
+  layer: estimation
+  basis: theory
+  topic: Electromagnetic sensing
+  domains: [water]
+  expr: 'eps_b = (c_0*t_2/(2*L_p))**2'
+  inverse: {t_2: '2*L_p*sqrt(eps_b)/c_0'}
+  source: [topp1980]
+  note: For time domain reflectometry, where the pulse travels the probe twice. Assumes negligible electrical loss.
+  tests:
+    - {given: {t_2: 4 ns, L_p: 15 cm}, expect: 15.97787, kind: hand}
+
+- id: topp
+  name: Topp equation
+  layer: estimation
+  basis: regression
+  topic: Electromagnetic sensing
+  domains: [water]
+  expr: 'theta = -5.3e-2 + 2.92e-2*eps_b - 5.5e-4*eps_b**2 + 4.3e-6*eps_b**3'
+  valid: ['eps_b >= 3', 'eps_b <= 40']
+  source: [topp1980]
+  note: For mineral soils. Underestimates water content in organic soils and in soils rich in fine clay. Not the exact inverse of the companion equation.
+  tests:
+    - {given: {eps_b: 20}, expect: 0.3454, kind: hand}
+
+- id: topp_permittivity
+  name: Topp equation for permittivity
+  layer: estimation
+  basis: regression
+  topic: Electromagnetic sensing
+  domains: [water]
+  expr: 'eps_b = 3.03 + 9.3*theta + 146*theta**2 - 76.7*theta**3'
+  valid: ['theta <= 0.55']
+  source: [topp1980]
+  tests:
+    - {given: {theta: 0.3}, expect: 16.8891, kind: hand}
+
+- id: square_root_calibration
+  name: Square-root calibration of permittivity
+  layer: estimation
+  basis: semi_empirical
+  topic: Electromagnetic sensing
+  domains: [water]
+  expr: 'theta = a_t + b_t*sqrt(eps_b)'
+  inverse: {eps_b: '((theta - a_t)/b_t)**2'}
+  requires: ['b_t > 0']
+  source: [ledieu1986]
+  note: The linear form for soil-specific calibration. Ledieu et al. found b = 0.1138 and a = -0.1758 for mineral soils.
+  tests:
+    - {given: {a_t: -0.1758, b_t: 0.1138, eps_b: 16}, expect: 0.2794, kind: hand}
+
+- id: dielectric_mixing
+  name: Three-phase dielectric mixing model
+  layer: estimation
+  basis: semi_empirical
+  topic: Electromagnetic sensing
+  domains: [water, soil]
+  expr: 'theta = (sqrt(eps_b) - (1 - phi)*sqrt(eps_s) - phi)/(sqrt(eps_w) - 1)'
+  inverse: {eps_b: '((1 - phi)*sqrt(eps_s) + theta*sqrt(eps_w) + phi - theta)**2'}
+  source: [roth1990]
+  note: The complex refractive index model (geometry exponent 1/2), with the permittivity of air set to 1.
+  tests:
+    - {given: {eps_b: 15.483895, phi: 0.45, eps_s: 4, eps_w: 80.1}, expect: 0.3, kind: hand}
+
+- id: neutron_probe
+  name: Neutron probe calibration
+  layer: estimation
+  basis: semi_empirical
+  topic: Neutron sensing
+  domains: [water]
+  expr: 'theta = a_n + b_n*CR'
+  inverse: {CR: '(theta - a_n)/b_n'}
+  requires: ['b_n > 0']
+  source: [hillel1998]
+  note: Calibrate for each soil and access tube material.
+  tests:
+    - {given: {a_n: -0.02, b_n: 0.2, CR: 1.5}, expect: 0.28, kind: exact}
+
+- id: cosmic_ray_neutrons
+  name: Cosmic-ray neutron calibration (Desilets)
+  layer: estimation
+  basis: regression
+  topic: Neutron sensing
+  domains: [water]
+  expr: 'theta_g = 0.0808/(N_c/N_0 - 0.372) - 0.115 - w_lat - w_org'
+  requires: ['N_c > 0.372*N_0']
+  valid: ['theta_g + w_lat + w_org >= 0.02']
+  source: [desilets2010, franz2013]
+  note: >-
+    Gives gravimetric water content; multiply by bulk density for the volumetric value. The neutron rate must first be corrected
+    for air pressure, humidity, and incoming neutrons. The probe also senses lattice and organic water, which are
+    subtracted here.
+  tests:
+    - {given: {N_c: 1200 h-1, N_0: 2000 h-1, w_lat: 0, w_org: 0}, expect: 0.2393860, kind: hand}
+    - {given: {N_c: 1200 h-1, N_0: 2000 h-1, w_lat: 0.03, w_org: 0.01}, expect: 0.1993859649, kind: hand}

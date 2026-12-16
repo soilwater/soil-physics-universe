@@ -1,0 +1,1023 @@
+# Soil Physics Universe
+
+> Tested governing equations of soil physics, to be combined to solve research problems. This file holds the
+> instructions, every equation, and every variable. The full records are in universe.json.
+
+## Use
+
+Run from the project folder, or after `pip install -e .`:
+
+    import soiluniverse
+    u = soiluniverse.load()
+    u["vg_mualem"].record                         # full record: limits, assumptions, note, source, tests
+    u.connections("vg_mualem")                    # parents, alternatives, what uses its result
+    u.evaluate("vg_mualem", K_s="25 cm d-1", Se=0.5, m_vg=0.36)         # one equation
+    u.compute("K_vh", h="-10 m", T="20 degC", phi=0.43, **soil)         # finds and runs a chain of equations
+    u.routes("K", ["h", "K_s", "alpha_vg", "n_vg"])                     # the chains it would consider
+    u.compute("d_T", theta=0.2, using="lu2014_conductivity", ...)       # chooses one of several rival models
+    soil = u.soil("carsel_parrish_1988", "loam")  # published parameters, SI; see Soil data
+    s = u.dataset("gshp", need=["K_s", "f_clay"], texture="loam")       # measured soils as SI arrays, by variable ID; pass only the columns you need
+    u["vg_retention"].function()                  # NumPy function, SI in and out, no checks of limits; backend="torch" is differentiable
+    u["vg_retention"].sympy()                     # SymPy equation, in the fixed units of the record if it has `units`
+
+    from soiluniverse.laplace import invert                             # for solutions in the Laplace domain; read help(invert)
+    from soiluniverse.richards import SoilModel, solve                  # 1D Richards solver; read help(solve); refine the grid until the result stops changing
+    model = SoilModel(u, "vg_retention", "vg_mualem", soil)             # model.theta(h), model.K(h), model.C(h)
+
+Values are numbers in SI, strings with units ("-100 cm"), or arrays in SI. A result has .value, .unit, .to(unit),
+.steps, .warnings, .conditions (situations it is limited to), .assumptions, and .references.
+
+## Rules
+
+- z is positive upward. Pressure head h is negative when unsaturated. Named suctions (h_b, h_e, h_f, ...) are positive.
+  Fluxes q (water), q_H (heat), J_g (gas), and J_s (solute) and the pore water velocity v are positive upward, so leaching has q < 0
+  and v < 0. Infiltration, drainage, and the soil heat flux G_0 are positive downward.
+- Amounts of gases and solutes are in mol. c_g is per volume of soil air, c_s per volume of soil solution, S_g per volume of bulk soil.
+- Write temperatures as "20 degC", but temperature differences and amplitudes as "5 K".
+- Parameters averaged over a texture class are not those of any one soil. Where results are not linear in them (nearly always), repeat the calculation over measured soils or the sd.
+- A dataset is not a random sample of the world. Report how many soils you used and where they come from.
+- Read the note of a record before relying on it. Report conditions, assumptions, and warnings with every answer.
+- Do not mix parameters of different models. If compute raises AMBIGUOUS, rival equations disagree: choose one with a
+  reason, or report the spread.
+- compute never uses an equation with `conditions` as an intermediate step, because it would assume a situation that you
+  did not state. If NO_ROUTE names one that applies, evaluate it first and pass its result in. Example, frozen soil:
+  h = u.evaluate("freezing_head", T="-2 degC", psi_o=...).value, then u.compute("theta", h=h, **soil).
+  If that theta exceeds the total water theta_tot, there is no ice yet and theta = theta_tot.
+- Coupled equations, such as solutes that concentrate while water freezes, need a root finder around these calls.
+- Equations with D(), Dt(), Integral(), or a function such as K(h) are field equations. They are not evaluated; integrate
+  them numerically with the functions above, or use the solutions listed in the record.
+- Equations of different fields often share a form (heat with water flow, solutes, gases, moisture waves). Their solutions then carry over; derive, test
+  numerically, and search the literature before calling a result new.
+- If a needed equation is missing, say so, and say where your substitute comes from. Do not present it as part of this
+  collection.
+- No record has been confirmed by a person unless it has reviewed_by.
+
+## Equations
+
+Format: id: name [domains; model]. `expression`. The variables are in SI, except where the line ends with fixed units: the coefficients
+hold only in those. evaluate, compute, and function() convert for you; convert yourself if you copy the expression.
+
+### Basic properties
+- bulk_density: Bulk density [soil]. `rho_b = M_s/V_t`
+- particle_density: Particle density [soil]. `rho_s = M_s/V_s`
+- particle_density_mixture: Particle density from organic matter content [soil]. `rho_s = 1/(f_om/rho_om + (1 - f_om)/rho_min)`
+- bulk_density_mixture: Bulk density from organic matter content [soil]. `rho_b = 1/(f_om/rho_b_om + (1 - f_om)/rho_b_min)`
+- porosity_volumes: Porosity from volumes [soil]. `phi = (V_a + V_w)/V_t`
+- porosity: Porosity from bulk and particle density [soil]. `phi = 1 - rho_b/rho_s`
+- void_ratio: Void ratio [soil]. `e_v = phi/(1 - phi)`
+- linear_extensibility: Coefficient of linear extensibility [soil]. `COLE = (rho_b_dry/rho_b_moist)**(1/3) - 1`
+- fine_earth_bulk_density: Bulk density of the fine earth in stony soil [soil]. `rho_f = (rho_b - R_v*rho_r)/(1 - R_v)`
+### Density and porosity
+- organic_matter_from_carbon: Organic matter from organic carbon [soil]. `f_om = k_oc*f_oc`
+### Solid phase
+- specific_surface_spheres: Specific surface area of spheres [soil]. `a_m = 6/(rho_s*d_p)`
+- settling_time: Settling time from Stokes' law [soil]. `t_s = 18*mu_w*L_s/((rho_s - rho_w)*g*d_p**2)`
+- geometric_mean_diameter: Geometric mean particle diameter from texture [soil]. `d_g = exp(f_clay*log(0.001) + f_silt*log(0.026) + f_sand*log(1.025))` Fixed units: d_g mm.
+- geometric_standard_deviation: Geometric standard deviation of particle diameter from texture [soil]. `sigma_g = exp(sqrt(max(f_clay*log(0.001)**2 + f_silt*log(0.026)**2 + f_sand*log(1.025)**2 - a**2, 0)))` where `a = f_clay*log(0.001) + f_silt*log(0.026) + f_sand*log(1.025)`
+### Water content
+- gravimetric_water_content: Gravimetric water content [soil, water]. `theta_g = M_w/M_s`
+- volumetric_water_content: Volumetric water content [soil, water]. `theta = V_w/V_t`
+- water_content_conversion: Volumetric from gravimetric water content [soil, water]. `theta = theta_g*rho_b/rho_w`
+- degree_of_saturation: Degree of saturation [soil, water]. `S = theta/phi`
+- effective_saturation: Effective saturation [soil, water]. `Se = (theta - theta_r)/(theta_s - theta_r)`
+- air_filled_porosity: Air-filled porosity [soil, water, gas]. `eps_a = phi - theta - theta_ice`
+- wet_bulk_density: Wet bulk density [soil, water]. `rho_t = rho_b + theta*rho_w`
+- stony_soil_water_content: Water content of stony soil [soil, water]. `theta = theta_f*(1 - R_v)`
+- water_storage_profile: Soil water storage of a profile [soil, water]. `W = Integral(theta(z), z, -L_z, 0)`
+- water_storage_layer: Soil water storage of a uniform layer [soil, water]. `W = theta*L_z`
+- available_water_capacity: Plant-available water capacity [soil, water]. `W_p = (theta_fc - theta_1500)*L_z`
+### Water potential
+- hydraulic_head: Hydraulic head [water]. `H = h + z`
+- total_potential: Total water potential [water, solute]. `psi_t = psi_p + psi_g + psi_o`
+- potential_per_volume: Pressure potential per volume from head [water]. `psi_p = rho_w*g*h`
+- potential_per_mass: Pressure potential per mass from head [water]. `mu_p = g*h`
+- gravitational_potential: Gravitational potential per volume [water]. `psi_g = rho_w*g*z`
+- pf_scale: pF [water]. `pF = log10(-h)` Fixed units: h cm.
+- osmotic_potential: Osmotic potential (van 't Hoff) [water, solute]. `psi_o = -nu_i*c_s*R_gas*T`
+- osmotic_potential_ec: Osmotic potential from electrical conductivity [water, solute]. `psi_o = -36*EC_w` Fixed units: psi_o kPa, EC_w dS m-1.
+- capillary_rise: Capillary rise (Jurin) [water]. `h_c = 2*sigma_w*cos(gamma_c)/(rho_w*g*r_p)`
+- kelvin: Relative humidity of soil air (Kelvin) [water, gas]. `h_r = exp(M_H2O*(psi_p + psi_o)/(rho_w*R_gas*T))`
+- adsorbed_film: Thickness of an adsorbed water film [water]. `delta_f = (A_H/(6*pi*rho_w*mu_p))**(1/3)`
+- hydrostatic_profile: Hydrostatic pressure head profile [water]. `h = z_wt - z`
+- tensiometer: Pressure head from a tensiometer [water]. `h = P_g/(rho_w*g) + dz_g`
+### Water retention
+- vg_retention: van Genuchten retention [water; van_genuchten]. `Se = Piecewise(((1 + (-alpha_vg*h)**n_vg)**(-m_vg), h < 0), (1, True))`
+- vg_mualem_constraint: van Genuchten m for the Mualem conductivity model [water]. `m_vg = 1 - 1/n_vg`
+- vg_burdine_constraint: van Genuchten m for the Burdine conductivity model [water; van_genuchten]. `m_vg = 1 - 2/n_vg`
+- vg_air_entry_retention: van Genuchten retention with air entry (Ippisch) [water; van_genuchten_air_entry]. `Se = Piecewise(((1 + (-alpha_vg*h)**n_vg)**(-m_vg)/S_c, h < -h_s), (1, True))` where `S_c = (1 + (alpha_vg*h_s)**n_vg)**(-m_vg)`
+- bc_retention: Brooks-Corey retention [water; brooks_corey]. `Se = Piecewise(((-h_b/h)**lambda_bc, h < -h_b), (1, True))`
+- campbell_retention: Campbell retention [water; campbell]. `theta = Piecewise((theta_s*(-h_e/h)**(1/b_c), h < -h_e), (theta_s, True))`
+- haverkamp_retention: Haverkamp retention [water; haverkamp]. `Se = Piecewise((1/(1 + (-h/h_A)**beta_h), h < 0), (1, True))`
+- gardner_retention: Exponential retention (linear soil) [water; gardner]. `Se = Piecewise((exp(alpha_G*h), h < 0), (1, True))`
+- kosugi_retention: Kosugi lognormal retention [water; kosugi]. `Se = Piecewise((1/2*erfc(log(-h/h_med)/(sqrt(2)*sigma_k)), h < 0), (1, True))`
+- fredlund_xing_retention: Fredlund-Xing retention [water; fredlund_xing]. `theta = Piecewise((theta_s*C_r/log(exp(1) + (-h/a_fx)**n_fx)**m_fx, h < 0), (theta_s, True))` where `C_r = 1 - log(1 - h/h_rfx)/log(1 + h_dry/h_rfx)`
+- durner_retention: Durner bimodal retention [water; durner]. `Se = Piecewise((w_1*S_1 + (1 - w_1)*S_2, h < 0), (1, True))` where `S_1 = (1 + (-alpha_1*h)**n_1)**(1/n_1 - 1); S_2 = (1 + (-alpha_2*h)**n_2)**(1/n_2 - 1)`
+- pdi_retention: Peters-Durner-Iden retention [water; pdi]. `theta = Piecewise(((theta_s - theta_ad)*S_cap + theta_ad*S_ncap, h < 0), (theta_s, True))` where `Gamma_h = (1 + (-alpha_pdi*h)**n_pdi)**(1/n_pdi - 1); Gamma_0 = (1 + (alpha_pdi*h_od)**n_pdi)**(1/n_pdi - 1); S_cap = (Gamma_h - Gamma_0)/(1 - Gamma_0); b = 0.1 + 0.2/n_pdi**2*(1 - exp(-(theta_ad/(theta_s - theta_ad))**2)); u = log10(-alpha_pdi*h); S_ncap = 1 - (u + b*log(1 + exp(-u/b)))/log10(alpha_pdi*h_od)`
+### Water capacity
+- water_capacity: Water capacity [water]. `C_h = Dt(theta, h)`
+- vg_capacity: van Genuchten water capacity [water; van_genuchten]. `C_h = Piecewise((alpha_vg*m_vg*n_vg*(theta_s - theta_r)*(-alpha_vg*h)**(n_vg - 1)*(1 + (-alpha_vg*h)**n_vg)**(-m_vg - 1), h < 0), (0, True))`
+- bc_capacity: Brooks-Corey water capacity [water; brooks_corey]. `C_h = Piecewise((lambda_bc/h_b*(theta_s - theta_r)*(-h_b/h)**(lambda_bc + 1), h < -h_b), (0, True))`
+- s_index: Dexter S index of soil physical quality [water, soil; van_genuchten]. `S_i = n_vg*(theta_gs - theta_gr)*(1 + 1/m_vg)**(-1 - m_vg)`
+- campbell_b_local: Campbell b of any retention curve at one pressure head [water; campbell]. `b_c = -theta/(h*C_h)`
+### Scaling
+- miller_head: Miller scaling of pressure head [water]. `h_star = lambda_M*h`
+- miller_conductivity: Miller scaling of hydraulic conductivity [water]. `K_star = K/lambda_M**2`
+### Saturated conductivity
+- permeability: Saturated conductivity from intrinsic permeability [water]. `K_s = k*rho_w*g/mu_w`
+- poiseuille: Flow in a cylindrical tube (Hagen-Poiseuille) [water]. `Q_t = pi*r_p**4*rho_w*g*dH/(8*mu_w*L_c)`
+- kozeny_carman: Kozeny-Carman permeability [water, soil]. `k = d_p**2*phi**3/(180*(1 - phi)**2)`
+- hazen: Hazen conductivity of filter sand [water, soil]. `K_s = 100*d_10**2` Fixed units: K_s cm s-1, d_10 cm.
+- constant_head: Saturated conductivity from a constant-head test [water]. `K_s = V_out*L_c/(A_c*t*dH)`
+- falling_head: Saturated conductivity from a falling-head test [water]. `K_s = A_t*L_c/(A_c*t)*log(H_a/H_e)`
+- layers_in_series: Effective conductivity across two layers [water]. `K_perp = (L_1 + L_2)/(L_1/K_1 + L_2/K_2)`
+- layers_in_parallel: Effective conductivity along two layers [water]. `K_par = (L_1*K_1 + L_2*K_2)/(L_1 + L_2)`
+### Unsaturated conductivity
+- mualem_model: Mualem conductivity model [water]. `K = K_s*Se**l_p*(Integral(1/h(x_S), x_S, 0, Se)/Integral(1/h(x_S), x_S, 0, 1))**2`
+- burdine_model: Burdine conductivity model [water]. `K = K_s*Se**2*(Integral(1/h(x_S)**2, x_S, 0, Se)/Integral(1/h(x_S)**2, x_S, 0, 1))`
+- vg_mualem: van Genuchten-Mualem conductivity [water; van_genuchten]. `K = K_s*Se**l_p*one_minus_pow(Se**(1/m_vg), m_vg)**2`
+- vg_burdine: van Genuchten-Burdine conductivity [water; van_genuchten]. `K = K_s*Se**2*one_minus_pow(Se**(1/m_vg), m_vg)`
+- vg_air_entry_mualem: van Genuchten-Mualem conductivity with air entry (Ippisch) [water; van_genuchten_air_entry]. `K = K_s*Se**l_p*(one_minus_pow((Se*S_c)**(1/m_vg), m_vg)/one_minus_pow(S_c**(1/m_vg), m_vg))**2` where `S_c = (1 + (alpha_vg*h_s)**n_vg)**(-m_vg)`
+- bc_mualem: Brooks-Corey-Mualem conductivity [water; brooks_corey]. `K = K_s*Se**(l_p + 2 + 2/lambda_bc)`
+- bc_burdine: Brooks-Corey-Burdine conductivity [water; brooks_corey]. `K = K_s*Se**(3 + 2/lambda_bc)`
+- campbell_conductivity: Campbell conductivity [water; campbell]. `K = K_s*(theta/theta_s)**(2*b_c + 3)`
+- kosugi_mualem: Kosugi-Mualem conductivity [water; kosugi]. `K = Piecewise((K_s*S_k**l_p*(1/2*erfc(y_k/sqrt(2) + sigma_k/sqrt(2)))**2, h < 0), (K_s, True))` where `y_k = log(-h/h_med)/sigma_k; S_k = 1/2*erfc(y_k/sqrt(2))`
+- durner_mualem: Durner-Mualem bimodal conductivity [water; durner]. `K = Piecewise((K_s*(w_1*S_1 + (1 - w_1)*S_2)**l_p*((w_1*alpha_1*F_1 + (1 - w_1)*alpha_2*F_2)/(w_1*alpha_1 + (1 - w_1)*alpha_2))**2, h < 0), (K_s, True))` where `S_1 = (1 + (-alpha_1*h)**n_1)**(1/n_1 - 1); S_2 = (1 + (-alpha_2*h)**n_2)**(1/n_2 - 1); F_1 = one_minus_pow(1/(1 + (-alpha_1*h)**n_1), 1 - 1/n_1); F_2 = one_minus_pow(1/(1 + (-alpha_2*h)**n_2), 1 - 1/n_2)`
+- pdi_conductivity: Peters-Durner-Iden conductivity [water; pdi]. `K = Piecewise((K_s*((1 - omega_f)*K_cap + omega_f*K_ncap), h < 0), (K_s, True))` where `m = 1 - 1/n_pdi; Gamma_h = (1 + (-alpha_pdi*h)**n_pdi)**(-m); Gamma_0 = (1 + (alpha_pdi*h_od)**n_pdi)**(-m); S_cap = (Gamma_h - Gamma_0)/(1 - Gamma_0); K_cap = S_cap**l_p*(1 - ((1 - Gamma_h**(1/m))/(1 - Gamma_0**(1/m)))**m)**2; b = 0.1 + 0.2/n_pdi**2*(1 - exp(-(theta_ad/(theta_s - theta_ad))**2)); u = log10(-alpha_pdi*h); S_ncap = 1 - (u + b*log(1 + exp(-u/b)))/log10(alpha_pdi*h_od); K_ncap = (alpha_pdi*h_od)**(-1.5*(1 - S_ncap))`
+- gardner_exponential: Gardner exponential conductivity [water; gardner]. `K = Piecewise((K_s*exp(alpha_G*h), h < 0), (K_s, True))`
+- gardner_power: Gardner power conductivity [water; gardner_power]. `K = Piecewise((K_s/(1 + (-h/h_G)**n_G), h < 0), (K_s, True))`
+- haverkamp_conductivity: Haverkamp conductivity [water; haverkamp]. `K = Piecewise((K_s/(1 + (-h/h_B)**gamma_h), h < 0), (K_s, True))`
+### Flow integrals
+- diffusivity: Soil water diffusivity [water]. `D_w = K/C_h`
+- matric_flux_potential: Matric flux potential [water]. `Phi_m = Integral(K(h), h, h_i, h_0)`
+- matric_flux_potential_gardner: Matric flux potential for an exponential conductivity [water; gardner]. `Phi_m = K_s*(exp(alpha_G*h_0) - exp(alpha_G*h_i))/alpha_G`
+- capillary_length: Macroscopic capillary length [water]. `lambda_c = Integral(K(h), h, h_i, h_0)/(K(h_0) - K(h_i))`
+- capillary_length_gardner: Capillary length for an exponential conductivity [water; gardner]. `lambda_c = 1/alpha_G`
+### Flux laws
+- darcy: Darcy's law [water]. `q = -K_s*D(H, z)`
+- darcy_column: Darcy's law between two points [water]. `q = -K_s*(H_2 - H_1)/L_c`
+- buckingham_darcy: Buckingham-Darcy law [water]. `q = -K(h)*(D(h, z) + 1)`
+- pore_water_velocity: Average pore water velocity [water]. `v = q/theta`
+### Water balance
+- continuity: Conservation of water [water]. `D(theta, t) = -D(q, z) - S_r`
+- profile_water_balance: Water balance of a soil profile [water]. `dW = P_r + I_r - ET - R_o - D_r`
+### Richards' equation
+- richards_mixed: Richards' equation, mixed form [water]. `D(theta, t) = D(K(h)*(D(h, z) + 1), z) - S_r`
+- richards_head: Richards' equation, head form [water]. `C_h(h)*D(h, t) = D(K(h)*(D(h, z) + 1), z) - S_r`
+- richards_theta: Richards' equation, water content form [water]. `D(theta, t) = D(D_w(theta)*D(theta, z) + K(theta), z) - S_r`
+- richards_storage: Richards' equation with specific storage [water]. `D(theta, t) + S*S_s*D(h, t) = D(K(h)*(D(h, z) + 1), z) - S_r`
+- richards_axisymmetric: Richards' equation, axisymmetric [water]. `D(theta, t) = 1/r*D(r*K(h)*D(h, r), r) + D(K(h)*(D(h, z) + 1), z) - S_r`
+- horizontal_absorption: Horizontal absorption [water]. `D(theta, t) = D(D_w(theta)*D(theta, x), x)`
+- kinematic_wave: Kinematic wave (gravity flow) [water]. `D(theta, t) = D(K(theta), z)`
+### Steady flow
+- steady_profile: Steady pressure head profile [water]. `Dt(h, z) = -1 - q/K(h)`
+- gardner_steady_profile: Steady profile above a water table [water; gardner]. `h = log((1 + q/K_s)*exp(-alpha_G*z_w) - q/K_s)/alpha_G`
+- hooghoudt: Hooghoudt drain spacing [water]. `L_d = sqrt((8*K_2*d_e*m_d + 4*K_1*m_d**2)/q_dr)`
+### Preferential flow
+- water_transfer_dual: Water transfer between mobile and immobile regions [water]. `Gamma_w = omega_w*(Se_m - Se_im)`
+### Flow in two and three dimensions
+- continuity_3d: Conservation of water in three dimensions [water]. `D(theta, t) = -D(q_x, x) - D(q_y, y) - D(q, z) - S_r`
+- buckingham_darcy_horizontal: Buckingham-Darcy law for a horizontal flux [water]. `q_x = -A_x*K(h)*D(h, x)`
+- richards_3d: Richards' equation in three dimensions, for anisotropic soil [water]. `D(theta, t) = D(A_x*K(h)*D(h, x), x) + D(A_y*K(h)*D(h, y), y) + D(A_z*K(h)*(D(h, z) + 1), z) - S_r`
+- buried_line_source: Steady flow from a buried line source (two dimensions) [water; gardner]. `h = log(exp(alpha_G*h_i) + alpha_G*Phi_s/K_s)/alpha_G` where `dist = sqrt(x**2 + z**2); Phi_s = Q_ls/(2*pi)*exp(-alpha_G*z/2)*K0(alpha_G*dist/2)`
+- buried_point_source: Steady flow from a buried point source (three dimensions) [water; gardner]. `h = log(exp(alpha_G*h_i) + alpha_G*Phi_s/K_s)/alpha_G` where `dist = sqrt(x**2 + y**2 + z**2); Phi_s = Q_ps/(4*pi*dist)*exp(-alpha_G*(z + dist)/2)`
+- buried_point_source_transient: Transient flow from a buried point source (three dimensions, linear soil) [water; gardner]. `h = log(exp(alpha_G*h_i) + alpha_G*Phi_s/K_s)/alpha_G` where `dist = sqrt(x**2 + y**2 + z**2); s_D = sqrt(K_s*t/(alpha_G*(theta_s - theta_r))); Phi_s = Q_ps/(8*pi*dist)*exp(-alpha_G*z/2)*(exp(-alpha_G*dist/2)*erfc(dist/(2*s_D) - alpha_G*s_D/2) + exp(alpha_G*dist/2)*erfc(dist/(2*s_D) + alpha_G*s_D/2))`
+### Moisture waves
+- richards_linearized: Small changes of water content around steady drainage (linearized Richards' equation) [water]. `D(theta, t) = D_w*D(D(theta, z), z) + k_th*D(theta, z)`
+- moisture_wave_amplitude: Amplitude of a moisture wave at depth [water]. `A_w2 = A_w1*exp(-(sqrt((sqrt(u_h**4 + (omega_m/D_w)**2) + u_h**2)/2) - u_h)*dz_T)` where `u_h = k_th/(2*D_w)`
+- moisture_wave_lag: Time lag of a moisture wave at depth [water]. `t_lag = sqrt((sqrt(u_h**4 + (omega_m/D_w)**2) - u_h**2)/2)*dz_T/omega_m` where `u_h = k_th/(2*D_w)`
+- moisture_wave_diffusivity: Soil water diffusivity from a moisture wave at two depths [water]. `D_w = omega_m*k_a/(k_l*(k_a**2 + k_l**2))` where `k_a = log(A_w1/A_w2)/dz_T; k_l = omega_m*t_lag/dz_T`
+- moisture_wave_velocity: Slope of the conductivity curve from a moisture wave at two depths [water]. `k_th = omega_m*(k_l**2 - k_a**2)/(k_l*(k_a**2 + k_l**2))` where `k_a = log(A_w1/A_w2)/dz_T; k_l = omega_m*t_lag/dz_T`
+- log_conductivity_slope: Slope of ln K with pressure head [water]. `a_lnK = k_th/D_w`
+### Infiltration
+- green_ampt_rate: Green-Ampt infiltration rate [water]. `i_r = K_s*(1 + (h_0 + h_f)*(theta_s - theta_i)/I_c)`
+- green_ampt_time: Green-Ampt cumulative infiltration [water]. `t = (I_c - a*log(1 + I_c/a))/K_s` where `a = (h_0 + h_f)*(theta_s - theta_i)`
+- green_ampt_sorptivity: Sorptivity of a Green-Ampt soil [water]. `S_p = sqrt(2*K_s*(h_0 + h_f)*(theta_s - theta_i))`
+- ponding_time: Time to ponding (Mein-Larson) [water]. `t_p = K_s*h_f*(theta_s - theta_i)/(r_r*(r_r - K_s))`
+- philip_absorption: Horizontal absorption (Philip) [water]. `I_h = S_p*sqrt(t)`
+- philip_infiltration: Philip two-term cumulative infiltration [water]. `I_c = S_p*sqrt(t) + A_p*t`
+- philip_rate: Philip two-term infiltration rate [water]. `i_r = S_p/(2*sqrt(t)) + A_p`
+- gravity_time: Gravity time of infiltration [water]. `t_g = (S_p/(K_0 - K_i))**2`
+- sorptivity_parlange: Sorptivity from diffusivity (Parlange) [water]. `S_p = sqrt(Integral((theta + theta_0 - 2*theta_i)*D_w(theta), theta, theta_i, theta_0))`
+- boltzmann_transform: Boltzmann transform [water]. `phi_B = x/sqrt(t)`
+- bruce_klute: Diffusivity from a horizontal infiltration profile (Bruce-Klute) [water]. `D_w = -1/2*Dt(phi_B, theta)*Integral(phi_B(theta), theta, theta_i, theta)`
+- capillary_length_sorptivity: Capillary length from sorptivity (White-Sully) [water]. `lambda_c = b_w*S_p**2/((theta_0 - theta_i)*(K_0 - K_i))`
+- wooding: Steady infiltration from a disc (Wooding) [water]. `q_st = K_0 + 4*Phi_m/(pi*r_d)`
+- single_ring: Steady infiltration from a single ring (Reynolds-Elrick) [water]. `q_st = K_s*(1 + (h_0 + 1/alpha_G)/(0.316*pi*d_r + 0.184*pi*r_d))`
+- horton_rate: Horton infiltration capacity [water; horton]. `i_r = f_c + (f_0 - f_c)*exp(-k_H*t)`
+- horton_cumulative: Horton cumulative infiltration [water; horton]. `I_c = f_c*t + (f_0 - f_c)/k_H*(1 - exp(-k_H*t))`
+- kostiakov: Kostiakov cumulative infiltration [water; kostiakov]. `I_c = I_1*(t/t_1)**a_K`
+- kostiakov_lewis: Kostiakov-Lewis cumulative infiltration [water; kostiakov]. `I_c = I_1*(t/t_1)**a_K + f_c*t`
+- swartzendruber: Swartzendruber cumulative infiltration [water; swartzendruber]. `I_c = K_s*t + S_p/A_s*(1 - exp(-A_s*sqrt(t)))`
+- talsma_parlange: Talsma-Parlange infiltration [water]. `t = (I_c - a*(1 - exp(-I_c/a)))/K_s` where `a = S_p**2/(2*K_s)`
+- haverkamp_infiltration: Haverkamp three-parameter infiltration [water]. `t = S_p**2/(2*K_s**2*(1 - beta_i))*((1 - beta_i)*y_I - log((1 + (beta_i - 1)*exp(-beta_i*y_I))/beta_i))` where `y_I = 2*K_s*I_c/S_p**2`
+- linear_infiltration: Infiltration into a linear soil [water; gardner]. `Se = 1/2*(erfc((-z - u*t)/(2*sqrt(d*t))) + exp(-alpha_G*z)*erfc((-z + u*t)/(2*sqrt(d*t))))` where `u = K_s/(theta_s - theta_r); d = u/alpha_G`
+### Evaporation
+- gardner_evaporation: Limiting evaporation from a water table (Gardner) [water; gardner_power]. `E_m = K_s*(h_G*pi/(n_G*sin(pi/n_G)*D_wt))**n_G`
+- stage2_evaporation: Soil-limited (stage 2) evaporation [water]. `E_c = C_E*sqrt(t)`
+- evaporation_gravity_length: Gravity characteristic length of evaporation [water; van_genuchten]. `L_G = ((2*n_vg - 1)/n_vg)**((2*n_vg - 1)/n_vg)*((n_vg - 1)/n_vg)**((1 - n_vg)/n_vg)/(alpha_vg*(n_vg - 1))`
+- evaporation_characteristic_length: Characteristic length of stage-1 evaporation [water]. `L_C = L_G/(1 + E_0/K_eff)`
+### Drainage
+- unit_gradient_drainage: Drainage under a unit gradient [water]. `q_d = K`
+- drainage_characteristic: Redistribution of a draining profile (Sisson) [water]. `z/t = -Dt(K(theta), theta)`
+- campbell_drainage: Water content of a draining Campbell soil [water; campbell]. `theta = theta_s*min((-z*theta_s/((2*b_c + 3)*K_s*t))**(1/(2*b_c + 2)), 1)`
+- field_capacity_flux: Flux-based field capacity (Twarakavi) [water; van_genuchten]. `theta_fc = theta_r + (theta_s - theta_r)*n_vg**(0.6*log10(q_fc/K_s))`
+### Root water uptake
+- feddes: Root water uptake reduction (Feddes) [water; feddes]. `a_r = Piecewise((0, h >= h_1), ((h_1 - h)/(h_1 - h_2), h > h_2), (1, h >= h_3), ((h - h_4)/(h_3 - h_4), h > h_4), (0, True))`
+- s_shaped_stress: Root water uptake reduction (S-shaped) [water]. `a_r = Piecewise((1/(1 + (h/h_50)**p_s), h < 0), (1, True))`
+- root_distribution: Exponential root distribution [water]. `beta_r = exp(z/L_r)/L_r`
+- root_uptake: Root water uptake [water]. `S_r = a_r*beta_r*T_p`
+- root_soil_radius: Radius of the soil cylinder that belongs to one root [water, soil]. `r_c = 1/sqrt(pi*L_rv)`
+- root_flux_potential_profile: Matric flux potential around a single root [water, soil]. `Phi_m = Phi_rt + S_r/4*(2*(r_c**2 + r_rt**2)*log(r/r_rt) + r_rt**2 - r**2)`
+- root_uptake_flux_potential: Root water uptake limited by flow through the soil to the roots [water, soil]. `S_r = 4*(Phi_b - Phi_rt)/B_r` where `B_r = r_rt**2 - a_rt**2*r_c**2 + 2*(r_c**2 + r_rt**2)*log(a_rt*r_c/r_rt)`
+- actual_transpiration: Actual transpiration [water]. `T_a = Integral(S_r(z), z, -L_z, 0)`
+### Surface energy balance
+- penman_monteith: Evaporation from a surface (Penman-Monteith) [water, heat, gas]. `LE = (s_e*(R_n - G_0) + rho_a*c_p*(e_s - e_a)/r_a)/(s_e + gamma_p*(1 + r_s/r_a))`
+- fao56_reference_et: Daily reference evapotranspiration (FAO-56) [water, heat, gas]. `ET_0 = (0.408*s_e*(R_n - G_0) + gamma_p*900/(T + 273)*u_2*(e_s - e_a))/(s_e + gamma_p*(1 + 0.34*u_2))` Fixed units: ET_0 mm d-1, s_e kPa K-1, R_n MJ m-2 d-1, G_0 MJ m-2 d-1, gamma_p kPa K-1, T degC, u_2 m s-1, e_s kPa, e_a kPa.
+- evaporation_from_latent_heat: Evaporation rate from latent heat flux [water, heat]. `E_r = LE/(rho_w*L_v)`
+- psychrometric_constant: Psychrometric constant [water, heat, gas]. `gamma_p = c_p*P_a/(0.622*L_v)`
+- soil_energy_balance_evaporation: Evaporation within a soil layer from its energy balance [heat, water]. `E_l = (G_u - G_l - C_T*L_z*dT_s/t)/(rho_w*L_v)`
+- surface_heat_flux_storage: Soil heat flux at the surface from a buried flux plate [heat]. `G_0 = G_z + C_T*L_z*dT_s/t`
+- surface_energy_balance: Surface energy balance [heat, water, gas]. `R_n = H_s + LE + G_0`
+- net_radiation: Net radiation at the soil surface [heat]. `R_n = (1 - a_sf)*R_s + eps_sf*(R_ld - sigma_SB*T_sf**4)`
+- clear_sky_longwave: Longwave radiation from a clear sky [heat, gas]. `R_ld = eps_at*sigma_SB*T_air**4`
+- clear_sky_emissivity: Emissivity of a clear sky (Brutsaert) [heat, gas]. `eps_at = 1.24*(e_a/T_air)**(1/7)` Fixed units: eps_at 1, e_a hPa, T_air K.
+- sensible_heat_flux: Sensible heat flux from the surface [heat, gas]. `H_s = rho_a*c_p*(T_sf - T_air)/r_a`
+- surface_vapor_flux: Vapor flux from the soil surface to the air [water, heat, gas]. `E_r = (rho_v0 - rho_va)/(rho_w*(r_a + r_s))`
+- aerodynamic_resistance: Aerodynamic resistance from wind speed and roughness [heat, gas, water]. `r_a = log((z_u - d_0)/z_0m)*log((z_a - d_0)/z_0h)/(k_K**2*u_a)`
+- soil_surface_resistance: Resistance of a drying soil surface to evaporation (van de Griend-Owe) [water, gas, soil]. `r_s = 10*exp(35.63*max(0.15 - theta_top, 0))` Fixed units: r_s s m-1, theta_top 1.
+### Properties of water
+- water_density: Density of water [water, heat]. `rho_w = 1000*(1 - (T + 288.9414)/(508929.2*(T + 68.12963))*(T - 3.9863)**2)` Fixed units: rho_w kg m-3, T degC.
+- water_viscosity: Viscosity of water [water, heat]. `mu_w = 1.002e-3*10**((20 - T)/(T + 96)*(1.2364 - 1.37e-3*(20 - T) + 5.7e-6*(20 - T)**2))` Fixed units: mu_w Pa s, T degC.
+- surface_tension: Surface tension of water [water, heat]. `sigma_w = 0.2358*(1 - T/647.15)**1.256*(1 - 0.625*(1 - T/647.15))` Fixed units: sigma_w N m-1, T K.
+- latent_heat_vaporization: Latent heat of vaporization [water, heat]. `L_v = 2.501e6 - 2361*T` Fixed units: L_v J kg-1, T degC.
+- saturation_vapor_pressure: Saturation vapor pressure [water, heat, gas]. `e_s = 611.21*exp(17.502*T/(240.97 + T))` Fixed units: e_s Pa, T degC.
+- vapor_pressure_slope: Slope of the saturation vapor pressure curve [water, heat, gas]. `s_e = e_s*4217.457/(T + 240.97)**2` Fixed units: s_e Pa K-1, e_s Pa, T degC.
+- saturated_vapor_density: Saturated vapor density [water, heat, gas]. `rho_vs = e_s*M_H2O/(R_gas*T)`
+- vapor_density_slope: Slope of saturated vapor density [water, heat, gas]. `s_rho = rho_vs*(4217.457/(T - 32.18)**2 - 1/T)` Fixed units: s_rho kg m-3 K-1, rho_vs kg m-3, T K.
+### Vapor flow
+- vapor_density: Vapor density in soil air [water, gas]. `rho_v = h_r*rho_vs`
+- vapor_water_content: Water vapor content as liquid volume [water, gas]. `theta_vap = rho_v*eps_a/rho_w`
+- vapor_diffusivity_air: Diffusivity of water vapor in air [water, heat, gas]. `D_va = 2.12e-5*(T/273.15)**2` Fixed units: D_va m2 s-1, T K.
+- millington_quirk_vapor: Effective vapor diffusivity in soil (Millington-Quirk) [water, gas]. `D_vs = D_va*eps_a**(10/3)/phi**2`
+- vapor_diffusion: Vapor diffusion in soil (Fick) [water, gas]. `J_v = -D_vs*D(rho_v, z)`
+- isothermal_vapor_conductivity: Isothermal vapor conductivity [water, gas]. `K_vh = D_vs/rho_w*rho_vs*M_H2O*g*h_r/(R_gas*T)`
+- vapor_enhancement: Enhancement factor for thermal vapor flow [water, heat, gas]. `eta_v = 9.5 + 3*theta/theta_s - 8.5*exp(-((1 + 2.6/sqrt(f_clay))*theta/theta_s)**4)`
+- thermal_vapor_conductivity: Thermal vapor conductivity [water, heat, gas]. `K_vT = D_vs/rho_w*eta_v*h_r*s_rho`
+- vapor_flux: Vapor flux from head and temperature gradients [water, heat, gas]. `q_v = -K_vh*D(h, z) - K_vT*D(T, z)`
+- philip_de_vries: Coupled liquid and vapor flow (Philip-de Vries) [water, heat, gas]. `D(theta, t) + D(theta_vap, t) = D(K(h)*(D(h, z) + 1) + K_LT*D(T, z) + K_vh*D(h, z) + K_vT*D(T, z), z) - S_r`
+### Temperature effects
+- conductivity_temperature: Temperature correction of conductivity [water, heat]. `K_s = K_sref*mu_ref/mu_w`
+- head_temperature: Temperature correction of pressure head [water, heat]. `h = h_ref*sigma_w/sigma_ref`
+- thermal_liquid_conductivity: Thermal conductivity for liquid water flow [water, heat]. `K_LT = K*h*G_T*(-1.425e-4 - 4.76e-7*T)/0.07189` Fixed units: K_LT m2 s-1 K-1, K m s-1, h m, T degC.
+- liquid_flux_nonisothermal: Liquid flux with a temperature gradient [water, heat]. `q = -K(h)*(D(h, z) + 1) - K_LT*D(T, z)`
+### Freezing
+- freezing_head: Pressure head of unfrozen water, with solutes (Clapeyron, freezing point depression) [water, heat, solute]. `h = L_f/g*log(T/T_0) - psi_o/(rho_w*g)`
+- freezing_solute_concentration: Solute concentration in partly frozen soil [water, solute]. `c_s = c_s0*theta_tot/theta`
+- ice_content: Ice content [water]. `theta_ice = (theta_tot - theta)*rho_w/rho_ice`
+- frozen_conductivity: Hydraulic conductivity of frozen soil (ice impedance) [water]. `K_f = K*10**(-Omega_f*theta_ice/(theta_tot - theta_r))`
+- apparent_heat_capacity: Apparent heat capacity of freezing soil [heat, water]. `C_app = C_T + rho_w*L_f**2/(g*T)*C_h`
+- frozen_saturated_conductivity: Conductivity of soil with pores full of water and ice (geometric mean) [heat, water, soil]. `lambda_satf = lambda_so**(1 - phi)*lambda_ic**(phi - theta)*lambda_wa**theta` Fixed units: lambda_satf W m-1 K-1, lambda_so W m-1 K-1, lambda_ic W m-1 K-1, lambda_wa W m-1 K-1, phi 1, theta 1.
+- johansen_frozen_conductivity: Thermal conductivity of frozen or partly frozen soil (Johansen) [heat, water, soil]. `lambda_fr = (lambda_satf - lambda_d)*(theta + theta_ice)/phi + lambda_d` where `lambda_d = (0.135*rho_b + 64.7)/(2700 - 0.947*rho_b)` Fixed units: lambda_fr W m-1 K-1, lambda_satf W m-1 K-1, rho_b kg m-3, theta 1, theta_ice 1, phi 1.
+- heat_equation_freezing: Heat flow with freezing and thawing [heat, water]. `C_T*D(T, t) - rho_ice*L_f*D(theta_ice, t) = D(lambda_T*D(T, z), z) - rho_w*c_w*q*D(T, z)`
+- stefan: Depth of freezing or thawing (Stefan) [heat, water]. `z_f = sqrt(2*lambda_T*dT_f*t/(rho_w*L_f*theta_fr))`
+### Electromagnetic sensing
+- travel_time_permittivity: Permittivity from travel time [water]. `eps_b = (c_0*t_2/(2*L_p))**2`
+- topp: Topp equation [water]. `theta = -5.3e-2 + 2.92e-2*eps_b - 5.5e-4*eps_b**2 + 4.3e-6*eps_b**3`
+- topp_permittivity: Topp equation for permittivity [water]. `eps_b = 3.03 + 9.3*theta + 146*theta**2 - 76.7*theta**3`
+- square_root_calibration: Square-root calibration of permittivity [water]. `theta = a_t + b_t*sqrt(eps_b)`
+- dielectric_mixing: Three-phase dielectric mixing model [water, soil]. `theta = (sqrt(eps_b) - (1 - phi)*sqrt(eps_s) - phi)/(sqrt(eps_w) - 1)`
+### Neutron sensing
+- neutron_probe: Neutron probe calibration [water]. `theta = a_n + b_n*CR`
+- cosmic_ray_neutrons: Cosmic-ray neutron calibration (Desilets) [water]. `theta_g = 0.0808/(N_c/N_0 - 0.372) - 0.115 - w_lat - w_org`
+### Pedotransfer functions
+- cosby_b: Campbell b from texture (Cosby) [water, soil; campbell]. `b_c = 3.10 + 0.157*f_clay - 0.003*f_sand` Fixed units: f_clay %, f_sand %.
+- cosby_air_entry: Campbell air-entry suction from texture (Cosby) [water, soil; campbell]. `h_e = 10**(1.54 - 0.0095*f_sand + 0.0063*f_silt)` Fixed units: h_e cm, f_sand %, f_silt %.
+- cosby_theta_s: Saturated water content from texture (Cosby) [water, soil; campbell]. `theta_s = 50.5 - 0.142*f_sand - 0.037*f_clay` Fixed units: theta_s %, f_sand %, f_clay %.
+- cosby_ks: Saturated conductivity from texture (Cosby) [water, soil; campbell]. `K_s = 10**(-0.60 + 0.0126*f_sand - 0.0064*f_clay)` Fixed units: K_s inch h-1, f_sand %, f_clay %.
+- saxton_rawls_1500: Water content at 1500 kPa (Saxton-Rawls) [water, soil; campbell]. `theta_1500 = first + 0.14*first - 0.02` where `first = -0.024*f_sand + 0.487*f_clay + 0.006*f_om + 0.005*f_sand*f_om - 0.013*f_clay*f_om + 0.068*f_sand*f_clay + 0.031` Fixed units: f_om %.
+- saxton_rawls_33: Water content at 33 kPa (Saxton-Rawls) [water, soil; campbell]. `theta_33 = first + 1.283*first**2 - 0.374*first - 0.015` where `first = -0.251*f_sand + 0.195*f_clay + 0.011*f_om + 0.006*f_sand*f_om - 0.027*f_clay*f_om + 0.452*f_sand*f_clay + 0.299` Fixed units: f_om %.
+- saxton_rawls_theta_s: Saturated water content (Saxton-Rawls) [water, soil; campbell]. `theta_s = theta_33 + first + 0.636*first - 0.107 - 0.097*f_sand + 0.043` where `first = 0.278*f_sand + 0.034*f_clay + 0.022*f_om - 0.018*f_sand*f_om - 0.027*f_clay*f_om - 0.584*f_sand*f_clay + 0.078` Fixed units: f_om %.
+- saxton_rawls_b: Slope of the log-log retention curve (Saxton-Rawls) [water, soil; campbell]. `b_c = log(1500/33)/log(theta_33/theta_1500)`
+- saxton_rawls_air_entry: Campbell air-entry suction that goes with the slope of Saxton-Rawls [water, soil; campbell]. `h_e = 33000/(rho_w*g)*(theta_33/theta_s)**b_c` Fixed units: h_e m, rho_w kg m-3, g m s-2, theta_33 1, theta_s 1, b_c 1.
+- saxton_rawls_ks: Saturated conductivity (Saxton-Rawls) [water, soil; campbell]. `K_s = 1930*(theta_s - theta_33)**(3 - 1/b_c)` Fixed units: K_s mm h-1.
+- wosten_theta_s: Saturated water content from texture and bulk density (Wösten et al., 1999) [water, soil; van_genuchten]. `theta_s = 0.7919 + 0.001691*f_clay - 0.29619*rho_b - 0.000001491*f_silt**2 + 0.0000821*f_om**2 + 0.02427/f_clay + 0.01113/f_silt + 0.01472*log(f_silt) - 0.0000733*f_om*f_clay - 0.000619*rho_b*f_clay - 0.001183*rho_b*f_om - 0.0001664*topsoil*f_silt` Fixed units: f_clay %, f_silt %, f_om %, rho_b g cm-3.
+- wosten_alpha: van Genuchten α from texture and bulk density (Wösten et al., 1999) [water, soil; van_genuchten]. `alpha_vg = exp(-14.96 + 0.03135*f_clay + 0.0351*f_silt + 0.646*f_om + 15.29*rho_b - 0.192*topsoil - 4.671*rho_b**2 - 0.000781*f_clay**2 - 0.00687*f_om**2 + 0.0449/f_om + 0.0663*log(f_silt) + 0.1482*log(f_om) - 0.04546*rho_b*f_silt - 0.4852*rho_b*f_om + 0.00673*topsoil*f_clay)` Fixed units: alpha_vg cm-1, f_clay %, f_silt %, f_om %, rho_b g cm-3.
+- wosten_n: van Genuchten n from texture and bulk density (Wösten et al., 1999) [water, soil; van_genuchten]. `n_vg = 1 + exp(-25.23 - 0.02195*f_clay + 0.0074*f_silt - 0.1940*f_om + 45.5*rho_b - 7.24*rho_b**2 + 0.0003658*f_clay**2 + 0.002885*f_om**2 - 12.81/rho_b - 0.1524/f_silt - 0.01958/f_om - 0.2876*log(f_silt) - 0.0709*log(f_om) - 44.6*log(rho_b) - 0.02264*rho_b*f_clay + 0.0896*rho_b*f_om + 0.00718*topsoil*f_clay)` Fixed units: f_clay %, f_silt %, f_om %, rho_b g cm-3.
+- wosten_ks: Saturated conductivity from texture and bulk density (Wösten et al., 1999) [water, soil; van_genuchten]. `K_s = exp(7.755 + 0.0352*f_silt + 0.93*topsoil - 0.967*rho_b**2 - 0.000484*f_clay**2 - 0.000322*f_silt**2 + 0.001/f_silt - 0.0748/f_om - 0.643*log(f_silt) - 0.01398*rho_b*f_clay - 0.1673*rho_b*f_om + 0.02986*topsoil*f_clay - 0.03305*topsoil*f_silt)` Fixed units: K_s cm d-1, f_clay %, f_silt %, f_om %, rho_b g cm-3.
+- wosten_l: Pore-connectivity parameter from texture and bulk density (Wösten et al., 1999) [water, soil; van_genuchten]. `l_p = 10*(exp(l_star) - 1)/(exp(l_star) + 1)` where `l_star = 0.0202 + 0.0006193*f_clay**2 - 0.001136*f_om**2 - 0.2316*log(f_om) - 0.03544*rho_b*f_clay + 0.00283*rho_b*f_silt + 0.0488*rho_b*f_om` Fixed units: f_clay %, f_silt %, f_om %, rho_b g cm-3.
+### Thermal properties
+- heat_capacity: Volumetric heat capacity of soil (de Vries) [heat, water, soil]. `C_T = rho_b*c_so + rho_w*c_w*theta + rho_ice*c_ice*theta_ice`
+- solids_specific_heat: Specific heat of soil solids with organic matter [heat, soil]. `c_so = (1 - f_om)*c_min + f_om*c_om`
+- thermal_diffusivity: Thermal diffusivity [heat]. `D_T = lambda_T/C_T`
+- thermal_inertia: Thermal inertia [heat]. `P_T = sqrt(lambda_T*C_T)`
+### Thermal conductivity
+- solids_thermal_conductivity: Thermal conductivity of soil solids (Johansen) [heat, soil]. `lambda_so = 7.7**f_q*Piecewise((2.0, f_q > 0.2), (3.0, True))**(1 - f_q)` Fixed units: lambda_so W m-1 K-1, f_q 1.
+- saturated_thermal_conductivity: Thermal conductivity of saturated soil (geometric mean) [heat, water, soil]. `lambda_sat = lambda_so**(1 - phi)*lambda_wa**phi` Fixed units: lambda_sat W m-1 K-1, lambda_so W m-1 K-1, lambda_wa W m-1 K-1, phi 1.
+- johansen_conductivity: Thermal conductivity of soil (Johansen) [heat, water, soil]. `lambda_T = (lambda_sat - lambda_d)*K_e + lambda_d` where `lambda_d = (0.135*rho_b + 64.7)/(2700 - 0.947*rho_b); K_e = Piecewise((max(0, 0.7*log10(max(S, 1e-9)) + 1), f_clay <= 0.05), (max(0, log10(max(S, 1e-9)) + 1), True))` Fixed units: lambda_T W m-1 K-1, lambda_sat W m-1 K-1, rho_b kg m-3, S 1, f_clay 1.
+- cote_konrad_conductivity: Thermal conductivity of soil (Côté-Konrad) [heat, water, soil]. `lambda_T = (lambda_sat - lambda_d)*kappa_ck*S/(1 + (kappa_ck - 1)*S) + lambda_d` where `lambda_d = chi_ck*10**(-eta_ck*phi)`
+- lu2007_conductivity: Thermal conductivity of soil (Lu et al., 2007) [heat, water, soil]. `lambda_T = (lambda_sat - lambda_d)*exp(alpha_lu*(1 - S**(alpha_lu - 1.33))) + lambda_d` where `lambda_d = 0.51 - 0.56*phi` Fixed units: lambda_T W m-1 K-1, lambda_sat W m-1 K-1, alpha_lu 1, S 1, phi 1.
+- lu2014_conductivity: Thermal conductivity from texture and bulk density (Lu et al., 2014) [heat, water, soil]. `lambda_T = 0.51 - 0.56*phi + exp(b_lu - theta**(-a_lu))` where `a_lu = 0.67*f_clay + 0.24; b_lu = 1.97*f_sand + 1.87*rho_b - 1.36*f_sand*rho_b - 0.95` Fixed units: lambda_T W m-1 K-1, theta 1, phi 1, f_clay 1, f_sand 1, rho_b g cm-3.
+- campbell_thermal_conductivity: Thermal conductivity from clay and bulk density (Campbell) [heat, water, soil]. `lambda_T = a_c + 1.06*rho_b*theta - (a_c - d_c)*exp(-((1 + 2.6/sqrt(f_clay))*theta)**4)` where `a_c = 0.65 - 0.78*rho_b + 0.60*rho_b**2; d_c = 0.03 + 0.1*rho_b**2` Fixed units: lambda_T W m-1 K-1, rho_b g cm-3, theta 1, f_clay 1.
+- chung_horton_conductivity: Thermal conductivity as a function of water content (Chung-Horton) [heat, water]. `lambda_T = b_1 + b_2*theta + b_3*sqrt(theta)`
+- sigmoidal_conductivity: Thermal conductivity as a sigmoidal function of water content [heat, water]. `lambda_T = K_sg/(1 + A_sg*exp(-B_sg*theta))`
+- devries_conductivity: Thermal conductivity of soil with water as the continuous phase (de Vries) [heat, water, gas, soil]. `lambda_T = (theta*lambda_wa + k_s*(1 - phi)*lambda_so + k_a*(phi - theta)*lambda_ai)/(theta + k_s*(1 - phi) + k_a*(phi - theta))` where `k_s = (2/(1 + (lambda_so/lambda_wa - 1)*g_so) + 1/(1 + (lambda_so/lambda_wa - 1)*(1 - 2*g_so)))/3; k_a = (2/(1 + (lambda_ai/lambda_wa - 1)*g_ai) + 1/(1 + (lambda_ai/lambda_wa - 1)*(1 - 2*g_ai)))/3`
+- dispersive_thermal_conductivity: Apparent thermal conductivity with dispersion [heat, water]. `lambda_app = lambda_T + beta_T*rho_w*c_w*abs(q)`
+### Heat flow
+- fourier: Heat conduction (Fourier) [heat]. `q_H = -lambda_T*D(T, z)`
+- fourier_steady: Steady heat conduction through a layer [heat]. `q_H = -lambda_T*(T_2 - T_1)/L_z`
+- total_heat_flux: Heat flux by conduction, flowing water, and vapor [heat, water, gas]. `q_H = -lambda_T*D(T, z) + rho_w*c_w*(T - T_ref)*q + rho_w*c_vap*(T - T_ref)*q_v + rho_w*L_v*q_v`
+- heat_balance: Conservation of heat [heat]. `C_T*D(T, t) = -D(q_H, z) + S_H`
+- heat_equation: Heat conduction equation [heat]. `C_T*D(T, t) = D(lambda_T*D(T, z), z)`
+- heat_diffusion: Heat conduction in uniform soil [heat]. `D(T, t) = D_T*D(D(T, z), z)`
+- conduction_convection: Heat conduction and convection by water [heat, water]. `C_T*D(T, t) = D(lambda_T*D(T, z), z) - rho_w*c_w*q*D(T, z)`
+- coupled_heat: Heat flow coupled with liquid water and vapor [heat, water, gas]. `C_T*D(T, t) + rho_w*L_v*D(theta_vap, t) = D(lambda_T*D(T, z), z) - rho_w*c_w*q*D(T, z) - rho_w*c_vap*q_v*D(T, z) - rho_w*L_v*D(q_v, z)`
+### Heat flow in two and three dimensions
+- heat_equation_3d: Heat conduction and convection by water in three dimensions [heat, water]. `C_T*D(T, t) = D(lambda_x*D(T, x), x) + D(lambda_y*D(T, y), y) + D(lambda_z*D(T, z), z) - rho_w*c_w*(q_x*D(T, x) + q_y*D(T, y) + q*D(T, z)) + S_H`
+- heat_equation_axisymmetric: Heat conduction with radial symmetry [heat]. `C_T*D(T, t) = 1/r*D(r*lambda_T*D(T, r), r) + D(lambda_T*D(T, z), z) + S_H`
+- line_heat_source_flow: Temperature rise from an instantaneous line source in flowing water (two dimensions) [heat, water]. `dT_h = Q_l/(4*pi*lambda_T*t)*exp(-(x**2 + (z - v_h*t)**2)*C_T/(4*lambda_T*t))` where `v_h = rho_w*c_w*q/C_T`
+- point_heat_source_flow: Temperature rise from an instantaneous point source in flowing water (three dimensions) [heat, water]. `dT_h = Q_p/(C_T*(4*pi*lambda_T*t/C_T)**1.5)*exp(-(x**2 + y**2 + (z - v_h*t)**2)*C_T/(4*lambda_T*t))` where `v_h = rho_w*c_w*q/C_T`
+### Soil temperature
+- angular_frequency: Angular frequency of a periodic signal [heat]. `omega_T = 2*pi/P_d`
+- damping_depth: Damping depth [heat]. `d_T = sqrt(2*D_T/omega_T)`
+- sinusoidal_temperature: Soil temperature below a sinusoidal surface temperature [heat]. `T = T_m + A_T*exp(z/d_T)*sin(omega_T*t + z/d_T + phi_T)`
+- sinusoidal_heat_flux: Soil heat flux below a sinusoidal surface temperature [heat]. `q_H = -A_T*P_T*sqrt(omega_T)*exp(z/d_T)*sin(omega_T*t + z/d_T + phi_T + pi/4)`
+- step_temperature: Soil temperature after a step change at the surface [heat]. `T = T_i + (T_sf - T_i)*erfc(-z/(2*sqrt(D_T*t)))`
+- step_heat_flux: Surface heat flux after a step change in temperature [heat]. `G_0 = lambda_T*(T_sf - T_i)/sqrt(pi*D_T*t)`
+### Heat as a tracer of water flow
+- stallman: Periodic soil temperature with steady water flow (Stallman) [heat, water]. `T = T_m + A_T*exp((v_h + k_d)*z)*sin(omega_T*t + k_p*z + phi_T)` where `v_h = rho_w*c_w*q/(2*lambda_T); m_h = omega_T*C_T/(2*lambda_T); k_d = sqrt((sqrt(v_h**4 + 4*m_h**2) + v_h**2)/2); k_p = sqrt((sqrt(v_h**4 + 4*m_h**2) - v_h**2)/2)`
+- tracer_amplitude: Amplitude of a temperature wave at depth with water flow [heat, water]. `A_T2 = A_T1*exp(-(v_h + sqrt((sqrt(v_h**4 + 4*m_h**2) + v_h**2)/2))*dz_T)` where `v_h = rho_w*c_w*q/(2*lambda_T); m_h = omega_T*C_T/(2*lambda_T)`
+- tracer_lag: Time lag of a temperature wave at depth with water flow [heat, water]. `t_lag = sqrt((sqrt(v_h**4 + 4*m_h**2) - v_h**2)/2)*dz_T/omega_T` where `v_h = rho_w*c_w*q/(2*lambda_T); m_h = omega_T*C_T/(2*lambda_T)`
+- tracer_flux: Water flux from the amplitudes and the time lag of a temperature wave [heat, water]. `q = omega_T*C_T*(k_a**2 - k_l**2)/(rho_w*c_w*k_l*(k_a**2 + k_l**2))` where `k_a = log(A_T1/A_T2)/dz_T; k_l = omega_T*t_lag/dz_T`
+- tracer_diffusivity: Thermal diffusivity from the amplitudes and the time lag, with water flow [heat, water]. `D_T = omega_T*k_a/(k_l*(k_a**2 + k_l**2))` where `k_a = log(A_T1/A_T2)/dz_T; k_l = omega_T*t_lag/dz_T`
+- bredehoeft_papadopulos: Steady temperature profile with vertical water flow (Bredehoeft-Papadopulos) [heat, water]. `T = T_1 + (T_2 - T_1)*(exp(B_h*z_b/L_z) - 1)/(exp(B_h) - 1)` where `B_h = rho_w*c_w*q*L_z/lambda_T`
+### Measuring thermal properties
+- diffusivity_amplitude: Thermal diffusivity from temperature amplitudes [heat]. `D_T = omega_T/2*(dz_T/log(A_T1/A_T2))**2`
+- diffusivity_phase: Thermal diffusivity from the time lag [heat]. `D_T = (dz_T/t_lag)**2/(2*omega_T)`
+- heat_pulse_temperature: Temperature rise after an instantaneous heat pulse (infinite line source) [heat]. `dT_h = Q_l/(4*pi*lambda_T*t)*exp(-r**2/(4*D_T*t))`
+- heat_pulse_capacity: Heat capacity from the maximum temperature rise of an instantaneous heat pulse (Campbell) [heat]. `C_T = Q_l/(exp(1)*pi*r**2*dT_max)`
+- heat_pulse_diffusivity: Thermal diffusivity from the time of the maximum of an instantaneous heat pulse (Campbell) [heat]. `D_T = r**2/(4*t_max)`
+- heat_pulse_rise: Temperature rise during and after a heat pulse (infinite line source) [heat]. `dT_h = P_l/(4*pi*lambda_T)*(E1(r**2/(4*D_T*t)) - Piecewise((E1(r**2/(4*D_T*(t - t_h))), t > t_h), (0, True)))`
+- single_point_diffusivity: Thermal diffusivity from the time of the maximum of a heat pulse (single point method, Bristow) [heat]. `D_T = r**2/4*(1/(t_max - t_h) - 1/t_max)/log(t_max/(t_max - t_h))`
+- single_point_capacity: Heat capacity from the maximum temperature rise of a heat pulse (single point method, Bristow) [heat]. `C_T = P_l/(4*pi*D_T*dT_max)*(E1(r**2/(4*D_T*t_max)) - E1(r**2/(4*D_T*(t_max - t_h))))`
+- heat_pulse_finite_heater: Temperature rise after a heat pulse from a heater of finite length (finite line source) [heat]. `dT_h = Q_l/(4*pi*lambda_T*t)*exp(-r**2/(4*D_T*t))*(1 - (erfc(z_h/sqrt(4*D_T*t)) + erfc((L_h - z_h)/sqrt(4*D_T*t)))/2)`
+- heat_pulse_icpc: Heat pulse between needles with a radius and a heat capacity (semi-analytical solution of Knight) [heat]. `dT_L = P_l*K0(k_L*r)/(2*pi*lambda_T*p_L*(k_L*r_n*(K1(k_L*r_n) + k_L*r_n*C_n/(2*C_T)*K0(k_L*r_n)))**2)` where `k_L = sqrt(p_L*C_T/lambda_T)`
+- needle_heat_capacity: Heat capacity of a filled tubular needle [heat]. `C_n = (a_in/r_n)**2*C_fi + (1 - (a_in/r_n)**2)*C_wa`
+- apparent_needle_spacing: Apparent needle spacing from a medium of known heat capacity [heat]. `r_app = r*sqrt(C_fit/C_ref)`
+- heater_needle_cooling: Temperature of the heater needle long after a heat pulse [heat]. `dT_h = P_l/(4*pi*lambda_T)*log(t/(t - t_h))`
+- heat_pulse_water_flux: Water flux from the ratio of temperature rises above and below a heater [heat, water]. `q = lambda_T/(r*rho_w*c_w)*log(dT_up/dT_lo)`
+- single_probe_conductivity: Thermal conductivity from a single heated probe [heat]. `lambda_T = P_l/(4*pi)*log(t_b/t_a)/(dT_b - dT_a)`
+### Gas composition and solubility
+- partial_pressure: Partial pressure of a gas [gas]. `p_j = x_g*P_a`
+- gas_concentration: Concentration of a gas from its partial pressure (ideal gas) [gas, heat]. `c_g = p_j/(R_gas*T)`
+- henry_temperature: Henry solubility at a given temperature [gas, solute, heat]. `H_cp = H_cp25*exp(B_H*(1/T - 1/298.15))` Fixed units: H_cp mol m-3 Pa-1, H_cp25 mol m-3 Pa-1, B_H K, T K.
+- henry_partition: Air-water partition coefficient (dimensionless Henry constant) [gas, solute, heat]. `K_aw = 1/(H_cp*R_gas*T)`
+- henry_law: Equilibrium between soil air and soil solution (Henry) [gas, solute]. `c_g = K_aw*c_s`
+- gas_capacity: Storage capacity of soil for a gas, air and water together [gas, solute, water]. `eps_g = eps_a + theta/K_aw`
+- dissolved_carbon_ratio: Dissolved inorganic carbon per dissolved CO2 at a given pH [gas, solute, water]. `B_ic = 1 + 10**(pH + log_K1) + 10**(2*pH + log_K1 + log_K2)` where `log_K1 = -356.3094 - 0.06091964*T + 21834.37/T + 126.8339*log10(T) - 1684915/T**2; log_K2 = -107.8871 - 0.03252849*T + 5151.79/T + 38.92561*log10(T) - 563713.9/T**2` Fixed units: B_ic 1, pH 1, T K.
+### Gas diffusion
+- gas_diffusivity_air: Diffusivity of a gas in free air [gas, heat]. `D_g0 = D_gr*(T/273.15)**n_D*101325/P_a` Fixed units: D_g0 m2 s-1, D_gr m2 s-1, T K, P_a Pa, n_D 1.
+- buckingham_gas: Relative gas diffusivity (Buckingham) [gas]. `D_rel = eps_a**2`
+- penman_gas: Relative gas diffusivity (Penman) [gas]. `D_rel = 0.66*eps_a`
+- marshall_gas: Relative gas diffusivity (Marshall) [gas]. `D_rel = eps_a**(3/2)`
+- millington_quirk_1960_gas: Relative gas diffusivity (Millington-Quirk, 1960) [gas]. `D_rel = eps_a**2/phi**(2/3)`
+- millington_quirk_gas: Relative gas diffusivity (Millington-Quirk, 1961) [gas]. `D_rel = eps_a**(10/3)/phi**2`
+- wlr_marshall_gas: Relative gas diffusivity of repacked soil (Moldrup et al., 2000) [gas]. `D_rel = eps_a**(5/2)/phi`
+- swlr_gas: Relative gas diffusivity of intact or repacked soil (Moldrup et al., 2013) [gas]. `D_rel = eps_a**(1 + C_m*phi)*eps_a/phi`
+- moldrup_campbell_gas: Relative gas diffusivity from the retention curve (Moldrup et al., 2000) [gas, water; campbell]. `D_rel = (2*eps_100**3 + 0.04*eps_100)*(eps_a/eps_100)**(2 + 3/b_c)`
+- gas_diffusivity_soil: Diffusivity of a gas in soil [gas]. `D_g = D_rel*D_g0`
+- fick_gas: Diffusion of a gas in soil (Fick) [gas]. `J_g = -D_g*D(c_g, z)`
+- flux_gradient: Gas flux from concentrations at two depths (gradient method) [gas]. `J_g = D_g*(c_g2 - c_g1)/dz_T`
+- flux_gradient_fraction: Gas flux from mole fractions at two depths (gradient method, any temperature) [gas, heat]. `J_g = D_g*P_a/(R_gas*T_m)*(x_g2 - x_g1)/dz_T`
+- gas_continuity: Conservation of a gas in soil [gas, solute, water]. `D(eps_a*c_g + theta*c_s, t) = -D(J_g + J_s, z) + S_g`
+- gas_diffusion_equation: Diffusion of a gas with production and first-order loss [gas]. `eps_g*D(c_g, t) = D(D_g*D(c_g, z), z) + S_g - k_g1*c_g`
+- gas_diffusion_3d: Diffusion of a gas in three dimensions [gas]. `eps_g*D(c_g, t) = D(D_g*D(c_g, x), x) + D(D_g*D(c_g, y), y) + D(D_g*D(c_g, z), z) + S_g - k_g1*c_g`
+- gas_step: Gas concentration after a change at the surface [gas]. `c_g = c_gi + (c_ga - c_gi)*erfc(-z/(2*sqrt(D_g*t/eps_g)))`
+- gas_point_injection: Spread of a gas injected at a point below the surface [gas]. `c_g = N_g/(8*eps_g*(pi*a_D*t)**(3/2))*(exp(-(x**2 + y**2 + (z + d_inj)**2)/(4*a_D*t)) - exp(-(x**2 + y**2 + (z - d_inj)**2)/(4*a_D*t)))*exp(-k_g1*t/eps_g)` where `a_D = D_g/eps_g`
+### Gas production and consumption
+- gas_production_rate: Production or consumption rate at the actual temperature and water content [gas, heat, water]. `S_g = S_gr*f_T*f_w`
+- q10_factor: Temperature factor of a rate (Q10) [gas, solute, heat]. `f_T = Q_10**((T - T_rr)/10)` Fixed units: f_T 1, Q_10 1, T K, T_rr K.
+- arrhenius_factor: Temperature factor of a rate (Arrhenius) [gas, solute, heat]. `f_T = exp(E_a*(T - T_rr)/(R_gas*T*T_rr))`
+- lloyd_taylor_factor: Temperature factor of soil respiration (Lloyd-Taylor) [gas, heat]. `f_T = exp(308.56*(1/56.02 - 1/(T - 227.13)))` Fixed units: f_T 1, T K.
+- walker_moisture_factor: Water content factor of a rate (Walker) [gas, solute, water]. `f_w = min(1, (theta/theta_rr)**b_wc)`
+- michaelis_menten_factor: Substrate factor of a rate (Michaelis-Menten) [gas, solute]. `f_S = c_s/(c_s + K_M)`
+- aggregate_oxygen: Oxygen inside a respiring aggregate [gas]. `c_g = c_ga + S_g*(R_ag**2 - r**2)/(6*D_ag)`
+- aggregate_critical_radius: Largest aggregate without an anoxic center [gas]. `R_cr = sqrt(-6*D_ag*c_ga/S_g)`
+- oxygen_penetration_depth: Depth that oxygen reaches in uniformly respiring soil [gas]. `L_ox = sqrt(-2*D_g*c_ga/S_g)`
+### Soil-atmosphere gas exchange
+- gas_steady_production: Steady gas profile with uniform production [gas]. `c_g = c_ga - S_g*z*(2*L_z + z)/(2*D_g)`
+- gas_steady_exponential: Steady gas profile with production that decreases exponentially with depth [gas]. `c_g = c_ga + S_g0*z_p**2/D_g*(1 - exp(z/z_p))`
+- gas_steady_loss: Steady gas profile with uniform production and first-order loss [gas]. `c_g = S_g/k_g1 + (c_ga - S_g/k_g1)*exp(z*sqrt(k_g1/D_g))`
+- gas_surface_flux_loss: Surface flux of a gas with uniform production and first-order loss [gas]. `J_g0 = (S_g/k_g1 - c_ga)*sqrt(k_g1*D_g)`
+- gas_surface_flux_production: Surface flux of a gas at steady state from its production [gas]. `J_g0 = S_g*L_z`
+- chamber_flux_linear: Gas flux from a closed chamber, linear increase [gas]. `J_g0 = H_c*(c_c1 - c_c0)/dt_c`
+- chamber_flux_hutchinson_mosier: Gas flux from a closed chamber at the time of closing (Hutchinson-Mosier) [gas]. `J_g0 = H_c*(c_c1 - c_c0)**2/(dt_c*(2*c_c1 - c_c2 - c_c0))*log((c_c1 - c_c0)/(c_c2 - c_c1))`
+### Air flow
+- air_viscosity: Dynamic viscosity of air (Sutherland) [gas, heat]. `mu_g = 1.716e-5*(T/273.15)**(3/2)*383.55/(T + 110.4)` Fixed units: mu_g Pa s, T K.
+- air_relative_permeability_vg: Relative permeability to air (van Genuchten-Mualem) [gas, water; van_genuchten]. `k_rg = sqrt(1 - Se)*(1 - Se**(1/m_vg))**(2*m_vg)`
+- air_relative_permeability_bc: Relative permeability to air (Brooks-Corey-Burdine) [gas, water; brooks_corey]. `k_rg = (1 - Se)**2*(1 - Se**((2 + lambda_bc)/lambda_bc))`
+- air_flux: Flow of soil air (Darcy) [gas]. `q_g = -k*k_rg/mu_g*(D(P_s, z) + rho_a*g)`
+- pneumatic_diffusivity: Pneumatic diffusivity of soil [gas]. `D_P = k*k_rg*P_a/(eps_a*mu_g)`
+- air_pressure_equation: Changes of air pressure in soil [gas]. `D(P_s, t) = D_P*D(D(P_s, z), z)`
+- barometric_amplitude: Amplitude of barometric pressure waves at depth [gas]. `A_P = A_P0*exp(z*sqrt(omega_P/(2*D_P)))`
+### Solute storage and sorption
+- mass_concentration: Mass concentration of a solute [solute]. `rho_c = c_s*M_j`
+- total_concentration: Total concentration in solution, solids, and air [solute, water, gas, soil]. `c_tot = theta*c_s + rho_b*s_s + eps_a*c_g`
+- linear_isotherm: Linear sorption isotherm [solute, soil]. `s_s = K_d*c_s`
+- freundlich_isotherm: Freundlich sorption isotherm [solute, soil]. `s_s = K_F*c_r*(c_s/c_r)**n_F`
+- langmuir_isotherm: Langmuir sorption isotherm [solute, soil]. `s_s = s_max*k_La*c_s/(1 + k_La*c_s)`
+- kd_from_koc: Distribution coefficient from organic carbon [solute, soil]. `K_d = K_oc*f_oc`
+- koc_from_kow: Organic carbon partition coefficient from octanol-water partition (Karickhoff) [solute]. `K_oc = 0.63*K_ow` Fixed units: K_oc L kg-1, K_ow 1.
+- retardation: Retardation factor, linear sorption [solute, water, soil]. `R_f = 1 + rho_b*K_d/theta`
+- retardation_volatile: Retardation factor of a volatile solute [solute, water, soil, gas]. `R_f = 1 + (rho_b*K_d + eps_a*K_aw)/theta`
+- retardation_freundlich: Retardation factor, Freundlich sorption [solute, water, soil]. `R_f = 1 + rho_b*K_F*n_F*(c_s/c_r)**(n_F - 1)/theta`
+- retardation_langmuir: Retardation factor, Langmuir sorption [solute, water, soil]. `R_f = 1 + rho_b*s_max*k_La/(theta*(1 + k_La*c_s)**2)`
+- kinetic_sorption: Sorption on slow sites (two-site model) [solute, soil]. `D(s_k, t) = k_kin*((1 - f_e)*K_d*c_s - s_k)`
+- decay_half_life: Half-life from the first-order decay coefficient [solute]. `t_half = log(2)*R_f/mu_s`
+### Solute transport
+- liquid_tortuosity: Tortuosity factor for diffusion in soil water (Millington-Quirk) [solute, water]. `tau_w = theta**(7/3)/theta_s**2`
+- dispersion: Hydrodynamic dispersion coefficient along the flow [solute, water]. `D_h = alpha_L*abs(v) + tau_w*D_0s`
+- dispersion_transverse: Hydrodynamic dispersion coefficient across the flow [solute, water]. `D_hT = alpha_T*abs(v) + tau_w*D_0s`
+- dispersion_volatile: Effective dispersion coefficient of a volatile solute [solute, water, gas]. `D_e = D_h + D_g*K_aw/theta`
+- solute_flux: Solute flux by convection, dispersion, and diffusion [solute, water]. `J_s = q*c_s - theta*D_h*D(c_s, z)`
+- solute_transport: Solute transport with transient water flow [solute, water]. `D(c_tot, t) = D(theta*D_h*D(c_s, z) - q*c_s, z) - theta*mu_s*c_s - S_r*c_s`
+- convection_dispersion: Convection-dispersion equation with constant coefficients [solute, water]. `R_f*D(c_s, t) = D_h*D(D(c_s, z), z) - v*D(c_s, z) - mu_s*c_s`
+- convection_dispersion_3d: Convection-dispersion equation in three dimensions [solute, water]. `R_f*D(c_s, t) = D_hT*(D(D(c_s, x), x) + D(D(c_s, y), y)) + D_h*D(D(c_s, z), z) - v*D(c_s, z) - mu_s*c_s`
+- solute_step_first_type: Solute front, constant concentration at the surface (Ogata-Banks, with sorption and decay) [solute, water]. `c_s = c_in/2*(exp((w_s - u_s)*dist/(2*D_h))*erfc((R_f*dist - u_s*t)/b_s) + exp((w_s + u_s)*dist/(2*D_h))*erfc((R_f*dist + u_s*t)/b_s))` where `dist = -z; w_s = -v; u_s = sqrt(v**2 + 4*mu_s*D_h); b_s = 2*sqrt(D_h*R_f*t)`
+- solute_step_third_type: Solute front, constant concentration in the infiltrating water [solute, water]. `c_s = c_in*(erfc((R_f*dist - w_s*t)/b_s)/2 + sqrt(w_s**2*t/(pi*D_h*R_f))*exp(-(R_f*dist - w_s*t)**2/b_s**2) - (1 + w_s*dist/D_h + w_s**2*t/(D_h*R_f))/2*exp(w_s*dist/D_h)*erfc((R_f*dist + w_s*t)/b_s))` where `dist = -z; w_s = -v; b_s = 2*sqrt(D_h*R_f*t)`
+- solute_steady_decay: Steady concentration of a decaying solute with depth [solute, water]. `c_s = c_in*exp((v + sqrt(v**2 + 4*mu_s*D_h))*z/(2*D_h))`
+- solute_pulse: Spread of a thin pulse of solute [solute, water]. `c_s = M_as/(2*theta*R_f*sqrt(pi*D_h*t/R_f))*exp(-(z - v*t/R_f)**2/(4*D_h*t/R_f) - mu_s*t/R_f)`
+- solute_surface_pulse: Movement of a thin pulse of solute applied at the surface [solute, water]. `c_s = M_as/(theta*R_f)*(exp(-(dist - w_s*t/R_f)**2/(4*D_h*t/R_f))/sqrt(pi*D_h*t/R_f) - w_s/(2*D_h)*exp(w_s*dist/D_h)*erfc((dist + w_s*t/R_f)/(2*sqrt(D_h*t/R_f))))*exp(-mu_s*t/R_f)` where `dist = -z; w_s = -v`
+- solute_line_pulse: Spread of solute released along a horizontal line (two dimensions) [solute, water]. `c_s = N_ls/(4*pi*theta*t*sqrt(D_h*D_hT))*exp(-x**2*R_f/(4*D_hT*t) - (z - v*t/R_f)**2*R_f/(4*D_h*t) - mu_s*t/R_f)`
+- solute_point_pulse: Spread of solute released at a point (three dimensions) [solute, water]. `c_s = N_s/(8*theta*D_hT*sqrt(D_h*(pi*t)**3/R_f))*exp(-(x**2 + y**2)*R_f/(4*D_hT*t) - (z - v*t/R_f)**2*R_f/(4*D_h*t) - mu_s*t/R_f)`
+- flux_concentration: Concentration of the solute in the moving water (flux concentration) [solute, water]. `c_f = c_s - D_h/v*D(c_s, z)`
+- mobile_immobile: Transport with mobile and immobile water [solute, water]. `theta_mo*D(c_s, t) + theta_im*D(c_im, t) = theta_mo*D_h*D(D(c_s, z), z) - q*D(c_s, z)`
+- mobile_immobile_exchange: Exchange between mobile and immobile water [solute, water]. `theta_im*D(c_im, t) = omega_s*(c_s - c_im)`
+- convective_lognormal: Solute front with lognormal travel times (convective lognormal transfer function) [solute, water]. `c_f = c_in/2*erfc((mu_ln - log(t*L_ref/(dist*t_r)))/(sqrt(2)*sigma_ln))` where `dist = -z`
+- peclet_number: Peclet number of a column or profile [solute, water]. `Pe = abs(v)*L_c/D_h`
+- pore_volumes: Pore volumes of drainage [solute, water]. `N_pv = abs(q)*t/(theta*L_c)`
+### Solute leaching
+- solute_travel_time: Travel time of a solute [solute, water]. `t_tr = L_z*theta*R_f/abs(q)`
+- leached_fraction: Fraction of a solute that survives its travel (attenuation factor) [solute]. `F_L = exp(-log(2)*t_tr/t_half)`
+- leached_fraction_dispersion: Fraction of a solute that survives its travel, with dispersion [solute, water]. `F_L = exp((abs(v) - sqrt(v**2 + 4*mu_s*D_h))*L_z/(2*D_h))`
+- gus_index: Groundwater ubiquity score of a pesticide (GUS) [solute]. `G_US = log10(t_half)*(4 - log10(K_oc))` Fixed units: G_US 1, t_half d, K_oc mL g-1.
+### Salinity and sodicity
+- leaching_fraction: Leaching fraction from salt concentrations [solute, water]. `F_lw = EC_iw/EC_dw`
+- leaching_requirement: Leaching requirement (Rhoades) [solute, water]. `L_R = EC_iw/(5*EC_e - EC_iw)`
+- salinity_yield: Relative yield of a crop in saline soil (Maas-Hoffman) [solute]. `Y_rel = max(0, min(1, 1 - b_Y*(EC_e - EC_t)))`
+- sodium_adsorption_ratio: Sodium adsorption ratio [solute]. `SAR = c_Na/sqrt(c_Ca + c_Mg)` Fixed units: SAR 1, c_Na mmol L-1, c_Ca mmol L-1, c_Mg mmol L-1.
+- exchangeable_sodium: Exchangeable sodium percentage from the sodium adsorption ratio [solute, soil]. `ESP = max(0, (0.01475*SAR - 0.0126)/(1 + 0.01475*SAR - 0.0126))`
+
+## Soil data
+
+Published parameter sets, u.soil(set, soil):
+
+- carsel_parrish_1988: van Genuchten parameters by USDA texture class. Gives theta_r, theta_s, alpha_vg, n_vg, K_s. Soils: sand, loamy sand, sandy loam, loam, silt, silt loam, sandy clay loam, clay loam, silty clay loam, sandy clay, silty clay, clay.
+- rosetta_2001: van Genuchten parameters by USDA texture class, averages of fitted curves. Gives theta_r, theta_s, alpha_vg, n_vg, K_s. Soils: sand, loamy sand, sandy loam, loam, silt, silt loam, sandy clay loam, clay loam, silty clay loam, sandy clay, silty clay, clay. Standard deviations: u.soils['rosetta_2001']['sd'], in 1, 1, cm-1, 1, cm d-1. Those of alpha_vg, n_vg, K_s are of the log10 value.
+- clapp_hornberger_1978: Campbell parameters by USDA texture class. Gives b_c, h_e, theta_s, K_s. Soils: sand, loamy sand, sandy loam, silt loam, loam, sandy clay loam, silty clay loam, clay loam, sandy clay, silty clay, clay.
+- cote_konrad_2005: Côté-Konrad thermal parameters by soil type (unfrozen). Gives kappa_ck, chi_ck, eta_ck. Soils: gravel, coarse sand, medium and fine sand, silt and clay, peat.
+- lu_2007: Texture parameter of the model of Lu et al. (2007). Gives alpha_lu. Soils: coarse, fine.
+- constituents: Thermal conductivity of soil constituents. Gives lambda_so. Soils: quartz, clay minerals, organic matter.
+- sepaskhah_2024: Measured thermal conductivity curves of nine soils. Gives f_sand, f_silt, f_clay, rho_b, phi, K_sg, A_sg, B_sg. Soils: silty clay, clay loam, silt loam, loam, sandy loam, loamy sand, silt loam (Lu), loam (Lu), sand (Lu).
+- gases: Diffusivity in air, solubility in water, and molar mass of gases. Gives D_gr, H_cp25, B_H, M_j. Soils: CO2, O2, N2O, CH4, NH3.
+- oklahoma_mesonet: Measured soil properties by USDA texture class, Oklahoma. Gives f_sand, f_clay, rho_b, theta_33, theta_1500. Soils: loamy sand, sandy loam, loam, silt loam, sandy clay loam, clay loam, silty clay loam, sandy clay, silty clay, clay. Standard deviations: u.soils['oklahoma_mesonet']['sd'], in %, %, g cm-3, 1, 1.
+- oklahoma_mesonet_vg: van Genuchten parameters by USDA texture class, Oklahoma. Gives theta_r, theta_s, alpha_vg, n_vg, K_s. Soils: loamy sand, sandy loam, loam, silt loam, sandy clay loam, clay loam, silty clay loam, sandy clay, silty clay, clay. Standard deviations: u.soils['oklahoma_mesonet_vg']['sd'], in 1, 1, cm-1, 1, cm d-1.
+- oklahoma_mesonet_depths: van Genuchten parameters by depth, Oklahoma. Gives theta_r, theta_s, alpha_vg, n_vg, K_s. Soils: 5 cm, 25 cm, 45 cm, 60 cm, 75 cm.
+- kansas_mesonet: Measured soil properties by USDA texture class, Kansas. Gives f_sand, f_clay, rho_s, rho_b, theta_10, theta_33, theta_1500. Soils: sandy loam, loam, silt loam, sandy clay loam, clay loam, silty clay loam, silty clay, clay. Standard deviations: u.soils['kansas_mesonet']['sd'], in %, %, g cm-3, g cm-3, 1, 1, 1.
+- kansas_mesonet_vg: van Genuchten parameters by USDA texture class, Kansas. Gives theta_r, theta_s, alpha_vg, n_vg, K_s. Soils: sandy loam, loam, silt loam, sandy clay loam, clay loam, silty clay loam, silty clay, clay. Standard deviations: u.soils['kansas_mesonet_vg']['sd'], in 1, 1, cm-1, 1, cm d-1.
+- uscrn_depths: Measured soil properties by depth, United States. Gives f_sand, f_clay, rho_b, theta_33, theta_1500. Soils: 5 cm, 10 cm, 20 cm, 50 cm, 100 cm. Standard deviations: u.soils['uscrn_depths']['sd'], in %, %, g cm-3, %, %.
+
+Measured soils, u.dataset(name, need=[...], column=value). Missing numbers are NaN; list what you use in need.
+
+- gshp: Global database of soil hydraulic properties (van Genuchten parameters of 11,705 soil samples). Fits to measured retention curves; use m = 1 - 1/n. Only the curves that the authors rate as good estimates are kept. Not a random sample of the world: half of the samples are from Florida, mostly sand. K_s is measured, not fitted. Changes to the original: conductivities from Florida were converted from cm/h as its authors instruct, and texture that does not add up to 100% was removed. 179 samples are also in unsoda: the id UNSODA1010 here is 1010 there; for 37 of them the sand contents differ by more than 5 points. In 3,046 of the 11,592 samples with bulk density, theta_s exceeds the porosity 1 - rho_b/2.65 (446 by more than 0.05), so equations that need an air content refuse them: filter first. Variables: f_sand, f_silt, f_clay, f_oc, rho_b, K_s, theta_r, theta_s, alpha_vg, n_vg. Other columns: id, texture, climate, database, reference, latitude, longitude, top_cm, bottom_cm. CC BY 4.0, https://doi.org/10.5281/zenodo.6640246
+- unsoda: UNSODA 2.0, properties of 790 soil samples. The limits of sand (50 um) and clay (2 um) were interpolated between the measured sizes where needed. theta_s is the measured water content at saturation. The measured curves are in unsoda_points, under the same id. f_om of 0.01% in topsoils 1010, 1120, and 1180 is probably 1%. Variables: f_sand, f_silt, f_clay, f_om, rho_b, rho_s, phi, K_s, theta_s. Other columns: id, texture, series, location, top_cm, bottom_cm. Public domain (USDA), https://doi.org/10.15482/USDA.ADC/1173246
+- unsoda_points: UNSODA 2.0, measured points of retention and conductivity. Raw measurements, for fitting and for testing models. Each row has two of h, theta, and K; choose the pair with need, for example need=["h", "theta"]. Some points in the original are questionable. Variables: h, theta, K. Other columns: id, place, branch. Public domain (USDA), https://doi.org/10.15482/USDA.ADC/1173246
+
+## Benchmarks
+
+The universe does not solve field equations in 2D or 3D. Write or choose a solver, take the closures from here, and test it
+first on a problem with an exact solution. b = u.benchmarks[name]; exact values: u.evaluate(b['exact'], **b['given'], x=..., z=...).
+The box excludes the source: set initial and boundary values from the exact solution and compare the interior.
+
+- water_1d_transient: solve richards_mixed; exact linear_infiltration; box z -0.6 to 0, t 1800 to 7200
+- water_2d_steady: solve richards_3d; exact buried_line_source; box x 0.1 to 0.6, z -0.6 to 0.2
+- water_3d_transient: solve richards_3d; exact buried_point_source_transient; box x 0.1 to 0.5, y 0 to 0.4, z -0.5 to 0.2, t 600 to 36000
+- heat_1d_periodic: solve conduction_convection; exact stallman; box z -0.5 to 0, t 0 to 86400
+- heat_2d_transient: solve heat_equation_3d; exact line_heat_source_flow; box x 0.01 to 0.08, z -0.05 to 0.08, t 300 to 3600
+- heat_3d_transient: solve heat_equation_3d; exact point_heat_source_flow; box x 0.01 to 0.06, y 0 to 0.06, z -0.05 to 0.07, t 300 to 3600
+- gas_1d_transient: solve gas_diffusion_equation; exact gas_step; box z -0.5 to 0, t 1800 to 36000
+- gas_3d_transient: solve gas_diffusion_3d; exact gas_point_injection; box x 0.05 to 0.3, y 0 to 0.3, z -0.5 to 0, t 1800 to 14400
+- solute_1d_transient: solve convection_dispersion; exact solute_step_first_type; box z -0.6 to 0, t 86400 to 864000
+- solute_2d_transient: solve convection_dispersion_3d; exact solute_line_pulse; box x 0 to 0.2, z -0.5 to 0.1, t 86400 to 432000
+- solute_3d_transient: solve convection_dispersion_3d; exact solute_point_pulse; box x 0 to 0.2, y 0 to 0.2, z -0.5 to 0.1, t 86400 to 432000
+
+## Variables
+
+Format: id [SI unit]: name
+- g [m s-2]: Standard gravity = 9.80665
+- R_gas [J mol-1 K-1]: Molar gas constant = 8.314462618
+- M_H2O [kg mol-1]: Molar mass of water = 0.01801528
+- c_0 [m s-1]: Speed of light in vacuum = 299792458.0
+- T_0 [K]: Melting temperature of bulk ice = 273.15
+- rho_ice [kg m-3]: Density of ice at 0 °C = 917.0
+- L_f [J kg-1]: Latent heat of fusion of water at 0 °C = 333700.0
+- pi [1]: Ratio of circumference to diameter = 3.141592653589793
+- z [m]: Vertical coordinate (positive upward)
+- x [m]: Horizontal coordinate
+- y [m]: Horizontal coordinate perpendicular to x
+- r [m]: Radial coordinate
+- t [s]: Time
+- x_S [1]: Integration variable over effective saturation
+- M_s [kg]: Mass of oven-dry solids
+- M_w [kg]: Mass of water in a sample
+- V_t [m3]: Total (bulk) volume
+- V_s [m3]: Volume of solids
+- V_w [m3]: Volume of water
+- V_a [m3]: Volume of air
+- rho_b [kg m-3]: Bulk density (oven-dry)
+- rho_s [kg m-3]: Particle density, default 2650
+- rho_t [kg m-3]: Wet bulk density
+- rho_w [kg m-3]: Density of liquid water, default 1000
+- rho_min [kg m-3]: Density of the mineral fraction
+- rho_om [kg m-3]: Particle density of organic matter
+- rho_b_min [kg m-3]: Bulk density of the mineral fraction
+- rho_b_om [kg m-3]: Bulk density of organic matter
+- rho_b_dry [kg m-3]: Bulk density when dry
+- rho_b_moist [kg m-3]: Bulk density when moist (33 kPa suction)
+- rho_f [kg m-3]: Bulk density of the fine earth
+- rho_r [kg m-3]: Density of rock fragments
+- R_v [m3 m-3]: Volume fraction of rock fragments
+- phi [m3 m-3]: Total porosity
+- e_v [m3 m-3]: Void ratio
+- COLE [m m-1]: Coefficient of linear extensibility
+- f_sand [kg kg-1]: Mass fraction of sand
+- f_silt [kg kg-1]: Mass fraction of silt
+- f_clay [kg kg-1]: Mass fraction of clay
+- f_oc [kg kg-1]: Mass fraction of organic carbon
+- k_oc [kg kg-1]: Organic matter per unit of organic carbon, default 1.724
+- f_om [kg kg-1]: Mass fraction of organic matter
+- topsoil [1]: Topsoil indicator (1 topsoil; 0 subsoil)
+- d_p [m]: Particle diameter
+- d_10 [m]: Diameter exceeded by 90% of the mass
+- d_g [m]: Geometric mean particle diameter
+- sigma_g [1]: Geometric standard deviation of particle diameter
+- a_m [m2 kg-1]: Specific surface area per mass
+- L_s [m]: Settling distance
+- t_s [s]: Settling time
+- theta [m3 m-3]: Volumetric water content
+- theta_g [kg kg-1]: Gravimetric water content
+- theta_s [m3 m-3]: Saturated water content (fitted)
+- theta_r [m3 m-3]: Residual water content (fitted)
+- theta_gs [kg kg-1]: Gravimetric water content at saturation
+- theta_gr [kg kg-1]: Residual gravimetric water content
+- theta_tot [m3 m-3]: Total water content (liquid plus ice as liquid water)
+- theta_ice [m3 m-3]: Ice content (volume of ice), default 0
+- theta_i [m3 m-3]: Initial water content
+- theta_0 [m3 m-3]: Water content at the soil surface
+- theta_f [m3 m-3]: Volumetric water content of the fine earth
+- theta_fc [m3 m-3]: Water content at field capacity
+- theta_10 [m3 m-3]: Water content at 10 kPa suction
+- theta_33 [m3 m-3]: Water content at 33 kPa suction
+- theta_1500 [m3 m-3]: Water content at 1500 kPa suction
+- theta_vap [m3 m-3]: Water vapor content as liquid volume
+- eps_a [m3 m-3]: Air-filled porosity
+- S [m3 m-3]: Degree of saturation
+- Se [m3 m-3]: Effective saturation
+- Se_m [m3 m-3]: Effective saturation of the mobile region
+- Se_im [m3 m-3]: Effective saturation of the immobile region
+- W [m]: Soil water storage
+- W_p [m]: Plant-available water capacity
+- dW [m]: Change in soil water storage
+- L_z [m]: Thickness of a soil layer
+- h [m]: Pressure head (negative when unsaturated)
+- H [m]: Hydraulic head
+- H_1 [m]: Hydraulic head at the lower end
+- H_2 [m]: Hydraulic head at the upper end
+- dH [m]: Hydraulic head difference
+- h_0 [m]: Pressure head at the soil surface
+- h_i [m]: Initial pressure head
+- h_star [m]: Pressure head of the scaled reference soil
+- h_ref [m]: Pressure head at the reference temperature
+- h_c [m]: Height of capillary rise
+- z_wt [m]: Elevation of the water table
+- pF [1]: Logarithm of suction in cm
+- psi_t [Pa]: Total water potential per volume
+- psi_p [Pa]: Pressure (matric) potential per volume
+- psi_g [Pa]: Gravitational potential per volume
+- psi_o [Pa]: Osmotic potential per volume, default 0
+- mu_p [J kg-1]: Pressure (matric) potential per mass
+- P_g [Pa]: Gauge pressure of a tensiometer
+- dz_g [m]: Height of the gauge above the porous cup
+- c_s0 [mol m-3]: Solute concentration before freezing
+- c_s [mol m-3]: Solute concentration
+- nu_i [1]: Ions per formula unit times osmotic coefficient
+- EC_w [S m-1]: Electrical conductivity of the soil solution
+- r_p [m]: Pore radius
+- gamma_c [rad]: Contact angle, default 0
+- A_H [J]: Hamaker constant for solid-vapor through liquid (negative)
+- delta_f [m]: Thickness of an adsorbed water film
+- h_r [Pa Pa-1]: Relative humidity of soil air
+- alpha_vg [m-1]: van Genuchten α
+- n_vg [1]: van Genuchten n
+- m_vg [1]: van Genuchten m
+- h_s [m]: Air-entry suction of the modified van Genuchten model
+- h_b [m]: Brooks-Corey air-entry suction
+- lambda_bc [1]: Brooks-Corey pore-size distribution index
+- h_e [m]: Campbell air-entry suction
+- b_c [1]: Campbell b
+- h_A [m]: Haverkamp suction at which Se = 1/2
+- beta_h [1]: Haverkamp retention exponent
+- h_B [m]: Haverkamp suction at which K = Ks/2
+- gamma_h [1]: Haverkamp conductivity exponent
+- alpha_G [m-1]: Gardner sorptive number
+- h_G [m]: Gardner suction at which K = Ks/2
+- n_G [1]: Gardner conductivity exponent
+- h_med [m]: Suction at the median pore radius
+- sigma_k [1]: Standard deviation of the log pore radius
+- a_fx [m]: Fredlund-Xing a (as suction)
+- n_fx [1]: Fredlund-Xing n
+- m_fx [1]: Fredlund-Xing m
+- h_rfx [m]: Fredlund-Xing residual suction
+- h_dry [m]: Suction at zero water content, default 101972
+- h_od [m]: Suction at oven dryness (Peters-Durner-Iden), default 63095.7
+- w_1 [1]: Weight of the first pore system
+- alpha_1 [m-1]: α of the first pore system
+- n_1 [1]: n of the first pore system
+- alpha_2 [m-1]: α of the second pore system
+- n_2 [1]: n of the second pore system
+- alpha_pdi [m-1]: α of the capillary function (Peters-Durner-Iden)
+- n_pdi [1]: n of the capillary function (Peters-Durner-Iden)
+- theta_ad [m3 m-3]: Maximum adsorbed water content (Peters-Durner-Iden)
+- omega_f [1]: Weight of film conductivity
+- C_h [m-1]: Water capacity
+- S_i [1]: Dexter S index
+- lambda_M [1]: Miller length scale relative to the reference soil
+- K [m s-1]: Hydraulic conductivity
+- K_f [m s-1]: Hydraulic conductivity of frozen soil
+- Omega_f [1]: Impedance factor of ice
+- K_s [m s-1]: Saturated hydraulic conductivity
+- K_sref [m s-1]: Saturated conductivity at the reference temperature
+- K_0 [m s-1]: Conductivity at the surface pressure head
+- K_i [m s-1]: Conductivity at the initial water content
+- K_eff [m s-1]: Effective conductivity of the drying region
+- K_star [m s-1]: Conductivity of the scaled reference soil
+- K_1 [m s-1]: Conductivity of layer 1
+- K_2 [m s-1]: Conductivity of layer 2
+- L_1 [m]: Thickness of layer 1
+- L_2 [m]: Thickness of layer 2
+- K_perp [m s-1]: Effective conductivity across layers
+- K_par [m s-1]: Effective conductivity along layers
+- k [m2]: Intrinsic permeability
+- l_p [1]: Pore-connectivity parameter, default 0.5
+- D_w [m2 s-1]: Soil water diffusivity
+- Phi_m [m2 s-1]: Matric flux potential
+- lambda_c [m]: Macroscopic capillary length
+- V_out [m3]: Volume of outflow
+- A_c [m2]: Cross-sectional area of a soil column
+- A_t [m2]: Cross-sectional area of a standpipe
+- L_c [m]: Length of a soil column
+- H_a [m]: Head difference at the start
+- H_e [m]: Head difference at the end
+- Q_t [m3 s-1]: Volumetric flow rate in a tube
+- q [m s-1]: Water flux density (positive upward)
+- v [m s-1]: Average pore water velocity
+- q_x [m s-1]: Water flux density along x
+- q_y [m s-1]: Water flux density along y
+- A_x [1]: Anisotropy factor of the conductivity along x, default 1
+- A_y [1]: Anisotropy factor of the conductivity along y, default 1
+- A_z [1]: Anisotropy factor of the conductivity along z, default 1
+- Q_ps [m3 s-1]: Discharge of a point source
+- Q_ls [m2 s-1]: Discharge of a line source per length
+- S_r [s-1]: Root water uptake (sink) per soil volume
+- S_s [m-1]: Specific storage
+- z_w [m]: Height above the water table
+- Gamma_w [s-1]: Water transfer rate between regions
+- omega_w [s-1]: First-order water transfer coefficient
+- P_r [m]: Precipitation
+- I_r [m]: Irrigation
+- ET [m]: Evapotranspiration
+- R_o [m]: Runoff
+- D_r [m]: Net drainage below the profile
+- L_d [m]: Drain spacing
+- q_dr [m s-1]: Design drainage rate
+- d_e [m]: Equivalent depth of the aquifer below drains
+- m_d [m]: Height of the water table above drains at midspan
+- i_r [m s-1]: Infiltration rate (positive downward)
+- I_c [m]: Cumulative infiltration
+- I_h [m]: Cumulative horizontal absorption
+- S_p [m s-0.5]: Sorptivity
+- A_p [m s-1]: Philip A
+- h_f [m]: Suction at the wetting front
+- t_p [s]: Time to ponding
+- r_r [m s-1]: Rainfall rate
+- t_g [s]: Gravity time
+- phi_B [m s-0.5]: Boltzmann variable
+- b_w [1]: White-Sully shape factor, default 0.55
+- q_st [m s-1]: Steady infiltration rate from a disc or ring
+- r_d [m]: Radius of a disc or ring
+- d_r [m]: Insertion depth of a ring
+- f_0 [m s-1]: Horton initial infiltration capacity
+- f_c [m s-1]: Final infiltration capacity
+- k_H [s-1]: Horton decay constant
+- I_1 [m]: Infiltration after the reference time
+- a_K [1]: Kostiakov exponent
+- t_1 [s]: Reference time, default 3600
+- A_s [s-0.5]: Swartzendruber fitting parameter
+- beta_i [1]: Haverkamp infiltration shape parameter, default 0.6
+- E_m [m s-1]: Limiting evaporation rate from a water table
+- E_c [m]: Cumulative evaporation
+- E_0 [m s-1]: Evaporation rate imposed by the atmosphere
+- C_E [m s-0.5]: Stage-2 evaporation coefficient (desorptivity)
+- D_wt [m]: Depth to the water table
+- L_G [m]: Gravity characteristic length
+- L_C [m]: Evaporation characteristic length
+- a_r [1]: Root water uptake reduction factor
+- h_1 [m]: Feddes head above which uptake stops (anaerobiosis)
+- h_2 [m]: Feddes head below which uptake is optimal
+- h_3 [m]: Feddes head below which uptake declines
+- h_4 [m]: Feddes head at wilting
+- h_50 [m]: Pressure head at which uptake is halved
+- p_s [1]: Exponent of the S-shaped stress function, default 3
+- beta_r [m-1]: Normalized root density
+- L_r [m]: Root length scale
+- L_rv [m m-3]: Root length per volume of soil
+- r_c [m]: Radius of the soil cylinder around a root
+- r_rt [m]: Root radius
+- a_rt [1]: Distance from the root where the water content equals the mean, relative to r_c, default 0.53
+- Phi_rt [m2 s-1]: Matric flux potential at the root surface
+- Phi_b [m2 s-1]: Matric flux potential of the soil at its mean water content
+- T_p [m s-1]: Potential transpiration rate
+- T_a [m s-1]: Actual transpiration rate
+- q_d [m s-1]: Drainage rate (positive downward)
+- q_fc [m s-1]: Drainage rate that defines field capacity, default 1.15741e-09
+- ET_0 [m s-1]: Reference evapotranspiration
+- u_2 [m s-1]: Wind speed at 2 m height
+- LE [W m-2]: Latent heat flux
+- R_n [W m-2]: Net radiation
+- G_0 [W m-2]: Soil heat flux at the surface (positive downward)
+- rho_a [kg m-3]: Density of air
+- c_p [J kg-1 K-1]: Specific heat of air at constant pressure, default 1005
+- P_a [Pa]: Atmospheric pressure, default 101325
+- e_a [Pa]: Actual vapor pressure of the air
+- r_a [s m-1]: Aerodynamic resistance
+- r_s [s m-1]: Surface resistance
+- u_a [m s-1]: Wind speed at the height z_u
+- z_u [m]: Height of the wind measurement
+- z_a [m]: Height of the air temperature and humidity measurement
+- d_0 [m]: Zero plane displacement, default 0
+- z_0m [m]: Roughness length for momentum
+- z_0h [m]: Roughness length for heat and vapor
+- k_K [1]: von Karman constant = 0.41
+- theta_top [m3 m-3]: Water content of the upper 1 cm of soil
+- gamma_p [Pa K-1]: Psychrometric constant
+- E_r [m s-1]: Evaporation rate
+- T [K]: Temperature
+- mu_w [Pa s]: Dynamic viscosity of water
+- mu_ref [Pa s]: Viscosity of water at the reference temperature
+- sigma_w [N m-1]: Surface tension of water
+- sigma_ref [N m-1]: Surface tension at the reference temperature
+- L_v [J kg-1]: Latent heat of vaporization of water
+- e_s [Pa]: Saturation vapor pressure over water
+- s_e [Pa K-1]: Slope of saturation vapor pressure with temperature
+- rho_vs [kg m-3]: Saturated vapor density
+- s_rho [kg m-3 K-1]: Slope of saturated vapor density with temperature
+- rho_v [kg m-3]: Water vapor density in soil air
+- rho_v0 [kg m-3]: Vapor density at the soil surface
+- rho_va [kg m-3]: Vapor density in the air above the soil
+- D_va [m2 s-1]: Diffusivity of water vapor in free air
+- D_vs [m2 s-1]: Effective diffusivity of water vapor in soil
+- J_v [kg m-2 s-1]: Vapor mass flux (positive upward)
+- q_v [m s-1]: Vapor flux as liquid water (positive upward)
+- eta_v [1]: Enhancement factor for thermal vapor flow
+- K_vh [m s-1]: Isothermal vapor conductivity
+- K_vT [m2 s-1 K-1]: Thermal vapor conductivity
+- K_LT [m2 s-1 K-1]: Thermal liquid conductivity
+- G_T [1]: Gain factor for the temperature effect on surface tension, default 7
+- sigma_SB [W m-2 K-4]: Stefan-Boltzmann constant = 5.670374419e-08
+- C_T [J m-3 K-1]: Volumetric heat capacity of soil
+- C_app [J m-3 K-1]: Apparent heat capacity of freezing soil
+- c_so [J kg-1 K-1]: Specific heat of soil solids, default 725
+- c_min [J kg-1 K-1]: Specific heat of soil minerals, default 725
+- c_om [J kg-1 K-1]: Specific heat of organic matter, default 1930
+- c_w [J kg-1 K-1]: Specific heat of liquid water, default 4182
+- c_ice [J kg-1 K-1]: Specific heat of ice, default 2100
+- c_vap [J kg-1 K-1]: Specific heat of water vapor, default 1864
+- lambda_T [W m-1 K-1]: Thermal conductivity of soil
+- lambda_app [W m-1 K-1]: Apparent thermal conductivity with dispersion
+- lambda_fr [W m-1 K-1]: Thermal conductivity of frozen soil
+- lambda_satf [W m-1 K-1]: Conductivity of soil whose pores are full of water and ice
+- lambda_ic [W m-1 K-1]: Thermal conductivity of ice, default 2.29
+- lambda_so [W m-1 K-1]: Thermal conductivity of soil solids
+- lambda_sat [W m-1 K-1]: Thermal conductivity of saturated soil
+- lambda_wa [W m-1 K-1]: Thermal conductivity of water, default 0.594
+- lambda_ai [W m-1 K-1]: Thermal conductivity of soil air, default 0.025
+- f_q [kg kg-1]: Mass fraction of quartz in the solids
+- kappa_ck [1]: Côté-Konrad effect of saturation
+- chi_ck [W m-1 K-1]: Côté-Konrad dry conductivity at zero porosity
+- eta_ck [1]: Côté-Konrad effect of porosity on dry conductivity
+- alpha_lu [1]: Texture parameter of the model of Lu et al. (2007)
+- b_1 [W m-1 K-1]: Chung-Horton coefficient 1
+- b_2 [W m-1 K-1]: Chung-Horton coefficient 2
+- b_3 [W m-1 K-1]: Chung-Horton coefficient 3
+- K_sg [W m-1 K-1]: Upper plateau of the sigmoidal conductivity
+- A_sg [1]: Sigmoidal conductivity parameter A
+- B_sg [1]: Sigmoidal conductivity parameter B
+- g_so [1]: Shape factor of the solid grains, default 0.125
+- g_ai [1]: Shape factor of the air bubbles
+- beta_T [m]: Thermal dispersivity
+- D_T [m2 s-1]: Thermal diffusivity
+- P_T [J m-2 K-1 s-0.5]: Thermal inertia
+- q_H [W m-2]: Heat flux density (positive upward)
+- lambda_x [W m-1 K-1]: Thermal conductivity along x
+- lambda_y [W m-1 K-1]: Thermal conductivity along y
+- lambda_z [W m-1 K-1]: Thermal conductivity along z
+- Q_p [J]: Heat released by a point source
+- S_H [W m-3]: Heat source per soil volume
+- T_ref [K]: Reference temperature for the heat content
+- T_1 [K]: Temperature at the lower end
+- T_2 [K]: Temperature at the upper end
+- T_m [K]: Mean temperature
+- T_i [K]: Initial temperature
+- T_sf [K]: Temperature of the soil surface
+- T_air [K]: Air temperature
+- A_T [K]: Amplitude of the surface temperature
+- A_T1 [K]: Temperature amplitude at the upper depth
+- A_T2 [K]: Temperature amplitude at the lower depth
+- phi_T [1]: Phase of the surface temperature, default 0
+- P_d [s]: Period of the temperature wave
+- omega_T [s-1]: Angular frequency of the temperature wave
+- d_T [m]: Damping depth
+- dz_T [m]: Vertical distance between two sensors
+- t_lag [s]: Time lag between two sensors
+- z_b [m]: Height above the lower end of the layer
+- z_f [m]: Depth of the freezing or thawing front
+- dT_f [K]: Difference between the freezing point and the surface temperature
+- theta_fr [m3 m-3]: Water content that freezes or thaws
+- Q_l [J m-1]: Heat released per length of heater
+- P_l [W m-1]: Heating power per length of probe
+- t_h [s]: Heating time of a heat pulse
+- L_h [m]: Length of the heater
+- z_h [m]: Position of the sensor along the heater
+- r_n [m]: Outer radius of a needle
+- a_in [m]: Inner radius of a needle
+- C_n [J m-3 K-1]: Volumetric heat capacity of a needle
+- C_fi [J m-3 K-1]: Volumetric heat capacity of the needle filling
+- C_wa [J m-3 K-1]: Volumetric heat capacity of the needle wall
+- p_L [s-1]: Laplace transform variable
+- dT_L [K s]: Laplace transform of the temperature rise for continuous heating
+- r_app [m]: Apparent needle spacing
+- C_fit [J m-3 K-1]: Heat capacity fitted with the nominal needle spacing
+- C_ref [J m-3 K-1]: Known heat capacity of a calibration medium
+- dT_up [K]: Temperature rise above the heater
+- dT_lo [K]: Temperature rise below the heater
+- G_u [W m-2]: Soil heat flux at the top of a layer (positive downward)
+- G_l [W m-2]: Soil heat flux at the bottom of a layer (positive downward)
+- E_l [m s-1]: Evaporation rate within a soil layer
+- dT_h [K]: Temperature rise after a heat pulse
+- dT_max [K]: Maximum temperature rise after a heat pulse
+- t_max [s]: Time of the maximum temperature rise
+- t_a [s]: Time of the first reading
+- t_b [s]: Time of the second reading
+- dT_a [K]: Temperature rise at the first reading
+- dT_b [K]: Temperature rise at the second reading
+- G_z [W m-2]: Soil heat flux at the plate (positive downward)
+- dT_s [K]: Change in mean temperature of a soil layer
+- H_s [W m-2]: Sensible heat flux (positive toward the air)
+- R_s [W m-2]: Incoming shortwave (solar) radiation
+- R_ld [W m-2]: Incoming longwave radiation
+- a_sf [1]: Albedo of the surface
+- eps_sf [1]: Emissivity of the soil surface
+- eps_at [1]: Emissivity of the sky
+- eps_b [1]: Apparent (bulk) relative permittivity
+- eps_w [1]: Relative permittivity of water, default 80.1
+- eps_s [1]: Relative permittivity of solids
+- t_2 [s]: Two-way travel time along the probe
+- L_p [m]: Probe length
+- a_t [m3 m-3]: Intercept of the square-root calibration
+- b_t [m3 m-3]: Slope of the square-root calibration
+- a_n [m3 m-3]: Intercept of the neutron probe calibration
+- b_n [m3 m-3]: Slope of the neutron probe calibration
+- CR [1]: Count ratio of a neutron probe (soil count over standard count)
+- N_c [s-1]: Corrected cosmic-ray neutron intensity
+- N_0 [s-1]: Neutron intensity over dry soil (calibrated)
+- w_lat [kg kg-1]: Lattice water, default 0
+- w_org [kg kg-1]: Water equivalent of soil organic matter, default 0
+- A_w1 [m3 m-3]: Amplitude of water content at the upper depth
+- A_w2 [m3 m-3]: Amplitude of water content at the lower depth
+- omega_m [s-1]: Angular frequency of the moisture wave
+- k_th [m s-1]: Slope of the conductivity curve (dK/dtheta)
+- a_lnK [m-1]: Slope of ln K with pressure head
+- x_g [1]: Mole fraction of a gas in air
+- x_g1 [1]: Mole fraction of a gas at the upper depth
+- x_g2 [1]: Mole fraction of a gas at the lower depth
+- p_j [Pa]: Partial pressure of a gas
+- c_g [mol m-3]: Concentration of a gas in soil air
+- c_ga [mol m-3]: Concentration of a gas at the surface
+- c_gi [mol m-3]: Initial concentration of a gas
+- c_g1 [mol m-3]: Concentration of a gas at the upper depth
+- c_g2 [mol m-3]: Concentration of a gas at the lower depth
+- H_cp [mol m-3 Pa-1]: Henry solubility (dissolved amount per partial pressure)
+- H_cp25 [mol m-3 Pa-1]: Henry solubility at 25 °C
+- B_H [K]: Temperature coefficient of the Henry solubility
+- K_aw [1]: Air-water partition coefficient (dimensionless Henry constant)
+- B_ic [mol mol-1]: Dissolved inorganic carbon per dissolved CO2
+- pH [1]: pH of the soil solution
+- eps_g [m3 m-3]: Storage capacity of soil for a gas
+- D_gr [m2 s-1]: Diffusivity of a gas in air at 0 °C and 1 atm
+- n_D [1]: Temperature exponent of the diffusivity of a gas, default 1.81
+- D_g0 [m2 s-1]: Diffusivity of a gas in free air
+- D_rel [1]: Relative gas diffusivity of soil
+- D_g [m2 s-1]: Diffusivity of a gas in soil (per bulk area)
+- C_m [1]: Complexity factor of the structure-dependent diffusivity model, default 2.1
+- eps_100 [m3 m-3]: Air-filled porosity at a pressure head of -100 cm
+- J_g [mol m-2 s-1]: Flux of a gas (positive upward)
+- J_g0 [mol m-2 s-1]: Flux of a gas at the surface (positive upward)
+- S_g [mol m-3 s-1]: Net production of a gas per volume of soil (negative for consumption)
+- S_gr [mol m-3 s-1]: Net production of a gas at reference conditions
+- S_g0 [mol m-3 s-1]: Net production of a gas at the surface
+- z_p [m]: Depth constant of gas production
+- k_g1 [s-1]: First-order loss coefficient of a gas per volume of soil
+- N_g [mol]: Amount of gas injected
+- d_inj [m]: Depth of the injection
+- f_T [1]: Temperature factor of a rate
+- f_w [1]: Water content factor of a rate
+- f_S [1]: Substrate factor of a rate
+- Q_10 [1]: Increase of a rate per 10 K
+- T_rr [K]: Reference temperature of a rate
+- E_a [J mol-1]: Activation energy
+- theta_rr [m3 m-3]: Reference water content of a rate
+- b_wc [1]: Exponent of the water content factor, default 0.7
+- K_M [mol m-3]: Half-saturation concentration (Michaelis-Menten)
+- R_ag [m]: Radius of an aggregate
+- R_cr [m]: Critical radius of an aggregate
+- D_ag [m2 s-1]: Diffusivity of a gas inside an aggregate
+- L_ox [m]: Depth reached by oxygen
+- H_c [m]: Chamber volume per area
+- c_c0 [mol m-3]: Concentration in the chamber at closing
+- c_c1 [mol m-3]: Concentration in the chamber after one interval
+- c_c2 [mol m-3]: Concentration in the chamber after two intervals
+- dt_c [s]: Sampling interval of a chamber
+- mu_g [Pa s]: Dynamic viscosity of air
+- k_rg [1]: Relative permeability to air
+- P_s [Pa]: Pressure of the soil air
+- q_g [m s-1]: Flux density of soil air (positive upward)
+- D_P [m2 s-1]: Pneumatic diffusivity
+- A_P0 [Pa]: Amplitude of the pressure at the surface
+- A_P [Pa]: Amplitude of the pressure at depth
+- omega_P [s-1]: Angular frequency of the pressure wave
+- M_j [kg mol-1]: Molar mass of a gas or solute
+- rho_c [kg m-3]: Mass concentration of a solute
+- c_tot [mol m-3]: Total concentration per volume of soil
+- s_s [mol kg-1]: Sorbed amount per mass of soil
+- s_k [mol kg-1]: Sorbed amount on slow sites
+- K_d [m3 kg-1]: Distribution coefficient
+- K_F [m3 kg-1]: Freundlich coefficient at the reference concentration
+- n_F [1]: Freundlich exponent
+- c_r [mol m-3]: Reference concentration of the Freundlich isotherm, default 1
+- s_max [mol kg-1]: Sorption capacity (Langmuir)
+- k_La [m3 mol-1]: Langmuir affinity
+- K_oc [m3 kg-1]: Organic carbon partition coefficient
+- K_ow [1]: Octanol-water partition coefficient
+- R_f [1]: Retardation factor
+- f_e [1]: Fraction of sorption sites at equilibrium
+- k_kin [s-1]: Rate coefficient of slow sorption
+- mu_s [s-1]: First-order decay coefficient (loss per volume of solution, divided by c)
+- t_half [s]: Half-life in soil
+- tau_w [1]: Tortuosity factor in soil water
+- D_0s [m2 s-1]: Diffusivity of a solute in free water
+- alpha_L [m]: Dispersivity along the flow
+- alpha_T [m]: Dispersivity across the flow
+- D_h [m2 s-1]: Dispersion coefficient along the flow (per area of water)
+- D_hT [m2 s-1]: Dispersion coefficient across the flow (per area of water)
+- D_e [m2 s-1]: Effective dispersion coefficient of a volatile solute
+- J_s [mol m-2 s-1]: Solute flux (positive upward)
+- c_in [mol m-3]: Concentration of the infiltrating water
+- c_f [mol m-3]: Flux concentration
+- M_as [mol m-2]: Amount of solute applied per area
+- N_ls [mol m-1]: Amount of solute released per length of line
+- N_s [mol]: Amount of solute released at a point
+- theta_mo [m3 m-3]: Mobile water content
+- theta_im [m3 m-3]: Immobile water content
+- c_im [mol m-3]: Solute concentration in the immobile water
+- omega_s [s-1]: Coefficient of solute exchange with the immobile water
+- mu_ln [1]: Mean of the logarithm of travel time, ln(t/t_r)
+- sigma_ln [1]: Standard deviation of the logarithm of travel time
+- L_ref [m]: Reference depth of the travel time distribution
+- t_r [s]: Unit of time of the travel time distribution, default 86400
+- Pe [1]: Peclet number
+- N_pv [1]: Pore volumes
+- t_tr [s]: Travel time of a solute
+- F_L [1]: Fraction of a solute that survives its travel
+- G_US [1]: Groundwater ubiquity score
+- EC_iw [S m-1]: Electrical conductivity of the irrigation water
+- EC_dw [S m-1]: Electrical conductivity of the drainage water
+- EC_e [S m-1]: Electrical conductivity of the saturation extract
+- EC_t [S m-1]: Salinity threshold of a crop (saturation extract)
+- b_Y [m S-1]: Loss of relative yield per unit of salinity
+- Y_rel [1]: Relative yield
+- F_lw [1]: Leaching fraction
+- L_R [1]: Leaching requirement
+- c_Na [mol m-3]: Concentration of sodium
+- c_Ca [mol m-3]: Concentration of calcium
+- c_Mg [mol m-3]: Concentration of magnesium
+- SAR [1]: Sodium adsorption ratio
+- ESP [1]: Exchangeable sodium fraction

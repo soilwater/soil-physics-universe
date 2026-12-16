@@ -1,0 +1,735 @@
+# Gases in soil: amounts and solubility, diffusion, air flow, production and consumption, exchange with the atmosphere.
+# c_g is the amount per volume of soil air. J_g and z are positive upward; S_g is positive for production.
+
+# ---- amounts and solubility ---------------------------------------------------------------------
+
+- id: partial_pressure
+  name: Partial pressure of a gas
+  layer: definition
+  basis: law
+  topic: Gas composition and solubility
+  domains: [gas]
+  expr: 'p_j = x_g*P_a'
+  inverse: {x_g: 'p_j/P_a'}
+  assumptions: [ideal_gas]
+  source: [hillel1998]
+  note: 1 ppm is x_g = 1e-6. Analyzers often report the fraction in dry air; soil air is nearly saturated with vapor, so multiply by (1 - e/P_a).
+  tests:
+    - {given: {x_g: 4.0e-4, P_a: 100 kPa}, expect: 40 Pa, kind: exact}
+
+- id: gas_concentration
+  name: Concentration of a gas from its partial pressure (ideal gas)
+  layer: definition
+  basis: law
+  topic: Gas composition and solubility
+  domains: [gas, heat]
+  expr: 'c_g = p_j/(R_gas*T)'
+  inverse: {p_j: 'c_g*R_gas*T'}
+  assumptions: [ideal_gas]
+  source: [hillel1998]
+  tests:
+    - {given: {p_j: 40 Pa, T: 20 degC}, expect: 0.0164110326 mol m-3, kind: hand}
+
+- id: henry_temperature
+  name: Henry solubility at a given temperature
+  layer: constitutive
+  basis: theory
+  topic: Gas composition and solubility
+  domains: [gas, solute, heat]
+  expr: 'H_cp = H_cp25*exp(B_H*(1/T - 1/298.15))'
+  units: {H_cp: mol m-3 Pa-1, H_cp25: mol m-3 Pa-1, B_H: K, T: K}
+  valid: ['T >= 273', 'T <= 313']
+  assumptions: [dilute_solution]
+  source: [sander2023]
+  note: Values for five gases are in the parameter set gases. Gases are more soluble in cold water.
+  tests:
+    - {given: {H_cp25: 3.4e-4 mol m-3 Pa-1, B_H: 2300 K, T: 10 degC}, expect: 0.000511634689 mol m-3 Pa-1, kind: hand}
+
+- id: henry_partition
+  name: Air-water partition coefficient (dimensionless Henry constant)
+  layer: definition
+  basis: law
+  topic: Gas composition and solubility
+  domains: [gas, solute, heat]
+  expr: 'K_aw = 1/(H_cp*R_gas*T)'
+  inverse: {H_cp: '1/(K_aw*R_gas*T)'}
+  requires: ['H_cp > 0']
+  assumptions: [ideal_gas, dilute_solution]
+  source: [sander2023, simunek2013]
+  note: >-
+    At least four definitions of "Henry's constant" are in use. Here H_cp is the amount dissolved per unit pressure (large for
+    soluble gases) and K_aw is the concentration in air over that in water (small for soluble gases).
+  tests:
+    - {given: {H_cp: 3.4e-4 mol m-3 Pa-1, T: 25 degC}, expect: 1.18645722, kind: hand}
+
+- id: henry_law
+  name: Equilibrium between soil air and soil solution (Henry)
+  layer: constitutive
+  basis: law
+  topic: Gas composition and solubility
+  domains: [gas, solute]
+  expr: 'c_g = K_aw*c_s'
+  inverse: {c_s: 'c_g/K_aw'}
+  requires: ['K_aw > 0']
+  assumptions: [local_equilibrium, dilute_solution]
+  source: [simunek2013]
+  note: >-
+    c_s is the dissolved molecule only. CO2 and NH3 also form ions: above a pH of about 6.5 the solution holds much more inorganic carbon
+    than this, and below pH 9 much more ammonium than dissolved NH3.
+  tests:
+    - {given: {K_aw: 1.2, c_s: 0.5 mol m-3}, expect: 0.6 mol m-3, kind: exact}
+
+- id: gas_capacity
+  name: Storage capacity of soil for a gas, air and water together
+  layer: definition
+  basis: definition
+  topic: Gas composition and solubility
+  domains: [gas, solute, water]
+  expr: 'eps_g = eps_a + theta/K_aw'
+  inverse: {eps_a: 'eps_g - theta/K_aw'}
+  requires: ['K_aw > 0']
+  assumptions: [local_equilibrium]
+  derived_from: [henry_law]
+  source: [jury2004, simunek1993]
+  note: >-
+    The total amount per soil volume is eps_g*c_g. Dissolved gas is negligible for O2 and CH4, but not for CO2 and N2O in wet soil. Above a pH of about 6.5
+    CO2 is stored mostly as bicarbonate, which is not counted here. Then pass K_aw/B_ic as K_aw, with B_ic from dissolved_carbon_ratio.
+  tests:
+    - {given: {eps_a: 0.2, theta: 0.3, K_aw: 1.2}, expect: 0.45, kind: exact}
+
+- id: dissolved_carbon_ratio
+  name: Dissolved inorganic carbon per dissolved CO2 at a given pH
+  layer: constitutive
+  basis: theory
+  topic: Gas composition and solubility
+  domains: [gas, solute, water]
+  expr: 'B_ic = 1 + 10**(pH + log_K1) + 10**(2*pH + log_K1 + log_K2)'
+  where:
+    log_K1: '-356.3094 - 0.06091964*T + 21834.37/T + 126.8339*log10(T) - 1684915/T**2'
+    log_K2: '-107.8871 - 0.03252849*T + 5151.79/T + 38.92561*log10(T) - 563713.9/T**2'
+  units: {B_ic: '1', pH: '1', T: K}
+  valid: ['T >= 273.15', 'T <= 363.15']
+  assumptions: [local_equilibrium, dilute_solution]
+  conditions: The pH is known and stays the same while the CO2 concentration changes.
+  source: [plummer1982]
+  note: >-
+    CO2, bicarbonate, and carbonate together are B_ic*c_s, where c_s is the dissolved CO2 of henry_law. For the storage capacity of soil, pass K_aw/B_ic as K_aw to
+    gas_capacity: CO2 pulses then spread more slowly, while steady fluxes do not change. Soil is rarely at constant pH: CO2 itself lowers it, and calcite
+    dissolves or precipitates. In calcareous soil, where B_ic is largest, use a geochemical model if the result matters. Ion pairs and salinity are not included.
+  tests:
+    - {given: {pH: 7.4, T: 15 degC}, expect: 10.5854198, kind: hand}
+    - {given: {pH: 9.5, T: 25 degC}, expect: 1616.071643, kind: hand, why: "Carbonate matters at high pH"}
+
+# ---- diffusion ----------------------------------------------------------------------------------
+
+- id: gas_diffusivity_air
+  name: Diffusivity of a gas in free air
+  layer: constitutive
+  basis: semi_empirical
+  topic: Gas diffusion
+  domains: [gas, heat]
+  expr: 'D_g0 = D_gr*(T/273.15)**n_D*101325/P_a'
+  units: {D_g0: m2 s-1, D_gr: m2 s-1, T: K, P_a: Pa, n_D: '1'}
+  source: [massman1998]
+  note: D_gr is at 0 °C and 101.325 kPa; values for five gases are in the parameter set gases. Reported exponents go from 1.5 to 2.
+  tests:
+    - {given: {D_gr: 0.1381 cm2 s-1, T: 25 degC, P_a: 101325 Pa, n_D: 1.81}, expect: 0.161820862 cm2 s-1, kind: hand}
+
+- id: buckingham_gas
+  name: Relative gas diffusivity (Buckingham)
+  layer: constitutive
+  basis: regression
+  topic: Gas diffusion
+  domains: [gas]
+  expr: 'D_rel = eps_a**2'
+  inverse: {eps_a: 'sqrt(D_rel)'}
+  source: [buckingham1904]
+  tests:
+    - {given: {eps_a: 0.2}, expect: 0.04, kind: exact}
+
+- id: penman_gas
+  name: Relative gas diffusivity (Penman)
+  layer: constitutive
+  basis: regression
+  topic: Gas diffusion
+  domains: [gas]
+  expr: 'D_rel = 0.66*eps_a'
+  inverse: {eps_a: 'D_rel/0.66'}
+  source: [penman1940]
+  note: For dry porous materials. Far too high in wet soil, where water blocks the necks of the pores.
+  tests:
+    - {given: {eps_a: 0.2}, expect: 0.132, kind: exact}
+
+- id: marshall_gas
+  name: Relative gas diffusivity (Marshall)
+  layer: constitutive
+  basis: theory
+  topic: Gas diffusion
+  domains: [gas]
+  expr: 'D_rel = eps_a**(3/2)'
+  inverse: {eps_a: 'D_rel**(2/3)'}
+  source: [marshall1959]
+  note: For dry porous materials; too high in wet soil.
+  tests:
+    - {given: {eps_a: 0.25}, expect: 0.125, kind: exact}
+
+- id: millington_quirk_1960_gas
+  name: Relative gas diffusivity (Millington-Quirk, 1960)
+  layer: constitutive
+  basis: theory
+  topic: Gas diffusion
+  domains: [gas]
+  expr: 'D_rel = eps_a**2/phi**(2/3)'
+  inverse: {eps_a: 'sqrt(D_rel*phi**(2/3))'}
+  requires: ['eps_a <= phi', 'phi > 0']
+  source: [jin1996]
+  note: Not the well-known model, but in comparisons with data it is usually the better of the two (Jin and Jury, 1996).
+  tests:
+    - {given: {eps_a: 0.2, phi: 0.45}, expect: 0.068116394, kind: hand}
+
+- id: millington_quirk_gas
+  name: Relative gas diffusivity (Millington-Quirk, 1961)
+  layer: constitutive
+  basis: theory
+  topic: Gas diffusion
+  domains: [gas]
+  expr: 'D_rel = eps_a**(10/3)/phi**2'
+  inverse: {eps_a: '(D_rel*phi**2)**(3/10)'}
+  requires: ['eps_a <= phi', 'phi > 0']
+  source: [millington1961, simunek2013]
+  note: The default of most transport models (HYDRUS writes it as a tortuosity, eps_a**(7/3)/phi**2, times eps_a). Good for sand; often too low in wet, structured soil.
+  tests:
+    - {given: {eps_a: 0.2, phi: 0.45}, expect: 0.02310335, kind: hand}
+
+- id: wlr_marshall_gas
+  name: Relative gas diffusivity of repacked soil (Moldrup et al., 2000)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Gas diffusion
+  domains: [gas]
+  expr: 'D_rel = eps_a**(5/2)/phi'
+  inverse: {eps_a: '(D_rel*phi)**(2/5)'}
+  requires: ['eps_a <= phi', 'phi > 0']
+  source: [moldrup2000a, simunek2013]
+  note: Known as WLR-Marshall (water-induced linear reduction). The recommended model for sieved and repacked soil. Some papers print sqrt(phi) in the denominator, which does not give Marshall's model in dry soil. HYDRUS offers it as an alternative to Millington-Quirk.
+  tests:
+    - {given: {eps_a: 0.2, phi: 0.45}, expect: 0.0397523196, kind: hand}
+    - {given: {eps_a: 0.36, phi: 0.36}, expect: 0.216, kind: exact, why: "Marshall's model in dry soil"}
+
+- id: swlr_gas
+  name: Relative gas diffusivity of intact or repacked soil (Moldrup et al., 2013)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Gas diffusion
+  domains: [gas]
+  expr: 'D_rel = eps_a**(1 + C_m*phi)*eps_a/phi'
+  inverse: {eps_a: '(D_rel*phi)**(1/(2 + C_m*phi))'}
+  requires: ['eps_a <= phi', 'phi > 0']
+  source: [moldrup2013]
+  note: Known as SWLR (structure-dependent water-induced linear reduction). The recommended model for undisturbed soil when only porosity is known. C_m is 2.1 for intact and 1 for repacked soil.
+  tests:
+    - {given: {eps_a: 0.2, phi: 0.45, C_m: 2.1}, expect: 0.0194232018, kind: hand}
+
+- id: moldrup_campbell_gas
+  name: Relative gas diffusivity from the retention curve (Moldrup et al., 2000)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Gas diffusion
+  domains: [gas, water]
+  model: campbell
+  expr: 'D_rel = (2*eps_100**3 + 0.04*eps_100)*(eps_a/eps_100)**(2 + 3/b_c)'
+  requires: ['eps_100 > 0', 'b_c > 0']
+  valid: ['D_rel <= 0.66*eps_a']
+  source: [moldrup2000b]
+  note: >-
+    The recommended model for undisturbed soil when the retention curve is known. eps_100 is the air content at h = -100 cm. For other retention
+    models get b_c at that head from campbell_b_local. Far too high, even above one, when eps_100 is only a few percent and the soil is much drier.
+  tests:
+    - {given: {eps_a: 0.1, eps_100: 0.1, b_c: 5}, expect: 0.006, kind: exact, why: At -100 cm the second factor is one}
+    - {given: {eps_a: 0.2, eps_100: 0.1, b_c: 5}, expect: 0.0363771976, kind: hand}
+
+- id: gas_diffusivity_soil
+  name: Diffusivity of a gas in soil
+  layer: definition
+  basis: definition
+  topic: Gas diffusion
+  domains: [gas]
+  expr: 'D_g = D_rel*D_g0'
+  inverse: {D_rel: 'D_g/D_g0', D_g0: 'D_g/D_rel'}
+  source: [jury2004]
+  note: Per area of bulk soil. Some papers divide by the air content, and HYDRUS multiplies its D by the air content in the equation; check before comparing.
+  tests:
+    - {given: {D_rel: 0.05, D_g0: 0.16 cm2 s-1}, expect: 0.008 cm2 s-1, kind: exact}
+
+- id: fick_gas
+  name: Diffusion of a gas in soil (Fick)
+  layer: flux
+  basis: law
+  topic: Gas diffusion
+  domains: [gas]
+  expr: 'J_g = -D_g*D(c_g, z)'
+  solutions: [flux_gradient]
+  assumptions: [vertical_1d, isothermal]
+  source: [jury2004]
+  note: >-
+    A difference in temperature between depths changes c_g without driving diffusion; then use
+    J_g = -D_g*P_a/(R_gas*T)*D(x_g, z), or flux_gradient_fraction. For a trace gas in air. When two gases diffuse in opposite directions at high concentration (O2 and CO2 in wet soil, CH4 in
+    landfills) use the Stefan-Maxwell equations instead, which are not in this collection.
+
+- id: flux_gradient
+  name: Gas flux from concentrations at two depths (gradient method)
+  layer: flux
+  basis: law
+  topic: Gas diffusion
+  domains: [gas]
+  expr: 'J_g = D_g*(c_g2 - c_g1)/dz_T'
+  inverse: {D_g: 'J_g*dz_T/(c_g2 - c_g1)', c_g2: 'c_g1 + J_g*dz_T/D_g'}
+  requires: ['dz_T > 0']
+  assumptions: [vertical_1d, isothermal]
+  derived_from: [fick_gas]
+  source: [jury2004]
+  note: >-
+    c_g1 is the upper and c_g2 the lower depth. Only for equal temperatures: with O2 at 20.95% everywhere, 10 K over 10 cm gives a false flux as large as soil
+    respiration. Otherwise use flux_gradient_fraction. The choice of the diffusivity model is often the largest error: the models differ by a factor
+    of two or more in wet soil. The flux holds at the middle of the interval; production above it must be added.
+  tests:
+    - {given: {D_g: 1.0e-6 m2 s-1, c_g2: 0.2 mol m-3, c_g1: 0.1 mol m-3, dz_T: 0.1 m}, expect: 1.0e-6 mol m-2 s-1, kind: exact}
+
+- id: flux_gradient_fraction
+  name: Gas flux from mole fractions at two depths (gradient method, any temperature)
+  layer: flux
+  basis: law
+  topic: Gas diffusion
+  domains: [gas, heat]
+  expr: 'J_g = D_g*P_a/(R_gas*T_m)*(x_g2 - x_g1)/dz_T'
+  inverse: {D_g: 'J_g*dz_T*R_gas*T_m/(P_a*(x_g2 - x_g1))'}
+  requires: ['dz_T > 0']
+  assumptions: [vertical_1d, ideal_gas]
+  derived_from: [fick_gas, gas_concentration]
+  source: [jury2004]
+  note: >-
+    x_g1 is the upper and x_g2 the lower depth, T_m the mean temperature between them. Sensors that report ppm or % give x_g directly. The small effect
+    of thermal diffusion is neglected.
+  tests:
+    - {given: {D_g: 2.0e-6 m2 s-1, x_g2: 0.005, x_g1: 0.001, dz_T: 0.1 m, T_m: 20 degC, P_a: 95 kPa}, expect: 3.11809619e-06 mol m-2 s-1, kind: hand}
+
+- id: gas_continuity
+  name: Conservation of a gas in soil
+  layer: balance
+  basis: law
+  topic: Gas diffusion
+  domains: [gas, solute, water]
+  expr: 'D(eps_a*c_g + theta*c_s, t) = -D(J_g + J_s, z) + S_g'
+  assumptions: [vertical_1d]
+  source: [simunek1993]
+  note: With J_g = -D_g*D(c_g, z) + q_g*c_g when the soil air also flows. J_s is the flux of the dissolved gas.
+
+- id: gas_diffusion_equation
+  name: Diffusion of a gas with production and first-order loss
+  layer: governing
+  basis: theory
+  topic: Gas diffusion
+  domains: [gas]
+  expr: 'eps_g*D(c_g, t) = D(D_g*D(c_g, z), z) + S_g - k_g1*c_g'
+  solutions: [gas_step, gas_steady_production, gas_steady_exponential, gas_steady_loss]
+  assumptions: [vertical_1d, isothermal, local_equilibrium]
+  derived_from: [gas_continuity, fick_gas, gas_capacity]
+  source: [jury2004, simunek1993]
+  note: Neglects air flow and the movement of dissolved gas. k_g1 is the loss rate per volume of soil divided by c_g.
+
+- id: gas_diffusion_3d
+  name: Diffusion of a gas in three dimensions
+  layer: governing
+  basis: theory
+  topic: Gas diffusion
+  domains: [gas]
+  expr: 'eps_g*D(c_g, t) = D(D_g*D(c_g, x), x) + D(D_g*D(c_g, y), y) + D(D_g*D(c_g, z), z) + S_g - k_g1*c_g'
+  solutions: [gas_point_injection, aggregate_oxygen]
+  assumptions: [isotropic, isothermal, local_equilibrium]
+  derived_from: [gas_diffusion_equation]
+  source: [jury2004]
+  note: Drop the terms of y for a two-dimensional section.
+
+- id: gas_step
+  name: Gas concentration after a change at the surface
+  layer: solution
+  basis: theory
+  topic: Gas diffusion
+  domains: [gas]
+  expr: 'c_g = c_gi + (c_ga - c_gi)*erfc(-z/(2*sqrt(D_g*t/eps_g)))'
+  requires: ['z <= 0', 't > 0', 'eps_g > 0']
+  solve_for: {D_g: [1.0e-12 m2 s-1, 1.0e-4 m2 s-1], t: [1 s, 1.0e10 s]}
+  assumptions: [vertical_1d, homogeneous, semi_infinite, isothermal, local_equilibrium]
+  conditions: Uniform initial concentration c_gi; concentration c_ga at the surface from t = 0. No production or loss.
+  derived_from: [gas_diffusion_equation]
+  source: [crank1975]
+  tests:
+    - {given: {z: -0.1 m, t: 1 h, c_gi: 0.5 mol m-3, c_ga: 0.1 mol m-3, D_g: 1.0e-6 m2 s-1, eps_g: 0.3}, expect: 0.292557993 mol m-3, kind: hand}
+
+- id: gas_point_injection
+  name: Spread of a gas injected at a point below the surface
+  layer: solution
+  basis: theory
+  topic: Gas diffusion
+  domains: [gas]
+  expr: 'c_g = N_g/(8*eps_g*(pi*a_D*t)**(3/2))*(exp(-(x**2 + y**2 + (z + d_inj)**2)/(4*a_D*t)) - exp(-(x**2 + y**2 + (z - d_inj)**2)/(4*a_D*t)))*exp(-k_g1*t/eps_g)'
+  where: {a_D: 'D_g/eps_g'}
+  requires: ['z <= 0', 't > 0', 'eps_g > 0', 'd_inj > 0']
+  assumptions: [homogeneous, isotropic, isothermal, local_equilibrium]
+  conditions: The amount N_g is released at t = 0 at x = y = 0, z = -d_inj. Zero concentration at the surface; c_g is the excess over the background.
+  derived_from: [gas_diffusion_3d]
+  source: [carslaw1959]
+  note: Gives D_g in place from a tracer (SF6, Ar), or D_g and k_g1 from an inert and a reactive tracer together. The surface is represented by an image of opposite sign.
+  tests:
+    - {given: {x: 0, y: 0, z: -0.2 m, t: 1 h, N_g: 1.0e-3 mol, d_inj: 0.2 m, D_g: 1.0e-6 m2 s-1, eps_g: 0.3, k_g1: 1.0e-5 s-1}, expect: 0.0486856107 mol m-3, kind: hand}
+    - {given: {x: 0.03 m, y: 0.04 m, z: -0.15 m, t: 1 h, N_g: 1.0e-3 mol, d_inj: 0.2 m, D_g: 1.0e-6 m2 s-1, eps_g: 0.3, k_g1: 1.0e-5 s-1}, expect: 0.04175804917 mol m-3, kind: hand}
+
+# ---- production and consumption -----------------------------------------------------------------
+
+- id: gas_production_rate
+  name: Production or consumption rate at the actual temperature and water content
+  layer: constitutive
+  basis: semi_empirical
+  topic: Gas production and consumption
+  domains: [gas, heat, water]
+  expr: 'S_g = S_gr*f_T*f_w'
+  inverse: {S_gr: 'S_g/(f_T*f_w)'}
+  source: [simunek1993]
+  note: S_gr is the rate at T_rr and at the optimum water content. Multiplying the factors is a convention, not a law. Decay rates of solutes are adjusted in the same way.
+  tests:
+    - {given: {S_gr: 1.0e-6 mol m-3 s-1, f_T: 2, f_w: 0.5}, expect: 1.0e-6 mol m-3 s-1, kind: exact}
+
+- id: q10_factor
+  name: Temperature factor of a rate (Q10)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Gas production and consumption
+  domains: [gas, solute, heat]
+  expr: 'f_T = Q_10**((T - T_rr)/10)'
+  units: {f_T: '1', Q_10: '1', T: K, T_rr: K}
+  inverse: {Q_10: 'f_T**(10/(T - T_rr))'}
+  requires: ['Q_10 > 0']
+  source: [lloyd1994]
+  note: Q_10 itself falls with temperature, and values from field data mix in changes of roots, substrate, and water.
+  tests:
+    - {given: {Q_10: 2, T: 30 degC, T_rr: 10 degC}, expect: 4, kind: exact}
+
+- id: arrhenius_factor
+  name: Temperature factor of a rate (Arrhenius)
+  layer: constitutive
+  basis: theory
+  topic: Gas production and consumption
+  domains: [gas, solute, heat]
+  expr: 'f_T = exp(E_a*(T - T_rr)/(R_gas*T*T_rr))'
+  inverse: {E_a: 'log(f_T)*R_gas*T*T_rr/(T - T_rr)'}
+  source: [simunek2013]
+  tests:
+    - {given: {E_a: 60000 J mol-1, T: 30 degC, T_rr: 20 degC}, expect: 2.25246543, kind: hand}
+
+- id: lloyd_taylor_factor
+  name: Temperature factor of soil respiration (Lloyd-Taylor)
+  layer: estimation
+  basis: regression
+  topic: Gas production and consumption
+  domains: [gas, heat]
+  expr: 'f_T = exp(308.56*(1/56.02 - 1/(T - 227.13)))'
+  units: {f_T: '1', T: K}
+  requires: ['T > 227.13']
+  valid: ['T >= 273', 'T <= 308']
+  source: [lloyd1994]
+  note: Relative to 10 °C, so S_gr must be the rate at 10 °C. Its sensitivity falls with temperature, unlike q10_factor.
+  tests:
+    - {given: {T: 283.15 K}, expect: 1, kind: exact}
+    - {given: {T: 20 degC}, expect: 2.30319575, kind: hand}
+
+- id: walker_moisture_factor
+  name: Water content factor of a rate (Walker)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Gas production and consumption
+  domains: [gas, solute, water]
+  expr: 'f_w = min(1, (theta/theta_rr)**b_wc)'
+  requires: ['theta_rr > 0']
+  source: [walker1974, simunek2013]
+  note: For the dry side only. It knows nothing about the lack of oxygen in wet soil; multiply by michaelis_menten_factor for that.
+  tests:
+    - {given: {theta: 0.1, theta_rr: 0.25, b_wc: 0.7}, expect: 0.526552882, kind: hand}
+    - {given: {theta: 0.3, theta_rr: 0.25, b_wc: 0.7}, expect: 1, kind: exact}
+
+- id: michaelis_menten_factor
+  name: Substrate factor of a rate (Michaelis-Menten)
+  layer: constitutive
+  basis: theory
+  topic: Gas production and consumption
+  domains: [gas, solute]
+  expr: 'f_S = c_s/(c_s + K_M)'
+  inverse: {c_s: 'K_M*f_S/(1 - f_S)'}
+  source: [simunek1993]
+  note: Use the dissolved concentration at the microbe. Far below K_M the rate is first order; far above, zero order.
+  tests:
+    - {given: {c_s: 0.02 mol m-3, K_M: 0.02 mol m-3}, expect: 0.5, kind: exact}
+
+- id: aggregate_oxygen
+  name: Oxygen inside a respiring aggregate
+  layer: solution
+  basis: theory
+  topic: Gas production and consumption
+  domains: [gas]
+  expr: 'c_g = c_ga + S_g*(R_ag**2 - r**2)/(6*D_ag)'
+  requires: ['r <= R_ag', 'c_g >= 0']
+  assumptions: [homogeneous, isotropic, steady_state, isothermal]
+  conditions: Sphere with uniform S_g (negative for consumption) and concentration c_ga at its surface.
+  derived_from: [gas_diffusion_3d]
+  source: [currie1961]
+  note: A negative result means that the center is anoxic; see aggregate_critical_radius. D_ag is the diffusivity in terms of c_g. If the pores are full of water it is theta*tau_w*D_0s/K_aw, about 30 times less for O2 than the value in terms of c_s.
+  tests:
+    - {given: {c_ga: 8 mol m-3, S_g: -1.0e-5 mol m-3 s-1, R_ag: 0.01 m, r: 0, D_ag: 1.0e-10 m2 s-1}, expect: 6.33333333 mol m-3, kind: hand}
+    - {given: {c_ga: 8 mol m-3, S_g: -1.0e-5 mol m-3 s-1, R_ag: 0.01 m, r: 0.004 m, D_ag: 1.0e-10 m2 s-1}, expect: 6.6 mol m-3, kind: hand}
+
+- id: aggregate_critical_radius
+  name: Largest aggregate without an anoxic center
+  layer: solution
+  basis: theory
+  topic: Gas production and consumption
+  domains: [gas]
+  expr: 'R_cr = sqrt(-6*D_ag*c_ga/S_g)'
+  requires: ['S_g < 0']
+  assumptions: [homogeneous, isotropic, steady_state, isothermal]
+  conditions: Sphere with uniform consumption that does not depend on the concentration, and concentration c_ga at its surface.
+  derived_from: [aggregate_oxygen]
+  source: [currie1961]
+  note: D_ag is in terms of c_g, see aggregate_oxygen. Larger aggregates can denitrify even in well-aerated soil.
+  tests:
+    - {given: {c_ga: 8 mol m-3, S_g: -1.0e-5 mol m-3 s-1, D_ag: 1.0e-10 m2 s-1}, expect: 0.0219089023 m, kind: hand}
+
+- id: oxygen_penetration_depth
+  name: Depth that oxygen reaches in uniformly respiring soil
+  layer: solution
+  basis: theory
+  topic: Gas production and consumption
+  domains: [gas]
+  expr: 'L_ox = sqrt(-2*D_g*c_ga/S_g)'
+  requires: ['S_g < 0']
+  assumptions: [vertical_1d, homogeneous, steady_state, isothermal]
+  conditions: Uniform consumption S_g that does not depend on the concentration; concentration c_ga at the surface.
+  derived_from: [gas_diffusion_equation]
+  source: [jury2004]
+  tests:
+    - {given: {D_g: 1.0e-7 m2 s-1, c_ga: 8 mol m-3, S_g: -1.0e-5 mol m-3 s-1}, expect: 0.4 m, kind: exact}
+
+# ---- profiles and exchange with the atmosphere --------------------------------------------------
+
+- id: gas_steady_production
+  name: Steady gas profile with uniform production
+  layer: solution
+  basis: theory
+  topic: Soil-atmosphere gas exchange
+  domains: [gas]
+  expr: 'c_g = c_ga - S_g*z*(2*L_z + z)/(2*D_g)'
+  requires: ['z <= 0', 'z >= -L_z', 'c_g >= 0']
+  assumptions: [vertical_1d, homogeneous, steady_state, isothermal]
+  conditions: Uniform S_g down to the depth L_z, no flux below it, and concentration c_ga at the surface.
+  derived_from: [gas_diffusion_equation]
+  source: [jury2004]
+  note: >-
+    Below L_z the concentration is uniform. Respiration uses about as much O2 as it makes CO2, so it stops where O2 runs out: solve for O2 first, and use
+    oxygen_penetration_depth as L_z if that is shallower. For O2 use a negative S_g; a negative concentration means that L_z is deeper than oxygen_penetration_depth.
+  tests:
+    - {given: {c_ga: 0.017 mol m-3, S_g: 5.0e-6 mol m-3 s-1, z: -1 m, L_z: 1 m, D_g: 1.0e-6 m2 s-1}, expect: 2.517 mol m-3, kind: exact}
+
+- id: gas_steady_exponential
+  name: Steady gas profile with production that decreases exponentially with depth
+  layer: solution
+  basis: theory
+  topic: Soil-atmosphere gas exchange
+  domains: [gas]
+  expr: 'c_g = c_ga + S_g0*z_p**2/D_g*(1 - exp(z/z_p))'
+  requires: ['z <= 0', 'z_p > 0', 'c_g >= 0']
+  assumptions: [vertical_1d, homogeneous, steady_state, semi_infinite, isothermal]
+  conditions: Production S_g0*exp(z/z_p), no flux at great depth, and concentration c_ga at the surface.
+  derived_from: [gas_diffusion_equation]
+  source: [jury2004]
+  tests:
+    - {given: {c_ga: 0.017 mol m-3, S_g0: 1.0e-5 mol m-3 s-1, z: -0.3 m, z_p: 0.2 m, D_g: 1.0e-6 m2 s-1}, expect: 0.327747936 mol m-3, kind: hand}
+
+- id: gas_steady_loss
+  name: Steady gas profile with uniform production and first-order loss
+  layer: solution
+  basis: theory
+  topic: Soil-atmosphere gas exchange
+  domains: [gas]
+  expr: 'c_g = S_g/k_g1 + (c_ga - S_g/k_g1)*exp(z*sqrt(k_g1/D_g))'
+  requires: ['z <= 0', 'k_g1 > 0']
+  assumptions: [vertical_1d, homogeneous, steady_state, semi_infinite, isothermal]
+  conditions: Uniform S_g and k_g1; concentration c_ga at the surface.
+  derived_from: [gas_diffusion_equation]
+  source: [jury2004]
+  note: Covers methane oxidation (S_g = 0) and radon (k_g1 = decay constant times eps_g).
+  tests:
+    - {given: {c_ga: 8.0e-5 mol m-3, S_g: 0 mol m-3 s-1, k_g1: 1.0e-4 s-1, z: -0.1 m, D_g: 1.0e-6 m2 s-1}, expect: 2.94303553e-05 mol m-3, kind: exact}
+    - {given: {c_ga: 8.0e-5 mol m-3, S_g: 5.0e-9 mol m-3 s-1, k_g1: 1.0e-4 s-1, z: -0.1 m, D_g: 1.0e-6 m2 s-1}, expect: 6.103638324e-05 mol m-3, kind: hand}
+
+- id: gas_surface_flux_loss
+  name: Surface flux of a gas with uniform production and first-order loss
+  layer: solution
+  basis: theory
+  topic: Soil-atmosphere gas exchange
+  domains: [gas]
+  expr: 'J_g0 = (S_g/k_g1 - c_ga)*sqrt(k_g1*D_g)'
+  requires: ['k_g1 > 0']
+  assumptions: [vertical_1d, homogeneous, steady_state, semi_infinite, isothermal]
+  conditions: Uniform S_g and k_g1; concentration c_ga at the surface.
+  derived_from: [gas_steady_loss, fick_gas]
+  source: [jury2004]
+  note: Negative for uptake by the soil. With S_g = 0, sqrt(k_g1*D_g) is the deposition velocity.
+  tests:
+    - {given: {c_ga: 8.0e-5 mol m-3, S_g: 0 mol m-3 s-1, k_g1: 1.0e-4 s-1, D_g: 1.0e-6 m2 s-1}, expect: -8.0e-10 mol m-2 s-1, kind: exact}
+    - {given: {c_ga: 8.0e-5 mol m-3, S_g: 5.0e-9 mol m-3 s-1, k_g1: 1.0e-4 s-1, D_g: 1.0e-6 m2 s-1}, expect: -3e-10 mol m-2 s-1, kind: hand}
+
+- id: gas_surface_flux_production
+  name: Surface flux of a gas at steady state from its production
+  layer: balance
+  basis: law
+  topic: Soil-atmosphere gas exchange
+  domains: [gas]
+  expr: 'J_g0 = S_g*L_z'
+  inverse: {S_g: 'J_g0/L_z'}
+  assumptions: [vertical_1d, steady_state]
+  conditions: Uniform S_g down to the depth L_z; no loss and no flux below it.
+  derived_from: [gas_continuity]
+  source: [jury2004]
+  note: Does not depend on D_g; diffusion sets the concentration, not the steady flux. With exponential production replace S_g*L_z by S_g0*z_p.
+  tests:
+    - {given: {S_g: 5.0e-6 mol m-3 s-1, L_z: 1 m}, expect: 5.0e-6 mol m-2 s-1, kind: exact}
+
+- id: chamber_flux_linear
+  name: Gas flux from a closed chamber, linear increase
+  layer: balance
+  basis: law
+  topic: Soil-atmosphere gas exchange
+  domains: [gas]
+  expr: 'J_g0 = H_c*(c_c1 - c_c0)/dt_c'
+  requires: ['dt_c > 0']
+  assumptions: [isothermal]
+  conditions: Closed chamber with mixed air and a short deployment.
+  source: [hutchinson1981]
+  note: H_c is the volume of the chamber over its area. Too low when the rising concentration in the chamber slows the flux; see chamber_flux_hutchinson_mosier.
+  tests:
+    - {given: {H_c: 0.15 m, c_c1: 0.020 mol m-3, c_c0: 0.016 mol m-3, dt_c: 300 s}, expect: 2.0e-6 mol m-2 s-1, kind: exact}
+
+- id: chamber_flux_hutchinson_mosier
+  name: Gas flux from a closed chamber at the time of closing (Hutchinson-Mosier)
+  layer: solution
+  basis: theory
+  topic: Soil-atmosphere gas exchange
+  domains: [gas]
+  expr: 'J_g0 = H_c*(c_c1 - c_c0)**2/(dt_c*(2*c_c1 - c_c2 - c_c0))*log((c_c1 - c_c0)/(c_c2 - c_c1))'
+  requires: ['dt_c > 0', '(c_c1 - c_c0)/(c_c2 - c_c1) > 1']
+  assumptions: [isothermal]
+  conditions: Closed chamber sampled at closing and after two equal intervals dt_c; the concentration at the source is constant.
+  source: [hutchinson1981]
+  note: Sensitive to errors in the three samples, and still too low in soils with a high air content (Venterea and Baker, 2008).
+  tests:
+    - {given: {H_c: 0.15 m, c_c0: 0.016 mol m-3, c_c1: 0.020 mol m-3, c_c2: 0.022 mol m-3, dt_c: 300 s}, expect: 2.77258872e-06 mol m-2 s-1, kind: hand}
+
+# ---- air flow -----------------------------------------------------------------------------------
+
+- id: air_viscosity
+  name: Dynamic viscosity of air (Sutherland)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Air flow
+  domains: [gas, heat]
+  expr: 'mu_g = 1.716e-5*(T/273.15)**(3/2)*383.55/(T + 110.4)'
+  units: {mu_g: Pa s, T: K}
+  source: [white2006]
+  tests:
+    - {given: {T: 273.15 K}, expect: 1.716e-5 Pa s, kind: exact}
+    - {given: {T: 300 K}, expect: 1.846e-5 Pa s, kind: published, rtol: 0.002}
+
+- id: air_relative_permeability_vg
+  name: Relative permeability to air (van Genuchten-Mualem)
+  layer: constitutive
+  basis: theory
+  topic: Air flow
+  domains: [gas, water]
+  model: van_genuchten
+  expr: 'k_rg = sqrt(1 - Se)*(1 - Se**(1/m_vg))**(2*m_vg)'
+  requires: ['Se >= 0', 'Se <= 1']
+  assumptions: [mualem_pores]
+  source: [parker1987]
+  note: Predicts some air flow until saturation, although air pores become disconnected before that.
+  tests:
+    - {given: {Se: 0, m_vg: 0.5}, expect: 1, kind: exact}
+    - {given: {Se: 0.5, m_vg: 0.5}, expect: 0.530330086, kind: hand}
+
+- id: air_relative_permeability_bc
+  name: Relative permeability to air (Brooks-Corey-Burdine)
+  layer: constitutive
+  basis: theory
+  topic: Air flow
+  domains: [gas, water]
+  model: brooks_corey
+  expr: 'k_rg = (1 - Se)**2*(1 - Se**((2 + lambda_bc)/lambda_bc))'
+  requires: ['Se >= 0', 'Se <= 1', 'lambda_bc > 0']
+  assumptions: [burdine_pores]
+  source: [brooks1964]
+  tests:
+    - {given: {Se: 0.5, lambda_bc: 2}, expect: 0.1875, kind: exact}
+
+- id: air_flux
+  name: Flow of soil air (Darcy)
+  layer: flux
+  basis: law
+  topic: Air flow
+  domains: [gas]
+  expr: 'q_g = -k*k_rg/mu_g*(D(P_s, z) + rho_a*g)'
+  assumptions: [vertical_1d, laminar_flow]
+  source: [scanlon2001]
+  note: >-
+    A gas with concentration c_g is carried at q_g*c_g. A pressure gradient of 1 Pa per meter often moves more gas than diffusion in
+    dry, coarse soil. k is the intrinsic permeability; structure and water content matter more than texture.
+
+- id: pneumatic_diffusivity
+  name: Pneumatic diffusivity of soil
+  layer: definition
+  basis: theory
+  topic: Air flow
+  domains: [gas]
+  expr: 'D_P = k*k_rg*P_a/(eps_a*mu_g)'
+  inverse: {k: 'D_P*eps_a*mu_g/(k_rg*P_a)'}
+  requires: ['eps_a > 0']
+  assumptions: [ideal_gas, isothermal]
+  source: [scanlon2001, massmann1992]
+  tests:
+    - {given: {k: 1.0e-12 m2, k_rg: 0.5, P_a: 100 kPa, eps_a: 0.2, mu_g: 1.8e-5 Pa s}, expect: 0.0138888889 m2 s-1, kind: hand}
+
+- id: air_pressure_equation
+  name: Changes of air pressure in soil
+  layer: governing
+  basis: theory
+  topic: Air flow
+  domains: [gas]
+  expr: 'D(P_s, t) = D_P*D(D(P_s, z), z)'
+  solutions: [barometric_amplitude]
+  assumptions: [vertical_1d, homogeneous, ideal_gas, isothermal, laminar_flow]
+  derived_from: [air_flux]
+  source: [massmann1992]
+  note: Linearized around the mean pressure, which is accurate for the small changes of barometric pressure. The same form as heat conduction.
+
+- id: barometric_amplitude
+  name: Amplitude of barometric pressure waves at depth
+  layer: solution
+  basis: theory
+  topic: Air flow
+  domains: [gas]
+  expr: 'A_P = A_P0*exp(z*sqrt(omega_P/(2*D_P)))'
+  inverse: {D_P: 'omega_P*z**2/(2*log(A_P/A_P0)**2)'}
+  requires: ['z <= 0', 'D_P > 0']
+  assumptions: [vertical_1d, homogeneous, semi_infinite, isothermal]
+  conditions: Sinusoidal surface pressure that has lasted many periods; no water table or tight layer within reach of the wave.
+  derived_from: [air_pressure_equation]
+  source: [massmann1992]
+  note: The inverse gives the permeability of the vadose zone from pressure records at two depths.
+  tests:
+    - {given: {A_P0: 200 Pa, z: -10 m, omega_P: 7.2722e-5 s-1, D_P: 0.01 m2 s-1}, expect: 109.433443 Pa, kind: hand}

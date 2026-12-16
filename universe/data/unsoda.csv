@@ -1,0 +1,791 @@
+id,texture,series,location,top_cm,bottom_cm,f_sand,f_silt,f_clay,f_om,rho_b,rho_s,phi,K_s,theta_s
+1010,loamy sand,Troup,"Union Springs, AL, USA",0,24,83,14,3,0.01,1.64,2.64,0.394,171.1,0.384
+1011,loamy sand,Troup,"Union Springs, AL, USA",24,58,82.5,14.5,3,,1.52,2.68,0.43,310,
+1012,loamy sand,Troup,"Union Springs, AL, USA",58,92,82.5,15,2.5,,1.4,2.66,0.44,207,
+1013,loamy sand,Troup,"Union Springs, AL, USA",92,123,85,13,2,,1.49,2.67,0.44,161,
+1014,sand,Troup,"Union Springs, Al, USA",123,134,87,11,2,,1.53,2.76,0.45,199,
+1015,loamy sand,Troup,"Union Springs, AL, USA",134,154,82,12,6,,1.72,2.63,0.35,60.4,
+1020,sand,Lakeland,"Blackville, SC, USA",0,23,90,5.5,4.5,,1.61,,,,
+1021,sand,Lakeland,"Blackville, SC, USA",23,41,89,5,6,,1.58,,,,
+1022,sand,Lakeland,"Blackville, SC, USA",41,81,89.3,6.4,4.3,,1.6,,,,
+1023,sand,Lakeland,"Blackville, SC, USA",81,106,94,4,2,,1.67,,,,
+1024,sand,Lakeland,"Blackville, SC, USA",106,125,95,3,2,,1.68,,,,
+1030,loamy sand,Troup,"Jay, FL, USA",0,15,79,13.7,7.3,1.7,1.48,,,,
+1031,loamy sand,Troup,"Jay, FL, USA",15,41,79,13.2,7.8,0.2,1.48,,,,
+1032,loamy sand,Troup,"Jay, FL, USA",41,71,80,12.2,7.8,0.1,1.53,,,,
+1040,sand,Lakeland,"Live Oak, FL, USA",0,20,,,,1.92,1.601,2.59,,452.8,
+1041,sand,Lakeland,"Live Oak, FL, USA",20,69,93,5,2,0.783,1.512,2.65,,542.9,
+1042,sand,Lakeland,"Live Oak, FL, USA",69,129,96,1,3,0.31,1.562,2.58,,666.2,
+1043,sand,Lakeland,"Live Oak, FL, USA",129,180,93,4,3,,1.593,2.61,,691.9,
+1050,sand,Lakeland,"Lillington, NC, USA",0,20,92.2,4.6,3.2,,1.6,,,708,
+1051,loamy sand,Lakeland,"Lillington, NC, USA",20,51,87.1,4.7,8.2,,1.59,,,742,
+1052,sand,Lakeland,"Lillington, NC, USA",51,97,90.9,2.6,6.5,,1.55,,,1117,
+1053,sand,Lakeland,"Lillington, NC, USA",97,122,95.1,1.2,3.7,,1.54,,,2784,
+1054,sand,Lakeland,"Lillington, NC, USA",122,152,97.2,0.3,2.5,,1.54,,,4176,
+1060,sand,Lakeland,"Hoffman, NC, USA",0,20,93,5,2,,1.55,,,852,
+1061,sand,Lakeland,"Hoffman, NC, USA",20,38,91,5,4,,1.59,,,698,
+1062,loamy sand,Lakeland,"Hoffman, NC, USA",38,76,88,5,7,,1.56,,,1043,
+1063,sand,Lakeland,"Hoffman, NC, USA",76,152,93,3,4,,1.55,,,1654,
+1070,sand,Lakeland,"Laurinburg, NC, USA",0,15,92.8,5,2.2,,1.46,,,2400,
+1071,sand,Lakeland,"Laurinburg, NC, USA",15,30,91.8,3.5,4.7,,1.62,,,475,
+1072,sand,Lakeland,"Laurinburg, NC, USA",30,71,92.5,2.2,5.3,,1.6,,,1397,
+1073,sand,Lakeland,"Laurinburg, NC, USA",71,91,96.4,0.6,3,,1.59,,,2086,
+1074,sand,Lakeland,"Laurinburg, NC, USA",91,112,97.3,0.2,2.5,,1.55,,,3672,
+1075,sand,Lakeland,"Laurinburg, NC, USA",112,150,94.1,0.6,5.3,,1.57,,,2808,
+1080,sandy loam,Norfolk,"Shorter, AL, USA",0,18,73,20,7,,1.7,,,23.7,
+1081,sandy loam,Norfolk,"Shorter, AL, USA",0,18,73,20,7,,1.7,,,23.7,
+1082,sandy loam,Norfolk,"Shorter, AL, USA",0,18,73,20,7,,1.7,,,23.7,
+1083,sandy loam,Norfolk,"Shorter, AL, USA",0,18,73,20,7,,1.7,,,23.7,
+1084,sandy loam,Norfolk,"Shorter, AL, USA",0,18,73,20,7,,1.7,,,23.7,
+1085,sandy loam,Norfolk,"Shorter, AL, USA",0,18,73,20,7,,1.7,,,23.7,
+1086,sandy loam,Norfolk,"Shorter, AL, USA",0,18,73,20,7,,1.7,,,23.7,
+1087,sandy loam,Norfolk,"Shorter, AL, USA",0,18,73,20,7,,1.7,,,23.7,
+1090,loamy sand,Norfolk,"Lillington, NC, USA",0,25,78.5,16.5,5,,1.59,,,86.4,
+1091,sandy loam,Norfolk,"Lillington, NC, USA",25,51,67,17,16,,1.63,,,74.9,
+1092,sandy clay loam,Norfolk,"Lillington, NC, USA",51,97,57.5,14.5,28,,1.6,,,5.53,
+1100,sand,Norfolk,"Blackville, SC, USA",0,27,88.8,5.9,5.3,,1.74,,,,
+1101,sandy loam,Norfolk,"Blackville, SC, USA",27,38,80.3,8.3,11.4,,1.83,,,,
+1102,sandy clay loam,Norfolk,"Blackville, SC, USA",38,53,69.7,8,22.3,,1.71,,,,
+1103,sandy clay loam,Norfolk,"Blackville, SC, USA",53,107,65.2,5.7,29.1,,1.56,,,,
+1104,sandy clay loam,Norfolk,"Blackville, SC, USA",107,152,68.1,2.2,29.7,,1.63,,,,
+1110,sand,Dothan,"Blackville, SC, USA",0,18,88.4,10.5,1.1,,1.69,,,,
+1111,loamy sand,Dothan,"Blackville, SC, USA",18,33,83.7,14.2,2.1,,1.73,,,,
+1112,sandy loam,Dothan,"Blackville, SC, USA",33,53,66.8,15.3,17.9,,1.58,,,,
+1113,sandy clay loam,Dothan,"Blackville, SC, USA",53,69,63.2,9.4,27.4,,1.49,,,,
+1114,sandy clay loam,Dothan,"Blackville, SC, USA",69,84,62.2,11,26.8,,1.58,,,,
+1115,sandy clay loam,Dothan,"Blackville, SC, USA",84,107,55.3,13.2,31.5,,1.59,,,,
+1116,sandy clay loam,Dothan,"Blackville, SC, USA",107,137,59.9,11.9,28.2,,1.7,,,,
+1117,sandy clay loam,Dothan,"Blackville, SC, USA",137,152,66.2,9.5,24.3,,1.75,,,,
+1120,sandy loam,Dothan,"Rome, AL, USA",0,21,61.4,30,8.6,0.01,1.63,,,37.9,0.312
+1121,sandy loam,Dothan,"Rome, AL, USA",21,86,55,26.9,18.1,,1.64,,,7.13,0.348
+1122,sandy clay loam,Dothan,"Rome, AL, USA",86,120,46.5,26.6,26.9,,1.66,,,2.92,0.359
+1123,clay loam,Dothan,"Rome, AL, USA",120,150,34.6,33.6,31.8,,1.64,,,0.74,0.349
+1130,sandy loam,Dothan,"Blackstone, VA, USA",0,20,71.1,22.2,6.7,,1.56,,,2.74,0.4
+1131,sandy loam,Dothan,"Blackstone, VA, USA",20,43,70.8,21.7,7.5,,1.97,,,3.744,0.243
+1132,sandy clay loam,Dothan,"Blackstone, VA, USA",43,74,57.8,20.7,21.5,,1.77,,,0.415,0.352
+1133,sandy clay loam,Dothan,"Blackstone, VA, USA",74,114,56.1,15.3,28.6,,1.81,,,0.091,0.327
+1134,sandy clay,Dothan,"Blackstone, VA, USA",114,137,48.9,10.6,40.5,,1.68,,,0.019,0.375
+1135,sandy clay,Dothan,"Blackstone, VA, USA",137,183,50,9,41,,1.63,,,0.142,0.415
+1140,sand,Wagram,"Clayton, NC, USA",0,23,92,6,2,,1.56,,,177.4,0.385
+1141,sand,Wagram,"Clayton, NC, USA",23,36,90,8,2,,1.7,,,38.6,0.302
+1142,sand,Wagram,"Clayton, NC, USA",36,56,87,10,3,,1.8,,,13.4,0.245
+1143,loamy sand,Wagram,"Clayton, NC, USA",56,69,81,9,10,,1.75,,,23.5,0.282
+1150,loamy sand,Goldsboro,"Florence, SC, USA",0,23,80.1,9.7,10.2,,1.76,,,,0.279
+1151,loamy sand,Goldsboro,"Florence, SC, USA",23,38,84.1,9.1,6.8,,1.8,,,,0.268
+1152,sandy clay loam,Goldsboro,"Florence, SC, USA",38,69,68,7.3,24.7,,1.74,,,,0.289
+1160,loamy sand,Cecil,"Watkinsville, GA, USA",0,21,79,13,8,,1.56,2.66,0.414,558,
+1161,sandy loam,Cecil,"Watkinsville, GA, USA",21,32,64,18,18,,1.77,2.67,0.337,57.6,
+1162,clay,Cecil,"Watkinsville, GA, USA",32,49,38,13,49,,1.54,2.69,0.428,93.4,
+1163,clay,Cecil,"Watkinsville, GA, USA",49,80,41,12,47,,1.49,2.7,0.448,111,
+1164,sandy clay loam,Cecil,"Watkinsville, GA, USA",80,110,50,18,32,,1.72,2.71,0.365,0.643,
+1165,sandy clay loam,Cecil,"Watkinsville, GA, USA",110,145,56,19,25,,1.72,2.69,0.361,1.43,
+1166,sandy clay loam,Cecil,"Watkinsville, GA, USA",145,230,61,19,20,,1.69,2.7,0.374,11.7,
+1170,sandy loam,Cecil,"Clemson, SC, USA",0,21,73.1,20,6.9,,1.7,,,,0.322
+1171,sandy clay loam,Cecil,"Clemson, SC, USA",21,38,60.8,18,21.2,,1.62,,,,0.391
+1172,clay loam,Cecil,"Clemson, SC, USA",38,75,41.7,19.6,38.7,,1.27,,,,0.519
+1173,clay loam,Cecil,"Clemson, SC, USA",75,110,38,23,39,,1.38,,,,0.479
+1174,sandy clay,Cecil,"Clemson, SC, USA",,,53,11.1,35.9,,1.4,,,,0.474
+1180,clay loam,Cecil,"Auburn, AL, USA",0,25,40,22,38,0.01,1.55,2.68,0.422,215,0.496
+1181,clay,Cecil,"Auburn, AL, USA",25,50,30,22,48,,1.43,2.68,0.47,178,0.456
+1182,clay,Cecil,"Auburn, AL, USA",50,75,33,13,54,,1.36,2.68,0.49,1.25,0.542
+1183,sandy clay loam,Cecil,"Auburn, AL, USA",75,105,50,18,32,,1.44,2.65,0.457,0.129,0.524
+1184,sandy clay loam,Cecil,"Auburn, AL, USA",105,140,47,20,33,,1.44,2.65,0.457,0.224,0.507
+1190,loam,Bethany,"Payne County, OK, USA",0,25,32,46,22,,1.535,,,,
+1191,clay loam,Bethany,"Payne County, OK, USA",25,33,24,40.3,35.7,,1.531,,,,
+1192,clay loam,Bethany,"Payne County, OK, USA",33,71,24.5,36,39.5,,1.672,,,,
+1193,clay loam,Bethany,"Payne County, OK, USA",71,104,34.3,31.7,34,,1.806,,,,
+1194,clay loam,Bethany,"Payne County, OK, USA",104,157,36,28.3,35.7,,1.756,,,,
+1200,sandy loam,Konawa,"Perkins, Payne County, OK, USA",0,30,60.7,24.8,14.5,,1.71,,,,
+1201,sandy clay loam,Konawa,"Perkins, Payne County, OK, USA",30,76,52.7,23.5,23.8,,1.69,,,,
+1202,sandy loam,Konawa,"Perkins, Payne County, OK, USA",76,99,64.7,17.3,18,,1.77,,,,
+1203,loamy sand,Konawa,"Perkins, Payne County, OK, USA",99,123,80.3,11.7,8,,1.79,,,,
+1204,sandy loam,Konawa,"Perkins, Payne County, OK, USA",123,152,77.7,9.3,13,,1.82,,,,
+1210,sandy loam,Tipton,"Tillman County, OK, USA",0,25,56.7,30.6,12.7,,1.68,,,,
+1211,loam,Tipton,"Tillman County, OK, USA",25,60,49.7,30.8,19.5,,1.59,,,,
+1212,loam,Tipton,"Tillman County, OK, USA",60,103,48.2,30.6,21.2,,1.61,,,,
+1213,clay loam,Tipton,"Tillman County, OK, USA",103,143,32.3,34,33.7,,1.58,,,,
+1220,silt loam,Sequoia,"Oak Ridge, TN, USA",0,10,,,,,,,,,
+1221,silt loam,Sequoia,"Oak Ridge, TN, USA",10,20,,,,,1.3,2.47,0.47,,0.47
+1222,silt loam,Sequoia,"Oak Ridge, TN, USA",20,30,,,,,1.37,2.57,0.47,,0.47
+1223,silt loam,Sequoia,"Oak Ridge, TN, USA",30,55,,,,,1.27,2.54,0.5,,
+1224,silt loam,Sequoia,"Oak Ridge, TN, USA",55,105,,,,,1.53,2.69,0.568,,0.44
+1225,silt loam,Sequoia,"Oak Ridge, TN, USA",105,200,,,,,1.39,2.54,,,0.509
+1230,silt loam,Fullerton,"Oak Ridge, TN, USA",0,10,,,,,1.33,,,,0.416
+1231,silt loam,Fullerton,"Oak Ridge, TN, USA",10,32,,,,,1.36,,,,0.331
+1232,silt loam,Fullerton,"Oak Ridge, TN, USA",32,37,,,,,,,,,0.331
+1233,silt loam,Fullerton,"Oak Ridge, TN, USA",37,45,,,,,1.48,,,,0.465
+1234,silt loam,Fullerton,"Oak Ridge, TN, USA",45,92,,,,,1.45,,,,0.459
+1235,silt loam,Fullerton,"Oak Ridge, TN, USA",92,110,,,,,1.48,,,,0.447
+1236,silt loam,Fullerton,"Oak Ridge, TN, USA",110,140,,,,,1.46,,,,0.509
+1237,silt loam,Fullerton,"Oak Ridge, TN, USA",140,215,,,,,1.41,,,,0.483
+1240,sand,Quincy sand,"Hanford, Richland, WA, USA",0,60,96.307,2.4425,1.25,,1.7,2.82,,389,
+1241,sand,Quincy sand,"Hanford, Richland, WA, USA",60,350,96.207,2.4925,1.3,,1.7,,,,
+1260,loam,Warden silt loam,"Hanford, Richland, WA, USA",0,40,42.371,43.679,13.95,,1.54,2.77,,77.8,
+1261,loam,Warden silt loam,"Hanford, Richland, WA, USA",40,120,37.639,49.161,13.2,,1.54,,,77.8,
+1270,tuffaceous rock,White Unit,"Superior, AZ, USA",0,3000,,,,,2.1,2.55,0.175,0.184,0.175
+1280,silt loam,Ohlendorf Parabraunerde,"Ohlendorf, Hannover, Germany",0,35,18.605,67.795,13.6,1.5,1.34,2.65,0.494,20.9,
+1281,silt loam,Ohlendorf Parabraunerde,"Ohlendorf, Hannover, Germany",35,55,12.693,68.007,19.3,0.776,1.48,2.65,0.442,10.5,
+1282,silt loam,Ohlendorf Parabraunerde,"Ohlendorf, Hannover, Germany",70,130,13.197,62.103,24.7,0.397,1.46,2.7,0.459,437,
+1290,sand,Darmstadt Braunerde,"Darmstadt, Germany",0,25,89.262,6.4378,4.3,1.2,1.3,,0.4,121,0.4
+1300,sandy clay loam,Glendale I,"Las Cruces, NM, USA",,,38.8,29.8,31.4,,1.26,,,,
+1301,clay loam,Glendale II,"Las Cruces, NM, USA",,,38.8,29.8,31.4,,1.27,,,,
+1310,sand,River sand,"Las Cruces, NM, USA",,,95.6,2.4,2,,1.6,,,,
+1320,silty clay,Ziegelei Hoelle Pelosol,"Ziegelei Hoelle, Gottingen, Germany",15,60,6.4934,39.007,54.5,1.4,1.46,,,,
+1330,silt,Ohlendorf Parabraunerde,"Ohlendorf, Hannover, West Germany",0,35,9.4415,81.359,9.2,1,1.37,,0.45,35,0.44
+1331,silt loam,Ohlendorf Parabraunerde,"Ohlendorf, Hannover, Germany",55,80,7.0242,69.976,23,0.2,1.43,,,40,0.43
+1340,silt loam,Hohes Feld Parabraunerde,"Angerstein (Goettingen), Germany",0,30,24.8,59,16.2,0.91,1.52,2.63,0.424,,
+1341,silt loam,Hohes Feld Parabraunerde,"Angerstein (Goettingen), Germany",32,42,20.047,64.353,15.6,0.55,1.49,2.65,0.438,,
+1342,silt loam,Hohes Feld Parabraunerde,"Angerstein (Goettingen), Germany",42,52,18.248,65.452,16.3,0.43,1.34,2.63,0.489,,
+1350,silt loam,Hohes Feld Parabraunerde,"Angerstein (Goettingen), Germany",0,30,25.886,57.114,17,0.53,1.36,2.63,0.483,,
+1351,silt loam,Hohes Feld Parabraunerde,"Angerstein (Goettingen), Germany",32,42,23.3,59.7,17,0.65,1.57,2.63,0.403,,
+1352,silt loam,Hohes Feld Parabraunerde,"Angerstein (Goettingen), Germany",42,52,21.984,60.616,17.4,0.29,1.51,2.63,0.426,,
+1360,silty clay,Reinhausen Pelosol,"Reinhausen (Goettingen), Germany",0,20,16.628,39.872,43.5,3.965,1.5,2.7,0.444,1.7,
+1361,silty clay,Reinhausen Pelosol,"Reinhausen (Goettingen), Germany",0,20,17.154,42.546,40.3,4.379,1.49,2.65,0.438,13.7,
+1362,silty clay loam,Reinhausen Pelosol,"Reinhausen (Goettingen), Germany",10,25,20.398,47.402,32.2,3.379,1.23,2.65,0.536,227,
+1370,loam,Muenchehagen I,"Muenchehagen (Loccum), Germany",0,14,44.636,29.464,25.9,3.689,0.95,2.51,0.622,59,
+1371,silty clay loam,Muenchehagen I,"Muenchehagen (Loccum), Germany",14,35,19.414,46.686,33.9,0.948,1.54,2.69,0.428,1.7,
+1372,silty clay loam,Muenchehagen I,"Muenchehagen (Loccum), Germany",35,70,16.83,48.07,35.1,3.689,1.58,2.73,0.421,,
+1380,sandy loam,Muenchehagen II,"Muenchehagen (Loccum), Germany",0,25,49.773,42.427,7.8,3.603,1.38,2.61,0.471,24,
+1381,sandy loam,Muenchehagen II,"Muenchehagen (Loccum), Germany",25,35,51.943,36.857,11.2,0.31,1.73,2.68,0.354,23.9,
+1382,sandy clay loam,Muenchehagen II,"Muenchehagen (Loccum), Germany",35,60,51.295,21.905,26.8,0.259,1.75,2.69,0.349,23.9,
+1383,silty clay,Muenchehagen II,"Muenchehagen (Loccum), Germany",60,100,6.7602,52.54,40.7,0.138,1.64,2.7,0.393,0.48,
+1390,sandy loam,Hanau Braunerde,"Hanau (Giessen), Germany",0,35,59.998,33.402,6.6,1.31,1.64,,,206,
+1391,sandy loam,Hanau Braunerde,"Hanau (Giessen), Germany",0,35,59.998,33.402,6.6,1.241,1.62,,,538,
+1392,sandy loam,Hanau Braunerde,"Hanau (Giessen), Germany",0,35,59.998,33.402,6.6,1.19,1.66,,,299,
+1400,clay,Ziegelei Hoelle Pelosol,"Ziegelei Hoelle (Goettingen), Germany",35,60,4.3775,37.523,58.1,0.724,1.45,2.7,0.463,0.5,
+1410,sand,Medium sand,,,,,,,,1.41,,0.468,2440,0.359
+1420,silty clay loam,Webster,"Iowa State Univ., IA, USA",0,30,20,48,32,6.64,1.2,2.58,0.53,,0.52
+1430,sandy loam,Rostock 1,"Rostock, Germany",60,70,67.323,28.877,3.8,0.32,1.37,2.634,0.48,,
+1440,sandy loam,Rostock 2,"Rostock, Germany",60,70,59.159,22.241,18.6,0.16,1.76,2.662,0.339,,
+1450,sandy loam,Rostock 3,"Rostock, Germany",60,70,62.343,22.957,14.7,,1.85,2.67,0.307,,
+1460,sand,Berlin coarse sand 1,"Berlin, Germany",,,97.84,0.95972,1.2,,1.85,2.631,0.297,251,0.261
+1461,sand,Berlin coarse sand 2,"Berlin, Germany",,,99.04,0.65972,0.3,,1.65,2.631,0.373,2000,0.362
+1462,sand,Berlin medium sand 3,"Berlin, Germany",,,96.541,1.859,1.6,,1.5,2.631,0.43,1000,0.315
+1463,sand,Berlin medium sand 4,"Berlin, Germany",,,97.122,1.7784,1.1,,1.58,2.631,0.399,692,0.388
+1464,sand,Berlin medium sand 5,"Berlin, Germany",60,120,93.022,4.3784,2.6,,1.67,2.631,0.365,200,0.357
+1465,sand,Berlin fine sand 6,"Berlin, Germany",,,81.739,15.061,3.2,,1.62,2.631,0.384,40,0.32
+1466,sand,Berlin fine sand 7,"Berlin, Germany",,,90.953,7.6469,1.4,,1.54,2.631,0.414,214,0.392
+1467,sand,Berlin loamy sand 8,"Berlin, Germany",,,88.465,6.5353,5,,1.81,2.631,0.312,11,0.27
+1480,,Solec Peat,"Solec, Warsaw District, Poland",0,10,,,,71.6,0.364,1.76,0.794,78,0.79
+1481,,Solec Peat,"Solec, Warsaw District, Poland",10,20,,,,79.7,0.24,1.65,0.854,12,0.85
+1482,,Solec Peat,"Solec, Warsaw District, Poland",20,50,,,,82.3,0.176,1.67,0.895,14,0.89
+1490,silt loam,Hottenrode Parabraunerde,"Hottenrode (Goettingen), Germany",80,86,14.975,69.225,15.8,0.259,1.47,2.7,0.456,8.9,
+2000,silt loam,Lausebrink Colluvium 1,"Angerstein (Goettingen), Germany",0,30,24.57,53.53,21.9,1.13,1.62,2.63,0.387,,
+2001,silt loam,Lausebrink Colluvium 1,"Angerstein (Goettingen), Germany",32,42,14.901,61.599,23.5,0.55,1.54,2.64,0.417,,
+2002,silt loam,Lausebrink Colluvium 1,"Angerstein (Goettingen), Germany",42,52,12.218,62.882,24.9,0.24,1.5,2.67,0.439,,
+2010,silt loam,Lausebrink Colluvium 2,"Angerstein (Goettingen), Germany",0,30,23.773,50.927,25.3,0.84,1.45,2.66,0.456,,
+2011,silt loam,Lausebrink Colluvium 2,"Angerstein (Goettingen), Germany",32,42,21.338,53.062,25.6,0.69,1.55,2.66,0.417,,
+2012,silt loam,Lausebrink Colluvium 2,"Angerstein (Goettingen), Germany",42,52,21.298,53.302,25.4,0.29,1.51,2.69,0.44,,
+2020,silty clay loam,Tantalus,"Manoa Valley, Island of Oahu, HI, USA",19,27,4.4,33.6,62,5.6,0.724,,,298.1,0.684
+2021,silty clay loam,Tantalus,"Manoa Valley, Island of Oahu, HI, USA",42,80,4.4,33.6,62,5.6,0.893,,,224.7,0.671
+2022,silty clay loam,Tantalus,"Manoa Valley, Island of Oahu, HI, USA",103,111,4.4,33.6,62,5.6,0.751,,,113,0.671
+2030,silty clay,Lahaina,"Oahu, HI, USA",0,30,,,,,1.134,2.93,0.613,384,0.531
+2031,silty clay,Lahaina,"Oahu, HI, USA",30,45,,,,,1.253,2.93,0.572,257,0.515
+2032,silty clay,Lahaina,"Oahu, HI, USA",45,107,,,,,1.357,2.39,0.537,257,0.5
+2040,silty clay,Lahaina,"Oahu, HI, USA",0,41,,,,,1.105,2.93,0.623,216,0.549
+2041,silty clay,Lahaina,"Oahu, HI, USA",41,92,,,,,1.42,2.93,0.514,185,0.484
+2050,silty clay loam,Molokai,"Oahu, HI, USA",0,48,,,,,1.26,2.93,0.57,48,0.507
+2051,silty clay loam,Molokai,"Oahu, HI, USA",48,89,,,,,1.38,2.93,0.33,55.2,0.497
+2060,silty clay loam,Molokai,"Oahu, HI, USA",0,38,,,,,1.173,2.93,0.601,163,0.547
+2061,silty clay loam,Molokai,"Oahu, HI, USA",38,81,,,,,1.313,2.93,0.553,38.4,0.518
+2070,silty clay loam,Molokai,"Oahu, HI, USA",0,36,,,,,1.1,2.93,0.624,165.6,0.561
+2071,silty clay loam,Molokai,"Oahu, HI, USA",36,56,,,,,1.33,2.93,0.546,86.4,0.502
+2080,silty clay,Wahiawa,"Oahu, HI, USA",0,30,,,,,1.138,2.93,0.612,166,0.557
+2081,silty clay,Wahiawa,"Oahu, HI, USA",30,96,,,,,1.337,2.93,0.544,154,0.5
+2090,silty clay,Wahiawa,"Kunia, Oahu, HI, USA",0,43,,,,,1.22,2.93,0.584,74.4,0.535
+2091,silty clay,Wahiawa,"Kunia, Oahu, HI, USA",43,69,,,,,1.26,2.93,0.52,69.6,0.522
+2092,silty clay,Wahiawa,"Kunia, Oahu, HI, USA",69,140,,,,,1.443,2.93,0.507,69.6,0.466
+2100,sand,Laboucheri,"ICRISAT, Sadore, Niger",0,30,92.4,3.5,4.1,0.15,1.7,2.7,,370,0.374
+2101,loamy sand,Laboucheri,"ICRISAT, Sadore, Niger",30,51,87.4,5.6,7,0.14,1.6,2.7,,473,0.406
+2102,loamy sand,Laboucheri,"ICRISAT, Sadore, Niger",51,71,85.2,4.3,10.5,0.12,1.6,2.7,,716,0.415
+2103,loamy sand,Laboucheri,"ICRISAT, Sadore, Niger",71,99,84,5.9,10.1,0.1,1.6,2.6,,499,0.402
+2104,loamy sand,Laboucheri,"ICRISAT, Sadore, Niger",99,155,87.5,3.9,8.6,0.08,1.6,2.7,,552.35,0.398
+2105,loamy sand,Laboucheri,"ICRISAT, Sadore, Niger",155,280,87.2,4.5,8.3,0.08,1.6,2.7,,458,0.393
+2110,loamy sand,Gilead,"Lillington, NC, USA",0,23,78,18,4,,1.53,,,16.32,0.367
+2111,sandy loam,Gilead,"Lillington, NC, USA",23,36,73,20,7,,1.67,,,18.24,0.296
+2120,sand,Blanton,"Jackson Springs, NC, USA",0,15,91,6,3,,1.6,,,472.8,0.379
+2121,sand,Blanton,"Jackson Springs, NC, USA",15,28,92,5,3,,1.63,,,288,0.365
+2122,sand,Blanton,"Jackson Springs, NC, USA",28,45,87,6,7,,1.64,,,460.8,0.369
+2123,sand,Blanton,"Jackson Springs, NC, USA",45,61,88,5,7,,1.55,,,772.8,0.406
+2124,sand,Blanton,"Jackson Springs, NC, USA",61,97,90,5,5,,1.55,,,1015.2,0.396
+2125,sand,Blanton,"Jackson Springs, NC, USA",97,132,92,3,5,,1.53,,,1168.8,0.366
+2126,sand,Blanton,"Jackson Springs, NC, USA",132,152,95,2,3,,1.49,,,1099.2,0.381
+2130,sandy loam,Rains,"Kinston, NC, USA",0,23,71,21,8,,1.45,,,25.99,0.41
+2131,sandy loam,Rains,"Kinston, NC, USA",23,36,71,16,13,,1.72,,,15.6,0.306
+2132,sandy loam,Rains,"Kinston, NC, USA",36,56,68,18,14,,1.72,,,5.52,0.31
+2140,silt loam,Manawatu,"Massey Univ., Palmerston North, New Zealand",0,50,,,,,1.44,2.65,,540,0.41
+2141,sand,Manawatu,"Massey Univ., Palmerston North, New Zealand",50,100,,,,,1.4,2.65,,173,0.4
+2150,sandy loam,Twyford,"Havelock North, New Zealand",0,20,,,,,1.14,,,518,0.4
+2151,sandy loam,Twyford,"Havelock North, New Zealand",30,60,,,,,1.45,,,518,0.3
+2160,silt loam,Ami,"Ami, Inasiki, Ibaraki, Japan",23,27,18.594,55.606,25.8,,0.781,2.79,0.72,,0.687
+2161,silt loam,Ami,"Ami, Inasiki, Ibaraki, Japan",33,37,14.786,69.614,15.6,,0.556,2.76,0.799,,0.782
+2170,silt loam,Iwatagahara,"Iwatagahara, Shizuoka, Japan",20,30,20.827,57.173,22,3.4,0.804,2.67,0.7,,
+2171,clay loam,Iwatagahara,"Iwatagahara, Shizuoka, Japan",50,70,20.026,43.974,36,1.3,1.16,2.69,0.57,,
+2180,silty clay,Hokota,"Hokota, Ibaraki, Japan",20,30,12.015,46.985,41,4.5,0.54,2.57,0.79,,
+2181,clay,Hokota,"Hokota, Ibaraki, Japan",50,70,9.6124,41.388,49,1.6,0.55,2.62,0.79,,
+2190,sand,Virginia Sand,"SW Virginia, USA",,,92,5,3,,1.55,2.65,0.42,,
+2191,sand,Virginia Sand,"SW Virginia, USA",,,92,5,3,,1.55,2.65,0.42,,
+2192,sand,Virginia Sand,"SW Virginia, USA",,,92,5,3,,1.55,2.65,0.42,,
+2193,sand,Virginia Sand,"SW Virginia, USA",,,92,5,3,,1.55,2.65,0.42,,
+2194,sand,Virginia Sand,"SW Virginia, USA",,,92,5,3,,1.55,2.65,0.42,,
+2195,sand,Virginia Sand,"SW Virginia, USA",,,92,5,3,,1.55,2.65,0.42,,
+2196,sand,Virginia Sand,"SW Virginia, USA",,,92,5,3,,1.55,2.65,0.42,,
+2197,sand,Virginia Sand,"SW Virginia, USA",,,92,5,3,,1.55,2.65,0.42,,
+2198,sand,Virginia Sand,"SW Virginia, USA",,,92,5,3,,1.55,,0.42,,
+2200,sand,Virginia Mixed Sand,,,,97.2,0.8,2,,1.65,,,,
+2201,sand,Virginia Mixed Sand,,,,97.2,0.8,2,,1.65,,,,
+2202,sand,Virginia Mixed Sand,,,,97.2,0.8,2,,1.65,,,,
+2203,sand,Virginia Mixed Sand,,,,97.2,0.8,2,,1.65,,,,
+2210,sand,Delhi,"Contra Costa County, CA, USA",0,100,92.632,3.5685,3.8,,1.826,2.737,0.333,254,
+2211,sand,Delhi,"Contra Costa County, CA, USA",0,100,92.632,3.5685,3.8,,1.741,2.737,0.364,464,
+2212,sand,Delhi,"Contra Costa County, CA, USA",0,100,92.632,3.5685,3.8,,1.741,2.737,0.364,464,
+2213,sand,Delhi,"Contra Costa County, CA, USA",0,100,92.632,3.5685,3.8,,1.754,2.737,0.359,369,
+2214,sand,Delhi,"Contra Costa County, CA, USA",0,100,92.632,3.5685,3.8,,1.787,2.737,0.347,301,
+2215,sand,Delhi,"Contra Costa County, CA, USA",0,100,92.632,3.5685,3.8,,1.787,2.737,0.347,301,
+2216,sand,Delhi,"Contra Costa County, CA, USA",0,100,92.632,3.5685,3.8,,1.727,2.737,0.369,,
+2217,sand,Delhi,"Contra Costa County, CA, USA",0,100,92.632,3.5685,3.8,,1.697,2.737,0.38,530,
+2220,sand,"Poudre, Riverwash","Fort Collins, Co, USA",,,,,,,1.78,2.65,0.328,60.42,0.328
+2221,sand,"Poudre, Riverwash","Fort Collins, CO, USA",,,,,,,1.78,2.65,0.328,1250,0.314
+2230,silt loam,Touchet,"Hanford, WA, USA",,,,,,,1.48,2.6,0.43,21.74,0.43
+2231,silt loam,Touchet,"Hanford, WA, USA",,,,,,,1.32,2.6,0.493,58.8,0.493
+2232,silt loam,Touchet,"Hanford, WA, USA",,,,,,,1.4,2.6,0.463,27.75,0.463
+2240,sandy loam,Columbia,"Hanford, WA, USA",,,,,,,1.44,2.66,0.458,53.3,0.458
+2241,sandy loam,Columbia,"Hanford, WA, USA",,,,,,,1.34,2.66,0.456,68.6,0.496
+2242,sandy loam,Columbia,"Hanford, WA, USA",,,,,,,1.22,2.66,0.544,209,0.544
+2243,sandy loam,Columbia,"Hanford, WA, USA",,,,,,,1.28,2.66,0.518,135.4,0.518
+2250,sand,FC Unconsolidated sand,,,,,,,,1.56,2.71,0.424,7699,0.424
+2251,sand,FC Unconsolidated sand,,,,,,,,1.53,2.71,0.435,8765,0.435
+2252,sand,FC Unconsolidated sand,,,,,,,,1.52,2.71,0.439,9603,0.439
+2253,sand,FC Unconsolidated sand,,,,,,,,1.5,2.71,0.445,10508,0.445
+2260,sandy loam,FC semi-consolid. sandy loam,,,,,,,,1.81,2.6,0.304,20.73,0.304
+2261,sandy loam,FC semi-consolid. sandy loam,,,,,,,,1.29,2.6,0.505,629,0.505
+2262,sandy loam,FC semi-consolid. sandy loam,,,,,,,,1.19,2.6,0.543,779,0.543
+2270,clay loam,FC clay loam,"Fort Collins, CO, USA",,,,,,,1.4,2.57,0.454,2335,0.454
+2271,clay loam,FC clay loam,"Fort Collins, CO, USA",,,,,,,1.38,2.57,0.463,1108,0.463
+2272,clay loam,FC clay loam,"Fort Collins, CO, USA",,,,,,,1.36,2.57,0.472,338,0.472
+2273,clay loam,FC clay loam,"Fort Collins, CO, USA",,,,,,,1.36,2.57,0.469,134,0.469
+2280,sandy loam,Weld,"Fort Collins, CO, USA",,,,,,,1.29,2.6,0.504,1599,0.504
+2281,sandy loam,Weld,"Fort Collins, CO, USA",,,,,,,1.34,2.6,0.486,811,0.486
+2282,sandy loam,Weld,"Fort Collins, CO, USA",,,,,,,1.34,2.6,0.483,514,0.483
+2283,sandy loam,Weld,"Fort Collins, CO, USA",,,,,,,1.3,2.6,0.502,407,0.502
+2290,sandy loam,Valentine,"Fort Collins, CO, USA",,,,,,,1.58,2.63,0.398,1117,0.398
+2291,sandy loam,Valentine,"Fort Collins, CO, USA",,,,,,,1.62,2.63,0.383,1125,0.383
+2292,sandy loam,Valentine,"Fort Collins, CO, USA",,,,,,,1.59,2.63,0.396,811,0.396
+2293,sandy loam,Valentine,"Fort Collins, CO, USA",,,,,,,1.63,2.63,0.381,571,0.381
+2300,sandy loam,Cass,"Fort Collins, CO, USA",,,,,,,1.45,2.62,0.446,684,0.446
+2301,sandy loam,Cass,"Fort Collins, CO, USA",,,,,,,1.37,2.62,0.477,1354,0.477
+2302,sandy loam,Cass,"Fort Collins, CO, USA",,,,,,,1.43,2.66,0.464,2293,0.464
+2303,sandy loam,Cass,"Fort Collins, CO, USA",,,,,,,1.41,2.66,0.471,2217,0.471
+2304,sandy loam,Cass,"Fort Collins, CO, USA",,,,,,,1.28,2.67,0.52,5939,0.52
+2305,sandy loam,Cass,"Fort Collins, CO, USA",,,,,,,1.35,2.67,0.496,3410,0.496
+2306,sandy loam,Cass,"Fort Collins, CO, USA",,,,,,,1.41,2.66,0.469,479,0.469
+2307,sandy loam,Cass,"Fort Collins, CO, USA",,,,,,,1.4,2.66,0.473,1261,0.473
+2310,sand,ETH Sand,,,,,,,,1.71,2.63,0.348,1607,0.348
+2320,loam,Hasenholz,"Hasenholz, Germany",0,30,38.237,46.763,15,3.2,1.8,2.58,,10,0.324
+2321,loam,Hasenholz,"Hasenholz, Germany",30,60,41.834,38.166,20,3.1,1.74,2.582,,5,0.372
+2330,,Ziethenhorst,"Ziethenhorst, Germany",0,10,,,,58.8,0.54,,,4,0.688
+2331,,Ziethenhorst,"Ziethenhorst, Germany",10,30,,,,58.4,0.49,,,14,0.713
+2332,,Ziethenhorst,"Ziethenhorst, Germany",30,50,,,,47.1,0.36,,,84,0.864
+2333,,Ziethenhorst,"Ziethenhorst, Germany",50,70,,,,88.4,0.17,,,43,0.89
+2334,sand,Ziethenhorst,"Ziethenhorst, Germany",90,110,,,,1,1.703,,,126,0.371
+2340,clay,Schoenhausen,"Schoenhausen, Germany",20,40,35.201,15.799,49,5.45,1.1,,,87,0.507
+2341,sandy clay loam,Schoenhausen,"Schoenhausen, Germany",40,65,48.41,21.59,30,0.49,1.54,,,21,0.398
+2342,sand,Schoenhausen,"Schoenhausen, Germany",65,85,97.403,2.5972,0,0.29,1.6,,,80,0.342
+2350,silty clay,Memleben,"Memleben, Germany",35,45,12.438,42.562,45,14.48,1.18,,,8,0.554
+2351,silt loam,Memleben,"Memleben, Germany",45,80,26.647,57.353,16,7.31,1.39,,,1,0.485
+2360,clay,Seelow,"Seelow, Germany",0,30,20.021,34.979,45,4.86,1.42,2.573,,5,0.492
+2361,clay,Seelow,"Seelow, Germany",30,60,4.2156,38.784,57,2.5,1.25,2.649,,2,0.557
+2362,clay,Seelow,"Seelow, Germany",60,90,4.8057,32.194,63,2.15,1.25,2.652,,0.4,0.557
+2370,sandy clay loam,Dickey I,"Dickey County, ND, USA",0,15,58,19,23,,1.18,,,,
+2371,sandy clay loam,Dickey I,"Dickey County, ND, USA",15,30,56,20,24,,1.43,,,,
+2372,sandy clay loam,Dickey I,"Dickey County, ND, USA",30,61,62,12,26,,1.41,,,,
+2373,sandy loam,Dickey I,"Dickey County, ND, USA",61,91,84,2,14,,1.35,,,,
+2374,sandy loam,Dickey I,"Dickey County, ND, USA",91,152,75,6,19,,1.25,,,,
+2380,sandy loam,Embden,"Cass County, ND, USA",0,15,75,17,8,,1.33,,,,
+2381,sandy loam,Embden,"Cass County, ND, USA",15,30,69,21,10,,1.44,,,,
+2382,sandy loam,Embden,"Cass County, ND, USA",30,61,56,30,14,,1.45,,,,
+2383,sandy loam,Embden,"Cass County, ND, USA",61,91,77,16,7,,1.47,,,,
+2384,sand,Embden,"Cass County, ND, USA",91,122,93,6,1,,1.46,,,,
+2385,sand,Embden,"Cass County, ND, USA",122,152,93,6,1,,1.46,,,,
+2390,clay loam,Emrick,"Foster County, ND, USA",0,15,42,27,31,,1.3,,,,
+2391,clay loam,Emrick,"Foster County, ND, USA",15,30,34,33,33,,1.3,,,,
+2392,clay loam,Emrick,"Foster County, ND, USA",30,61,20,45,35,,1.31,,,,
+2393,clay loam,Emrick,"Foster County, ND, USA",61,91,44,28,28,,1.54,,,,
+2394,sandy clay loam,Emrick,"Foster County, ND, USA",91,122,64,13,23,,1.52,,,,
+2395,sandy clay loam,Emrick,"Foster County, ND, USA",122,152,48,24,28,,1.5,,,,
+2400,loam,Gardena loam,"Cass County, ND, USA",0,15,46,38,16,,1.08,,,,
+2401,loam,Gardena loam,"Cass County, ND, USA",15,30,43,40,17,,1.25,,,,
+2402,loam,Gardena loam,"Cass County, ND, USA",30,61,29,46,25,,1.31,,,,
+2403,sandy loam,Gardena loam,"Cass County, ND, USA",61,91,57,32,11,,1.32,,,,
+2404,silt loam,Gardena loam,"Cass County, ND, USA",91,122,40,55,5,,1.41,,,,
+2405,silt loam,Gardena loam,"Cass County, ND, USA",122,152,40,55,5,,1.41,,,,
+2410,sandy loam,Glyndon very fine sandy loam,"Cass County, ND, USA",0,15,56,26,18,,1.2,,,,
+2411,sandy clay loam,Glyndon very fine sandy loam,"Cass County, ND, USA",15,30,54,25,21,,1.5,,,,
+2412,sandy clay loam,Glyndon very fine sandy loam,"Cass County, ND, USA",30,61,47,25,28,,1.4,,,,
+2413,sandy loam,Glyndon very fine sandy loam,"Cass County, ND, USA",61,91,76,17,7,,1.52,,,,
+2414,sandy loam,Glyndon very fine sandy loam,"Cass County, ND, USA",91,122,66,30,4,,1.43,,,,
+2415,sandy loam,Glyndon very fine sandy loam,"Cass County, ND, USA",122,152,66,30,4,,1.43,,,,
+2420,loamy sand,Hecla,"Cass County, ND, USA",0,15,81,11,8,,1.47,,,,
+2421,loamy sand,Hecla,"Cass County, ND, USA",15,30,80,12,8,,1.47,,,,
+2422,loamy sand,Hecla,"Cass County, ND, USA",30,61,87,7,6,,1.4,,,,
+2423,sand,Hecla,"Cass County, ND, USA",61,91,89,5,6,,1.44,,,,
+2424,sand,Hecla,"Cass County, ND, USA",91,122,93,4,3,,1.46,,,,
+2425,sand,Hecla,"Cass County, ND, USA",122,152,93,4,3,,1.46,,,,
+2430,clay loam,Heimdal,"Foster County, ND, USA",0,15,32,37,31,,1.34,,,,
+2431,clay loam,Heimdal,"Foster County, ND, USA",15,30,23,43,34,,1.34,,,,
+2432,clay,Heimdal,"Foster County, ND, USA",30,61,21,37,42,,1.46,,,,
+2433,clay loam,Heimdal,"Foster County, ND, USA",61,92,31,35,34,,1.59,,,,
+2434,sandy clay loam,Heimdal,"Foster County, ND, USA",92,122,53,23,24,,1.74,,,,
+2435,sandy clay loam,Heimdal,"Foster County, ND, USA",122,152,57,19,24,,1.56,,,,
+2440,sandy loam,Dickey II,"Dickey County, ND, USA",0,15,74,17,9,,1.3,,,,
+2441,sandy loam,Dickey II,"Dickey County, ND, USA",15,30,70,15,15,,1.47,,,,
+2442,sandy loam,Dickey II,"Dickey County, ND, USA",30,61,82,5,13,,1.48,,,,
+2443,loamy sand,Dickey II,"Dickey County, ND, USA",61,91,86,3,11,,1.53,,,,
+2444,loamy sand,Dickey II,"Dickey County, ND, USA",91,122,88,1,11,,1.41,,,,
+2445,loamy sand,Dickey II,"Dickey County, ND, USA",122,152,88,1,11,,1.27,,,,
+2450,loam,Svea,"Cavalier County, ND, USA",0,15,45,39,16,,1.11,,,,
+2451,sandy loam,Svea,"Cavalier County, ND, USA",15,30,60,21,19,,1.59,,,,
+2452,sandy clay loam,Svea,"Cavalier County, ND, USA",30,61,53,23,24,,1.14,,,,
+2453,sandy clay loam,Svea,"Cavalier County, ND, USA",61,91,51,27,22,,1.2,,,,
+2454,sandy loam,Svea,"Cavalier County, ND, USA",91,122,58,25,17,,1.31,,,,
+2455,sandy loam,Svea,"Cavalier County, ND, USA",122,152,58,25,17,,1.33,,,,
+2460,silty clay,Terra-fusca Rendzina,"Goettingen, Germany",1,6,3,59,38,10.32,0.769,,,,0.707
+2461,silty clay,Terra-fusca Rendzina,"Goettingen, Germany",8,13,3,59,38,6.36,0.913,,,,0.653
+2462,silty clay,Terra-fusca Rendzina,"Goettingen, Germany",15,20,3,59,38,5.68,0.925,,,,0.648
+2463,silty clay loam,Terra-fusca Rendzina,"Goettingen, Germany",30,60,18.574,51.426,30,,,,,,0.283
+2464,silt loam,Terra-fusca Rendzina,"Goettingen, Germany",60,90,17.906,59.594,22.5,,,,,,0.17
+2470,silty clay,Terra-fusca Rendzina,"Goettingen, Germany",1,6,3,59,38,,0.702,,,,0.733
+2471,silty clay,Terra-fusca Rendzina,"Goettingen, Germany",6,11,3,59,38,,0.872,,,,0.668
+2472,silty clay,Terra-fusca Rendzina,"Goettingen, Germany",12,17,3,59,38,,0.897,,,,0.659
+2480,loamy sand,Ponticelli,"Ponticelli (Naples), Italy",0,30,80,12,8,,1.23,,,,0.423
+2481,loamy sand,Ponticelli,"Ponticelli (Naples), Italy",30,60,88,6,6,,1.2,,,,0.42
+2482,loamy sand,Ponticelli,"Ponticelli (Naples), Italy",60,105,88,7,5,,1.05,,,,0.497
+2483,sand,Ponticelli,"Ponticelli (Naples), Italy",105,135,94,1,5,,1.3,,,,0.339
+2491,silt loam,Policoro,"Policoro (Matera), Italy",20,35,11,63.06,25.94,,1.301,2.64,0.507,455.4,0.49
+2492,silt loam,Policoro,"Policoro (Matera), Italy",20,35,11,63.06,25.94,,1.301,2.64,0.507,455.4,0.49
+2493,silt loam,Policoro,"Policoro (Matera), Italy",45,60,9,61.691,29.309,,1.429,2.64,0.458,45.537,0.452
+2530,loam,S. Ferdinando,"S. Ferdinando (Foggia), Italy",5,20,45,31.555,23.445,1.07,1.361,2.64,0.484,12.894,0.426
+2531,loam,S. Ferdinando,"S. Ferdinando (Foggia), Italy",80,95,41,41.985,17.015,1.03,1.461,2.64,0.447,23.326,0.401
+2532,sandy loam,S. Ferdinando,"S. Ferdinando (Foggia), Italy",145,160,60,25.124,14.876,0.47,1.334,2.64,0.495,14.4,0.426
+2540,sand,Masseria Bozza,"Ginosa (Taranto), Italy",5,20,53.749,29.251,17,,1.811,2.64,0.314,3.79,0.27
+2541,sandy loam,Masseria Bozza,"Ginosa (Taranto), Italy",50,75,51.266,34.234,14.5,,1.697,2.64,0.357,36.17,0.32
+2542,sandy clay loam,Masseria Bozza,"Ginosa (Taranto), Italy",80,95,48.462,34.538,17,,1.771,2.64,0.329,1.14,0.309
+2550,sand,Masseria Bozza,"Ginosa (Taranto), Italy",5,20,59.356,29.444,11.2,,1.568,2.64,0.406,54.74,0.336
+2551,sandy loam,Masseria Bozza,"Ginosa (Taranto), Italy",35,50,55.992,31.108,12.9,,1.853,2.64,0.298,18.13,0.28
+2552,sandy clay loam,Masseria Bozza,"Ginosa (Taranto), Italy",90,105,42.695,40.205,17.1,,1.764,2.64,0.332,32.99,0.316
+2560,sandy loam,Hard,"Hard, Switzerland",20,50,71.6,19,9.4,0.7,1.37,2.61,0.475,1149.1,
+2561,loamy sand,Hard,"Hard, Switzerland",118,130,87.1,12.9,0,0.1,1.59,2.64,0.398,3024,
+2562,sand,Hard,"Hard, Switzerland",130,160,98.9,1.1,0,,1.95,2.65,0.264,27648,
+2570,loamy sand,Winzlerboden,"Rheinau, Switzerland",0,20,81.3,9.6,9.1,3.3,1.13,2.61,0.567,1719.4,
+2571,loamy sand,Winzlerboden,"Rheinau, Switzerland",20,50,82.3,10.1,7.6,1.5,1.3,2.64,0.508,1702.1,
+2572,sand,Winzlerboden,"Rheinau, Switzerland",50,70,89.2,6.6,4.2,0.3,1.44,2.69,0.465,1607,
+2573,sand,Winzlerboden,"Rheinau, Switzerland",70,90,87.5,7.2,5.3,0.2,1.44,2.66,0.459,950.4,
+2574,sand,Winzlerboden,"Rheinau, Switzerland",100,130,93.5,6,0.5,,1.89,2.68,0.294,5866.6,
+2580,loam,Schachen,"Burgdorf, Switzerland",0,20,33.6,48.1,18.3,3.7,1.07,2.62,0.592,20.736,
+2581,silt loam,Schachen,"Burgdorf, Switzerland",40,60,37.2,50.5,12.3,0.8,1.3,2.61,0.502,22.464,
+2582,silt loam,Schachen,"Burgdorf, Switzerland",80,100,19,63,18,0.7,1.38,2.7,0.489,4.925,
+2583,sandy loam,Schachen,"Burgdorf, Switzerland",130,170,68.3,23.7,8,0.4,1.42,2.7,0.474,15.552,
+2584,sand,Schachen,"Burgdorf, Switzerland",170,190,92.7,7,0.3,,1.92,2.68,0.284,4924.8,
+2590,loam,Abist,"Marthalen, Switzerland",0,10,48.7,32.6,18.7,4.2,1.22,2.59,0.529,408.67,
+2591,loam,Abist,"Marthalen, Switzerland",40,60,49.1,29.1,21.8,1,1.51,2.65,0.43,34.56,
+2592,silt loam,Abist,"Marthalen, Switzerland",80,120,4.3,70.9,24.8,0.4,1.69,2.78,0.392,11.232,
+2593,silty clay loam,Abist,"Marthalen, Switzerland",120,160,5.4,59.3,35.3,0.4,1.66,2.76,0.399,1.728,
+2600,loam,Megger-Wald,"Meggen, Switzerland",20,30,,,,,0.86,2.46,0.65,489.9,
+2601,loam,Megger-Wald,"Megger, Switzerland",30,50,32.7,41.1,26.2,3.6,1.08,2.53,0.573,233.28,
+2602,loam,Megger-Wald,"Meggen, Switzerland",50,75,33.9,41.8,24.3,1.3,1.21,2.63,0.54,112.32,
+2603,loam,Megger-Wald,"Meggen, Switzerland",75,110,45.1,38.4,16.5,0.3,1.39,2.63,0.471,18.92,
+2604,loam,Megger-Wald,"Meggen, Switzerland",110,150,45.5,38.4,16.1,0.1,1.45,2.65,0.453,11.15,
+2605,loam,Megger-Wald,"Meggen, Switzerland",150,170,46.8,40.4,12.8,0.1,1.55,2.67,0.419,6.091,
+2610,loam,Schmidwald,"Melchnau, Switzerland",5,15,23.8,48.8,27.4,5.1,0.59,2.33,0.747,180,
+2611,loam,Schmidwald,"Melchnau, Switzerland",15,55,27.5,48,24.5,4,0.92,2.49,0.631,39.83,
+2612,silt loam,Schmidwald,"Melchnau, Switzerland",55,105,27.7,50.8,21.5,0.8,1.37,2.57,0.467,55.12,
+2613,silt loam,Schmidwald,"Melchnau, Switzerland",105,175,27.2,52.3,20.5,0.1,1.66,2.57,0.354,6.117,
+2614,loam,Schmidwald,"Melchnau, Switzerland",175,250,27.7,49.5,22.8,1,1.72,2.83,0.392,0.065,
+2620,clay,Rotenbach 3,"Rotenbach, Schwarzsee, Switzerland",0,10,16.6,35.6,47.8,4,1.07,2.51,0.574,7.517,
+2621,clay,Rotenbach 3,"Rotenbach, Schwarzsee, Switzerland",30,50,17.7,32.8,49.5,1.4,1.27,2.61,0.513,3.974,
+2622,clay,Rotenbach 3,"Rotenbach, Schwarzsee, Switzerland",50,80,23.2,29.9,46.9,0.6,1.47,2.65,0.445,0.57,
+2630,sandy clay loam,Tais Giuven,,40,60,55,19.2,25.8,2.6,1.27,2.72,0.533,74.304,
+2631,sandy loam,Tais Giuven,,60,85,59,16.7,24.3,0.9,1.39,2.73,0.491,8.467,
+2640,loamy sand,Guberwald,,40,60,85.8,9.6,4.6,1.3,1.48,2.61,0.433,12.269,
+2641,loamy sand,Guberwald,,80,120,83.8,7.1,9.1,2.7,1.3,2.62,0.504,208.22,
+2642,sandy loam,Guberwald,,140,160,75.9,11.2,12.9,1,1.6,2.62,0.389,74.477,
+2650,loam,Buchberg,"Marthalen, Switzerland",0,20,36,49.8,14.2,4.6,1.08,2.61,0.586,1278.7,
+2651,loam,Buchberg,"Marthalen, Switzerland",20,60,38,47.5,14.5,0.9,1.29,2.63,0.51,367.2,
+2652,loam,Buchberg,"Marthalen, Switzerland",60,90,31,47,22,0.4,1.52,2.66,0.429,40.781,
+2653,loamy sand,Buchberg,"Marthalen, Switzerland",180,230,81,12.5,6.5,0.1,1.76,2.67,0.341,65.146,
+2660,clay,Wuesttobel,"Sihlwald, Switzerland",30,60,15.2,26.9,57.9,4,1.03,2.73,0.623,51.926,
+2661,clay loam,Wuesttobel,"Sihlwald, Switzerland",105,145,25.7,35.1,39.2,,1.4,2.62,0.466,5.607,
+2670,silt loam,Oberforst,"Moehlin, Switzerland",75,125,20.7,58.3,21,,1.5,2.63,0.43,76.81,
+2671,silt loam,Oberforst,"Moehlin, Switzerland",125,175,18.7,64,17.3,0.2,1.43,2.78,0.486,156.38,
+2672,silt loam,Oberforst,"Moehlin, Switzerland",325,375,15,74,11,,1.41,2.77,0.491,106.27,
+2680,loam,Steig,"Irchel, Switzerland",0,20,50.8,31.6,17.6,7,1.14,2.49,0.542,578.88,
+2681,clay,Steig,"Irchel, Switzerland",20,100,30.7,29,40.3,0.5,1.51,2.76,0.453,53.568,
+2682,clay loam,Steig,"Irchel, Switzerland",100,130,41.7,19.9,38.4,0.3,1.53,2.76,0.446,13.046,
+2683,clay loam,Steig,"Irchel, Switzerland",130,180,42.2,22.3,35.5,,1.6,2.73,0.414,35.51,
+2690,clay,Oesterliwald,"Baden, Switzerland",0,20,8.7,28,63.3,21.4,1.45,2.29,0.367,12960,
+2691,clay,Oesterliwald,"Baden, Switzerland",20,60,25.2,31.2,43.6,7.7,1.67,2.69,0.379,7689.6,
+2700,clay loam,Schitterwald,"Weissenstein, Switzerland",0,20,20.7,47,32.3,3,1.41,1.98,0.288,6739.2,
+2701,clay loam,Schitterwald,"Weissenstein, Switzerland",20,50,21.3,47.5,31.2,7.5,1.72,2.61,0.341,8380.8,
+2710,silt loam,Riedhof,"Langenthal, Switzerland",0,20,17.5,66,16.5,5.1,1.02,2.5,0.592,129.6,
+2711,silt loam,Riedhof,"Langenthal, Switzerland",20,35,15,66.8,18.2,0.5,1.27,2.61,0.513,36.288,
+2712,silt loam,Riedhof,"Langenthal, Switzerland",35,50,13.9,62,24.1,,1.51,2.61,0.915,19.2,
+2713,silt loam,Riedhof,"Langenthal, Switzerland",70,120,12.5,65.5,22,0.2,1.66,2.61,0.364,6.134,
+2720,silt loam,Ober-Rickenzopfen,"Langenthal, Switzerland",0,20,19.8,65.2,15,6.8,1.05,2.55,0.588,207.36,
+2721,silt loam,Ober-Rickenzopfen,"Langenthal, Switzerland",20,50,24.2,60,15.8,0.7,1.35,2.61,0.483,44.064,
+2722,silt loam,Ober-Rickenzopfen,"Langenthal, Switzerland",50,100,27.8,54.7,17.5,0.2,1.53,2.61,0.414,9.504,
+2723,silt loam,Ober-Rickenzopfen,"Langenthal, Switzerland",100,150,28.3,56.5,15.2,,1.56,2.61,0.402,1.642,
+2730,silt loam,Unter-Rickenzopfen,"Langenthal, Switzerland",0,35,26,59,15,4.1,0.91,2.61,0.651,64.8,
+2731,silt loam,Unter-Rickenzopfen,"Langenthal, Switzerland",35,65,24.8,58.2,17,0.7,1.38,2.61,0.471,34.56,
+2732,silt loam,Unter-Rickenzopfen,"Langenthal, Switzerland",65,95,25.7,56.8,17.5,0.2,1.55,2.61,0.406,4.32,
+2740,clay loam,Cima Pianca,"Novaggio, Switzerland",0,35,30.7,39.6,29.7,9.5,0.73,2.48,0.706,501.12,
+2741,loam,Cima Pianca,"Novaggio, Switzerland",35,65,31.3,45.7,23,3.5,0.84,2.6,0.677,440.6,
+2742,loam,Cima Pianca,"Novaggio, Switzerland",65,95,37.4,38,24.6,8.3,0.75,2.47,0.696,596.16,
+2743,clay loam,Cima Pianca,"Novaggio, Switzerland",95,125,26.7,42.3,31,10.3,0.71,2.48,0.714,319.68,
+2750,loam,Bruennli,"Zugerberg, Switzerland",0,30,51.7,29.8,18.5,4.1,1.01,2.59,0.61,190.08,
+2751,sandy loam,Bruennli,"Zugerberg, Switzerland",30,60,55.4,26,18.6,1.1,1.28,2.65,0.515,25.92,
+2752,loam,Bruennli,"Zugerberg, Switzerland",60,100,50,31,19,1.1,1.45,2.67,0.457,14.947,
+2753,sandy loam,Bruennli,"Zugerberg, Switzerland",100,120,54.4,28.3,17.3,1,1.42,2.69,0.472,4.32,
+2760,silt loam,Stockeren,"Lyss, Switzerland",0,20,39.4,55,5.6,3.1,1.13,2.58,0.562,368.06,
+2761,silt loam,Stockeren,"Lyss, Switzerland",20,40,40.7,54.2,5.1,1.5,1.28,2.65,0.517,204.77,
+2762,sandy loam,Stockeren,"Lyss, Switzerland",40,65,64.1,30.9,5,0.6,1.26,2.65,0.525,786.24,
+2763,loamy sand,Stockeren,"Lyss, Switzerland",65,85,76.9,20.3,2.8,0.5,1.26,2.68,0.53,389.66,
+2764,sandy loam,Stockeren,"Lyss, Switzerland",85,115,68.9,27.5,3.6,0.8,1.32,2.69,0.509,190.94,
+2765,sandy loam,Stockeren,"Lyss, Switzerland",115,140,60,37.2,2.8,0.7,1.29,2.68,0.519,21.082,
+3000,sandy loam,Dmitrov clay,"Dmitrov region, Moscow, Russia",0,10,67.9,19.804,12.296,1.09,1.58,2.66,0.46,,0.398
+3010,sandy loam,Dmitrov gley,"Dmitrov region, Moscow, Russia",0,12,50.1,42.784,7.1162,2.68,1.28,2.63,0.51,,0.426
+3020,sand,Dmitrov sand,"Dmitrov region, Moscow, Russia",0,10,86.2,13.14,0.65988,0.6,1.21,2.53,,,0.449
+3030,silty clay,Orenburg Chernozem,"Orenburg region, Russia",0,22,2.2,42.291,55.509,,1.32,2.66,0.5,,0.58
+3031,clay loam,Orenburg Chernozem,"Orenburg region, Russia",22,38,21.3,41.667,37.033,,1.07,2.87,0.63,,0.53
+3032,clay loam,Orenburg Chernozem,"Orenburg region, Russia",38,90,34.7,28.848,36.452,,1.21,2.76,0.56,,0.55
+3033,clay loam,Orenburg Chernozem,"Orenburg region, Russia",90,200,28,31.18,40.82,,1.32,2.76,0.51,,0.57
+3050,sandy loam,Shirasu,"Kyusyu District, Japan",,,74.069,23.031,2.9,,1.693,2.384,0.499,19.475,0.499
+3060,sand,Hokkaido,"Hokkaido, Japan",,,,,,,1.884,2.78,0.503,2082.2,0.503
+3070,sand,Toyoura Sand I,"Toyoura, Yamaguchi Prefecture, Japan",,,,,,,1.94,2.65,0.43,1800.6,0.3
+3080,sand,Toyoura Sand II,"Toyoura, Yamaguchi Prefecture, Japan",,,,,,,1.965,2.64,0.411,2005,0.411
+3090,silt loam,Odessa Chernozem,"Ukraine, Odessa region, Russia",0,20,2.1,52.558,45.342,3.85,1.4,2.58,0.457,19.5,
+3091,silt loam,Odessa Chernozem,"Ukraine, Odessa region, Russia",20,44,2.3,51.287,46.413,3.02,1.43,2.6,0.45,15.4,
+3093,silt loam,Odessa Chernozem,"Ukraine, Odessa region, Russia",130,185,,,,,1.39,2.68,0.481,,
+3100,silty clay loam,Moldova Chernozem I,"Moldova, Dnestr region, Russia",0,11,14.3,48.841,36.859,4,1.14,2.54,0.551,168,
+3101,silty clay loam,Moldova Chernozem I,"Moldova, Dnestr region, Russia",16,32,10.3,49.958,39.742,4.3,1.33,2.56,0.481,55.8,
+3102,silty clay loam,Moldova Chernozem I,"Moldova, Dnestr region, Russia",40,70,11.3,50.25,38.45,2.88,1.3,2.64,0.508,109,
+3103,silty clay loam,Moldova Chernozem I,"Moldova, Dnestr region, Russia",80,100,5.7,56.235,38.065,1.8,1.37,2.64,0.481,,
+3110,silty clay loam,Moldova Chernozem II,"Moldova, Dnestr region, Russia",5,15,12.4,50.898,36.702,4.27,1.35,2.54,0.469,91,
+3111,silty clay loam,Moldova Chernozem II,"Moldova, Dnestr region, Russia",15,30,6.3,53.287,40.413,3.84,1.31,2.57,0.49,98,
+3112,silty clay loam,Moldova Chernozem II,"Moldova, Dnestr region, Russia",40,50,7.3,53.775,38.925,3.08,1.3,2.57,0.494,109,
+3113,silty clay loam,Moldova Chernozem II,"Moldova, Dnestr region, Russia",85,90,5.7,56.235,38.065,2.5,1.38,2.69,0.487,,
+3120,silty clay,Canning,"Canning Town, W. Bengal India",0,15,10.01,46.49,43.5,0.8,1.4,2.8,0.5,3.5,0.6
+3130,loamy sand,Hamar,"Dickey Co., ND, USA",0,15,87.1,9.9,3,1.2,1.5,,,,0.57
+3131,loamy sand,Hamar,"Dickey Co., ND, USA",15,30,85.2,9.3,5.5,1,1.58,,,,0.427
+3132,sand,Hamar,"Dickey Co., ND, USA",46,61,90.1,5.5,4.4,0.29,1.51,,,,0.362
+3133,sand,Hamar,"Dickey Co., ND, USA",91,106,93.2,3.9,2.9,0.06,1.61,,,,0.354
+3134,sand,Hamar,"Dickey Co., ND, USA",106,122,95.2,1.9,2.9,0.08,1.59,,,,0.318
+3140,sand,Hecla loamy sand,"Dickey Co., ND, USA",0,15,89.2,6,4.8,0.64,1.58,,,,0.458
+3141,sand,Hecla loamy sand,"Dickey Co., ND, USA",15,30,91.6,5.1,3.3,0.31,1.58,,,,0.411
+3142,sand,Hecla loamy sand,"Dickey Co., ND, USA",30,46,92.3,4.2,3.5,0.31,1.56,,,,0.359
+3143,sand,Hecla loamy sand,"Dickey Co., ND, USA",61,76,93.4,3,3.6,0.08,1.49,,,,0.313
+3144,sand,Hecla loamy sand,"Dickey Co., ND, USA",91,106,94.8,4.1,1.1,0.04,1.57,,,,0.283
+3150,loamy sand,Hecla loamy sand,"Dickey Co., ND, USA",0,15,83.8,5.8,10.4,1.5,1.42,,,,0.412
+3151,loamy sand,Hecla loamy sand,"Dickey Co., ND, USA",15,30,85.7,9.1,5.2,1.5,1.5,,,,0.48
+3152,loamy sand,Hecla loamy sand,"Dickey Co., ND, USA",30,46,84.5,11.1,4.4,0.87,1.44,,,,0.418
+3153,sand,Hecla loamy sand,"Dickey Co., ND, USA",61,76,88.6,7.8,3.6,0.47,1.51,,,,0.317
+3154,sand,Hecla loamy sand,"Dickey Co., ND, USA",76,91,89.1,6.4,4.5,0.39,1.53,,,,0.337
+3155,sand,Hecla loamy sand,"Dickey Co., ND, USA",106,122,92.2,4.4,3.4,0.16,1.53,,,,0.321
+3160,loamy sand,Hecla loamy-fine sand,"Dickey Co., ND, USA",0,15,85.2,10.1,4.7,1.22,1.37,,,,0.438
+3161,loamy sand,Hecla loamy-fine sand,"Dickey Co., ND, USA",15,30,85.3,8.9,5.8,1.16,1.38,,,,0.428
+3162,sand,Hecla loamy-fine sand,"Dickey Co., ND, USA",46,61,88.1,8.9,3,0.43,1.49,,,,0.417
+3163,sand,Hecla loamy-fine sand,"Dickey Co., ND, USA",61,91,91,6.2,2.8,0.23,1.49,,,,0.387
+3164,sand,Hecla loamy-fine sand,"Dickey Co., ND, USA",91,122,91.4,6.2,2.4,0.16,1.56,,,,0.374
+3165,sand,Hecla loamy-fine sand,"Dickey Co., ND, USA",122,151,89.6,7.3,3.1,0.08,1.6,,,,0.368
+3170,loamy sand,Ulen,"Dickey Co., ND, USA",0,15,81.6,13.4,5,1.1,1.32,,,,0.436
+3171,loamy sand,Ulen,"Dickey Co., ND, USA",30,46,85,9.4,5.6,0.6,1.59,,,,0.31
+3172,sand,Ulen,"Dickey Co., ND, USA",46,61,90.6,4.8,4.6,0.16,1.53,,,,0.428
+3173,sand,Ulen,"Dickey Co., ND, USA",61,91,91.5,3.6,4.9,0.12,1.55,,,,0.434
+3174,sand,Ulen,"Dickey Co., ND, USA",91,122,91.7,8.1,0.2,0.04,1.61,,,,0.338
+3175,sand,Ulen,"Dickey Co., ND, USA",122,152,97,2.8,0.2,0.04,1.54,,,,0.354
+3180,sandy loam,Arveson,"Dickey, Co., ND, USA",30,46,63.6,16.4,20,0.75,1.52,,,,0.547
+3181,sand,Arveson,"Dickey Co., ND, USA",61,91,89,4.6,6.4,0.04,1.72,,,,0.43
+3182,sand,Arveson,"Dickey Co., ND, USA",91,122,92,5.2,2.8,0.04,1.55,,,,0.341
+3183,sand,Arveson,"Dickey Co., ND, USA",152,182,93.3,5,1.7,0.04,1.43,,,,0.358
+3190,loam,Heimdal loam,"Dickey Co., ND, USA",0,15,47.9,35.6,16.5,1.74,1.41,,,,0.606
+3191,loam,Heimdal loam,"Dickey Co., ND, USA",15,30,47.7,36.1,16.2,1.68,1.4,,,,0.588
+3192,loam,Heimdal loam,"Dickey Co., ND, USA",30,45,44.2,39.5,16.3,0.75,1.44,,,,0.605
+3193,loam,Heimdal loam,"Dickey Co., ND, USA",46,61,41.4,44.9,13.7,0.58,1.32,,,,0.541
+3194,loam,Heimdal loam,"Dickey Co., ND, USA",91,122,45.7,45.6,8.7,0.12,1.5,,,,0.525
+3195,loam,Heimdal loam,"Dickey Co., ND, USA",122,152,44.9,47.2,7.9,0.04,1.47,,,,0.515
+3200,sandy loam,Stirum,"Dickey Co., ND, USA",0,15,65.2,19.5,15.3,2.3,1.27,,,,0.533
+3201,sandy loam,Stirum,"Dickey Co., ND, USA",15,30,67.9,17,15.1,0.94,1.74,,,,0.696
+3202,sandy clay loam,Stirum,"Dickey Co., ND, USA",30,46,62.5,14.8,22.7,0.27,1.7,,,,0.646
+3203,sandy loam,Stirum,"Dickey Co., ND, USA",46,61,76.3,13.2,10.5,0.27,1.7,,,,0.612
+3204,loamy sand,Stirum,"Dickey Co., ND, USA",61,76,75.4,16.3,8.3,0.07,1.67,,,,0.551
+3205,sandy loam,Stirum,"Dickey Co., ND, USA",76,91,76.3,15.5,8.2,0.13,1.62,,,,0.502
+3206,sand,Stirum,"Dickey Co., ND, USA",91,107,94,4.3,1.7,0.13,1.69,,,,0.439
+3210,silt loam,Eckman silt loam,"Dickey Co., ND, USA",0,15,33,50.7,16.3,3,1.66,,,,0.797
+3211,silt loam,Eckman silt loam,"Dickey Co., ND, USA",15,30,36.4,49,14.6,1.5,1.48,,,,0.666
+3212,silty clay loam,Eckman silt loam,"Dickey Co., ND, USA",30,46,8.4,64,27.6,0.94,1.35,,,,0.621
+3213,silt loam,Eckman silt loam,"Dickey Co., ND, USA",61,76,15.8,70.6,13.6,0.4,1.4,,,,0.63
+3214,silt,Eckman silt loam,"Dickey Co., ND, USA",76,107,1.7,87,11.3,0.235,1.37,,,,0.767
+3220,silt loam,Gardena loam,"Dickey Co., ND, USA",0,15,30.9,50.7,18.4,5.2,1.33,,,,0.692
+3221,loam,Gardena loam,"Dickey Co., ND, USA",46,61,34.1,46.1,19.8,1,1.51,,,,0.574
+3222,loam,Gardena loam,"Dickey Co., ND, USA",76,91,15.4,59.1,25.5,0.74,1.46,,,,0.73
+3223,silt loam,Gardena loam,"Dickey Co., ND, USA",91,106,7,73.9,19.1,0.6,1.42,,,,0.71
+3224,silt loam,Gardena loam,"Dickey Co., ND, USA",122,137,5.8,79,15.2,0.47,1.35,,,,0.756
+3225,silt loam,Gardena loam,"Dickey Co., ND, USA",137,152,3.8,79.2,17,0.74,1.27,,,,0.711
+3230,sand,Kootwijk,"Kootwijk, Netherlands",4,40,,,,2.5,1.1,,,,0.52
+3231,sand,Kootwijk,"Kootwijk, Netherlands",40,80,,,,1,1.5,,,,0.41
+3232,sand,Kootwijk,"Kootwijk, Netherlands",80,120,98.902,0.39765,0.7,0.9,1.65,,,,0.35
+3240,silt loam,Loring,"Panola Co., MS, USA",0,8,1.4,74.3,24.3,,1.45,,0.45,1.84,
+3241,silty clay loam,Loring,"Panola Co., MS, USA",8,59,0,72.9,27.1,,1.39,,0.48,2.29,
+3242,silt loam,Loring,"Panola Co., MS, USA",59,91,0.7,79.3,20,,1.41,,0.47,31.3,
+3243,silt loam,Loring,"Panola Co., MS, USA",91,122,2,80.7,17.3,,1.49,,0.44,6.99,
+3250,silt loam,Memphis,"Panola Co., MS, USA",0,13,1,80.5,18.5,,1.47,,0.45,1.51,0.54
+3251,silty clay loam,Memphis,"Panola Co., MS, USA",13,69,0.5,70.5,29,,1.44,,0.46,2.74,0.5
+3252,silt loam,Memphis,"Panola Co., MS, USA",69,104,0.5,77,22.5,,1.46,,0.45,0.144,0.47
+3253,silt loam,Memphis,"Panola Co., MS, USA",104,127,0,79.5,20.5,,1.48,,0.55,1.476,
+3260,silt loam,Vicksburg,"Panola Co., MS, USA",0,18,12,79,9,,1.35,,0.49,10.8,0.475
+3261,silt loam,Vicksburg,"Panola Co., MS, USA",18,33,22,69,9,,1.43,,,32,0.495
+3262,silt loam,Vicksburg,"Panola Co., MS, USA",33,63,21,69,10,,1.36,,,35.3,0.445
+3263,silt loam,Vicksburg,"Panola Co., MS, USA",63,81,26,64,10,,1.37,,,54,0.465
+3264,silt loam,Vicksburg,"Panola Co., MS, USA",81,124,11,76,13,,1.38,,,58.1,0.5
+3270,sandy clay loam,Bundoora,"Bundoora, Vic. Australia",0,15,,,,,1.44,,,,0.443
+3271,clay loam,Bundoora,"Bundoora, Vic. Australia",15,25,,,,,1.53,,,,0.437
+3272,clay loam,Bundoora,"Bundoora, Vic. Australia",25,40,,,,,1.61,,,,0.425
+3273,clay loam,Bundoora,"Bundoora, Vic. Australia",40,60,,,,,1.47,,,,0.474
+3274,clay loam,Bundoora,"Bundoora, Vic. Australia",60,80,,,,,1.54,,,,0.463
+3281,clay,Goulburn,"Goulburn Valley, Victoria, Australia",17,30,15.714,35.486,48.8,,1.61,2.64,0.39,13.5,0.366
+3282,clay,Goulburn,"Goulburn Valley, Victoria, Australia",30,45,12.804,33.196,54,,1.57,2.64,0.405,3,0.409
+3283,silty clay loam,Goulburn,"Goulburn Valley, Victoria, Australia",60,120,18.948,48.452,32.6,,1.64,2.64,0.379,,0.402
+3290,sandy loam,Roskilde,"Roskilde, Denmark",6,14,56.567,32.633,10.8,2.4,1.44,2.62,0.449,320,
+3291,sandy loam,Roskilde,"Roskilde, Denmark",26,34,58.466,30.834,10.7,1.9,1.55,2.64,0.411,103,
+3292,sandy clay loam,Roskilde,"Roskilde, Denmark",46,54,50.397,25.803,23.8,0.5,1.56,2.7,0.407,1092.7,
+3293,loam,Roskilde,"Roskilde, Denmark",86,94,48.226,24.874,26.9,0.4,1.61,2.7,0.404,203,
+3300,sandy loam,Aarslev,"Aarslev, Denmark",6,14,57.63,31.77,10.6,2.3,1.51,2.63,0.425,105,
+3301,sandy loam,Aarslev,"Aarslev, Denmark",26,34,58.546,29.354,12.1,1.7,1.63,2.65,0.385,31.7,
+3302,loam,Aarslev,"Aarslev, Denmark",46,54,54.203,25.397,20.4,0.3,1.59,2.69,0.409,95.9,
+3303,loam,Aarslev,"Aarslev, Denmark",86,94,52.306,29.094,18.6,0.2,1.62,2.69,0.4,50.8,
+3310,sandy loam,Askov,"Vejen, Denmark",6,14,63.223,25.777,11,2.6,1.53,2.59,0.403,115,
+3311,sandy loam,Askov,"Vejen, Denmark",26,36,63.382,24.518,12.1,1.6,1.58,2.61,0.391,289,
+3312,sandy clay loam,Askov,"Vejen, Denmark",46,54,52.48,23.02,24.5,0.6,1.43,2.7,0.444,624,
+3313,sandy clay loam,Askov,"Vejen, Denmark",66,74,54.898,22.402,22.7,0.5,1.53,2.72,0.427,195,
+3320,sandy loam,Foulum,"Tjele, Denmark",6,14,69.542,22.558,7.9,2.5,1.53,2.6,0.41,148,
+3321,sandy loam,Foulum,"Tjele, Denmark",26,34,68.723,23.377,7.9,2.1,1.489,2.61,0.429,104,
+3322,sandy loam,Foulum,"Tjele, Denmark",46,54,66.219,20.381,13.4,0.3,1.58,2.67,0.409,474,
+3323,sandy loam,Foulum,"Tjele, Denmark",66,74,69.299,20.401,10.3,0.2,1.76,2.66,0.34,64.9,
+3330,sand,Jyndevad,"Tinglev, Denmark",1,9,89.424,6.3756,4.2,2.3,1.51,2.6,0.419,461,
+3331,sand,Jyndevad,"Tinglev, Denmark",46,54,93.801,2.6986,3.5,0.6,1.47,2.64,0.443,1530,
+3332,sand,Jyndevad,"Tinglev, Denmark",86,94,96.201,1.2986,2.5,0.3,1.509,2.647,0.43,2234,
+3340,sand,Wolfheze,"Wolfheze, Netherlands",6,40,93.343,5.1569,1.5,0.885,1.41,2.6,0.456,,
+3341,sand,Wolfheze,"Wolfheze, Netherlands",40,90,,,,3.37,1.179,2.55,0.538,,
+3350,sand,Winterwijk,"Winterwijk, Netherlands",10,30,,,,3.9,1.15,2.56,0.55,23,0.45
+3351,sandy clay loam,Winterwijk,"Winterwijk, Netherlands",,,,,,0.65,1.66,2.65,0.375,11,0.37
+3360,silt loam,Hoffmeister Schlag,"Goettingen-Weende, Germany",10,20,12.64,72.26,15.1,1.08,,2.65,0.436,69,
+3361,silt loam,Hoffmeister Schlag,"Goettingen-Weende, Germany",20,30,12.707,72.893,14.4,0.81,,2.65,0.42,66,
+3370,silt loam,Hoffmeister Schlag,"Goettingen-Weende, Germany",10,20,,,,1.08,,2.65,0.52,4970,
+3371,silt loam,Hoffmeister Schlag,"Goettingen-Weende, Germany",20,30,,,,0.81,,2.65,0.419,31,
+3380,silt loam,Rosdorf loess,"Rosdorf, Germany",0,30,9.9063,77.794,12.3,0.91,1.402,2.65,0.471,,
+3381,silt loam,Rosdorf loess,"Rosdorf, Germany",30,40,18.906,67.194,13.9,0.8,1.452,2.65,0.452,,
+3390,silt loam,Rosdorf loess,"Rosdorf, Germany",0,30,9.783,75.617,14.6,1.01,1.423,2.65,0.463,,
+3391,silt loam,Rosdorf loess,"Rosdorf, Germany",30,40,10.017,72.683,17.3,0.57,1.442,2.65,0.456,,
+3392,silt loam,Rosdorf loess,"Rosdorf, Germany",60,80,8.0703,68.33,23.6,0.35,1.481,2.65,0.441,,
+3393,silt loam,Rosdorf loess,"Rosdorf, Germany",80,120,7.9416,66.058,26,0.28,1.561,2.65,0.411,,
+3395,silt loam,Rosdorf loess,"Rosdorf, Germany",130,220,7.0402,74.86,18.1,0.34,1.709,2.65,0.355,,
+4000,sand,Lille,"Lille (Antwerp), Belgium",30,50,92.2,6.3,1.5,1.62,1.46,,,95.8,
+4001,sand,Lille,"Lille (Antwerp), Belgium",50,74,95.9,2.8,1.3,0.53,1.62,,,52.5,
+4010,loamy sand,Booischot,"Booischot (Mechelen), Belgium",0,20,75.5,18.5,6,1.85,1.44,,,35,
+4011,loamy sand,Booischot,"Booischot (Mechelen), Belgium",25,45,76.2,17.3,6.5,1.26,1.43,,,18.8,
+4020,loamy sand,Poederlee,"Poederlee (Antwerp), Belgium",0,15,85.2,11.3,3.5,1.94,1.32,,,214,
+4021,sand,Poederlee,"Poederlee (Antwerp), Belgium",40,60,87.4,10.1,2.5,0.54,1.44,,,164,
+4030,silt loam,Helecine,"Helecine (Leuven), Belgium",0,25,19,68.5,12.5,1.46,1.49,,,4.1,
+4031,silt loam,Helecine,"Helecine (Leuven), Belgium",25,50,68.3,20.4,11.3,1.42,1.48,,,5.44,
+4032,silt loam,Helecine,"Helecine (Leuven), Belgium",50,93,18.2,68.8,13,0.44,1.5,,,13.6,
+4033,silt loam,Helecine,"Helecine (Leuven), Belgium",0,93,8,68,24,0.18,1.52,,,143,
+4040,silt loam,Lubbeek,"Lubbeek (Leuven), Belgium",0,30,25,65,10,1.58,1.54,,,442,
+4041,silt loam,Lubbeek,"Lubbeek (Leuven), Belgium",30,50,23.8,64.7,11.5,0.73,1.54,,,24.1,
+4042,silt loam,Lubbeek,"Lubbeek (Leuven), Belgium",50,70,22.5,66,11.5,0.34,1.5,,,138,
+4043,silt loam,Lubbeek,"Lubbeek (Leuven), Belgium",,,24.4,58.6,17,0.46,1.53,,,123,
+4050,loamy sand,Beerse podzol I,"Beerse, Belgium",0,12,83.9,13.6,2.5,3.26,1.27,,,231,
+4051,sand,Beerse podzol I,"Beerse, Belgium",12,26,90.8,6.4,2.8,0.65,1.44,,,338.7,
+4052,sand,Beerse podzol I,"Beerse, Belgium",26,70,89.5,8.5,2,0.18,1.6,,,121.7,
+4060,sand,Beerse podzol II,"Beerse (Antwerp), Belgium",0,20,87.9,8.8,3.3,2.59,1.49,,,3,
+4061,sand,Beerse podzol II,"Beerse (Antwerp), Belgium",20,40,95.5,1,3.5,0.36,1.68,,,30.9,
+4062,loamy sand,Beerse podzol II,"Beerse (Antwerp), Belgium",65,85,85.5,9,5.5,0.32,1.68,,,13,
+4070,silt loam,Humbeek,"Humbeek (Brussels), Belgium",0,30,34.8,54.7,10.5,1.49,1.51,,,29.1,
+4071,silt loam,Humbeek,"Humbeek (Brussels), Belgium",40,60,27.5,62.7,9.8,0.42,1.47,,,92.9,
+4080,silt loam,Edingen I,"Edingen, Belgium",0,25,13.4,71.6,15,1.6,1.44,,,318,
+4081,silt loam,Edingen I,"Edingen, Belgium",40,60,8.3,74.7,17,0.5,1.51,,,,
+4082,silt loam,Edingen I,"Edingen, Belgium",60,90,7.7,76.8,15.5,0.2,1.49,,,90.1,
+4090,silt loam,Edingen II,"Edingen, Belgium",0,40,12,76.7,11.3,0.96,1.49,,,21.89,
+4091,silt loam,Edingen II,"Edingen, Belgium",45,65,9,77.7,13.3,0.32,1.43,,,821.5,
+4092,silt loam,Edingen II,"Edingen, Belgium",65,85,9.7,74,16.3,0.31,1.47,,,864,
+4100,sandy loam,BoZ polder I,"Bergen op Zoom, Netherlands",0,25,53.1,35.9,11,1.53,1.64,,,37.3,
+4101,loam,BoZ polder I,"Bergen op Zoom, Netherlands",25,80,41.6,42.1,16.3,0.77,1.5,,,9.28,
+4102,loam,BoZ polder I,"Bergen op Zoom, Netherlands",,,40,41.7,18.3,0.44,1.53,,,106,
+4110,sandy loam,BoZ polder II,"Bergen op Zoom, Netherlands",0,25,54.6,34.4,11,1.35,1.51,,,240.6,
+4111,sandy loam,BoZ polder II,"Bergen op Zoom, Netherlands",25,80,52,36,12,1.29,1.66,,,2.5,
+4112,sandy loam,BoZ polder II,"Bergen op Zoom, Netherlands",80,100,55.4,28.8,15.8,0.31,1.48,,,46.7,
+4120,clay,Kalloo polder,"Kalloo (Antwerp), Belgium",0,23,14.2,35,50.8,2.58,1.24,,,50.8,
+4121,clay,Kalloo polder,"Kalloo (Antwerp), Belgium",23,46,8.6,38.2,53.2,1.39,1.11,,,53.19,
+4130,loamy sand,Poppel,"Poppel (Antwerp), Belgium",0,30,81.8,12.8,5.4,2.67,1.48,,,60.09,
+4131,sand,Poppel,"Poppel (Antwerp), Belgium",30,43,93.9,1.8,4.3,0.45,1.61,,,10.99,
+4132,sand,Poppel,"Poppel (Antwerp), Belgium",43,68,89.4,3.8,6.8,0.14,1.71,,,79.79,
+4140,sand,Retie,"Retie, Belgium",0,33,87.6,8.9,3.5,2.2,1.36,,,451,
+4141,sand,Retie,"Retie, Belgium",33,63,91.8,4.9,3.3,0.98,1.39,,,372,
+4142,sand,Retie,"Retie, Belgium",63,85,95.8,2.4,1.8,0.18,1.63,,,175,
+4150,sand,Postel,"Postel (Antw. Kempen), Belgium",0,35,87.7,8.8,3.5,3.89,1.39,,,153,
+4151,sand,Postel,"Postel (Antw. Kempen), Belgium",35,60,93,3.5,3.5,0.88,1.62,,,110,
+4152,sand,Postel,"Postel (Antw. Kempen), Belgium",60,90,93.7,2.8,3.5,0.2,1.69,,,83.6,
+4160,sandy loam,Staden,"Staden, Belgium",0,30,66.3,22.5,11.2,1.07,1.7,,,1.06,
+4161,sandy loam,Staden,"Staden, Belgium",30,65,64.8,23.5,11.7,0.56,1.62,,,5.42,
+4162,sandy loam,Staden,"Staden, Belgium",65,100,64.9,15.7,19.4,0.07,1.52,,,37.7,
+4170,sandy loam,Wijgmaal,"Wijgmaal (Leuven), Belgium",0,29,67.7,21.3,11,0.92,1.46,,,47.3,
+4171,sandy loam,Wijgmaal,"Wijgmaal (Leuven), Belgium",29,53,65.1,23.2,11.7,0.33,1.48,,,49.09,
+4172,sandy loam,Wijgmaal,"Wijgmaal (Leuven), Belgium",53,80,64.9,15.7,19.4,0.26,1.59,,,32.3,
+4180,silt loam,Rotselaar,"Rotselaar (Leuven), Belgium",0,28,32.1,56.7,11.2,1.86,1.53,,,755.5,
+4181,silt loam,Rotselaar,"Rotselaar (Leuven), Belgium",28,40,27.8,58.3,13.9,0.47,1.45,,,48.6,
+4182,silt loam,Rotselaar,"Rotselaar (Leuven), Belgium",40,60,26.5,59.9,13.6,0.37,1.49,,,60.6,
+4183,silt loam,Rotselaar,"Rotselaar (Leuven), Belgium",60,100,28.8,50,21.2,0.27,1.6,,,358.9,
+4190,clay,Weld,"Greeley, CO, USA",,,24,33,43,,1.23,2.69,,,
+4191,clay,Weld,"Greeley, CO, USA",,,24,33,43,,1.229,2.69,,,
+4192,clay,Weld,"Greeley, CO, USA",,,24,33,43,,1.229,2.69,,,
+4193,clay,Weld,"Greeley, CO, USA",,,24,33,43,,1.229,2.69,,,
+4194,clay,Weld,"Greeley, CO, USA",,,24,33,43,,1.226,2.69,,,
+4195,clay,Weld,"Greeley, CO, USA",,,24,33,43,,1.227,2.69,,,
+4200,clay,Weld,"Greeley, CO, USA",,,24,33,43,,1.175,2.69,,,
+4201,clay,Weld,"Greeley, CO, USA",,,24,33,43,,1.173,2.69,,,
+4202,clay,Weld,"Greeley, CO, USA",,,24,33,43,,1.169,2.69,,,
+4203,clay,Weld,"Greeley, CO, USA",,,24,33,43,,1.166,2.69,,,
+4204,clay,Weld,"Greeley, CO, USA",,,24,33,43,,1.163,2.69,,,
+4210,clay,Weld,"Greeley, CO, USA",,,24,33,43,,1.186,2.69,,,
+4211,clay,Weld,"Greeley, CO, USA",,,24,33,43,,1.188,2.69,,,
+4212,clay,Weld,"Greeley, CO, USA",,,24,33,43,,1.182,2.69,,,
+4213,clay,Weld,"Greeley, CO, USA",,,24,33,43,,1.17,2.69,,,
+4220,sandy loam,Weld,"Greeley, CO, USA",,,66,16,18,,1.49,2.64,,,
+4221,sandy loam,Weld,"Greeley, CO, USA",,,66,16,18,,1.49,2.64,,,
+4222,sandy loam,Weld,"Greeley, CO, USA",,,66,16,18,,1.49,2.64,,,
+4223,sandy loam,Weld,"Greeley, CO, USA",,,66,16,18,,1.492,2.64,,,
+4224,sandy loam,Weld,"Greeley, CO, USA",,,66,16,18,,1.489,2.64,,,
+4230,sandy loam,Weld,"Greeley, CO, USA",,,66,16,18,,1.494,2.64,,,
+4231,sandy loam,Weld,"Greeley, CO, USA",,,66,16,18,,1.494,2.64,,,
+4232,sandy loam,Weld,"Greeley, CO, USA",,,66,16,18,,1.495,2.64,,,
+4233,sandy loam,Weld,"Greeley, CO, USA",,,66,16,18,,1.497,2.64,,,
+4234,sandy loam,Weld,"Greeley, CO, USA",,,66,16,18,,1.51,2.64,,,
+4241,sand,Hupsel,"Hupsel, The Netherlands",30,40,92.5,4.7,2.8,5.8,,,,,
+4242,sand,Hupsel,"Hupsel, The Netherlands",105,115,92.5,5.1,2.4,0.9,,,,,
+4243,sand,Hupsel,"Hupsel, The Netherlands",135,145,94,3.6,2.4,0.3,,,,,
+4251,loamy sand,Hupsel,"Hupsel, The Netherlands",20,30,84.3,12.8,2.9,3.4,,,,,
+4252,sand,Hupsel,"Hupsel, The Netherlands",55,65,93.8,3.6,2.6,0.2,,,,,
+4253,sand,Hupsel,"Hupsel, The Netherlands",95,105,91.9,5.8,2.3,0.1,,,,,
+4261,sand,Hupsel,"Hupsel, The Netherlands",40,95,93.3,3.8,2.9,1.3,,,,,
+4262,sand,Hupsel,"Hupsel, The Netherlands",120,130,95.9,1.8,2.3,0.3,,,,,
+4263,sand,Hupsel,"Hupsel, The Netherlands",195,205,95,2.4,2.6,0.2,,,,,
+4271,sand,Hupsel,"Hupsel, The Netherlands",45,55,95.4,2,2.6,2.2,,,,,
+4272,sand,Hupsel,"Hupsel, The Netherlands",75,85,92.1,6.1,1.8,0.9,,,,,
+4273,sand,Hupsel,"Hupsel, The Netherlands",115,125,94.1,4.4,1.5,0.4,,,,,
+4281,sand,Hupsel,"Hupsel, The Netherlands",10,20,94.3,3.9,1.8,1.8,,,,,
+4282,sand,Hupsel,"Hupsel, The Netherlands",60,70,92.6,4.7,2.7,0.1,,,,,
+4283,sandy loam,Hupsel,"Hupsel, The Netherlands",65,125,52.5,28.3,19.2,0.3,,,,,
+4284,silty clay loam,Hupsel,"Hupsel, The Netherlands",125,160,13.1,49.5,37.4,1.3,,,,,
+4291,sandy clay loam,Hupsel,"Hupsel, The Netherlands",85,95,56.2,9.9,33.9,2.8,,,,,
+4310,sand,Hupsel,"Hupsel, The Netherlands",5,15,,,,,1.39,,,,
+4311,sand,Hupsel,"Hupsel, The Netherlands",45,55,,,,,1.66,,,,
+4340,sand,Hupsel,"Hupsel, The Netherlands",5,15,,,,,1.53,,,,
+4341,sand,Hupsel,"Hupsel, The Netherlands",45,55,,,,,1.5,,,,
+4390,,Hupsel,"Hupsel, The Netherlands",60,70,,,,,1.5,,,,
+4391,,Hupsel,"Hupsel, The Netherlands",85,95,,,,,1.5,,,,
+4410,,Hupsel,"Hupsel, The Netherlands",30,40,,,,,1.5,,,,
+4411,,Hupsel,"Hupsel, The Netherlands",40,50,,,,,1.5,,,,
+4412,,Hupsel,"Hupsel, The Netherlands",85,95,,,,,1.5,,,,
+4440,sand,Grenoble 1,"Grenoble, France",,,,,,,1.51,2.65,0.43,192,0.345
+4441,sand,Grenoble 2,"Grenoble, France",,,,,,,1.57,2.65,0.408,960,0.3
+4442,sand,Grenoble 3,"Grenoble, France",,,,,,,1.63,2.65,0.385,432,0.27
+4443,sand,Grenoble 4,"Grenoble, France",,,,,,,1.63,2.65,0.385,518,0.3
+4444,sand,Grenoble 5,"Grenoble, France",,,,,,,1.67,2.65,0.37,368,0.312
+4445,sand,Grenoble 6,"Grenoble, France",,,,,,,1.68,2.65,0.366,260,0.29
+4450,silty clay loam,Avignon,"Mont-Favet, France",1,30,11.2,61.8,27,1.7,1.32,2.65,0.5,1.2,0.38
+4460,sandy clay loam,Mornag,"Mornag, Tunisia",20,40,60.9,13.5,25.6,,1.652,2.7,0.388,367,0.32
+4470,sandy loam,Bouake,"Bouake, Ivory Coast",0,60,64,24,12,,1.7,2.65,0.35,430,0.2
+4480,sand,Dior,"Bambey, Senegal",30,150,92.4,5.6,2,0.4,1.6,2.7,0.4,120,0.29
+4490,sand,Dieri,"N. Diol, Senegal",10,130,95.5,3,1.5,,1.5,2.7,0.44,276,0.22
+4500,sandy loam,Dek,"Bambey, Senegal",30,320,77,13,10,,1.65,2.7,0.389,150,0.3
+4510,silt loam,Groesbeek,"Groesbeek, Netherlands",30,50,31.505,57.795,10.7,0.95,1.533,2.68,0.628,,
+4511,silt loam,Groesbeek,"Groesbeek, Netherlands",30,50,31.505,57.795,10.7,0.95,1.55,,,,0.41
+4512,silt loam,Groesbeek,"Groesbeek, Netherlands",30,50,31.505,57.795,10.7,0.95,1.55,,,,0.41
+4514,silt loam,Groesbeek,"Groesbeek, Netherlands",30,50,31.505,57.795,10.7,0.95,1.55,,,,0.41
+4520,sand,Kootwijk,"Kootwijk, Netherlands",70,90,98.902,0.39765,0.7,0.27,1.43,,,,0.32
+4521,sand,Kootwijk,"Kootwijk, Netherlands",70,90,98.902,0.39765,0.7,0.27,1.43,,,,0.32
+4522,sand,Kootwijk,"Kootwijk, Netherlands",70,90,98.902,0.39765,0.7,0.27,1.43,,,,0.32
+4523,sand,Kootwijk,"Kootwijk, Netherlands",70,90,98.902,0.39765,0.7,0.27,1.55,2.64,0.413,,
+4530,silt loam,Wageningen,"Wageningen, Netherlands",35,55,23.368,49.832,26.8,2.09,1.49,,,,0.42
+4531,silt loam,Wageningen,"Wageningen, Netherlands",35,55,23.368,49.832,26.8,2.09,1.49,,,,0.42
+4532,silt loam,Wageningen,"Wageningen, Netherlands",35,55,23.368,49.832,26.8,2.09,1.49,,,,0.42
+4533,silt loam,Wageningen,"Wageningen, Netherlands",35,55,23.368,49.832,26.8,2.09,1.49,,,,0.42
+4540,loam,Zeeland,"Colijnsplaat, Netherlands",60,80,,,,1.38,1.61,,,,0.43
+4541,loam,Zeeland,"Colijnsplaat, Netherlands",60,80,,,,1.38,1.61,,,,0.43
+4542,loam,Zeeland,"Colijnsplaat, Netherlands",60,80,,,,1.38,1.61,,,,0.43
+4543,loam,Zeeland,"Colijnsplaat, Netherlands",60,80,,,,1.38,1.61,,,,0.43
+4544,loam,Zeeland,"Colijnsplaat, Netherlands",60,80,,,,1.38,1.61,,,,0.43
+4550,sandy loam,Volgograd I,"Steppe zone, near Volgograd, Russia",1,21,11.6,48.435,39.965,0.94,1.5,2.66,0.436,,
+4551,sandy loam,Volgograd I,"Steppe zone, near Volgograd, Russia",21,33,8.8,47.093,44.107,0.69,1.7,2.62,0.351,,
+4552,sandy loam,Volgograd I,"Steppe zone, near Volgograd, Russia",33,84,10.2,55.655,34.145,0.62,1.7,2.62,0.351,,
+4553,sandy loam,Volgograd I,"Steppe zone, near Volgograd, Russia",84,126,16.1,57.947,25.953,0.3,1.6,2.65,0.396,,
+4560,silt loam,Volgograd II,"Steppe zone, near Volgograd, Russia",0,18,11.6,48.435,39.965,2.72,1.34,2.78,0.518,,
+4561,silt loam,Volgograd II,"Steppe zone, near Volgograd, Russia",18,38,8.8,47.093,44.107,1.55,1.4,2.68,0.477,,
+4562,silt loam,Volgograd II,"Steppe zone, near Volgograd, Russia",48,82,16.1,57.947,25.953,,1.6,2.64,0.394,,
+4564,silt loam,Volgograd II,"Steppe zone, near Volgograd, Russia",82,120,15.8,57.512,26.688,,1.6,2.64,0.394,,
+4570,silt loam,Chashnikovo,"Moscow region, Russia",0,15,16.4,71.332,12.268,4.3,1.39,2.57,0.459,28,
+4571,sandy loam,Chashnikovo,"Moscow region, Russia",15,25,18.8,70.081,11.119,0.6,1.54,2.64,0.42,,
+4572,loam,Chashnikovo,"Moscow region, Russia",25,30,13.6,67.938,18.462,0.2,1.49,2.67,0.442,,
+4573,loam,Chashnikovo,"Moscow region, Russia",30,38,18.6,53.038,28.362,0.5,1.58,2.65,0.404,,
+4574,loam,Chashnikovo,"Moscow region, Russia",40,50,17.7,56.482,25.818,,1.61,2.65,0.392,,
+4575,loam,Chashnikovo,"Moscow region, Russia",65,75,46,30.571,23.429,,1.68,2.63,0.361,,
+4580,loamy sand,Volgograd III,"Volgograd region, Russia",0,40,83,8.5065,8.4935,1.34,1.45,2.6,0.442,570,
+4581,loamy sand,Volgograd III,"Volgograd region, Russia",40,80,81.4,9.8758,8.7242,0.74,1.62,2.65,0.389,520,
+4582,loamy sand,Volgograd III,"Volgograd region, Russia",80,120,65.3,17.677,17.023,0.42,1.7,2.66,0.361,400,
+4583,loamy sand,Volgograd III,"Volgograd region, Russia",120,180,90.5,4.3525,5.1475,,1.65,2.63,0.373,600,
+4590,loam,Winton,"Cowpark, Scotland",5,10,38.144,37.856,24,3.5,1.11,2.61,0.597,,
+4591,loam,Winton,"Cowpark, Scotland",5,10,38.144,37.856,24,3.4,1.04,2.61,0.602,,
+4592,loam,Winton,"Cowpark, Scotland",5,10,38.144,37.856,24,3.9,1.21,2.61,0.507,,
+4600,loam,Winton,"Cowpark, Scotland",5,10,38.144,37.856,24,3.4,1.04,2.61,0.53,,
+4601,sandy clay loam,Winton,"Cowpark, Scotland",15,20,39.091,36.909,24,3.4,1.04,2.63,0.51,,
+4602,sandy clay loam,Winton,"Cowpark, Scotland",20,25,39.091,36.909,24,2.6,1.04,2.63,0.49,,
+4610,loam,Winton,"Cowpark, Scotland",5,10,38.144,37.856,24,3.1,1.11,2.61,0.57,,
+4611,sandy clay loam,Winton,"Cowpark, Scotland",15,20,39.091,36.909,24,3.1,1.11,2.63,0.54,,
+4612,sandy clay loam,Winton,"Cowpark, Scotland",20,25,39.091,36.909,24,3.1,1.11,2.63,0.42,,
+4620,loam,Winton,"Cowpark, Scotland",5,10,38.144,37.856,24,3.9,1.21,2.61,0.47,,
+4621,sandy clay loam,Winton,"Cowpark, Scotland",15,20,39.091,36.909,24,3.5,1.21,2.63,0.52,,
+4622,sandy clay loam,Winton,"Cowpark, Scotland",20,25,39.091,36.909,24,3.2,1.21,2.63,0.51,,
+4650,sand,Plumhof I,"Plumhof, Hannover, Germany",20,30,92.83,6.1702,1,0.6,1.622,2.614,0.38,9.79,0.586
+4651,sand,Plumhof I,"Plumhof, Hannover, Germany",50,70,95.332,3.6681,1,2.1,1.613,2.59,0.377,190.08,
+4660,sand,Bordenan,"Bordenan, Hannover, Germany",15,25,91.332,4.6681,4,2.31,1.37,2.56,0.46,625.54,
+4661,sand,Bordenan,"Bordenan, Hannover, Germany",30,40,92.498,4.5021,3,0.5,1.49,2.61,0.43,1140.5,
+4670,silt,Northen,"Northen, Hannover, Germany",20,30,12.957,80.043,7,0.86,1.42,2.65,0.463,88.992,
+4671,silt loam,Northen,"Northen, Hannover, Germany",40,50,13.289,77.711,9,0.17,1.56,2.65,0.412,12.269,
+4672,silt loam,Northen,"Plumhof, Hannover, Germany",75,85,14.298,67.702,18,0.17,1.61,2.66,0.394,2.419,
+4673,silt loam,Northen,"Plumhof, Hannover, Germany",115,125,14.128,71.872,14,0.17,1.56,2.67,0.416,4.329,
+4680,clay,Hollern,"Hollern, Hamburg, Germany",20,25,13.472,39.228,47.3,3.8,1.1,2.46,0.554,3844.8,
+4681,clay,Hollern,"Hollern, Hamburg, Germany",35,40,12.611,32.989,54.4,2.9,1.08,2.48,0.565,1667.5,
+4690,silt loam,Yolo light clay,,5,20,23.8,53,23.2,,1.32,,0.495,1.063,
+4700,silty clay loam,Yolo clay,,5,20,11.6,55.3,33.1,,1.28,,0.51,0.806,
+4710,loam,Yolo fine sandy loam,,5,20,50.8,36.4,12.8,,1.28,,0.51,3.52,
+4720,sand,Oakley sand,,5,20,90.9,4.5,4.6,,1.48,,0.433,8.64,
+4750,,Kagoshima,"Jusantukabaru, Kagoshima, Japan",15,20,,,,,0.74,2.49,0.703,,0.696
+4760,,Tanashi,"Tanashi, Tokyo, Japan",15,20,,,,,0.75,2.66,0.718,,0.675
+4770,loam,Tukabaru,"Tukabaru, Miyazaki, Japan",35,40,35.276,40.724,24,,0.459,2.55,0.82,,0.77
+4780,loam,Tukabaru,"Tukabaru, Miyazaki, Japan",0,108,33.082,40.918,26,,0.492,2.54,0.85,950,0.838
+4790,loam,Tukabaru,"Tukabaru, Miyazaki-ken, Japan",15,20,52.878,20.122,27,,0.96,2.4,0.6,35.4,0.504
+4791,sandy clay loam,Tukabaru,"Tukabaru, Miyazaki, Japan",,,53.899,23.101,23,,1.1,2.4,0.542,,0.452
+4800,loam,Tukabaru,"Tukabaru, Miyazaki, Japan",15,20,35.276,40.724,24,,0.713,2.47,0.7,,0.648
+4801,loam,Tukabaru,"Tukabaru, Miyazaki, Japan",25,30,35.276,40.724,24,,0.722,2.47,0.708,,0.592
+4810,sand,Shonai,"Shonai Sand-dune, Yamagata, Japan",120,125,,,,,1.35,2.6,0.481,,0.404
+4870,silt loam,Grenville,,,,,,,,1.2,,0.545,,0.475
+4880,sand,Plainfield,"Univ. of Wisconsin, WI, USA",0,25,,,,,,,,,
+4881,sand,Plainfield,"Univ. of Wisconsin, WI, USA",25,60,,,,,1.6,,,,
+4890,sand,Del Monte,,,,,,,,1.724,,,37.9,0.298
+4910,loam,Guelph,,,,,,,,,,,,
+4920,silt loam,Ida,,0,7,,,,1.69,1.24,,,,
+4921,silt loam,Ida,,7,15,,,,1.5,1.2,,,,
+4922,silt loam,Ida,,15,22,,,,1.2,1.2,,,,
+4923,silt loam,Ida,,22,30,,,,1.2,1.17,,,,
+4940,sand,Sand I,,22,30,,,,,1.76,,,,
+4941,sand,Sand II,,22,30,,,,,1.81,,,,
+4950,silt loam,Grenoble,,22,30,,,,,1.505,2.73,,,0.442
+4960,sand,Oso Flaco,"Oso Flaco, CA, USA",,,,,,,,,,,

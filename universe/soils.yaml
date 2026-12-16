@@ -1,0 +1,370 @@
+# Published parameter sets. Each set belongs to one model; never mix columns from different sets.
+# columns: variable ID -> unit of the published value. Optional: sd (standard deviation, same columns), log10_sd (columns whose sd is that of the log10 value),
+# samples (how many each row rests on).
+
+carsel_parrish_1988:
+  name: van Genuchten parameters by USDA texture class
+  model: van_genuchten
+  source: carsel1988
+  note: >-
+    Class averages estimated with regression equations from texture and bulk density, not direct
+    measurements. Use m = 1 - 1/n and a pore-connectivity parameter of 0.5.
+  columns: {theta_r: '1', theta_s: '1', alpha_vg: cm-1, n_vg: '1', K_s: cm d-1}
+  soils:
+    sand: [0.045, 0.43, 0.145, 2.68, 712.8]
+    loamy sand: [0.057, 0.41, 0.124, 2.28, 350.2]
+    sandy loam: [0.065, 0.41, 0.075, 1.89, 106.1]
+    loam: [0.078, 0.43, 0.036, 1.56, 24.96]
+    silt: [0.034, 0.46, 0.016, 1.37, 6.00]
+    silt loam: [0.067, 0.45, 0.020, 1.41, 10.80]
+    sandy clay loam: [0.100, 0.39, 0.059, 1.48, 31.44]
+    clay loam: [0.095, 0.41, 0.019, 1.31, 6.24]
+    silty clay loam: [0.089, 0.43, 0.010, 1.23, 1.68]
+    sandy clay: [0.100, 0.38, 0.027, 1.23, 2.88]
+    silty clay: [0.070, 0.36, 0.005, 1.09, 0.48]
+    clay: [0.068, 0.38, 0.008, 1.09, 4.80]
+
+rosetta_2001:
+  name: van Genuchten parameters by USDA texture class, averages of fitted curves
+  model: van_genuchten
+  source: schaap2001
+  fitted_to: Rosetta, class averages (model H1)
+  note: >-
+    Averages of curves fitted to measured soils. alpha, n, and K_s are 10 to the power of the published mean of their log10 values, and their standard deviations are those of
+    the log10 values. Silt and sandy clay rest on few soils. Use m = 1 - 1/n and a pore-connectivity parameter of 0.5 with this K_s. For K below saturation Rosetta also lists
+    a matching point K_0 and another exponent, which its authors call not very reliable; they are not included here. For a soil with known sand, silt, and clay, the
+    Rosetta program itself (Python package rosetta-soil) is more accurate than these averages.
+  columns: {theta_r: '1', theta_s: '1', alpha_vg: cm-1, n_vg: '1', K_s: cm d-1}
+  log10_sd: [alpha_vg, n_vg, K_s]
+  soils:
+    sand: [0.053, 0.375, 0.03524, 3.177, 642.7]
+    loamy sand: [0.049, 0.390, 0.03475, 1.746, 105.2]
+    sandy loam: [0.039, 0.387, 0.02667, 1.449, 38.28]
+    loam: [0.061, 0.399, 0.01112, 1.472, 12.05]
+    silt: [0.050, 0.489, 0.006577, 1.679, 43.75]
+    silt loam: [0.065, 0.439, 0.005058, 1.663, 18.24]
+    sandy clay loam: [0.063, 0.384, 0.02109, 1.33, 13.18]
+    clay loam: [0.079, 0.442, 0.01581, 1.416, 8.185]
+    silty clay loam: [0.090, 0.482, 0.008395, 1.521, 11.12]
+    sandy clay: [0.117, 0.385, 0.03342, 1.208, 11.35]
+    silty clay: [0.111, 0.481, 0.01622, 1.321, 9.616]
+    clay: [0.098, 0.459, 0.01496, 1.253, 14.76]
+  sd:
+    sand: [0.029, 0.055, 0.25, 0.18, 0.59]
+    loamy sand: [0.042, 0.07, 0.47, 0.16, 0.64]
+    sandy loam: [0.054, 0.085, 0.56, 0.11, 0.66]
+    loam: [0.073, 0.098, 0.73, 0.13, 0.92]
+    silt: [0.041, 0.078, 0.3, 0.13, 0.27]
+    silt loam: [0.073, 0.093, 0.57, 0.14, 0.74]
+    sandy clay loam: [0.078, 0.061, 0.71, 0.12, 0.85]
+    clay loam: [0.076, 0.079, 0.69, 0.12, 1.09]
+    silty clay loam: [0.082, 0.086, 0.59, 0.13, 0.76]
+    sandy clay: [0.114, 0.046, 0.57, 0.06, 0.89]
+    silty clay: [0.119, 0.08, 0.64, 0.1, 0.57]
+    clay: [0.107, 0.079, 0.68, 0.07, 0.92]
+  samples:
+    sand: 308
+    loamy sand: 201
+    sandy loam: 476
+    loam: 242
+    silt: 6
+    silt loam: 330
+    sandy clay loam: 87
+    clay loam: 140
+    silty clay loam: 172
+    sandy clay: 11
+    silty clay: 28
+    clay: 84
+
+clapp_hornberger_1978:
+  name: Campbell parameters by USDA texture class
+  model: campbell
+  source: clapp1978
+  note: >-
+    Means of measured soils. The air-entry suction is the arithmetic mean, which is much larger than the log mean also listed in
+    the paper (loam: 14.6 cm instead of 47.8 cm); near saturation K depends strongly on this choice. The original paper adds a parabola near saturation that is not included in the Campbell record.
+  columns: {b_c: '1', h_e: cm, theta_s: '1', K_s: cm min-1}
+  soils:
+    sand: [4.05, 12.1, 0.395, 1.056]
+    loamy sand: [4.38, 9.0, 0.410, 0.938]
+    sandy loam: [4.90, 21.8, 0.435, 0.208]
+    silt loam: [5.30, 78.6, 0.485, 0.0432]
+    loam: [5.39, 47.8, 0.451, 0.0417]
+    sandy clay loam: [7.12, 29.9, 0.420, 0.0378]
+    silty clay loam: [7.75, 35.6, 0.477, 0.0102]
+    clay loam: [8.52, 63.0, 0.476, 0.0147]
+    sandy clay: [10.4, 15.3, 0.426, 0.0130]
+    silty clay: [10.4, 49.0, 0.492, 0.0062]
+    clay: [11.4, 40.5, 0.482, 0.0077]
+
+cote_konrad_2005:
+  name: Côté-Konrad thermal parameters by soil type (unfrozen)
+  model: cote_konrad
+  source: cote2005
+  note: Taken from the tables in Bertermann et al. (2024). The values for frozen soil were not found in an open source.
+  columns: {kappa_ck: '1', chi_ck: W m-1 K-1, eta_ck: '1'}
+  soils:
+    gravel: [4.60, 1.70, 1.80]
+    coarse sand: [4.60, 0.75, 1.20]
+    medium and fine sand: [3.55, 0.75, 1.20]
+    silt and clay: [1.90, 0.75, 1.20]
+    peat: [0.60, 0.30, 0.87]
+
+lu_2007:
+  name: Texture parameter of the model of Lu et al. (2007)
+  model: lu2007
+  source: lu2007
+  note: Taken from Sepaskhah and Mazaheri-Tehrani (2024).
+  columns: {alpha_lu: '1'}
+  soils:
+    coarse: [0.96]
+    fine: [0.27]
+
+constituents:
+  name: Thermal conductivity of soil constituents
+  model: any
+  source: devries1963
+  note: Near 10 °C. The model of Johansen uses 7.7 W m-1 K-1 for quartz instead.
+  columns: {lambda_so: W m-1 K-1}
+  soils:
+    quartz: [8.8]
+    clay minerals: [2.9]
+    organic matter: [0.25]
+
+sepaskhah_2024:
+  name: Measured thermal conductivity curves of nine soils
+  model: sigmoidal
+  source: sepaskhah2024
+  note: >-
+    Parameters fitted to laboratory measurements near 20 °C, for use in sigmoidal_conductivity. The first six soils are from
+    Iran; the last three were measured by Lu et al. (2007).
+  columns: {f_sand: '%', f_silt: '%', f_clay: '%', rho_b: g cm-3, phi: '1', K_sg: W m-1 K-1, A_sg: '1', B_sg: '1'}
+  soils:
+    silty clay: [10.6, 45.4, 44.0, 1.07, 0.596, 1.000, 6.82, 13.96]
+    clay loam: [35.0, 35.0, 30.0, 1.10, 0.593, 1.047, 4.86, 10.24]
+    silt loam: [24.9, 53.3, 21.8, 1.14, 0.578, 1.073, 5.60, 14.52]
+    loam: [40.0, 47.0, 13.0, 1.15, 0.574, 1.073, 5.91, 15.97]
+    sandy loam: [70.0, 18.0, 12.0, 1.47, 0.456, 1.501, 3.93, 20.78]
+    loamy sand: [85.0, 10.0, 5.0, 1.57, 0.419, 1.649, 4.23, 20.60]
+    silt loam (Lu): [2.0, 73.0, 25.0, 1.20, 0.556, 1.060, 8.76, 21.98]
+    loam (Lu): [50.0, 41.0, 9.0, 1.38, 0.489, 1.361, 5.63, 20.05]
+    sand (Lu): [92.0, 7.0, 1.0, 1.58, 0.415, 1.663, 3.20, 20.38]
+
+gases:
+  name: Diffusivity in air, solubility in water, and molar mass of gases
+  model: any
+  source: sander2023
+  note: >-
+    D_gr is at 0 °C and 101.325 kPa, after Massman (1998); use it in gas_diffusivity_air. H_cp25 and B_H are the evaluated
+    values in Sander (2023); use them in henry_temperature. Choose the gas with the second argument: u.soil("gases", "CO2").
+  columns: {D_gr: cm2 s-1, H_cp25: mol m-3 Pa-1, B_H: K, M_j: g mol-1}
+  soils:
+    CO2: [0.1381, 3.4e-4, 2300, 44.01]
+    O2: [0.1820, 1.3e-5, 1500, 32.00]
+    N2O: [0.1436, 2.4e-4, 2600, 44.01]
+    CH4: [0.1952, 1.4e-5, 1600, 16.04]
+    NH3: [0.1978, 0.59, 4200, 17.03]
+
+oklahoma_mesonet:
+  name: Measured soil properties by USDA texture class, Oklahoma
+  model: any
+  source: scott2013
+  fitted_to: Oklahoma Mesonet
+  note: >-
+    Table 1 of Scott et al. (2013). The water contents of silt loam and silty clay loam are exchanged here: the printed table gives them to each other's
+    class (0.31 and 0.17 for silt loam with 19% clay, 0.28 and 0.10 for silty clay loam with 34% clay), and the later database (Wyatt et al., 2021) shows
+    that they were swapped. Loamy sand and sandy clay rest on 6 samples.
+  columns: {f_sand: '%', f_clay: '%', rho_b: g cm-3, theta_33: '1', theta_1500: '1'}
+  soils:
+    loamy sand: [81.7, 6.9, 1.49, 0.09, 0.02]
+    sandy loam: [66.5, 12.8, 1.51, 0.16, 0.06]
+    loam: [41.1, 20.7, 1.46, 0.23, 0.09]
+    silt loam: [21.1, 18.7, 1.48, 0.28, 0.1]
+    sandy clay loam: [55.7, 25.8, 1.57, 0.22, 0.12]
+    clay loam: [30.6, 32.9, 1.51, 0.28, 0.15]
+    silty clay loam: [13.2, 33.9, 1.45, 0.31, 0.17]
+    sandy clay: [53.7, 40.5, 1.67, 0.34, 0.21]
+    silty clay: [9.9, 45.3, 1.58, 0.38, 0.25]
+    clay: [17.4, 52.8, 1.52, 0.38, 0.25]
+  sd:
+    loamy sand: [3.8, 2.9, 0.21, 0.02, 0.01]
+    sandy loam: [9.5, 3.9, 0.21, 0.05, 0.02]
+    loam: [6, 4.2, 0.15, 0.05, 0.03]
+    silt loam: [7.6, 4.6, 0.18, 0.05, 0.03]
+    sandy clay loam: [7.4, 4.1, 0.19, 0.05, 0.04]
+    clay loam: [6.3, 3.7, 0.15, 0.05, 0.04]
+    silty clay loam: [4.7, 3.7, 0.2, 0.05, 0.05]
+    sandy clay: [4.6, 5.8, 0.15, 0.03, 0.03]
+    silty clay: [4.3, 3.6, 0.13, 0.05, 0.05]
+    clay: [9.4, 8.6, 0.16, 0.06, 0.05]
+  samples:
+    loamy sand: 6
+    sandy loam: 58
+    loam: 85
+    silt loam: 70
+    sandy clay loam: 37
+    clay loam: 83
+    silty clay loam: 56
+    sandy clay: 6
+    silty clay: 55
+    clay: 85
+
+oklahoma_mesonet_vg:
+  name: van Genuchten parameters by USDA texture class, Oklahoma
+  model: van_genuchten
+  source: scott2013
+  fitted_to: Oklahoma Mesonet, estimated with Rosetta
+  note: >-
+    Table 2 of Scott et al. (2013), with alpha converted from kPa-1. Means of the parameters that Rosetta (first version) estimated for each sample from
+    texture, bulk density, and water contents at 33 and 1500 kPa; they were not fitted to measured curves, and K_s was not measured. Curves drawn with these
+    means are drier than the measured class means of oklahoma_mesonet, by up to 0.07 at 33 kPa and 0.08 at 1500 kPa in clayey classes. The paper also lists
+    K_0 and L of Rosetta. Use m = 1 - 1/n.
+  columns: {theta_r: '1', theta_s: '1', alpha_vg: cm-1, n_vg: '1', K_s: cm d-1}
+  soils:
+    loamy sand: [0.02, 0.38, 0.0569, 1.55, 302.5]
+    sandy loam: [0.03, 0.37, 0.0343, 1.41, 101.5]
+    loam: [0.04, 0.38, 0.0157, 1.43, 22.7]
+    silt loam: [0.04, 0.39, 0.00883, 1.58, 22.5]
+    sandy clay loam: [0.05, 0.38, 0.0284, 1.35, 60]
+    clay loam: [0.06, 0.4, 0.0157, 1.36, 13.7]
+    silty clay loam: [0.07, 0.42, 0.0157, 1.36, 10.3]
+    sandy clay: [0.06, 0.39, 0.0108, 1.28, 16.8]
+    silty clay: [0.08, 0.43, 0.0157, 1.25, 3.7]
+    clay: [0.07, 0.45, 0.0127, 1.26, 11.3]
+  sd:
+    loamy sand: [0.01, 0.05, 0.0147, 0.15, 201]
+    sandy loam: [0.01, 0.05, 0.0177, 0.08, 97.6]
+    loam: [0.01, 0.03, 0.00981, 0.1, 14.7]
+    silt loam: [0.02, 0.04, 0.00981, 0.25, 27.1]
+    sandy clay loam: [0.01, 0.04, 0.0157, 0.06, 73.2]
+    clay loam: [0.01, 0.03, 0.0118, 0.11, 11.5]
+    silty clay loam: [0.03, 0.03, 0.0118, 0.13, 7.2]
+    sandy clay: [0.01, 0.04, 0.0108, 0.06, 33]
+    silty clay: [0.01, 0.03, 0.0108, 0.12, 4.4]
+    clay: [0.01, 0.04, 0.00981, 0.1, 15.2]
+  samples:
+    loamy sand: 6
+    sandy loam: 58
+    loam: 85
+    silt loam: 70
+    sandy clay loam: 37
+    clay loam: 83
+    silty clay loam: 56
+    sandy clay: 6
+    silty clay: 55
+    clay: 85
+
+oklahoma_mesonet_depths:
+  name: van Genuchten parameters by depth, Oklahoma
+  model: van_genuchten
+  source: wyatt2021
+  fitted_to: Oklahoma Mesonet, estimated with Rosetta 3
+  note: >-
+    Table 2 of Wyatt et al. (2021), with alpha converted from kPa-1. Means over all stations and textures at one depth, from the third version of Rosetta.
+    The paper has no averages by texture class. Compared with the first version, theta_r rose and alpha fell at every depth, so oklahoma_mesonet_vg is
+    affected too. Use m = 1 - 1/n.
+  columns: {theta_r: '1', theta_s: '1', alpha_vg: cm-1, n_vg: '1', K_s: cm d-1}
+  soils:
+    5 cm: [0.06, 0.401, 0.0115, 1.46, 66.9]
+    25 cm: [0.072, 0.393, 0.0123, 1.38, 44.2]
+    45 cm: [0.089, 0.401, 0.0111, 1.32, 26.2]
+    60 cm: [0.094, 0.387, 0.0119, 1.3, 24]
+    75 cm: [0.095, 0.374, 0.0107, 1.3, 18.7]
+
+kansas_mesonet:
+  name: Measured soil properties by USDA texture class, Kansas
+  model: any
+  source: parker2022
+  fitted_to: Kansas Mesonet
+  note: >-
+    Tables 1 and 2 of Parker et al. (2022), from undisturbed cores at depths of 5, 10, 20, and 50 cm of 40 stations. Samples include two cores from every
+    depth, which are not independent. Sandy clay loam has only 2 samples. Loam has 15 samples for texture and densities and 16 for water contents.
+  columns: {f_sand: '%', f_clay: '%', rho_s: g cm-3, rho_b: g cm-3, theta_10: '1', theta_33: '1', theta_1500: '1'}
+  soils:
+    sandy loam: [66, 12, 2.69, 1.67, 0.29, 0.21, 0.09]
+    loam: [39, 20, 2.69, 1.44, 0.36, 0.27, 0.13]
+    silt loam: [16, 23, 2.61, 1.36, 0.4, 0.34, 0.16]
+    sandy clay loam: [48, 25, 2.65, 1.54, 0.36, 0.33, 0.16]
+    clay loam: [26, 32, 2.65, 1.41, 0.39, 0.34, 0.21]
+    silty clay loam: [10, 32, 2.62, 1.33, 0.41, 0.35, 0.2]
+    silty clay: [6, 46, 2.63, 1.35, 0.43, 0.4, 0.26]
+    clay: [7, 57, 2.68, 1.4, 0.44, 0.43, 0.31]
+  sd:
+    sandy loam: [7, 3, 0.05, 0.11, 0.05, 0.03, 0.02]
+    loam: [9, 8, 0.03, 0.13, 0.05, 0.05, 0.06]
+    silt loam: [4, 4, 0.09, 0.11, 0.03, 0.05, 0.05]
+    sandy clay loam: [null, null, 0.02, 0.15, 0.05, 0.06, 0.01]
+    clay loam: [3, 3, 0.07, 0.09, 0.03, 0.03, 0.04]
+    silty clay loam: [4, 3, 0.07, 0.15, 0.04, 0.04, 0.04]
+    silty clay: [4, 4, 0.07, 0.14, 0.04, 0.05, 0.06]
+    clay: [5, 4, 0.04, 0.09, 0.05, 0.06, 0.05]
+  samples:
+    sandy loam: 24
+    loam: 16
+    silt loam: 72
+    sandy clay loam: 2
+    clay loam: 40
+    silty clay loam: 104
+    silty clay: 52
+    clay: 10
+
+kansas_mesonet_vg:
+  name: van Genuchten parameters by USDA texture class, Kansas
+  model: van_genuchten
+  source: parker2022
+  fitted_to: Kansas Mesonet, fitted to measured curves
+  note: >-
+    Tables 1 and 3 of Parker et al. (2022), with alpha converted from kPa-1. Means of the parameters fitted to each sample, and the median of the measured
+    K_s, which includes the flow through cracks and earthworm channels; its standard deviation says little because a few values are enormous. Curves drawn
+    with these means are drier than the measured class means of kansas_mesonet, on average by 0.03 at 10 kPa, 0.05 at 33 kPa, and 0.04 at 1500 kPa, because
+    the mean of alpha is ruled by a few large values. Prefer kansas_mesonet for water contents. Use m = 1 - 1/n.
+  columns: {theta_r: '1', theta_s: '1', alpha_vg: cm-1, n_vg: '1', K_s: cm d-1}
+  soils:
+    sandy loam: [0.03, 0.34, 0.0196, 1.41, 47.1]
+    loam: [0.07, 0.4, 0.0108, 1.6, 41]
+    silt loam: [0.06, 0.44, 0.0147, 1.41, 13.9]
+    sandy clay loam: [0.03, 0.37, 0.00294, 1.25, 0.46]
+    clay loam: [0.08, 0.43, 0.0186, 1.26, 18.7]
+    silty clay loam: [0.08, 0.46, 0.0226, 1.31, 32.1]
+    silty clay: [0.1, 0.47, 0.0235, 1.2, 1.5]
+    clay: [0.1, 0.46, 0.0049, 1.15, 0.52]
+  sd:
+    sandy loam: [0.03, 0.04, 0.0206, 0.35, 119]
+    loam: [0.05, 0.06, 0.0108, 0.5, 70]
+    silt loam: [0.07, 0.05, 0.0226, 0.3, 709]
+    sandy clay loam: [0.02, 0.05, 0.00294, 0.1, 0.49]
+    clay loam: [0.09, 0.04, 0.0245, 0.14, 172]
+    silty clay loam: [0.08, 0.05, 0.0304, 0.4, 2845]
+    silty clay: [0.1, 0.04, 0.0343, 0.11, 7211]
+    clay: [0.09, 0.05, 0.00686, 0.05, 308]
+  samples:
+    sandy loam: 24
+    loam: 16
+    silt loam: 72
+    sandy clay loam: 2
+    clay loam: 40
+    silty clay loam: 104
+    silty clay: 52
+    clay: 10
+
+uscrn_depths:
+  name: Measured soil properties by depth, United States
+  model: any
+  source: wilson2016
+  fitted_to: U.S. Climate Reference Network
+  note: >-
+    Table 2 of Wilson et al. (2016). Means over about 70 stations across the country, all textures together, so the standard deviations show how much soils
+    differ, not how well the mean is known. The paper has no averages by texture class.
+  columns: {f_sand: '%', f_clay: '%', rho_b: g cm-3, theta_33: '%', theta_1500: '%'}
+  soils:
+    5 cm: [46.7, 18.8, 1.31, 19.9, 9.5]
+    10 cm: [47.5, 19, 1.33, 18.6, 8.9]
+    20 cm: [43.2, 22.3, 1.42, 20.3, 9.3]
+    50 cm: [41.4, 27.2, 1.42, 22.1, 10.7]
+    100 cm: [39, 27.6, 1.4, 23.9, 11.4]
+  sd:
+    5 cm: [28.9, 11.7, 0.24, 10.7, 6.4]
+    10 cm: [29.2, 11.8, 0.23, 9.9, 5.4]
+    20 cm: [29.3, 12.4, 0.2, 9.6, 4.9]
+    50 cm: [28.5, 14.2, 0.19, 10.2, 5.5]
+    100 cm: [28.3, 15.2, 0.2, 10.5, 5.6]

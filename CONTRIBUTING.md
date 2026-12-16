@@ -1,0 +1,76 @@
+# Contributing
+
+You can help in three ways: review a record, report an error, or add an equation.
+
+## Review a record
+
+Reviewing is the most valuable contribution. Open the original publication, compare it with the record, and check
+
+1. the form, signs, exponents, and units;
+2. the assumptions, the conditions, and the recommended range;
+3. the note, which should name the mistake people usually make.
+
+If the record is right, add yourself to it and open a pull request:
+
+```yaml
+  reviewed_by: [Your Name (ORCID 0000-0000-0000-0000)]
+```
+
+Please start with these. They agree with theory or with secondary sources, but could not be compared with the original
+paper:
+
+| Record | What to confirm |
+|---|---|
+| `single_ring` | The constants 0.316π and 0.184π and their limits (Reynolds and Elrick, 1990) |
+| `capillary_length_sorptivity` | The range of the shape factor, 1/2 to π/4, and the value 0.55 (White and Sully, 1987) |
+| `swartzendruber` | The cumulative form (Swartzendruber, 1987) |
+| `campbell_conductivity` | How the exponent 2b + 3 was derived (Campbell, 1974) |
+| `frozen_conductivity` | The definition of the ice ratio (Lundin, 1990; Hansson et al., 2004); it was confirmed in secondary sources only |
+| `johansen_conductivity`, `lu2007_conductivity`, `lu2014_conductivity`, `cote_konrad_conductivity`, `campbell_thermal_conductivity` | The coefficients. They were read in later papers that print them, not in the originals |
+| `frozen_saturated_conductivity` | The form for partly frozen soil (Johansen, 1975), and the limit of 40% sand in the note of `lu2007_conductivity` |
+| `heat_pulse_water_flux`, `soil_energy_balance_evaporation` | Derived or read in later papers, not compared with Wang et al. (2002) and Heitman et al. (2008) |
+| `devries_conductivity`, `clear_sky_emissivity` | The shape factors and weights (de Vries, 1963); the coefficient 1.24 (Brutsaert, 1975) |
+| `freezing_head` | The surface tension ratio of 2.2 in the note (Koopmans and Miller, 1966) |
+| `moisture_wave_diffusivity`, `moisture_wave_velocity` | Derived here. Whether they were published before, and whether they work in the field |
+| `moldrup_campbell_gas`, `swlr_gas`, `jin1996` in `millington_quirk_1960_gas` | The coefficients 2, 0.04 and 2 + 3/b; the factor 2.1; which model did better |
+| `gas_diffusivity_air` and the diffusivities in the set `gases` | The values and the exponent 1.81 (Massman, 1998). They agree within a few percent with handbook values for CO2, O2, and CH4; handbook values of NH3 vary between 0.20 and 0.24 cm² s⁻¹ at 0 °C |
+| `lloyd_taylor_factor`, `koc_from_kow`, `gus_index`, `exchangeable_sodium` | The coefficients, which could not be read in the original |
+| `chamber_flux_hutchinson_mosier`, `convective_lognormal` | The published form; both were derived again and tested |
+| `solute_step_first_type`, `solute_step_third_type` | Agreement with van Genuchten and Alves (1982). They satisfy the equation and the mass balance in the tests |
+| `surface_vapor_flux`, `soil_surface_resistance` | The published forms (Saito et al., 2006; van de Griend and Owe, 1994). They were read in later papers; one prints 0.3565 instead of 0.3563 |
+| `root_uptake_flux_potential` | The form in De Jong van Lier et al. (2008). It was derived here and agrees within 5% with a simulation of a loam that dries around a root; a later paper prints squares inside the logarithm |
+| `drainage_characteristic` | The attribution to Sisson et al. (1980) |
+
+Also unconfirmed: the conductivity of soil constituents in `soils.yaml` and the default specific heats, which are common handbook values;
+the recommended temperature ranges in `water_density`, `latent_heat_vaporization`, and
+`saturation_vapor_pressure`, and the permittivity range in `topp`.
+
+## Report an error
+
+Open an issue with the ID of the record, what is wrong, and the page or equation number of the source.
+
+## Add an equation
+
+1. Add a record to the file of its topic in `universe/equations/`. Copy a similar record and edit it.
+2. Use the IDs in `universe/variables.yaml`. Add a variable only if the quantity is new. A parameter that
+   belongs to one model gets its own ID, even if papers print the same symbol.
+3. Write the expression with `+ - * / **`, the functions `exp log log10 sqrt abs sin cos erfc E1 K0 K1 max min`, and
+   `Piecewise((value, condition), ..., (value, True))`. Derivatives are `D(y, x)`, integrals
+   `Integral(f, x, a, b)`, and unspecified functions `K(h)`.
+4. Give at least one test whose expected value does not come from this code. `kind` is `published`, `exact`
+   (a limit or identity), or `hand`.
+5. Add the source to `universe/references.yaml` and run `python tools/check_references.py your_id`.
+6. Run `python -m soiluniverse export`, then `python -m pytest`.
+
+Rules that keep the universe consistent:
+
+- If coefficients have units that depend on an exponent, normalize them, and give the published form in the note.
+- If a regression holds only in fixed units, declare them in `units`.
+- `requires` is for limits outside which the equation is meaningless. `valid` is for the recommended range.
+- Write descriptions and notes in your own words.
+- Never change the ID of a published record.
+
+Records are worth adding when they help to solve a research problem. What stays out is listed in
+[docs/DESIGN.md](docs/DESIGN.md#what-stays-out).
+
+All fields are described in [docs/DESIGN.md](docs/DESIGN.md#4-the-record).

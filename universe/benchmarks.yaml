@@ -1,0 +1,73 @@
+# Problems with an exact solution, to test a solver before using it on a problem without one.
+# solves: the field equation. exact: the record with the solution; evaluate it with `given` and your x, y, z, t.
+# box: a domain (m, s) where the solution holds and varies. It excludes the source, so the solver needs no point source and
+#      no infinite domain: set the initial and the boundary values from the exact solution and compare the interior.
+
+water_1d_transient:
+  solves: richards_mixed
+  exact: linear_infiltration
+  closures: [gardner_exponential, gardner_retention]
+  given: {alpha_G: 5 m-1, K_s: 1.0e-5 m s-1, theta_s: 0.45, theta_r: 0.05}
+  box: {z: [-0.6, 0], t: [1800, 7200]}
+
+water_2d_steady:
+  solves: richards_3d
+  exact: buried_line_source
+  closures: [gardner_exponential]
+  given: {Q_ls: 2.0e-7 m2 s-1, alpha_G: 5 m-1, K_s: 1.0e-5 m s-1, h_i: -1 m}
+  box: {x: [0.1, 0.6], z: [-0.6, 0.2]}
+
+water_3d_transient:
+  solves: richards_3d
+  exact: buried_point_source_transient
+  closures: [gardner_exponential, gardner_retention]
+  given: {Q_ps: 1.0e-7 m3 s-1, theta_s: 0.45, theta_r: 0.05, alpha_G: 5 m-1, K_s: 1.0e-5 m s-1, h_i: -1 m}
+  box: {x: [0.1, 0.5], y: [0, 0.4], z: [-0.5, 0.2], t: [600, 36000]}
+
+heat_1d_periodic:
+  solves: conduction_convection
+  exact: stallman
+  given: {T_m: 20 degC, A_T: 10 K, omega_T: 7.2722e-5 s-1, lambda_T: 1.2 W m-1 K-1, C_T: 2.4e6 J m-3 K-1, rho_w: 1000 kg m-3, q: 2.0e-6 m s-1}
+  box: {z: [-0.5, 0], t: [0, 86400]}
+
+heat_2d_transient:
+  solves: heat_equation_3d
+  exact: line_heat_source_flow
+  given: {Q_l: 6000 J m-1, lambda_T: 1.2 W m-1 K-1, C_T: 2.4e6 J m-3 K-1, rho_w: 1000 kg m-3, q: 2.0e-6 m s-1}
+  box: {x: [0.01, 0.08], z: [-0.05, 0.08], t: [300, 3600]}
+
+heat_3d_transient:
+  solves: heat_equation_3d
+  exact: point_heat_source_flow
+  given: {Q_p: 5000 J, lambda_T: 1.2 W m-1 K-1, C_T: 2.4e6 J m-3 K-1, rho_w: 1000 kg m-3, q: 2.0e-6 m s-1}
+  box: {x: [0.01, 0.06], y: [0, 0.06], z: [-0.05, 0.07], t: [300, 3600]}
+
+gas_1d_transient:
+  solves: gas_diffusion_equation
+  exact: gas_step
+  given: {c_gi: 0.5 mol m-3, c_ga: 0.1 mol m-3, D_g: 1.0e-6 m2 s-1, eps_g: 0.3}
+  box: {z: [-0.5, 0], t: [1800, 36000]}
+
+gas_3d_transient:
+  solves: gas_diffusion_3d
+  exact: gas_point_injection
+  given: {N_g: 1.0e-3 mol, d_inj: 0.2 m, D_g: 1.0e-6 m2 s-1, eps_g: 0.3, k_g1: 1.0e-5 s-1}
+  box: {x: [0.05, 0.3], y: [0, 0.3], z: [-0.5, 0], t: [1800, 14400]}
+
+solute_1d_transient:
+  solves: convection_dispersion
+  exact: solute_step_first_type
+  given: {v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, R_f: 2, mu_s: 5.0e-7 s-1, c_in: 10 mol m-3}
+  box: {z: [-0.6, 0], t: [86400, 864000]}
+
+solute_2d_transient:
+  solves: convection_dispersion_3d
+  exact: solute_line_pulse
+  given: {v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, D_hT: 1.0e-8 m2 s-1, R_f: 1.5, mu_s: 5.0e-7 s-1, theta: 0.3, N_ls: 0.1 mol m-1}
+  box: {x: [0, 0.2], z: [-0.5, 0.1], t: [86400, 432000]}
+
+solute_3d_transient:
+  solves: convection_dispersion_3d
+  exact: solute_point_pulse
+  given: {v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, D_hT: 1.0e-8 m2 s-1, R_f: 1.5, mu_s: 5.0e-7 s-1, theta: 0.3, N_s: 0.1 mol}
+  box: {x: [0, 0.2], y: [0, 0.2], z: [-0.5, 0.1], t: [86400, 432000]}

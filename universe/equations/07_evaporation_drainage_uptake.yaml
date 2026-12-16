@@ -1,0 +1,313 @@
+# Evaporation, drainage, root water uptake, and the surface energy balance
+
+- id: gardner_evaporation
+  name: Limiting evaporation from a water table (Gardner)
+  layer: solution
+  basis: theory
+  topic: Evaporation
+  domains: [water]
+  model: gardner_power
+  expr: 'E_m = K_s*(h_G*pi/(n_G*sin(pi/n_G)*D_wt))**n_G'
+  requires: ['n_G > 1', 'D_wt > 0']
+  valid: ['h_G*pi/(n_G*sin(pi/n_G)*D_wt) <= 0.3']
+  assumptions: [vertical_1d, steady_state, homogeneous, isothermal]
+  conditions: Water table at fixed depth; infinitely dry surface; evaporation much smaller than Ks.
+  derived_from: [steady_profile, gardner_power]
+  source: [gardner1958]
+  note: >-
+    The most the soil can deliver, whatever the atmosphere demands. The formula assumes E much smaller than Ks; within the
+    recommended range it is at most about 8% high. Vapor flow near the surface is ignored.
+  tests:
+    - {given: {K_s: 1 m d-1, h_G: 20 cm, n_G: 2, D_wt: 100 cm}, expect: 0.098696044 m d-1, kind: exact}
+
+- id: stage2_evaporation
+  name: Soil-limited (stage 2) evaporation
+  layer: solution
+  basis: semi_empirical
+  topic: Evaporation
+  domains: [water]
+  expr: 'E_c = C_E*sqrt(t)'
+  inverse: {C_E: 'E_c/sqrt(t)'}
+  assumptions: [uniform_initial, homogeneous, semi_infinite]
+  conditions: Time counted from the start of stage 2; no rain.
+  derived_from: [horizontal_absorption]
+  source: [black1969, ritchie1972]
+  tests:
+    - {given: {C_E: 4 mm d-0.5, t: 9 d}, expect: 12 mm, kind: exact}
+
+- id: evaporation_gravity_length
+  name: Gravity characteristic length of evaporation
+  layer: solution
+  basis: theory
+  topic: Evaporation
+  domains: [water]
+  model: van_genuchten
+  expr: 'L_G = ((2*n_vg - 1)/n_vg)**((2*n_vg - 1)/n_vg)*((n_vg - 1)/n_vg)**((1 - n_vg)/n_vg)/(alpha_vg*(n_vg - 1))'
+  requires: ['n_vg > 1']
+  assumptions: [homogeneous]
+  derived_from: [vg_retention]
+  source: [lehmann2008]
+  note: >-
+    Range of heads over which pores drain, from the tangent at the inflection point of the retention curve (linear head axis,
+    m = 1 - 1/n).
+    It estimates how deep the drying front can go while the surface stays wet.
+  tests:
+    - {given: {n_vg: 2, alpha_vg: 1 m-1}, expect: 2.5980762 m, kind: exact}
+
+- id: evaporation_characteristic_length
+  name: Characteristic length of stage-1 evaporation
+  layer: solution
+  basis: theory
+  topic: Evaporation
+  domains: [water]
+  expr: 'L_C = L_G/(1 + E_0/K_eff)'
+  requires: ['K_eff > 0']
+  assumptions: [homogeneous]
+  derived_from: [evaporation_gravity_length, buckingham_darcy]
+  source: [lehmann2008]
+  note: >-
+    Adds viscous losses to the gravity length. The conductivity is an effective value for the partly drained region above the
+    drying front. It is neither Ks nor the conductivity at any one measured head.
+  tests:
+    - {given: {L_G: 50 cm, E_0: 5 mm d-1, K_eff: 5 mm d-1}, expect: 25 cm, kind: exact}
+
+- id: unit_gradient_drainage
+  name: Drainage under a unit gradient
+  layer: solution
+  basis: theory
+  topic: Drainage
+  domains: [water]
+  expr: 'q_d = K'
+  inverse: {K: 'q_d'}
+  assumptions: [vertical_1d, unit_gradient]
+  conditions: Deep, uniform, wet soil without nearby water table.
+  derived_from: [buckingham_darcy]
+  source: [black1969]
+  tests:
+    - {given: {K: 0.1 cm d-1}, expect: 1 mm d-1, kind: exact}
+
+- id: drainage_characteristic
+  name: Redistribution of a draining profile (Sisson)
+  layer: solution
+  basis: theory
+  topic: Drainage
+  domains: [water]
+  expr: 'z/t = -Dt(K(theta), theta)'
+  assumptions: [vertical_1d, unit_gradient, homogeneous, uniform_initial]
+  conditions: Initially saturated soil; no flow at the surface after t = 0.
+  derived_from: [kinematic_wave]
+  source: [sisson1980]
+  note: Each water content moves down at a constant speed, so one conductivity function gives the whole profile at any time.
+
+- id: campbell_drainage
+  name: Water content of a draining Campbell soil
+  layer: solution
+  basis: theory
+  topic: Drainage
+  domains: [water]
+  model: campbell
+  expr: 'theta = theta_s*min((-z*theta_s/((2*b_c + 3)*K_s*t))**(1/(2*b_c + 2)), 1)'
+  inverse: {t: '-z*theta_s/((2*b_c + 3)*K_s)*(theta/theta_s)**(-(2*b_c + 2))'}
+  requires: ['z < 0', 't > 0']
+  assumptions: [vertical_1d, unit_gradient, homogeneous, uniform_initial]
+  conditions: Initially saturated, deep soil; no flow at the surface after t = 0.
+  derived_from: [drainage_characteristic, campbell_conductivity]
+  source: [sisson1980]
+  note: Sisson's characteristic solved for Campbell's conductivity. The soil at depth -z stays saturated until the drainage front arrives.
+  tests:
+    - {given: {z: -1 m, t: 1 h, theta_s: 0.4, b_c: 4, K_s: 4 cm h-1}, expect: 0.396206, kind: hand}
+    - {given: {z: -1 m, t: 1 min, theta_s: 0.4, b_c: 4, K_s: 4 cm h-1}, expect: 0.4, kind: exact, why: The drainage front has not arrived}
+
+- id: field_capacity_flux
+  name: Flux-based field capacity (Twarakavi)
+  layer: estimation
+  basis: regression
+  topic: Drainage
+  domains: [water]
+  model: van_genuchten
+  expr: 'theta_fc = theta_r + (theta_s - theta_r)*n_vg**(0.6*log10(q_fc/K_s))'
+  requires: ['n_vg > 1', 'theta_s > theta_r', 'q_fc <= K_s']
+  source: [twarakavi2009]
+  note: Fitted to simulated drainage. The default drainage rate considered negligible is 0.01 cm/d.
+  tests:
+    - {given: {theta_r: 0.05, theta_s: 0.45, n_vg: 2, q_fc: 0.01 cm d-1, K_s: 0.1 cm d-1}, expect: 0.3139016, kind: hand}
+    - {given: {theta_r: 0.05, theta_s: 0.45, n_vg: 1.5, q_fc: 0.01 cm d-1, K_s: 25 cm d-1}, expect: 0.2250054085, kind: hand}
+
+- id: feddes
+  name: Root water uptake reduction (Feddes)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Root water uptake
+  domains: [water]
+  model: feddes
+  expr: 'a_r = Piecewise((0, h >= h_1), ((h_1 - h)/(h_1 - h_2), h > h_2), (1, h >= h_3), ((h - h_4)/(h_3 - h_4), h > h_4), (0, True))'
+  requires: ['h_1 > h_2', 'h_2 >= h_3', 'h_3 > h_4']
+  source: [feddes1978]
+  note: Thresholds depend on the crop, and h3 also on the evaporative demand.
+  tests:
+    - {given: {h: -5 cm, h_1: -10 cm, h_2: -25 cm, h_3: -400 cm, h_4: -8000 cm}, expect: 0, kind: exact}
+    - {given: {h: -100 cm, h_1: -10 cm, h_2: -25 cm, h_3: -400 cm, h_4: -8000 cm}, expect: 1, kind: exact}
+    - {given: {h: -4200 cm, h_1: -10 cm, h_2: -25 cm, h_3: -400 cm, h_4: -8000 cm}, expect: 0.5, kind: exact}
+    - {given: {h: -15 cm, h_1: -10 cm, h_2: -25 cm, h_3: -400 cm, h_4: -8000 cm}, expect: 0.3333333333, kind: hand}
+
+- id: s_shaped_stress
+  name: Root water uptake reduction (S-shaped)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Root water uptake
+  domains: [water]
+  expr: 'a_r = Piecewise((1/(1 + (h/h_50)**p_s), h < 0), (1, True))'
+  inverse: {h: 'h_50*(1/a_r - 1)**(1/p_s)'}
+  requires: ['h_50 < 0']
+  source: [vangenuchten1987]
+  note: Does not reduce uptake in wet, poorly aerated soil.
+  tests:
+    - {given: {h: -2000 cm, h_50: -2000 cm, p_s: 3}, expect: 0.5, kind: exact}
+    - {given: {h: -1000 cm, h_50: -2000 cm, p_s: 2.5}, expect: 0.8497788952, kind: hand}
+
+- id: root_distribution
+  name: Exponential root distribution
+  layer: constitutive
+  basis: semi_empirical
+  topic: Root water uptake
+  domains: [water]
+  expr: 'beta_r = exp(z/L_r)/L_r'
+  requires: ['z <= 0', 'L_r > 0']
+  source: [jury2004]
+  note: Integrates to one over an infinitely deep profile. Renormalize for a finite rooting depth.
+  tests:
+    - {given: {z: 0, L_r: 25 cm}, expect: 0.04 cm-1, kind: exact}
+    - {given: {z: -10 cm, L_r: 25 cm}, expect: 0.02681280184 cm-1, kind: hand}
+
+- id: root_uptake
+  name: Root water uptake
+  layer: flux
+  basis: semi_empirical
+  topic: Root water uptake
+  domains: [water]
+  expr: 'S_r = a_r*beta_r*T_p'
+  source: [feddes1978]
+  note: No compensation; stress in one layer is not made up by uptake from wetter layers.
+  tests:
+    - {given: {a_r: 0.5, beta_r: 0.02 cm-1, T_p: 0.6 cm d-1}, expect: 0.006 d-1, kind: exact}
+
+- id: root_soil_radius
+  name: Radius of the soil cylinder that belongs to one root
+  layer: definition
+  basis: theory
+  topic: Root water uptake
+  domains: [water, soil]
+  expr: 'r_c = 1/sqrt(pi*L_rv)'
+  inverse: {L_rv: '1/(pi*r_c**2)'}
+  requires: ['L_rv > 0']
+  source: [dejongvanlier2008]
+  note: Assumes parallel roots at equal distances, all of them active. Clustered or inactive roots make the distance larger.
+  tests:
+    - {given: {L_rv: 2 cm cm-3}, expect: 0.003989422804 m, kind: hand}
+
+- id: root_flux_potential_profile
+  name: Matric flux potential around a single root
+  layer: solution
+  basis: theory
+  topic: Root water uptake
+  domains: [water, soil]
+  expr: 'Phi_m = Phi_rt + S_r/4*(2*(r_c**2 + r_rt**2)*log(r/r_rt) + r_rt**2 - r**2)'
+  inverse: {Phi_rt: 'Phi_m - S_r/4*(2*(r_c**2 + r_rt**2)*log(r/r_rt) + r_rt**2 - r**2)'}
+  requires: ['r >= r_rt', 'r <= r_c', 'r_c > r_rt', 'r_rt > 0']
+  assumptions: [homogeneous, isotropic, isothermal, no_hysteresis]
+  conditions: Radial flow to one root; the soil between r_rt and r_c dries at the same rate S_r everywhere, and gravity is ignored.
+  derived_from: [richards_axisymmetric, matric_flux_potential]
+  source: [dejongvanlier2008]
+  note: >-
+    Holds for any K(h): take the pressure head from the matric flux potential of the soil, with the same lower limit of the integral for all values. The flow to a unit length of
+    root is S_r/L_rv.
+  tests:
+    - {given: {Phi_rt: 1.0e-12 m2 s-1, S_r: 1.0e-7 s-1, r_c: 0.00398942280401 m, r_rt: 0.2 mm, r: 3 mm}, expect: 2.936413979e-12 m2 s-1, kind: hand, why: "Radial flux integrated numerically"}
+
+- id: root_uptake_flux_potential
+  name: Root water uptake limited by flow through the soil to the roots
+  layer: solution
+  basis: theory
+  topic: Root water uptake
+  domains: [water, soil]
+  expr: 'S_r = 4*(Phi_b - Phi_rt)/B_r'
+  where: {B_r: 'r_rt**2 - a_rt**2*r_c**2 + 2*(r_c**2 + r_rt**2)*log(a_rt*r_c/r_rt)'}
+  inverse:
+    Phi_b: 'Phi_rt + S_r/4*(r_rt**2 - a_rt**2*r_c**2 + 2*(r_c**2 + r_rt**2)*log(a_rt*r_c/r_rt))'
+    Phi_rt: 'Phi_b - S_r/4*(r_rt**2 - a_rt**2*r_c**2 + 2*(r_c**2 + r_rt**2)*log(a_rt*r_c/r_rt))'
+  requires: ['a_rt*r_c > r_rt', 'r_rt > 0']
+  assumptions: [homogeneous, isotropic, isothermal, no_hysteresis]
+  conditions: Parallel roots at equal distances; the soil dries at the same rate everywhere, and gravity is ignored between roots.
+  derived_from: [root_flux_potential_profile, root_soil_radius]
+  source: [dejongvanlier2008]
+  note: >-
+    Phi_b belongs to the mean water content of the soil layer. With the lower limit of the integral at the pressure head where plants stop taking up water (often -150 m),
+    Phi_rt = 0 gives the greatest uptake that the soil allows; solve for Phi_b with Phi_rt = 0 and the required S_r to find when the soil starts to limit transpiration.
+    Unlike feddes and s_shaped_stress, it predicts that limit from the conductivity and the root length. Negative S_r means water released by roots. The resistances of the root and
+    of the contact between root and soil are not included. A later paper prints the ratio of the radii squared inside the logarithm: that is an error, which makes the uptake 2 to 3 times too small.
+  tests:
+    - {given: {Phi_b: 3.0e-12 m2 s-1, Phi_rt: 1.0e-12 m2 s-1, r_c: 0.00398942280401 m, r_rt: 0.2 mm, a_rt: 0.55}, expect: 1.116378592e-07 s-1, kind: hand}
+
+- id: actual_transpiration
+  name: Actual transpiration
+  layer: balance
+  basis: definition
+  topic: Root water uptake
+  domains: [water]
+  expr: 'T_a = Integral(S_r(z), z, -L_z, 0)'
+  derived_from: [root_uptake, continuity]
+  source: [feddes1978]
+
+- id: penman_monteith
+  name: Evaporation from a surface (Penman-Monteith)
+  layer: solution
+  basis: theory
+  topic: Surface energy balance
+  domains: [water, heat, gas]
+  expr: 'LE = (s_e*(R_n - G_0) + rho_a*c_p*(e_s - e_a)/r_a)/(s_e + gamma_p*(1 + r_s/r_a))'
+  requires: ['r_a > 0']
+  conditions: Steady energy balance of a surface that behaves as one layer.
+  source: [penman1948, monteith1965]
+  note: The general form in SI units. FAO-56 reference evapotranspiration is this equation with fixed resistances and daily units.
+  tests:
+    - {given: {s_e: 145 Pa K-1, R_n: 400 W m-2, G_0: 40 W m-2, rho_a: 1.2 kg m-3, c_p: 1005 J kg-1 K-1, e_s: 2339 Pa, e_a: 1339 Pa, r_a: 100 s m-1, gamma_p: 66 Pa K-1, r_s: 0}, expect: 304.5498 W m-2, kind: hand}
+    - {given: {s_e: 145 Pa K-1, R_n: 400 W m-2, G_0: 40 W m-2, rho_a: 1.2 kg m-3, c_p: 1005 J kg-1 K-1, e_s: 2339 Pa, e_a: 1339 Pa, r_a: 100 s m-1, gamma_p: 66 Pa K-1, r_s: 70 s m-1}, expect: 249.844479 W m-2, kind: hand}
+
+- id: fao56_reference_et
+  name: Daily reference evapotranspiration (FAO-56)
+  layer: solution
+  basis: semi_empirical
+  topic: Surface energy balance
+  domains: [water, heat, gas]
+  expr: 'ET_0 = (0.408*s_e*(R_n - G_0) + gamma_p*900/(T + 273)*u_2*(e_s - e_a))/(s_e + gamma_p*(1 + 0.34*u_2))'
+  units: {ET_0: mm d-1, s_e: kPa K-1, R_n: MJ m-2 d-1, G_0: MJ m-2 d-1, gamma_p: kPa K-1, T: degC, u_2: m s-1, e_s: kPa, e_a: kPa}
+  conditions: Daily means over a well-watered grass surface 0.12 m high.
+  derived_from: [penman_monteith]
+  source: [allen1998]
+  note: Saturation vapor pressure is the mean of the values at the daily maximum and minimum temperature, not the value at the mean temperature.
+  tests:
+    - {given: {s_e: 122 Pa K-1, R_n: 153.7037 W m-2, G_0: 0, gamma_p: 66.6 Pa K-1, T: 16.9 degC, u_2: 2.078 m s-1, e_s: 1.997 kPa, e_a: 1.409 kPa}, expect: 3.88 mm d-1, rtol: 0.005, kind: published, why: "FAO-56, example 18 (Brussels, 6 July)"}
+    - {given: {s_e: 122 Pa K-1, R_n: 13.28 MJ m-2 d-1, G_0: 1.5 MJ m-2 d-1, gamma_p: 66.6 Pa K-1, T: 16.9 degC, u_2: 2.078 m s-1, e_s: 1.997 kPa, e_a: 1.409 kPa}, expect: 3.560279978 mm d-1, kind: hand}
+
+- id: evaporation_from_latent_heat
+  name: Evaporation rate from latent heat flux
+  layer: definition
+  basis: definition
+  topic: Surface energy balance
+  domains: [water, heat]
+  expr: 'E_r = LE/(rho_w*L_v)'
+  inverse: {LE: 'E_r*rho_w*L_v'}
+  source: [allen1998]
+  tests:
+    - {given: {LE: 245 W m-2, rho_w: 1000 kg m-3, L_v: 2.45 MJ kg-1}, expect: 8.64 mm d-1, kind: exact}
+
+- id: psychrometric_constant
+  name: Psychrometric constant
+  layer: definition
+  basis: theory
+  topic: Surface energy balance
+  domains: [water, heat, gas]
+  expr: 'gamma_p = c_p*P_a/(0.622*L_v)'
+  source: [allen1998]
+  tests:
+    - {given: {c_p: 1013 J kg-1 K-1, P_a: 101.3 kPa, L_v: 2.45 MJ kg-1}, expect: 67.3 Pa K-1, rtol: 0.002, kind: published, why: FAO-56 gives 0.067 kPa per °C at sea level}

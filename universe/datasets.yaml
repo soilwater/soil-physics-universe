@@ -1,0 +1,58 @@
+# Measured soils, one row per sample or measurement. The tables are in universe/data.
+# columns: variable ID -> unit in the file. info: the other columns. Built by tools/build_datasets.py.
+
+gshp:
+  name: Global database of soil hydraulic properties (van Genuchten parameters of 11,705 soil samples)
+  file: gshp.csv
+  source: gupta2022
+  license: CC BY 4.0, https://doi.org/10.5281/zenodo.6640246
+  note: >-
+    Fits to measured retention curves; use m = 1 - 1/n. Only the curves that the authors rate as good estimates are kept.
+    Not a random sample of the world: half of the samples are from Florida, mostly sand. K_s is measured, not fitted. Changes
+    to the original: conductivities from Florida were converted from cm/h as its authors instruct, and texture that does not
+    add up to 100% was removed. 179 samples are also in unsoda: the id UNSODA1010 here is 1010 there; for 37 of them the
+    sand contents differ by more than 5 points. In 3,046 of the 11,592 samples with bulk density, theta_s exceeds the porosity 1 - rho_b/2.65 (446 by
+    more than 0.05), so equations that need an air content refuse them: filter first.
+  columns: {f_sand: '%', f_silt: '%', f_clay: '%', f_oc: '%', rho_b: g cm-3, K_s: cm d-1, theta_r: '1', theta_s: '1', alpha_vg: m-1, n_vg: '1'}
+  info:
+    id: Sample
+    texture: USDA texture class
+    climate: Climate zone
+    database: Original database
+    reference: Original reference
+    latitude: Degrees
+    longitude: Degrees
+    top_cm: Upper depth in cm
+    bottom_cm: Lower depth in cm
+
+unsoda:
+  name: UNSODA 2.0, properties of 790 soil samples
+  file: unsoda.csv
+  source: nemes2001
+  license: Public domain (USDA), https://doi.org/10.15482/USDA.ADC/1173246
+  note: >-
+    The limits of sand (50 um) and clay (2 um) were interpolated between the measured sizes where needed. theta_s is the
+    measured water content at saturation. The measured curves are in unsoda_points, under the same id.
+    f_om of 0.01% in topsoils 1010, 1120, and 1180 is probably 1%.
+  columns: {f_sand: '%', f_silt: '%', f_clay: '%', f_om: '%', rho_b: g cm-3, rho_s: g cm-3, phi: '1', K_s: cm d-1, theta_s: '1'}
+  info:
+    id: Soil code
+    texture: USDA texture class
+    series: Soil series
+    location: Location
+    top_cm: Upper depth in cm
+    bottom_cm: Lower depth in cm
+
+unsoda_points:
+  name: UNSODA 2.0, measured points of retention and conductivity
+  file: unsoda_points.csv
+  source: nemes2001
+  license: Public domain (USDA), https://doi.org/10.15482/USDA.ADC/1173246
+  note: >-
+    Raw measurements, for fitting and for testing models. Each row has two of h, theta, and K; choose the pair with need, for
+    example need=["h", "theta"]. Some points in the original are questionable.
+  columns: {h: cm, theta: '1', K: cm d-1}
+  info:
+    id: Soil code
+    place: lab or field
+    branch: drying or wetting

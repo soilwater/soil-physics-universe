@@ -1,0 +1,313 @@
+"""Using the universe: units, errors that help, routes, safety."""
+import numpy as np
+import pytest
+
+from soiluniverse import UniverseError, convert
+from soiluniverse.export import ROOT
+from soiluniverse.expression import Expression, ExpressionError
+
+LOAM = {"theta_r": 0.078, "theta_s": 0.43, "alpha_vg": "0.036 cm-1", "n_vg": 1.56, "K_s": "24.96 cm d-1"}
+
+
+def code(call):
+    with pytest.raises(UniverseError) as caught:
+        call()
+    return caught.value.code
+
+
+def test_units():
+    assert convert(1, "cm/d", "m s-1") == pytest.approx(1.157407e-7, rel=1e-6)
+    assert convert(20, "degC", "K") == pytest.approx(293.15)
+    assert convert(1, "bar", "kPa") == pytest.approx(100)
+    with pytest.raises(ValueError):
+        convert(1, "cm", "kPa")
+    with pytest.raises(ValueError):
+        convert(1, "furlong", "m")
+
+
+def test_value_formats(universe):
+    values = [universe.evaluate("hydraulic_head", h=h, z=0).value for h in (-1.0, "-100 cm", (-100, "cm"), "-1e2 cm")]
+    assert np.allclose(values, -1.0)
+
+
+def test_errors_say_what_to_do(universe):
+    vg = universe["vg_retention"]
+    good = {"h": -1.0, "alpha_vg": 3.6, "n_vg": 1.5, "m_vg": 1 / 3}
+    assert code(lambda: vg.evaluate(**{**good, "n_vg": 0.9})) == "OUT_OF_RANGE"
+    assert code(lambda: vg.evaluate(**{**good, "n_vg": 1.0})) == "OUT_OF_DOMAIN"
+    assert code(lambda: vg.evaluate(**{**good, "h": "-100 kPa"})) == "BAD_UNIT"
+    assert code(lambda: vg.evaluate(**{**good, "h": float("nan")})) == "BAD_VALUE"
+    assert code(lambda: vg.evaluate(strict=True, **good)) == "UNIT_NEEDED"
+    assert code(lambda: vg.evaluate(h=-1.0)) == "MISSING_INPUT"
+    assert code(lambda: vg.evaluate(**good, K_s=1)) == "UNKNOWN_INPUT"
+    assert code(lambda: universe["topp"].evaluate("eps_b", theta=0.2)) == "NOT_INVERTIBLE"
+    assert code(lambda: universe["richards_mixed"].evaluate()) == "NOT_EVALUABLE"
+    assert code(lambda: universe.get("van_genuchten")) == "UNKNOWN_EQUATION"
+    with pytest.raises(UniverseError, match="soiluniverse.richards.solve"):
+        universe["richards_mixed"].evaluate()
+
+
+def test_warnings(universe):
+    assert universe.evaluate("topp", eps_b=20).warnings == ["topp is a fit to a limited set of soils"]
+    assert "recommended" in universe.evaluate("topp", eps_b=45).warnings[0]
+    assert "default" in universe.evaluate("porosity", rho_b=1300.0).warnings[0]
+
+
+def test_expressions_cannot_run_code():
+    for text in ("__import__('os').getcwd()", "(1).__class__", "[x for x in y]", "lambda: 1", "open('f')", "'a'", "x if y else z"):
+        with pytest.raises(ExpressionError):
+            expression = Expression(text)
+            expression.python()
+
+
+def test_soil_from_head_to_conductivity(universe):
+    """The chain h -> Se -> K, with m from n."""
+    result = universe.compute("K", h="-100 cm", **LOAM)
+    m = 1 - 1 / 1.56
+    se = (1 + 3.6 ** 1.56) ** -m
+    by_hand = 24.96 * np.sqrt(se) * (1 - (1 - se ** (1 / m)) ** m) ** 2
+    assert result.to("cm d-1").value == pytest.approx(by_hand, rel=1e-9)
+    assert [s["equation"] for s in result.steps] == ["vg_mualem_constraint", "vg_retention", "vg_mualem"]
+    assert "vangenuchten1980" in result.references and "mualem_pores" in result.assumptions
+
+
+def test_water_content_from_head(universe):
+    assert universe.compute("theta", h="-15000 cm", **{k: v for k, v in LOAM.items() if k != "K_s"}).value == pytest.approx(0.088, abs=0.002)
+
+
+def test_routes_do_not_mix_models(universe):
+    known = ["h", "theta_r", "theta_s", "alpha_vg", "n_vg", "K_s", "lambda_bc"]
+    for route in universe.routes("K", known):
+        models = {universe[e].model for e, _ in route.steps} - {None}
+        assert len(models) <= 1
+    assert len(universe.routes("K", known, mixed=True)) > len(universe.routes("K", known))
+
+
+def test_disagreement_is_reported(universe):
+    """Texture alone leads to two different saturated conductivities."""
+    with pytest.raises(UniverseError, match="cosby_ks") as caught:
+        universe.compute("K_s", f_sand=0.4, f_clay=0.2, f_om=0.025, f_silt=0.4)
+    assert caught.value.code == "AMBIGUOUS" and "saxton_rawls_ks" in caught.value.message
+
+
+def test_missing_route_names_the_gap(universe):
+    with pytest.raises(UniverseError, match="NO_ROUTE.*K_s") as caught:
+        universe.compute("K", h=-1.0, alpha_G=2.0)
+    assert "gardner_exponential needs K_s" in caught.value.fix
+
+
+def test_long_chain_across_domains(universe):
+    """Retention, humidity, vapor pressure, and gas diffusion joined from soil parameters alone."""
+    soil, g = universe.soil("carsel_parrish_1988", "loam"), 9.80665
+    got = universe.compute("K_vh", h=-50.0, T=293.15, phi=soil["theta_s"], **soil)
+    assert len(got.steps) == 11
+    se = (1 + (soil["alpha_vg"] * 50) ** soil["n_vg"]) ** (1 / soil["n_vg"] - 1)
+    air = (soil["theta_s"] - soil["theta_r"]) * (1 - se)
+    diffusivity = 2.12e-5 * (293.15 / 273.15) ** 2 * air ** (10 / 3) / soil["theta_s"] ** 2
+    per_meter = 0.018015 * g / (8.314 * 293.15)
+    want = diffusivity / 1000 * 0.0173 * per_meter * np.exp(-50 * per_meter)
+    assert got.value == pytest.approx(want, rel=5e-3)
+
+
+def test_special_situations_are_never_assumed(universe):
+    """Without a temperature, the chain must not find one by assuming that the soil is frozen."""
+    for e in (e for e in universe.equations.values() if not e.is_field and not e.conditions):
+        for route in universe.routes(e.output, [v for v in e.inputs if v != "T"], max_steps=4):
+            assert not any(universe[i].conditions for i, out in route.steps if out != e.output), route
+    frozen = universe.compute("h", T="-1 degC")
+    assert frozen.conditions and "Ice" in frozen.conditions[0]
+
+
+def test_rival_models_in_long_chains(universe):
+    """A model one step longer than its rival must still be compared, and `using` settles the choice."""
+    given = dict(h="-1 m", P_d="24 h", rho_b="1.4 g cm-3", f_sand=0.4, f_clay=0.2, **universe.soil("carsel_parrish_1988", "loam"))
+    with pytest.raises(UniverseError) as err:
+        universe.compute("d_T", **given)
+    assert err.value.code == "AMBIGUOUS"
+    assert "campbell_thermal_conductivity" in err.value.message and "lu2014_conductivity" in err.value.message
+    depth = universe.compute("d_T", using="lu2014_conductivity", **given)
+    assert "lu2014_conductivity" in [s["equation"] for s in depth.steps] and 0.08 < depth.value < 0.2
+
+
+def test_frozen_conductivity_is_not_a_rival(universe):
+    assert not any("frozen" in str(r) for r in universe.routes("lambda_T", ["S", "lambda_sat", "rho_b"]))
+
+
+def test_unused_states_are_reported(universe):
+    soil = universe.soil("carsel_parrish_1988", "loam")
+    assert "T was given, but no equation in this chain uses it" in universe.compute("K", h=-1.0, T=293.15, **soil).warnings
+    assert not any("was given, but" in w for w in universe.compute("K", h=-1.0, **soil).warnings)
+
+
+def test_held_back_equation_is_named(universe):
+    with pytest.raises(UniverseError) as err:
+        universe.compute("theta", T="-2 degC", **universe.soil("carsel_parrish_1988", "silt loam"))
+    assert "freezing_head gives h" in err.value.fix
+
+
+def test_saline_frozen_soil(universe):
+    """Salt concentrates as water freezes; compared with a fixed-point solution written out by hand."""
+    from scipy.optimize import brentq
+    soil, total, T = universe.soil("carsel_parrish_1988", "silt loam"), 0.33, 271.15
+
+    def excess(theta):
+        c = universe.evaluate("freezing_solute_concentration", c_s0=50.0, theta_tot=total, theta=theta).value
+        psi = universe.evaluate("osmotic_potential", nu_i=1.86, c_s=c, T=T).value
+        h = universe.evaluate("freezing_head", T=T, psi_o=psi, rho_w=1000.0).value
+        return universe.compute("theta", h=h, **soil).value - theta
+
+    liquid = brentq(excess, 0.09, 0.2)
+    n, x = soil["n_vg"], 0.1
+    for _ in range(200):
+        h = 333700 / 9.80665 * np.log(T / 273.15) + 1.86 * 50 * total / x * 8.314462618 * T / 9806.65
+        x = soil["theta_r"] + (soil["theta_s"] - soil["theta_r"]) * (1 + (-soil["alpha_vg"] * h) ** n) ** (1 / n - 1)
+    assert liquid == pytest.approx(x, rel=1e-8)
+    assert 0.097 < liquid < 0.105
+
+
+def test_haverkamp_has_one_solution(universe):
+    """Large times used to overflow and show a second, false solution."""
+    given = {"S_p": 9.515e-5, "K_s": 6.596e-7, "beta_i": 0.6}
+    for hours in (6, 600, 2000):
+        depth = universe.evaluate("haverkamp_infiltration", "I_c", t=hours * 3600.0, **given).value
+        assert universe.evaluate("haverkamp_infiltration", I_c=depth, **given).value == pytest.approx(hours * 3600.0, rel=1e-6)
+
+
+def test_search(universe):
+    assert universe.search("freezing point depression")[0].id == "freezing_head"
+    assert universe.search("ice impedance")[0].id == "frozen_conductivity"
+    assert "void_ratio" not in [e.id for e in universe.search("ice")]
+
+
+def test_gap_is_the_real_one(universe):
+    """Inputs that can be computed are not reported as missing."""
+    with pytest.raises(UniverseError) as err:
+        universe.compute("K_vh", h=-50.0, theta=0.1, phi=0.4)
+    assert err.value.code == "NO_ROUTE"
+    assert " T" in err.value.fix or "rho_vs" in err.value.fix
+    assert "psi_p" not in err.value.fix
+
+
+def test_field_equations_are_never_in_a_route(universe):
+    for want in ("q", "theta", "K"):
+        for route in universe.routes(want, ["h", "K_s", "alpha_G", "theta_s", "theta_r", "z", "t"]):
+            assert not any(universe[e].is_field for e, _ in route.steps)
+
+
+def test_connections(universe):
+    links = universe.connections("richards_mixed")
+    assert links["derived_from"] == ["continuity", "buckingham_darcy"]
+    assert "richards_theta" in links["leads_to"]
+    assert "bc_retention" in universe.connections("vg_retention")["alternatives"]
+    assert "bulk_density_mixture" in universe.connections("particle_density_mixture")["same_form"]
+
+
+def test_search_by_name_and_domain(universe):
+    assert universe.search("genuchten retention")[0].id == "vg_retention"
+    assert all("gas" in e.domains for e in universe.search(domain="gas"))
+
+
+def test_gradients_with_torch(universe):
+    """The same record as a differentiable function, for physics-informed learning."""
+    torch = pytest.importorskip("torch")
+    retention = universe["vg_retention"].function(backend="torch")
+    h = torch.tensor([-1.0, -0.2, 0.5], dtype=torch.float64, requires_grad=True)
+    retention(h=h, alpha_vg=3.6, n_vg=1.56, m_vg=1 - 1 / 1.56).sum().backward()
+    expected = [universe.evaluate("vg_capacity", h=x, alpha_vg=3.6, n_vg=1.56, m_vg=1 - 1 / 1.56,
+                                  theta_r=0.0, theta_s=1.0).value for x in h.tolist()]
+    assert np.allclose(h.grad[:2].numpy(), expected[:2], rtol=1e-10)
+
+
+def test_gradients_survive_saturation_and_match_numpy(universe):
+    """One saturated node must not spoil the gradients of a batch, and every record must run in PyTorch."""
+    torch = pytest.importorskip("torch")
+    n = torch.tensor(1.56, dtype=torch.float64, requires_grad=True)
+    h = torch.tensor([-1.0, 0.0, 0.1], dtype=torch.float64)
+    m = 1 - 1 / n
+    se = universe["vg_retention"].function(backend="torch")(h=h, alpha_vg=3.6, n_vg=n, m_vg=m)
+    k = universe["vg_mualem"].function(backend="torch")(K_s=1.0, Se=se, m_vg=m, l_p=0.5)
+    slope, = torch.autograd.grad(k.sum(), n)
+
+    def total(x):
+        se = universe["vg_retention"].function()(h=-1.0, alpha_vg=3.6, n_vg=x, m_vg=1 - 1 / x)
+        return universe["vg_mualem"].function()(K_s=1.0, Se=se, m_vg=1 - 1 / x, l_p=0.5)
+    assert slope.item() == pytest.approx((total(1.56 + 1e-6) - total(1.56 - 1e-6)) / 2e-6, rel=1e-5)
+
+    for eq in universe.equations.values():
+        if eq.is_field or not eq.tests or any(f in eq.record["expr"] + str(eq.where) for f in ("E1(", "K0(", "K1(")):
+            continue
+        given = {k: universe.quantity(k, v) for k, v in eq.tests[-1]["given"].items()}
+        want = eq.tests[-1].get("want", eq.output)
+        for v in eq.variables:
+            var = universe.variables[v]
+            if v not in given and v != want and var.value is None:
+                given[v] = var.default
+        expected = eq.function(want)(**{k: np.float64(v) for k, v in given.items()})
+        got = eq.function(want, backend="torch")(**{k: torch.tensor(v, dtype=torch.float64) for k, v in given.items()})
+        assert float(got) == pytest.approx(float(expected), rel=1e-9, nan_ok=True), eq.id
+
+
+def test_functions_take_and_give_si(universe):
+    for name, given in {"saturation_vapor_pressure": {"T": 293.15}, "cosby_ks": {"f_sand": 0.4, "f_clay": 0.2},
+                        "lu2014_conductivity": {"theta": 0.2, "phi": 0.5, "rho_b": 1300.0, "f_sand": 0.4, "f_clay": 0.2}}.items():
+        given = {k: v for k, v in given.items() if k in universe[name].inputs}
+        assert universe[name].function()(**given) == pytest.approx(universe.evaluate(name, **given).value, rel=1e-12)
+    assert "Fixed units: e_s Pa, T degC" in (ROOT / "llms.txt").read_text(encoding="utf-8")
+
+
+def test_names_cannot_carry_code(universe):
+    from soiluniverse.core import Equation
+    record = universe["void_ratio"].record
+    for bad in ({"id": "x():\n pass\nprint(1)\ndef f"}, {"where": {"a = print(1); b": "1"}}, {"id": "lambda"}):
+        with pytest.raises(ExpressionError):
+            Equation({**record, **bad}, universe)
+
+
+def test_small_targets_are_checked(universe):
+    with pytest.raises(UniverseError) as err:
+        universe.evaluate("gardner_exponential", "h", K=1.5e-12, K_s=1e-12, alpha_G=2.0)
+    assert err.value.code in ("NO_SOLUTION", "OUT_OF_DOMAIN")
+
+
+def test_temperatures(universe):
+    with pytest.raises(UniverseError):
+        universe.evaluate("q10_factor", T="25 degC", T_rr=20, Q_10=2.0)
+    rise = universe.evaluate("heat_pulse_rise", **universe["heat_pulse_rise"].tests[0]["given"])
+    with pytest.raises(UniverseError):
+        rise.to("degC")
+
+
+def test_unused_air_entry_is_not_silent(universe):
+    soil = universe.soil("carsel_parrish_1988", "loam")
+    with pytest.raises(UniverseError) as err:
+        universe.compute("K", h="-1 m", h_s="2 cm", **soil)
+    assert err.value.code == "AMBIGUOUS" and "vg_air_entry_mualem" in str(err.value)
+    plain = universe.compute("K", h="-1 m", h_s="2 cm", using="vg_mualem", **soil)
+    assert any("h_s" in w for w in plain.warnings)
+    assert universe.compute("K", h="-1 m", h_s="2 cm", using="vg_air_entry_mualem", **soil).value > 1.5 * plain.value
+
+
+def test_uniform_gas_at_different_temperatures_does_not_flow(universe):
+    c = [universe.evaluate("gas_concentration", p_j=0.2095 * 101325, T=t).value for t in (303.15, 293.15)]
+    assert abs(universe.evaluate("flux_gradient", D_g=2e-6, c_g1=c[0], c_g2=c[1], dz_T=0.1).value) > 5e-6
+    assert universe.evaluate("flux_gradient_fraction", D_g=2e-6, x_g1=0.2095, x_g2=0.2095, dz_T=0.1, T_m=298.15).value == 0
+
+
+def test_class_averages_against_measured_retention(universe):
+    """Curves averaged over a texture class come near the mean measured water contents of that class in other soils."""
+    for network, count, limit in (("oklahoma_mesonet", 10, 0.04), ("kansas_mesonet", 8, 0.08)):    # the soils of Kansas were measured wetter in every class
+        errors = []
+        for soil in universe.soils[network]["soils"]:
+            curve = {k: v for k, v in universe.soil("rosetta_2001", soil).items() if k != "K_s"}
+            measured = universe.soil(network, soil)
+            assert measured["theta_1500"] < measured["theta_33"]
+            errors += [universe.compute("theta", h=h, **curve).value - measured[k] for k, h in (("theta_33", -3.37), ("theta_1500", -153.0))]
+        assert len(errors) == 2 * count and np.sqrt(np.mean(np.square(errors))) < limit
+
+
+def test_water_held_at_wilting_point_rises_with_clay(universe):
+    """Caught two rows that were exchanged in a published table."""
+    from scipy.stats import spearmanr
+    for network in ("oklahoma_mesonet", "kansas_mesonet"):
+        soils = [universe.soil(network, s) for s in universe.soils[network]["soils"]]
+        assert spearmanr([s["f_clay"] for s in soils], [s["theta_1500"] for s in soils]).statistic > 0.93

@@ -1,0 +1,644 @@
+# Solutes: amounts and sorption, transport, leaching, salinity.
+# c_s is the amount per volume of soil solution. z, q, v and J_s are positive upward, so leaching has q < 0 and v < 0.
+
+# ---- storage and sorption -----------------------------------------------------------------------
+
+- id: mass_concentration
+  name: Mass concentration of a solute
+  layer: definition
+  basis: definition
+  topic: Solute storage and sorption
+  domains: [solute]
+  expr: 'rho_c = c_s*M_j'
+  inverse: {c_s: 'rho_c/M_j'}
+  source: [jury2004]
+  note: All records use amounts in mol. To work in mass, convert at the start and the end. Say whether nitrate is given as NO3 or as N.
+  tests:
+    - {given: {c_s: 1 mol m-3, M_j: 62 g mol-1}, expect: 62 mg L-1, kind: exact}
+
+- id: total_concentration
+  name: Total concentration in solution, solids, and air
+  layer: definition
+  basis: definition
+  topic: Solute storage and sorption
+  domains: [solute, water, gas, soil]
+  expr: 'c_tot = theta*c_s + rho_b*s_s + eps_a*c_g'
+  inverse: {c_s: '(c_tot - rho_b*s_s - eps_a*c_g)/theta', s_s: '(c_tot - theta*c_s - eps_a*c_g)/rho_b'}
+  source: [jury2004, simunek2013]
+  note: For solutes that do not evaporate set c_g = 0.
+  tests:
+    - {given: {theta: 0.3, c_s: 10 mol m-3, rho_b: 1500 kg m-3, s_s: 0.002 mol kg-1, eps_a: 0.2, c_g: 0 mol m-3}, expect: 6 mol m-3, kind: exact}
+    - {given: {theta: 0.3, c_s: 10 mol m-3, rho_b: 1500 kg m-3, s_s: 0.002 mol kg-1, eps_a: 0.2, c_g: 4 mol m-3}, expect: 6.8 mol m-3, kind: hand}
+
+- id: linear_isotherm
+  name: Linear sorption isotherm
+  layer: constitutive
+  basis: semi_empirical
+  topic: Solute storage and sorption
+  domains: [solute, soil]
+  expr: 's_s = K_d*c_s'
+  inverse: {c_s: 's_s/K_d', K_d: 's_s/c_s'}
+  assumptions: [local_equilibrium]
+  source: [jury2004]
+  tests:
+    - {given: {K_d: 1 L kg-1, c_s: 2 mol m-3}, expect: 0.002 mol kg-1, kind: exact}
+
+- id: freundlich_isotherm
+  name: Freundlich sorption isotherm
+  layer: constitutive
+  basis: semi_empirical
+  topic: Solute storage and sorption
+  domains: [solute, soil]
+  expr: 's_s = K_F*c_r*(c_s/c_r)**n_F'
+  inverse: {c_s: 'c_r*(s_s/(K_F*c_r))**(1/n_F)'}
+  requires: ['c_r > 0', 'c_s >= 0']
+  assumptions: [local_equilibrium]
+  source: [jury2004, simunek2013]
+  note: >-
+    Published as s = K*c**n, where the unit of K depends on n. Here K_F is the ratio s_s/c_s at the reference concentration c_r, so it has
+    the unit of K_d: K_F = K*c_r**(n - 1). Some papers write the exponent as 1/n.
+  tests:
+    - {given: {K_F: 1 L kg-1, c_r: 1 mol m-3, c_s: 4 mol m-3, n_F: 0.5}, expect: 0.002 mol kg-1, kind: exact}
+
+- id: langmuir_isotherm
+  name: Langmuir sorption isotherm
+  layer: constitutive
+  basis: theory
+  topic: Solute storage and sorption
+  domains: [solute, soil]
+  expr: 's_s = s_max*k_La*c_s/(1 + k_La*c_s)'
+  inverse: {c_s: 's_s/(k_La*(s_max - s_s))'}
+  assumptions: [local_equilibrium]
+  source: [jury2004, simunek2013]
+  tests:
+    - {given: {s_max: 0.01 mol kg-1, k_La: 0.5 m3 mol-1, c_s: 2 mol m-3}, expect: 0.005 mol kg-1, kind: exact}
+
+- id: kd_from_koc
+  name: Distribution coefficient from organic carbon
+  layer: estimation
+  basis: semi_empirical
+  topic: Solute storage and sorption
+  domains: [solute, soil]
+  expr: 'K_d = K_oc*f_oc'
+  inverse: {K_oc: 'K_d/f_oc'}
+  valid: ['f_oc >= 0.001']
+  source: [karickhoff1979, jury1983]
+  note: For neutral organic compounds. Not for ions, metals, or glyphosate, which bind to minerals.
+  tests:
+    - {given: {K_oc: 100 L kg-1, f_oc: 0.01}, expect: 1 L kg-1, kind: exact}
+
+- id: koc_from_kow
+  name: Organic carbon partition coefficient from octanol-water partition (Karickhoff)
+  layer: estimation
+  basis: regression
+  topic: Solute storage and sorption
+  domains: [solute]
+  expr: 'K_oc = 0.63*K_ow'
+  units: {K_oc: L kg-1, K_ow: '1'}
+  inverse: {K_ow: 'K_oc/0.63'}
+  source: [karickhoff1979]
+  note: From hydrophobic pollutants on sediments. Errors of a factor of three are usual; prefer a measured K_oc.
+  tests:
+    - {given: {K_ow: 1000}, expect: 630 L kg-1, kind: exact}
+
+- id: retardation
+  name: Retardation factor, linear sorption
+  layer: definition
+  basis: theory
+  topic: Solute storage and sorption
+  domains: [solute, water, soil]
+  expr: 'R_f = 1 + rho_b*K_d/theta'
+  inverse: {K_d: '(R_f - 1)*theta/rho_b'}
+  requires: ['theta > 0']
+  assumptions: [local_equilibrium]
+  derived_from: [total_concentration, linear_isotherm]
+  source: [jury2004, simunek2013]
+  note: The solute moves at v/R_f. It can be below one for anions that are excluded from part of the water.
+  tests:
+    - {given: {rho_b: 1500 kg m-3, K_d: 1 L kg-1, theta: 0.3}, expect: 6, kind: exact}
+
+- id: retardation_volatile
+  name: Retardation factor of a volatile solute
+  layer: definition
+  basis: theory
+  topic: Solute storage and sorption
+  domains: [solute, water, soil, gas]
+  expr: 'R_f = 1 + (rho_b*K_d + eps_a*K_aw)/theta'
+  inverse: {K_d: '((R_f - 1)*theta - eps_a*K_aw)/rho_b'}
+  requires: ['theta > 0']
+  assumptions: [local_equilibrium]
+  derived_from: [total_concentration, linear_isotherm, henry_law]
+  source: [jury1983]
+  note: Gas diffusion then adds to the dispersion; see dispersion_volatile. If compute reports that this and retardation disagree, choose one with using.
+  tests:
+    - {given: {rho_b: 1500 kg m-3, K_d: 1 L kg-1, theta: 0.3, eps_a: 0.2, K_aw: 1.5}, expect: 7, kind: exact}
+
+- id: retardation_freundlich
+  name: Retardation factor, Freundlich sorption
+  layer: definition
+  basis: theory
+  topic: Solute storage and sorption
+  domains: [solute, water, soil]
+  expr: 'R_f = 1 + rho_b*K_F*n_F*(c_s/c_r)**(n_F - 1)/theta'
+  requires: ['theta > 0', 'c_s > 0', 'c_r > 0']
+  assumptions: [local_equilibrium]
+  derived_from: [total_concentration, freundlich_isotherm]
+  source: [jury2004, simunek2013]
+  note: Holds at one concentration. With n_F < 1 high concentrations move faster than low ones, which gives a sharp front and a long tail; the solutions for constant R_f then fail.
+  tests:
+    - {given: {rho_b: 1500 kg m-3, K_F: 1 L kg-1, n_F: 0.5, c_s: 4 mol m-3, c_r: 1 mol m-3, theta: 0.3}, expect: 2.25, kind: exact}
+
+- id: retardation_langmuir
+  name: Retardation factor, Langmuir sorption
+  layer: definition
+  basis: theory
+  topic: Solute storage and sorption
+  domains: [solute, water, soil]
+  expr: 'R_f = 1 + rho_b*s_max*k_La/(theta*(1 + k_La*c_s)**2)'
+  requires: ['theta > 0']
+  assumptions: [local_equilibrium]
+  derived_from: [total_concentration, langmuir_isotherm]
+  source: [jury2004, simunek2013]
+  note: Holds at one concentration.
+  tests:
+    - {given: {rho_b: 1500 kg m-3, s_max: 0.01 mol kg-1, k_La: 0.5 m3 mol-1, theta: 0.3, c_s: 2 mol m-3}, expect: 7.25, kind: exact}
+
+- id: kinetic_sorption
+  name: Sorption on slow sites (two-site model)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Solute storage and sorption
+  domains: [solute, soil]
+  expr: 'D(s_k, t) = k_kin*((1 - f_e)*K_d*c_s - s_k)'
+  source: [simunek2013, vangenuchten1989]
+  note: >-
+    A fraction f_e of the sites is in equilibrium with the solution; the total is s_s = f_e*K_d*c_s + s_k. Use it when the tail of a breakthrough
+    curve is longer than equilibrium predicts. With linear sorption it has the same form as the mobile-immobile model, so a breakthrough curve alone cannot tell the two apart.
+
+- id: decay_half_life
+  name: Half-life from the first-order decay coefficient
+  layer: definition
+  basis: theory
+  topic: Solute storage and sorption
+  domains: [solute]
+  expr: 't_half = log(2)*R_f/mu_s'
+  inverse: {mu_s: 'log(2)*R_f/t_half'}
+  requires: ['mu_s > 0']
+  assumptions: [local_equilibrium]
+  source: [jury1983]
+  note: >-
+    mu_s is the coefficient in convection_dispersion: the total loss per volume of solution, divided by c_s. t_half is the half-life of
+    the total amount in soil, which is what laboratory studies report. For a rate in solution only, mu_s is that rate.
+  tests:
+    - {given: {R_f: 1, mu_s: 0.0693147181 d-1}, expect: 10 d, kind: exact}
+
+# ---- transport ----------------------------------------------------------------------------------
+
+- id: liquid_tortuosity
+  name: Tortuosity factor for diffusion in soil water (Millington-Quirk)
+  layer: constitutive
+  basis: theory
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'tau_w = theta**(7/3)/theta_s**2'
+  inverse: {theta: '(tau_w*theta_s**2)**(3/7)'}
+  requires: ['theta_s > 0', 'theta <= theta_s']
+  source: [millington1961, simunek2013]
+  note: The flux uses theta*tau_w*D_0s.
+  tests:
+    - {given: {theta: 0.3, theta_s: 0.45}, expect: 0.297525756, kind: hand}
+
+- id: dispersion
+  name: Hydrodynamic dispersion coefficient along the flow
+  layer: constitutive
+  basis: semi_empirical
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'D_h = alpha_L*abs(v) + tau_w*D_0s'
+  inverse: {alpha_L: '(D_h - tau_w*D_0s)/abs(v)'}
+  source: [bear1972, simunek2013]
+  note: >-
+    Per area of water, so the flux is -theta*D_h*D(c_s, z). The dispersivity grows with the distance: about 1 cm or less in packed columns,
+    5 to 20 cm in the field. It also depends on the water content and the flux.
+  tests:
+    - {given: {alpha_L: 0.05 m, v: -1.0e-6 m s-1, tau_w: 0.3, D_0s: 1.0e-9 m2 s-1}, expect: 5.03e-8 m2 s-1, kind: exact}
+
+- id: dispersion_transverse
+  name: Hydrodynamic dispersion coefficient across the flow
+  layer: constitutive
+  basis: semi_empirical
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'D_hT = alpha_T*abs(v) + tau_w*D_0s'
+  inverse: {alpha_T: '(D_hT - tau_w*D_0s)/abs(v)'}
+  source: [bear1972]
+  note: alpha_T is often taken as one tenth of alpha_L or less.
+  tests:
+    - {given: {alpha_T: 0.005 m, v: -1.0e-6 m s-1, tau_w: 0.3, D_0s: 1.0e-9 m2 s-1}, expect: 5.3e-9 m2 s-1, kind: exact}
+
+- id: dispersion_volatile
+  name: Effective dispersion coefficient of a volatile solute
+  layer: definition
+  basis: theory
+  topic: Solute transport
+  domains: [solute, water, gas]
+  expr: 'D_e = D_h + D_g*K_aw/theta'
+  inverse: {D_g: '(D_e - D_h)*theta/K_aw'}
+  requires: ['theta > 0']
+  assumptions: [local_equilibrium]
+  derived_from: [solute_flux, fick_gas, henry_law]
+  source: [jury1983]
+  note: Use D_e in place of D_h, together with retardation_volatile, in convection_dispersion and its solutions.
+  tests:
+    - {given: {D_h: 1.0e-8 m2 s-1, D_g: 1.0e-6 m2 s-1, K_aw: 0.003, theta: 0.3}, expect: 2.0e-8 m2 s-1, kind: exact}
+
+- id: solute_flux
+  name: Solute flux by convection, dispersion, and diffusion
+  layer: flux
+  basis: theory
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'J_s = q*c_s - theta*D_h*D(c_s, z)'
+  assumptions: [vertical_1d, no_preferential_flow]
+  source: [jury2004, bear1972]
+
+- id: solute_transport
+  name: Solute transport with transient water flow
+  layer: governing
+  basis: theory
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'D(c_tot, t) = D(theta*D_h*D(c_s, z) - q*c_s, z) - theta*mu_s*c_s - S_r*c_s'
+  assumptions: [vertical_1d, no_preferential_flow]
+  derived_from: [solute_flux, total_concentration]
+  source: [simunek2013, jury2004]
+  note: >-
+    Take theta, q and S_r from Richards' equation, and c_tot from total_concentration with an isotherm. The last term is passive uptake by
+    roots; multiply it by zero for salts that roots exclude. For numerical work keep the grid Peclet number abs(v)*dz/D_h below 2 to 5
+    and the Courant number below 1, or the solution oscillates or smears.
+
+- id: convection_dispersion
+  name: Convection-dispersion equation with constant coefficients
+  layer: governing
+  basis: theory
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'R_f*D(c_s, t) = D_h*D(D(c_s, z), z) - v*D(c_s, z) - mu_s*c_s'
+  solutions: [solute_step_first_type, solute_step_third_type, solute_steady_decay, solute_pulse, solute_surface_pulse]
+  assumptions: [vertical_1d, homogeneous, local_equilibrium, no_preferential_flow]
+  derived_from: [solute_transport, retardation]
+  source: [vangenuchten1982, jury2004]
+  note: Linear, so solutions add up. A pulse of duration t_0 is the step solution at t minus the step solution at t - t_0.
+
+- id: convection_dispersion_3d
+  name: Convection-dispersion equation in three dimensions
+  layer: governing
+  basis: theory
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'R_f*D(c_s, t) = D_hT*(D(D(c_s, x), x) + D(D(c_s, y), y)) + D_h*D(D(c_s, z), z) - v*D(c_s, z) - mu_s*c_s'
+  solutions: [solute_line_pulse, solute_point_pulse]
+  assumptions: [homogeneous, local_equilibrium, no_preferential_flow]
+  derived_from: [convection_dispersion]
+  source: [leij1991, bear1972]
+  note: For flow along z. Other directions need the full dispersion tensor, whose entries are (alpha_L - alpha_T)*v_i*v_j/abs(v) plus alpha_T*abs(v) + tau_w*D_0s on the diagonal.
+
+- id: solute_step_first_type
+  name: Solute front, constant concentration at the surface (Ogata-Banks, with sorption and decay)
+  layer: solution
+  basis: theory
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'c_s = c_in/2*(exp((w_s - u_s)*dist/(2*D_h))*erfc((R_f*dist - u_s*t)/b_s) + exp((w_s + u_s)*dist/(2*D_h))*erfc((R_f*dist + u_s*t)/b_s))'
+  where: {dist: '-z', w_s: '-v', u_s: 'sqrt(v**2 + 4*mu_s*D_h)', b_s: '2*sqrt(D_h*R_f*t)'}
+  requires: ['z <= 0', 't > 0', 'v <= 0', 'D_h > 0', 'R_f > 0']
+  valid: ['v*z/D_h <= 300']
+  assumptions: [vertical_1d, homogeneous, semi_infinite, steady_water_flow, local_equilibrium, no_preferential_flow]
+  conditions: Steady downward flow; no solute at t = 0; the concentration at the surface is c_in from t = 0.
+  derived_from: [convection_dispersion]
+  source: [vangenuchten1982, ogata1961]
+  note: >-
+    With this boundary more solute enters than the water carries, an error that matters when abs(v)*depth/D_h
+    is small. The same expression, with or without decay, is also the concentration in the drainage (flux concentration) when the inflow has the concentration c_in.
+  tests:
+    - {given: {z: 0, t: 1 d, v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, R_f: 2, mu_s: 0 s-1, c_in: 10 mol m-3}, expect: 10 mol m-3, kind: exact}
+    - {given: {z: -0.2 m, t: 3 d, v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, R_f: 1, mu_s: 0 s-1, c_in: 10 mol m-3}, expect: 7.61970587 mol m-3, kind: hand}
+    - {given: {z: -0.2 m, t: 300000 s, v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, R_f: 1.5, mu_s: 1.0e-6 s-1, c_in: 10 mol m-3}, expect: 5.579962895 mol m-3, kind: hand}
+
+- id: solute_step_third_type
+  name: Solute front, constant concentration in the infiltrating water
+  layer: solution
+  basis: theory
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'c_s = c_in*(erfc((R_f*dist - w_s*t)/b_s)/2 + sqrt(w_s**2*t/(pi*D_h*R_f))*exp(-(R_f*dist - w_s*t)**2/b_s**2) - (1 + w_s*dist/D_h + w_s**2*t/(D_h*R_f))/2*exp(w_s*dist/D_h)*erfc((R_f*dist + w_s*t)/b_s))'
+  where: {dist: '-z', w_s: '-v', b_s: '2*sqrt(D_h*R_f*t)'}
+  requires: ['z <= 0', 't > 0', 'v <= 0', 'D_h > 0', 'R_f > 0']
+  valid: ['v*z/D_h <= 300', 'v**2*t/(D_h*R_f) <= 10000']
+  assumptions: [vertical_1d, homogeneous, semi_infinite, steady_water_flow, local_equilibrium, no_preferential_flow]
+  conditions: Steady downward flow; no solute at t = 0; the inflow has the concentration c_in from t = 0. No decay.
+  derived_from: [convection_dispersion]
+  source: [vangenuchten1982, lindstrom1967]
+  note: Conserves mass, so use it for concentrations measured in the soil (cores, sensors). For the concentration in the drainage use solute_step_first_type.
+  tests:
+    - {given: {z: -0.2 m, t: 3 d, v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, R_f: 1, c_in: 10 mol m-3}, expect: "6.37087394 mol m-3", kind: hand}
+
+- id: solute_steady_decay
+  name: Steady concentration of a decaying solute with depth
+  layer: solution
+  basis: theory
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'c_s = c_in*exp((v + sqrt(v**2 + 4*mu_s*D_h))*z/(2*D_h))'
+  requires: ['z <= 0', 'v <= 0', 'D_h > 0']
+  assumptions: [vertical_1d, homogeneous, semi_infinite, steady_state, local_equilibrium, no_preferential_flow]
+  conditions: Constant concentration c_in at the surface for a long time.
+  derived_from: [solute_step_first_type]
+  source: [vangenuchten1982]
+  note: Also the flux concentration when the inflow has the concentration c_in, so c_s/c_in is the fraction that leaches below z; see leached_fraction_dispersion.
+  tests:
+    - {given: {z: -0.5 m, v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, mu_s: 1.0e-6 s-1, c_in: 10 mol m-3}, expect: 6.20502544 mol m-3, kind: hand}
+
+- id: solute_pulse
+  name: Spread of a thin pulse of solute
+  layer: solution
+  basis: theory
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'c_s = M_as/(2*theta*R_f*sqrt(pi*D_h*t/R_f))*exp(-(z - v*t/R_f)**2/(4*D_h*t/R_f) - mu_s*t/R_f)'
+  requires: ['t > 0', 'theta > 0', 'R_f > 0', 'D_h > 0']
+  assumptions: [vertical_1d, homogeneous, steady_water_flow, local_equilibrium, no_preferential_flow]
+  conditions: The amount M_as per area is released at z = 0 at t = 0 in unbounded soil.
+  derived_from: [convection_dispersion]
+  source: [bear1972]
+  note: For a pulse applied at the surface use solute_surface_pulse. This one ignores the surface and gives too low a peak there (the highest concentration over time by 28% at abs(v)*depth/D_h = 2 and 15% at 6).
+  tests:
+    - {given: {z: -0.2 m, t: 200000 s, v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, R_f: 1, mu_s: 0 s-1, theta: 0.3, M_as: 0.1 mol m-2}, expect: 0.940315973 mol m-3, kind: hand}
+    - {given: {z: -0.2 m, t: 300000 s, v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, R_f: 1.5, mu_s: 1.0e-6 s-1, theta: 0.3, M_as: 0.1 mol m-2}, expect: 0.5132437362 mol m-3, kind: hand}
+
+- id: solute_surface_pulse
+  name: Movement of a thin pulse of solute applied at the surface
+  layer: solution
+  basis: theory
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'c_s = M_as/(theta*R_f)*(exp(-(dist - w_s*t/R_f)**2/(4*D_h*t/R_f))/sqrt(pi*D_h*t/R_f) - w_s/(2*D_h)*exp(w_s*dist/D_h)*erfc((dist + w_s*t/R_f)/(2*sqrt(D_h*t/R_f))))*exp(-mu_s*t/R_f)'
+  where: {dist: '-z', w_s: '-v'}
+  requires: ['z <= 0', 't > 0', 'v <= 0', 'theta > 0', 'R_f > 0', 'D_h > 0']
+  valid: ['v*z/D_h <= 300']
+  assumptions: [vertical_1d, homogeneous, semi_infinite, steady_water_flow, local_equilibrium, no_preferential_flow]
+  conditions: The amount M_as per area enters with the water at the surface at t = 0; steady downward flow; nothing leaves through the surface.
+  derived_from: [solute_step_third_type]
+  source: [vangenuchten1982, jury2004]
+  note: The concentration in the soil. The time derivative of solute_step_third_type, with c_in*abs(q)*dt = M_as. For a surface application that lasts, subtract two steps instead.
+  tests:
+    - {given: {z: -0.2 m, t: 200000 s, v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, R_f: 1, mu_s: 0 s-1, theta: 0.3, M_as: 0.1 mol m-2}, expect: 1.02931302 mol m-3, kind: hand}
+    - {given: {z: -0.2 m, t: 300000 s, v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, R_f: 1.5, mu_s: 1.0e-6 s-1, theta: 0.3, M_as: 0.1 mol m-2}, expect: 0.5618201516 mol m-3, kind: hand}
+
+- id: solute_line_pulse
+  name: Spread of solute released along a horizontal line (two dimensions)
+  layer: solution
+  basis: theory
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'c_s = N_ls/(4*pi*theta*t*sqrt(D_h*D_hT))*exp(-x**2*R_f/(4*D_hT*t) - (z - v*t/R_f)**2*R_f/(4*D_h*t) - mu_s*t/R_f)'
+  requires: ['t > 0', 'theta > 0', 'R_f > 0', 'D_h > 0', 'D_hT > 0']
+  assumptions: [homogeneous, steady_water_flow, local_equilibrium, no_preferential_flow]
+  conditions: The amount N_ls per length of line is released at x = z = 0 at t = 0 in unbounded soil with uniform flow along z.
+  derived_from: [convection_dispersion_3d]
+  source: [bear1972]
+  tests:
+    - {given: {x: 0.05 m, z: -0.2 m, t: 200000 s, v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, D_hT: 5.0e-9 m2 s-1, R_f: 1, mu_s: 0 s-1, theta: 0.3, N_ls: 0.1 mol m-1}, expect: 4.48988099 mol m-3, kind: hand}
+    - {given: {x: 0.05 m, z: -0.2 m, t: 300000 s, v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, R_f: 1.5, mu_s: 1.0e-6 s-1, D_hT: 5.0e-9 m2 s-1, theta: 0.3, N_ls: 0.1 mol m-1}, expect: 2.450669099 mol m-3, kind: hand}
+
+- id: solute_point_pulse
+  name: Spread of solute released at a point (three dimensions)
+  layer: solution
+  basis: theory
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'c_s = N_s/(8*theta*D_hT*sqrt(D_h*(pi*t)**3/R_f))*exp(-(x**2 + y**2)*R_f/(4*D_hT*t) - (z - v*t/R_f)**2*R_f/(4*D_h*t) - mu_s*t/R_f)'
+  requires: ['t > 0', 'theta > 0', 'R_f > 0', 'D_h > 0', 'D_hT > 0']
+  assumptions: [homogeneous, steady_water_flow, local_equilibrium, no_preferential_flow]
+  conditions: The amount N_s is released at x = y = z = 0 at t = 0 in unbounded soil with uniform flow along z.
+  derived_from: [convection_dispersion_3d]
+  source: [bear1972]
+  note: Add sources in space or time for bands, drippers, or long applications.
+  tests:
+    - {given: {x: 0.03 m, y: 0.04 m, z: -0.2 m, t: 200000 s, v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, D_hT: 5.0e-9 m2 s-1, R_f: 1, mu_s: 0 s-1, theta: 0.3, N_s: 0.1 mol}, expect: 40.0525248 mol m-3, kind: hand}
+    - {given: {x: 0.03 m, y: 0.04 m, z: -0.2 m, t: 300000 s, v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, R_f: 1.5, mu_s: 1.0e-6 s-1, D_hT: 5.0e-9 m2 s-1, theta: 0.3, N_s: 0.1 mol}, expect: 21.8614892 mol m-3, kind: hand}
+
+- id: flux_concentration
+  name: Concentration of the solute in the moving water (flux concentration)
+  layer: definition
+  basis: definition
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'c_f = c_s - D_h/v*D(c_s, z)'
+  derived_from: [solute_flux]
+  source: [vangenuchten1984]
+  note: What a drain or a column outlet delivers, while cores and sensors see c_s. Mixing the two is a common error when fitting breakthrough curves.
+
+- id: mobile_immobile
+  name: Transport with mobile and immobile water
+  layer: governing
+  basis: semi_empirical
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'theta_mo*D(c_s, t) + theta_im*D(c_im, t) = theta_mo*D_h*D(D(c_s, z), z) - q*D(c_s, z)'
+  assumptions: [vertical_1d, homogeneous]
+  source: [vangenuchten1976, coats1964]
+  note: c_s is the concentration in the mobile water, whose velocity is q/theta_mo. No sorption; solve together with mobile_immobile_exchange, numerically or with a Laplace transform (soiluniverse.laplace).
+
+- id: mobile_immobile_exchange
+  name: Exchange between mobile and immobile water
+  layer: constitutive
+  basis: semi_empirical
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'theta_im*D(c_im, t) = omega_s*(c_s - c_im)'
+  source: [vangenuchten1976, coats1964]
+  note: omega_s depends on the velocity and the size of the aggregates; values fitted at one flux do not carry over to another.
+
+- id: convective_lognormal
+  name: Solute front with lognormal travel times (convective lognormal transfer function)
+  layer: solution
+  basis: theory
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'c_f = c_in/2*erfc((mu_ln - log(t*L_ref/(dist*t_r)))/(sqrt(2)*sigma_ln))'
+  where: {dist: '-z'}
+  requires: ['z < 0', 't > 0', 'sigma_ln > 0']
+  assumptions: [vertical_1d, steady_water_flow]
+  conditions: Steady downward flow; no solute at t = 0; the inflow has the concentration c_in from t = 0. Solute does not mix sideways.
+  source: [jury1982]
+  note: >-
+    mu_ln is the mean of ln(t/t_r) at the depth L_ref. Dispersion grows in proportion to the depth, as often seen in the field, whereas in
+    convection_dispersion it does not: measure at two depths to choose between them. Reactions need a further model.
+  tests:
+    - {given: {z: -0.3 m, t: 10 d, L_ref: 0.3 m, t_r: 1 d, mu_ln: 2.30258509, sigma_ln: 0.5, c_in: 10 mol m-3}, expect: 5 mol m-3, kind: exact}
+    - {given: {z: -0.6 m, t: 10 d, L_ref: 0.3 m, t_r: 1 d, mu_ln: 2, sigma_ln: 0.5, c_in: 10 mol m-3}, expect: 2.173647323 mol m-3, kind: hand}
+
+- id: peclet_number
+  name: Peclet number of a column or profile
+  layer: definition
+  basis: definition
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'Pe = abs(v)*L_c/D_h'
+  inverse: {D_h: 'abs(v)*L_c/Pe'}
+  source: [vangenuchten1984]
+  note: Convection dominates when it is much larger than one. Below about 5 the choice of the boundary conditions changes the result.
+  tests:
+    - {given: {v: -1.0e-6 m s-1, L_c: 0.5 m, D_h: 5.0e-8 m2 s-1}, expect: 10, kind: exact}
+
+- id: pore_volumes
+  name: Pore volumes of drainage
+  layer: definition
+  basis: definition
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'N_pv = abs(q)*t/(theta*L_c)'
+  requires: ['theta > 0']
+  source: [vangenuchten1984]
+  note: A solute that is not sorbed breaks through after about one pore volume, others after about R_f.
+  tests:
+    - {given: {q: -2 cm d-1, t: 30 d, theta: 0.3, L_c: 100 cm}, expect: 2, kind: exact}
+
+# ---- leaching -----------------------------------------------------------------------------------
+
+- id: solute_travel_time
+  name: Travel time of a solute
+  layer: solution
+  basis: theory
+  topic: Solute leaching
+  domains: [solute, water]
+  expr: 't_tr = L_z*theta*R_f/abs(q)'
+  inverse: {R_f: 't_tr*abs(q)/(L_z*theta)'}
+  assumptions: [vertical_1d, homogeneous, steady_water_flow, local_equilibrium, no_preferential_flow]
+  conditions: Steady flow; time for the center of a pulse to cross the thickness L_z.
+  derived_from: [retardation, pore_water_velocity]
+  source: [jury1983, jury2004]
+  note: Add up the layers. Macropores can carry part of the solute in a small fraction of this time.
+  tests:
+    - {given: {L_z: 1 m, theta: 0.3, R_f: 2, q: -1 mm d-1}, expect: 600 d, kind: exact}
+
+- id: leached_fraction
+  name: Fraction of a solute that survives its travel (attenuation factor)
+  layer: solution
+  basis: theory
+  topic: Solute leaching
+  domains: [solute]
+  expr: 'F_L = exp(-log(2)*t_tr/t_half)'
+  inverse: {t_half: '-log(2)*t_tr/log(F_L)', t_tr: '-t_half*log(F_L)/log(2)'}
+  requires: ['t_half > 0']
+  assumptions: [vertical_1d, homogeneous, steady_water_flow, local_equilibrium, no_preferential_flow]
+  conditions: First-order decay at a constant rate during the travel; no dispersion.
+  derived_from: [solute_travel_time, decay_half_life]
+  source: [rao1985]
+  note: A screening index. Decay is usually slower below the root zone, so compute each layer and multiply. Dispersion can raise the result by orders of magnitude when little arrives; use leached_fraction_dispersion then.
+  tests:
+    - {given: {t_tr: 60 d, t_half: 20 d}, expect: 0.125, kind: exact}
+
+- id: leached_fraction_dispersion
+  name: Fraction of a solute that survives its travel, with dispersion
+  layer: solution
+  basis: theory
+  topic: Solute leaching
+  domains: [solute, water]
+  expr: 'F_L = exp((abs(v) - sqrt(v**2 + 4*mu_s*D_h))*L_z/(2*D_h))'
+  requires: ['D_h > 0']
+  assumptions: [vertical_1d, homogeneous, semi_infinite, steady_water_flow, local_equilibrium, no_preferential_flow]
+  conditions: First-order decay at a constant rate; solute that enters at the surface, at any time, with steady downward flow.
+  derived_from: [solute_steady_decay, decay_half_life]
+  source: [vangenuchten1982]
+  note: >-
+    Holds for a pulse as well as for a continuous input. It becomes leached_fraction when D_h is small. Small results depend on the early
+    tail of the travel times, where the dispersion model is least certain, so read them as orders of magnitude.
+  tests:
+    - {given: {v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, mu_s: 1.0e-6 s-1, L_z: 0.5 m}, expect: 0.620502544, kind: hand}
+
+- id: gus_index
+  name: Groundwater ubiquity score of a pesticide (GUS)
+  layer: estimation
+  basis: regression
+  topic: Solute leaching
+  domains: [solute]
+  expr: 'G_US = log10(t_half)*(4 - log10(K_oc))'
+  units: {G_US: '1', t_half: d, K_oc: mL g-1}
+  requires: ['t_half > 0', 'K_oc > 0']
+  source: [gustafson1989]
+  note: Above 2.8 the compound is likely to leach, below 1.8 unlikely. It ignores soil and climate.
+  tests:
+    - {given: {t_half: 100 d, K_oc: 100 L kg-1}, expect: 4, kind: exact}
+
+# ---- salinity -----------------------------------------------------------------------------------
+
+- id: leaching_fraction
+  name: Leaching fraction from salt concentrations
+  layer: balance
+  basis: law
+  topic: Salinity and sodicity
+  domains: [solute, water]
+  expr: 'F_lw = EC_iw/EC_dw'
+  inverse: {EC_dw: 'EC_iw/F_lw', EC_iw: 'F_lw*EC_dw'}
+  requires: ['EC_dw > 0']
+  assumptions: [steady_state, no_lateral_flow]
+  source: [ussl1954]
+  note: The drainage over the infiltrated water. Holds when salts neither dissolve nor precipitate and roots take up little salt. With rain use the mean of all water applied.
+  tests:
+    - {given: {EC_iw: 1 dS m-1, EC_dw: 5 dS m-1}, expect: 0.2, kind: exact}
+
+- id: leaching_requirement
+  name: Leaching requirement (Rhoades)
+  layer: estimation
+  basis: regression
+  topic: Salinity and sodicity
+  domains: [solute, water]
+  expr: 'L_R = EC_iw/(5*EC_e - EC_iw)'
+  inverse: {EC_iw: '5*EC_e*L_R/(1 + L_R)', EC_e: 'EC_iw*(1 + L_R)/(5*L_R)'}
+  requires: ['5*EC_e > EC_iw']
+  source: [ayers1985]
+  note: EC_e is what the crop tolerates. For surface irrigation; steady-state formulas like this overstate the need in most cases. The water to apply is ET/(1 - L_R).
+  tests:
+    - {given: {EC_iw: 1 dS m-1, EC_e: 2.2 dS m-1}, expect: 0.1, kind: exact}
+
+- id: salinity_yield
+  name: Relative yield of a crop in saline soil (Maas-Hoffman)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Salinity and sodicity
+  domains: [solute]
+  expr: 'Y_rel = max(0, min(1, 1 - b_Y*(EC_e - EC_t)))'
+  source: [maas1977, ayers1985]
+  note: Published in percent, with the slope in percent per dS/m. EC_e is the mean of the root zone over the season, not EC_w.
+  tests:
+    - {given: {b_Y: 0.1 m dS-1, EC_e: 5 dS m-1, EC_t: 2 dS m-1}, expect: 0.7, kind: exact}
+    - {given: {b_Y: 0.1 m dS-1, EC_e: 1 dS m-1, EC_t: 2 dS m-1}, expect: 1, kind: exact}
+
+- id: sodium_adsorption_ratio
+  name: Sodium adsorption ratio
+  layer: definition
+  basis: definition
+  topic: Salinity and sodicity
+  domains: [solute]
+  expr: 'SAR = c_Na/sqrt(c_Ca + c_Mg)'
+  units: {SAR: '1', c_Na: mmol L-1, c_Ca: mmol L-1, c_Mg: mmol L-1}
+  requires: ['c_Ca + c_Mg > 0']
+  source: [ussl1954]
+  note: With concentrations in mmol/L of ions. The form with (Ca + Mg)/2 is the same with charges (meq/L). Its unit, (mmol/L)**0.5, is left out by convention.
+  tests:
+    - {given: {c_Na: 10 mmol L-1, c_Ca: 3 mmol L-1, c_Mg: 1 mmol L-1}, expect: 5, kind: exact}
+
+- id: exchangeable_sodium
+  name: Exchangeable sodium percentage from the sodium adsorption ratio
+  layer: estimation
+  basis: regression
+  topic: Salinity and sodicity
+  domains: [solute, soil]
+  expr: 'ESP = max(0, (0.01475*SAR - 0.0126)/(1 + 0.01475*SAR - 0.0126))'
+  source: [ussl1954]
+  valid: ['SAR <= 60']
+  note: A fraction; multiply by 100 for percent. SAR is that of the saturation extract. Fitted to soils of the western United States.
+  tests:
+    - {given: {SAR: 13}, expect: 0.151931476, kind: hand}
