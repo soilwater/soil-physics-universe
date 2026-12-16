@@ -144,6 +144,7 @@ Values are numbers in SI, strings with units ("-100 cm"), or arrays in SI. A res
   numerically, and search the literature before calling a result new.
 - If a needed equation is missing, say so, and say where your substitute comes from. Do not present it as part of this
   collection.
+- sum(x) adds up the classes of inputs given as lists of the same length.
 - No record has been confirmed by a person unless it has reviewed_by.
 
 ## Equations
@@ -194,6 +195,7 @@ def llms_txt(universe) -> str:
     lines += ["", "## Variables", "", "Format: id [SI unit]: name"]
     for v in universe.variables.values():
         fixed = f" = {v.value}" if v.value is not None else f", default {v.default:g}" if v.default is not None else ""
+        fixed += f" unless {' or '.join(v.unless)} is given" if v.unless else ""
         lines.append(f"- {v.id} [{v.unit}]: {v.name}{fixed}")
     lines += ["", "## References", ""]
     for key, ref in universe.references.items():

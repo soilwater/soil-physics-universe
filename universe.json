@@ -551,6 +551,44 @@
    "difference": false,
    "show": "mm"
   },
+  "d_ga": {
+   "name": "Geometric mean diameter of aggregates",
+   "latex": "d_{ga}",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "d_ag": {
+   "name": "Mean diameter of an aggregate size class",
+   "latex": "d_{i}",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "w_ag": {
+   "name": "Mass or mass fraction of aggregates in a size class",
+   "latex": "w_{i}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
   "sigma_g": {
    "name": "Geometric standard deviation of particle diameter",
    "latex": "\\sigma_{g}",
@@ -918,6 +956,14 @@
    "unless": [],
    "difference": false,
    "show": "mm"
+  },
+  "f_aw": {
+   "name": "Fraction of available water",
+   "latex": "f_{aw}",
+   "unit": "1",
+   "kind": "state",
+   "unless": [],
+   "difference": false
   },
   "dW": {
    "name": "Change in soil water storage",
@@ -2295,8 +2341,73 @@
     1
    ],
    "default": 1.0,
+   "unless": [
+    "theta_1500",
+    "f_aw"
+   ],
+   "difference": false
+  },
+  "p_d": {
+   "name": "Fraction of available water that a crop can use without stress",
+   "latex": "p",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "default": 0.5,
    "unless": [],
    "difference": false
+  },
+  "WUE_l": {
+   "name": "Water use efficiency of a leaf (moles of carbon dioxide per mole of water)",
+   "latex": "W_{l}",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "c_dr": {
+   "name": "Relative drop of carbon dioxide from the air to the inside of the leaf",
+   "latex": "c",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "p_CO2": {
+   "name": "Partial pressure of carbon dioxide in the air",
+   "latex": "p_{c}",
+   "unit": "Pa",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "e_l": {
+   "name": "Saturation vapor pressure at the temperature of the leaf",
+   "latex": "e_{l}",
+   "unit": "Pa",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "kPa"
   },
   "CN": {
    "name": "Runoff curve number",
@@ -3322,7 +3433,9 @@
     null
    ],
    "default": 101325.0,
-   "unless": [],
+   "unless": [
+    "z_el"
+   ],
    "difference": false,
    "show": "kPa"
   },
@@ -3750,6 +3863,40 @@
    "unit": "W m-2 K-4",
    "kind": "constant",
    "value": 5.670374419e-08,
+   "unless": [],
+   "difference": false
+  },
+  "b_W": {
+   "name": "Wien displacement constant",
+   "latex": "b",
+   "unit": "m K",
+   "kind": "constant",
+   "value": 0.002897771955,
+   "unless": [],
+   "difference": false
+  },
+  "lambda_pk": {
+   "name": "Wavelength of maximum emission",
+   "latex": "\\lambda_{m}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "um"
+  },
+  "T_em": {
+   "name": "Temperature of a body that emits radiation",
+   "latex": "T_{em}",
+   "unit": "K",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
    "unless": [],
    "difference": false
   },
@@ -6587,6 +6734,7 @@
      "pore_water_velocity",
      "log_conductivity_slope",
      "thermal_diffusivity",
+     "wien_displacement",
      "leaching_fraction"
     ]
    }
@@ -6669,6 +6817,7 @@
      "pore_water_velocity",
      "log_conductivity_slope",
      "thermal_diffusivity",
+     "wien_displacement",
      "leaching_fraction"
     ]
    }
@@ -7411,6 +7560,91 @@
    }
   },
   {
+   "id": "aggregate_geometric_mean_diameter",
+   "name": "Geometric mean diameter of soil aggregates",
+   "layer": "definition",
+   "basis": "definition",
+   "topic": "Solid phase",
+   "domains": [
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "d_ga = exp(sum(w_ag*log(d_ag))/sum(w_ag))",
+   "where": {},
+   "latex": "d_{ga} = \\exp \\left( \\frac{\\sum  w_{i} \\, \\ln \\left( d_{i} \\right)}{\\sum  w_{i}} \\right)",
+   "variables": [
+    "d_ga",
+    "w_ag",
+    "d_ag"
+   ],
+   "gives": [
+    "d_ga"
+   ],
+   "inputs": [
+    "w_ag",
+    "d_ag"
+   ],
+   "inverse": {},
+   "python": "def aggregate_geometric_mean_diameter(w_ag, d_ag):\n    \"\"\"Geometric mean diameter of soil aggregates.\n    Gives d_ga: Geometric mean diameter of aggregates [mm]\n      w_ag: Mass or mass fraction of aggregates in a size class [1]\n      d_ag: Mean diameter of an aggregate size class [mm]\n    Give w_ag and d_ag as lists of the same length, one value per sieve class. d_ag is the mean diameter of the\n    class, usually the middle between its two sieves. w_ag can be masses or fractions, since the total cancels.\n    Any sieving method gives such classes, but dry and wet sieving answer different questions, so do not compare\n    their results.\n    Source: mazurak1950, kemper1986\n    \"\"\"\n    return exp((sum((w_ag * log(d_ag))) / sum(w_ag)))",
+   "fixed_units": {
+    "d_ga": "mm",
+    "d_ag": "mm",
+    "w_ag": "1"
+   },
+   "requires": [
+    "d_ag > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Give w_ag and d_ag as lists of the same length, one value per sieve class. d_ag is the mean diameter of the class, usually the middle between its two sieves. w_ag can be masses or fractions, since the total cancels. Any sieving method gives such classes, but dry and wet sieving answer different questions, so do not compare their results.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "mazurak1950",
+    "kemper1986"
+   ],
+   "tests": [
+    {
+     "given": {
+      "w_ag": [
+       0.2,
+       0.5,
+       0.3
+      ],
+      "d_ag": [
+       [
+        4.0,
+        1.0,
+        0.25
+       ],
+       "mm"
+      ]
+     },
+     "expect": "0.8705505633 mm",
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "w_ag": 30,
+      "d_ag": "2 mm"
+     },
+     "expect": "2 mm",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
    "id": "geometric_mean_diameter",
    "name": "Geometric mean particle diameter from texture",
    "layer": "estimation",
@@ -7634,6 +7868,7 @@
      "pore_water_velocity",
      "log_conductivity_slope",
      "thermal_diffusivity",
+     "wien_displacement",
      "leaching_fraction"
     ]
    }
@@ -7710,6 +7945,7 @@
      "wet_bulk_density",
      "water_storage_profile",
      "water_storage_layer",
+     "fraction_available_water",
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
@@ -7769,6 +8005,7 @@
      "pore_water_velocity",
      "log_conductivity_slope",
      "thermal_diffusivity",
+     "wien_displacement",
      "leaching_fraction"
     ]
    }
@@ -7851,6 +8088,7 @@
      "wet_bulk_density",
      "water_storage_profile",
      "water_storage_layer",
+     "fraction_available_water",
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
@@ -7983,6 +8221,7 @@
      "pore_water_velocity",
      "log_conductivity_slope",
      "thermal_diffusivity",
+     "wien_displacement",
      "leaching_fraction"
     ]
    }
@@ -8065,7 +8304,9 @@
      "air_relative_permeability_vg",
      "air_relative_permeability_bc"
     ],
-    "same_form": []
+    "same_form": [
+     "fraction_available_water"
+    ]
    }
   },
   {
@@ -8303,6 +8544,7 @@
      "wet_bulk_density",
      "water_storage_profile",
      "water_storage_layer",
+     "fraction_available_water",
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
@@ -8554,12 +8796,98 @@
    "connections": {
     "derived_from": [],
     "leads_to": [
+     "fraction_available_water",
      "integral_energy"
     ],
     "alternatives": [],
     "output_used_by": [],
     "same_form": [
      "water_transfer_dual"
+    ]
+   }
+  },
+  {
+   "id": "fraction_available_water",
+   "name": "Fraction of available water",
+   "layer": "definition",
+   "basis": "definition",
+   "topic": "Water content",
+   "domains": [
+    "soil",
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "f_aw = (theta - theta_1500)/(theta_fc - theta_1500)",
+   "where": {},
+   "latex": "f_{aw} = \\frac{\\theta - \\theta_{1500}}{\\theta_{fc} - \\theta_{1500}}",
+   "variables": [
+    "f_aw",
+    "theta",
+    "theta_1500",
+    "theta_fc"
+   ],
+   "gives": [
+    "f_aw",
+    "theta"
+   ],
+   "inputs": [
+    "theta",
+    "theta_1500",
+    "theta_fc"
+   ],
+   "inverse": {
+    "theta": "theta_1500 + f_aw*(theta_fc - theta_1500)"
+   },
+   "python": "def fraction_available_water(theta, theta_1500, theta_fc):\n    \"\"\"Fraction of available water.\n    Gives f_aw: Fraction of available water [1]\n      theta: Volumetric water content [m3 m-3]\n      theta_1500: Water content at 1500 kPa suction [m3 m-3]\n      theta_fc: Water content at field capacity [m3 m-3]\n    Use the mean water content of the root zone. It is 0 at the wilting point and 1 at field capacity; a drier\n    soil gives a negative value and a wetter soil more than 1. One minus this fraction is the root zone depletion\n    of FAO-56 divided by the total available water.\n    Source: allen1998\n    \"\"\"\n    return ((theta - theta_1500) / (theta_fc - theta_1500))",
+   "fixed_units": {},
+   "requires": [
+    "theta_fc > theta_1500"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Use the mean water content of the root zone. It is 0 at the wilting point and 1 at field capacity; a drier soil gives a negative value and a wetter soil more than 1. One minus this fraction is the root zone depletion of FAO-56 divided by the total available water.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta": 0.2,
+      "theta_fc": 0.3,
+      "theta_1500": 0.1
+     },
+     "expect": 0.5,
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "theta": 0.19,
+      "theta_fc": 0.32,
+      "theta_1500": 0.12
+     },
+     "expect": 0.35,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "available_water_capacity"
+    ],
+    "leads_to": [
+     "water_stress_coefficient"
+    ],
+    "alternatives": [],
+    "output_used_by": [
+     "water_stress_coefficient"
+    ],
+    "same_form": [
+     "effective_saturation"
     ]
    }
   },
@@ -10245,6 +10573,7 @@
      "wet_bulk_density",
      "water_storage_profile",
      "water_storage_layer",
+     "fraction_available_water",
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
@@ -10597,6 +10926,7 @@
      "wet_bulk_density",
      "water_storage_profile",
      "water_storage_layer",
+     "fraction_available_water",
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
@@ -10862,6 +11192,7 @@
      "wet_bulk_density",
      "water_storage_profile",
      "water_storage_layer",
+     "fraction_available_water",
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
@@ -11168,6 +11499,7 @@
      "wet_bulk_density",
      "water_storage_profile",
      "water_storage_layer",
+     "fraction_available_water",
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
@@ -14130,6 +14462,7 @@
      "pore_water_velocity",
      "log_conductivity_slope",
      "thermal_diffusivity",
+     "wien_displacement",
      "leaching_fraction"
     ]
    }
@@ -14734,6 +15067,7 @@
      "diffusivity",
      "log_conductivity_slope",
      "thermal_diffusivity",
+     "wien_displacement",
      "leaching_fraction"
     ]
    }
@@ -14953,6 +15287,108 @@
      "green_ampt_time",
      "talsma_parlange",
      "haverkamp_infiltration"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "water_stress_coefficient",
+   "name": "Water stress coefficient of a crop (FAO-56)",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Water balance",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "K_st = max(0, min(1, f_aw/(1 - p_d)))",
+   "where": {},
+   "latex": "K_{st} = \\max \\left( 0 ,\\, \\min \\left( 1 ,\\, \\frac{f_{aw}}{1 - p} \\right) \\right)",
+   "variables": [
+    "K_st",
+    "f_aw",
+    "p_d"
+   ],
+   "gives": [
+    "K_st"
+   ],
+   "inputs": [
+    "f_aw",
+    "p_d"
+   ],
+   "inverse": {},
+   "python": "def water_stress_coefficient(f_aw, p_d=0.5):\n    \"\"\"Water stress coefficient of a crop (FAO-56).\n    Gives K_st: Water stress coefficient of transpiration [1]\n      f_aw: Fraction of available water [1]\n      p_d: Fraction of available water that a crop can use without stress [1]\n    FAO-56 writes it with the depletion Dr of the root zone, (TAW - Dr)/((1 - p)*TAW), which is the same because\n    f_aw = 1 - Dr/TAW. p_d is 0.5 for many crops, 0.3 for shallow roots and high demand, and 0.7 for deep roots\n    and low demand; FAO-56 adjusts it with p + 0.04*(5 - ETc), where ETc is in mm d-1, within 0.1 and 0.8.\n    Waterlogging and salinity are not included.\n    Source: allen1998\n    \"\"\"\n    return max(0.0, min(1.0, (f_aw / (1.0 - p_d))))",
+   "fixed_units": {},
+   "requires": [
+    "p_d >= 0",
+    "p_d < 1"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "FAO-56 writes it with the depletion Dr of the root zone, (TAW - Dr)/((1 - p)*TAW), which is the same because f_aw = 1 - Dr/TAW. p_d is 0.5 for many crops, 0.3 for shallow roots and high demand, and 0.7 for deep roots and low demand; FAO-56 adjusts it with p + 0.04*(5 - ETc), where ETc is in mm d-1, within 0.1 and 0.8. Waterlogging and salinity are not included.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "f_aw": 0.58125,
+      "p_d": 0.4
+     },
+     "expect": 0.97,
+     "kind": "published",
+     "rtol": 0.006,
+     "why": "FAO-56, example 37, day 3"
+    },
+    {
+     "given": {
+      "f_aw": 0.37,
+      "p_d": 0.4
+     },
+     "expect": 0.62,
+     "kind": "published",
+     "rtol": 0.006,
+     "why": "FAO-56, example 37, day 10"
+    },
+    {
+     "given": {
+      "f_aw": 0.8,
+      "p_d": 0.5
+     },
+     "expect": 1,
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "f_aw": -0.1,
+      "p_d": 0.5
+     },
+     "expect": 0,
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "f_aw": 0.3,
+      "p_d": 0.4
+     },
+     "expect": 0.5,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "fraction_available_water"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "crop_evapotranspiration"
     ],
     "same_form": []
    }
@@ -15348,6 +15784,7 @@
      "wet_bulk_density",
      "water_storage_profile",
      "water_storage_layer",
+     "fraction_available_water",
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
@@ -17374,6 +17811,7 @@
      "diffusivity",
      "pore_water_velocity",
      "thermal_diffusivity",
+     "wien_displacement",
      "leaching_fraction"
     ]
    }
@@ -19923,6 +20361,7 @@
      "wet_bulk_density",
      "water_storage_profile",
      "water_storage_layer",
+     "fraction_available_water",
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
@@ -20057,8 +20496,81 @@
     "alternatives": [],
     "output_used_by": [
      "available_water_capacity",
+     "fraction_available_water",
      "integral_energy"
     ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "leaf_water_use_efficiency",
+   "name": "Water use efficiency of a leaf",
+   "layer": "constitutive",
+   "basis": "theory",
+   "topic": "Root water uptake",
+   "domains": [
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "WUE_l = c_dr*p_CO2/(1.6*(e_l - e_a))",
+   "where": {},
+   "latex": "W_{l} = \\frac{c \\, p_{c}}{1.6 \\, \\left( e_{l} - e_{a} \\right)}",
+   "variables": [
+    "WUE_l",
+    "c_dr",
+    "p_CO2",
+    "e_l",
+    "e_a"
+   ],
+   "gives": [
+    "WUE_l",
+    "c_dr"
+   ],
+   "inputs": [
+    "c_dr",
+    "p_CO2",
+    "e_l",
+    "e_a"
+   ],
+   "inverse": {
+    "c_dr": "1.6*WUE_l*(e_l - e_a)/p_CO2"
+   },
+   "python": "def leaf_water_use_efficiency(c_dr, p_CO2, e_l, e_a):\n    \"\"\"Water use efficiency of a leaf.\n    Gives WUE_l: Water use efficiency of a leaf (moles of carbon dioxide per mole of water) [1]\n      c_dr: Relative drop of carbon dioxide from the air to the inside of the leaf [1]\n      p_CO2: Partial pressure of carbon dioxide in the air [Pa]\n      e_l: Saturation vapor pressure at the temperature of the leaf [Pa]\n      e_a: Actual vapor pressure of the air [Pa]\n    Moles of carbon dioxide taken up per mole of water transpired; multiply by 44/18 for mass. Both gases pass the\n    same stomata, and water vapor diffuses 1.6 times faster, which divides the efficiency. c_dr is about 0.3 to\n    0.4 for C3 plants and 0.7 for C4 plants. e_l is the saturation vapor pressure at the temperature of the leaf,\n    not of the air. Respiration, the boundary layer, and evaporation from the soil are not included, so a field\n    has a lower value.\n    Source: cernusak2007, sinclair1984\n    \"\"\"\n    return ((c_dr * p_CO2) / (1.6 * (e_l - e_a)))",
+   "fixed_units": {},
+   "requires": [
+    "e_l > e_a"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Moles of carbon dioxide taken up per mole of water transpired; multiply by 44/18 for mass. Both gases pass the same stomata, and water vapor diffuses 1.6 times faster, which divides the efficiency. c_dr is about 0.3 to 0.4 for C3 plants and 0.7 for C4 plants. e_l is the saturation vapor pressure at the temperature of the leaf, not of the air. Respiration, the boundary layer, and evaporation from the soil are not included, so a field has a lower value.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "cernusak2007",
+    "sinclair1984"
+   ],
+   "tests": [
+    {
+     "given": {
+      "c_dr": 0.3,
+      "p_CO2": "40 Pa",
+      "e_l": "4 kPa",
+      "e_a": "1.5 kPa"
+     },
+     "expect": 0.003,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
     "same_form": []
    }
   },
@@ -21245,6 +21757,7 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [
+     "leaf_water_use_efficiency",
      "penman_monteith",
      "fao56_reference_et",
      "net_longwave_fao56",
@@ -24246,6 +24759,7 @@
      "wet_bulk_density",
      "water_storage_profile",
      "water_storage_layer",
+     "fraction_available_water",
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
@@ -24436,6 +24950,7 @@
      "wet_bulk_density",
      "water_storage_profile",
      "water_storage_layer",
+     "fraction_available_water",
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
@@ -24564,6 +25079,7 @@
      "wet_bulk_density",
      "water_storage_profile",
      "water_storage_layer",
+     "fraction_available_water",
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
@@ -24687,6 +25203,7 @@
      "wet_bulk_density",
      "water_storage_profile",
      "water_storage_layer",
+     "fraction_available_water",
      "integral_energy",
      "water_capacity",
      "campbell_b_local",
@@ -25225,6 +25742,7 @@
     "alternatives": [],
     "output_used_by": [
      "available_water_capacity",
+     "fraction_available_water",
      "integral_energy",
      "saxton_rawls_b"
     ],
@@ -27870,6 +28388,7 @@
      "diffusivity",
      "pore_water_velocity",
      "log_conductivity_slope",
+     "wien_displacement",
      "leaching_fraction"
     ]
    }
@@ -31846,6 +32365,85 @@
     ],
     "same_form": [
      "total_potential"
+    ]
+   }
+  },
+  {
+   "id": "wien_displacement",
+   "name": "Wavelength of maximum emission (Wien)",
+   "layer": "constitutive",
+   "basis": "theory",
+   "topic": "Surface energy balance",
+   "domains": [
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "lambda_pk = b_W/T_em",
+   "where": {},
+   "latex": "\\lambda_{m} = \\frac{b}{T_{em}}",
+   "variables": [
+    "lambda_pk",
+    "b_W",
+    "T_em"
+   ],
+   "gives": [
+    "lambda_pk",
+    "T_em"
+   ],
+   "inputs": [
+    "b_W",
+    "T_em"
+   ],
+   "inverse": {
+    "T_em": "b_W/lambda_pk"
+   },
+   "python": "def wien_displacement(T_em, b_W=0.002897771955):\n    \"\"\"Wavelength of maximum emission (Wien).\n    Gives lambda_pk: Wavelength of maximum emission [m]\n      T_em: Temperature of a body that emits radiation [K]\n      b_W: Wien displacement constant [m K]\n    The peak of the spectrum per unit wavelength of a black body. It explains why the energy balance separates\n    shortwave and longwave radiation: the sun (about 5772 K) peaks near 0.5 um and the soil surface (about 290 K)\n    near 10 um. It also tells where to measure surface temperature from emitted radiation.\n    Source: tiesinga2021\n    \"\"\"\n    return (b_W / T_em)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The peak of the spectrum per unit wavelength of a black body. It explains why the energy balance separates shortwave and longwave radiation: the sun (about 5772 K) peaks near 0.5 um and the soil surface (about 290 K) near 10 um. It also tells where to measure surface temperature from emitted radiation.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "tiesinga2021"
+   ],
+   "tests": [
+    {
+     "given": {
+      "T_em": "5772 K"
+     },
+     "expect": "0.5020394932 um",
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "T_em": "15 degC"
+     },
+     "expect": "10.05647043 um",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": [
+     "bulk_density",
+     "particle_density",
+     "gravimetric_water_content",
+     "volumetric_water_content",
+     "degree_of_saturation",
+     "diffusivity",
+     "pore_water_velocity",
+     "log_conductivity_slope",
+     "thermal_diffusivity",
+     "leaching_fraction"
     ]
    }
   },
@@ -39606,7 +40204,8 @@
      "diffusivity",
      "pore_water_velocity",
      "log_conductivity_slope",
-     "thermal_diffusivity"
+     "thermal_diffusivity",
+     "wien_displacement"
     ]
    }
   },
@@ -41108,6 +41707,48 @@
    "year": 2009,
    "title": "Clarification of soil texture class boundaries",
    "where": "National Soil Survey Center, USDA-NRCS, Lincoln, Nebraska"
+  },
+  "mazurak1950": {
+   "authors": "Mazurak, A.P.",
+   "year": 1950,
+   "title": "Effect of gaseous phase on water-stable synthetic aggregates",
+   "where": "Soil Science 69:135-148",
+   "doi": "10.1097/00010694-195002000-00005"
+  },
+  "kemper1986": {
+   "authors": "Kemper, W.D., Rosenau, R.C.",
+   "year": 1986,
+   "title": "Aggregate stability and size distribution",
+   "where": "Methods of Soil Analysis, Part 1, 2nd edition, SSSA, Madison, Wisconsin, p. 425-442",
+   "doi": "10.2136/sssabookser5.1.2ed.c17"
+  },
+  "sinclair1984": {
+   "authors": "Sinclair, T.R., Tanner, C.B., Bennett, J.M.",
+   "year": 1984,
+   "title": "Water-use efficiency in crop production",
+   "where": "BioScience 34:36-40",
+   "doi": "10.2307/1309424"
+  },
+  "cernusak2007": {
+   "authors": "Cernusak, L.A., Winter, K., Aranda, J., Turner, B.L., Marshall, J.D.",
+   "year": 2007,
+   "title": "Transpiration efficiency of a tropical pioneer tree (Ficus insipida) in relation to soil fertility",
+   "where": "Journal of Experimental Botany 58:3549-3566",
+   "doi": "10.1093/jxb/erm201"
+  },
+  "tiesinga2021": {
+   "authors": "Tiesinga, E., Mohr, P.J., Newell, D.B., Taylor, B.N.",
+   "year": 2021,
+   "title": "CODATA recommended values of the fundamental physical constants: 2018",
+   "where": "Reviews of Modern Physics 93:025010",
+   "doi": "10.1103/RevModPhys.93.025010"
+  },
+  "rawls1982": {
+   "authors": "Rawls, W.J., Brakensiek, D.L., Saxton, K.E.",
+   "year": 1982,
+   "title": "Estimation of soil water properties",
+   "where": "Transactions of the ASAE 25:1316-1320",
+   "doi": "10.13031/2013.33720"
   }
  },
  "soils": {
@@ -41417,6 +42058,64 @@
     "sandy clay": 11,
     "silty clay": 28,
     "clay": 84
+   }
+  },
+  "rawls_1982": {
+   "name": "Brooks-Corey parameters by USDA texture class",
+   "model": "brooks_corey",
+   "source": [
+    "rawls1982"
+   ],
+   "note": "Geometric means of measured soils, taken from two later publications that agree, not from the paper itself. Silt is not listed. Add the saturated and residual water contents of your soil, or those of another table for the same class. The means of h_b hide a wide spread within each class.",
+   "columns": {
+    "h_b": "cm",
+    "lambda_bc": "1"
+   },
+   "soils": {
+    "sand": [
+     7.26,
+     0.592
+    ],
+    "loamy sand": [
+     8.69,
+     0.474
+    ],
+    "sandy loam": [
+     14.7,
+     0.322
+    ],
+    "loam": [
+     11.2,
+     0.22
+    ],
+    "silt loam": [
+     20.8,
+     0.211
+    ],
+    "sandy clay loam": [
+     28.1,
+     0.25
+    ],
+    "clay loam": [
+     25.9,
+     0.194
+    ],
+    "silty clay loam": [
+     32.6,
+     0.151
+    ],
+    "sandy clay": [
+     29.2,
+     0.168
+    ],
+    "silty clay": [
+     34.2,
+     0.127
+    ],
+    "clay": [
+     37.3,
+     0.131
+    ]
    }
   },
   "clapp_hornberger_1978": {

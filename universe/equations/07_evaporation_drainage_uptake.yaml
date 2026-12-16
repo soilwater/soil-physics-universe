@@ -133,6 +133,23 @@
     - {given: {theta_r: 0.05, theta_s: 0.45, n_vg: 2, q_fc: 0.01 cm d-1, K_s: 0.1 cm d-1}, expect: 0.3139016, kind: hand}
     - {given: {theta_r: 0.05, theta_s: 0.45, n_vg: 1.5, q_fc: 0.01 cm d-1, K_s: 25 cm d-1}, expect: 0.2250054085, kind: hand}
 
+- id: leaf_water_use_efficiency
+  name: Water use efficiency of a leaf
+  layer: constitutive
+  basis: theory
+  topic: Root water uptake
+  domains: [water, gas]
+  expr: 'WUE_l = c_dr*p_CO2/(1.6*(e_l - e_a))'
+  inverse: {c_dr: '1.6*WUE_l*(e_l - e_a)/p_CO2'}
+  requires: ['e_l > e_a']
+  source: [cernusak2007, sinclair1984]
+  note: >-
+    Moles of carbon dioxide taken up per mole of water transpired; multiply by 44/18 for mass. Both gases pass the same stomata, and water vapor diffuses 1.6 times faster, which divides the efficiency.
+    c_dr is about 0.3 to 0.4 for C3 plants and 0.7 for C4 plants. e_l is the saturation vapor pressure at the temperature of the leaf, not of the air. Respiration, the boundary layer, and evaporation
+    from the soil are not included, so a field has a lower value.
+  tests:
+    - {given: {c_dr: 0.3, p_CO2: 40 Pa, e_l: 4 kPa, e_a: 1.5 kPa}, expect: 0.003, kind: hand}
+
 - id: feddes
   name: Root water uptake reduction (Feddes)
   layer: constitutive

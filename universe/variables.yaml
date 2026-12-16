@@ -63,6 +63,9 @@ topsoil: {name: Topsoil indicator (1 topsoil; 0 subsoil), latex: 'b_{top}', unit
 d_p:    {name: Particle diameter, latex: 'd_{p}', unit: m, kind: parameter, range: [0, null], show: um}
 d_10:   {name: Diameter exceeded by 90% of the mass, latex: 'd_{10}', unit: m, kind: parameter, range: [0, null], show: mm}
 d_g:    {name: Geometric mean particle diameter, latex: 'd_{g}', unit: m, kind: parameter, range: [0, null], show: mm}
+d_ga:   {name: Geometric mean diameter of aggregates, latex: 'd_{ga}', unit: m, kind: parameter, range: [0, null], show: mm}
+d_ag:   {name: Mean diameter of an aggregate size class, latex: 'd_{i}', unit: m, kind: parameter, range: [0, null], show: mm}
+w_ag:   {name: Mass or mass fraction of aggregates in a size class, latex: 'w_{i}', unit: '1', kind: parameter, range: [0, null]}
 sigma_g: {name: Geometric standard deviation of particle diameter, latex: '\sigma_{g}', unit: '1', kind: parameter, range: [1, null]}
 a_m:    {name: Specific surface area per mass, latex: 'a_{m}', unit: m2 kg-1, kind: parameter, range: [0, null], show: m2 g-1}
 L_s:    {name: Settling distance, latex: 'L_{s}', unit: m, kind: parameter, range: [0, null], show: cm}
@@ -94,6 +97,7 @@ Se_m:   {name: Effective saturation of the mobile region, latex: 'S_{e,m}', unit
 Se_im:  {name: Effective saturation of the immobile region, latex: 'S_{e,im}', unit: m3 m-3, kind: state, state_of: Se, range: [0, 1]}
 W:      {name: Soil water storage, latex: 'W', unit: m, kind: state, range: [0, null], show: mm}
 W_p:    {name: Plant-available water capacity, latex: 'W_{p}', unit: m, kind: parameter, range: [0, null], show: mm}
+f_aw:   {name: Fraction of available water, latex: 'f_{aw}', unit: '1', kind: state}
 dW:     {name: Change in soil water storage, latex: '\Delta W', unit: m, kind: state, show: mm}
 L_z:    {name: Thickness of a soil layer, latex: 'L', unit: m, kind: parameter, range: [0, null], show: cm}
 
@@ -214,7 +218,12 @@ ET:     {name: Evapotranspiration, latex: '\mathrm{ET}', unit: m, kind: state, s
 R_o:    {name: Runoff, latex: 'R_{o}', unit: m, kind: state, show: mm}
 D_r:    {name: Net drainage below the profile, latex: 'D_{r}', unit: m, kind: state, show: mm}
 K_c:    {name: Crop coefficient, latex: 'K_{c}', unit: '1', kind: parameter, range: [0, 2]}
-K_st:   {name: Water stress coefficient of transpiration, latex: 'K_{st}', unit: '1', kind: state, range: [0, 1], default: 1.0}
+K_st:   {name: Water stress coefficient of transpiration, latex: 'K_{st}', unit: '1', kind: state, range: [0, 1], default: 1.0, unless: [theta_1500, f_aw]}
+p_d:    {name: Fraction of available water that a crop can use without stress, latex: 'p', unit: '1', kind: parameter, range: [0, 1], default: 0.5}
+WUE_l:  {name: Water use efficiency of a leaf (moles of carbon dioxide per mole of water), latex: 'W_{l}', unit: '1', kind: state, range: [0, null]}
+c_dr:   {name: Relative drop of carbon dioxide from the air to the inside of the leaf, latex: 'c', unit: '1', kind: parameter, range: [0, 1]}
+p_CO2:  {name: Partial pressure of carbon dioxide in the air, latex: 'p_{c}', unit: Pa, kind: state, range: [0, null]}
+e_l:    {name: Saturation vapor pressure at the temperature of the leaf, latex: 'e_{l}', unit: Pa, kind: state, range: [0, null], show: kPa}
 CN:     {name: Runoff curve number, latex: '\mathrm{CN}', unit: '1', kind: parameter, range: [0, 100]}
 f_ia:   {name: Initial abstraction as a fraction of the retention (0.2 for the usual CN tables), latex: '\lambda', unit: '1', kind: parameter, range: [0, 1], default: 0.2}
 API:    {name: Antecedent precipitation index, latex: 'A_{p}', unit: m, kind: state, range: [0, null], show: mm}
@@ -304,7 +313,7 @@ R_n:    {name: Net radiation, latex: 'R_{n}', unit: W m-2, kind: state}
 G_0:    {name: Soil heat flux at the surface (positive downward), latex: 'G', unit: W m-2, kind: state}
 rho_a:  {name: Density of air, latex: '\rho_{a}', unit: kg m-3, kind: parameter, range: [0, 3]}
 c_p:    {name: Specific heat of air at constant pressure, latex: 'c_{p}', unit: J kg-1 K-1, kind: parameter, range: [0, null], default: 1005.0}
-P_a:    {name: Atmospheric pressure, latex: 'P_{a}', unit: Pa, kind: state, range: [0, null], default: 101325.0, show: kPa}
+P_a:    {name: Atmospheric pressure, latex: 'P_{a}', unit: Pa, kind: state, range: [0, null], default: 101325.0, unless: [z_el], show: kPa}
 e_a:    {name: Actual vapor pressure of the air, latex: 'e_{a}', unit: Pa, kind: state, range: [0, null], show: kPa}
 r_a:    {name: Aerodynamic resistance, latex: 'r_{a}', unit: s m-1, kind: parameter, range: [0, null]}
 r_s:    {name: Surface resistance, latex: 'r_{s}', unit: s m-1, kind: parameter, range: [0, null]}
@@ -345,6 +354,9 @@ G_T:    {name: Gain factor for the temperature effect on surface tension, latex:
 
 # ---- heat ----------------------------------------------------------------------------------------------
 sigma_SB: {name: Stefan-Boltzmann constant, latex: '\sigma', unit: W m-2 K-4, kind: constant, value: 5.670374419e-8}
+b_W:    {name: Wien displacement constant, latex: 'b', unit: m K, kind: constant, value: 2.897771955e-3}
+lambda_pk: {name: Wavelength of maximum emission, latex: '\lambda_{m}', unit: m, kind: state, range: [0, null], show: um}
+T_em:   {name: Temperature of a body that emits radiation, latex: 'T_{em}', unit: K, kind: state, range: [0, null]}
 C_T:    {name: Volumetric heat capacity of soil, latex: 'C_{T}', unit: J m-3 K-1, kind: state, range: [0, null]}
 C_app:  {name: Apparent heat capacity of freezing soil, latex: 'C_{app}', unit: J m-3 K-1, kind: state, range: [0, null]}
 c_so:   {name: Specific heat of soil solids, latex: 'c_{s}', unit: J kg-1 K-1, kind: parameter, range: [0, null], default: 725.0, note: 'The default is for mineral soil.'}

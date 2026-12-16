@@ -989,6 +989,22 @@
   tests:
     - {given: {H_s: 100 W m-2, LE: 250 W m-2, G_0: 50 W m-2}, expect: 400 W m-2, kind: exact}
 
+- id: wien_displacement
+  name: Wavelength of maximum emission (Wien)
+  layer: constitutive
+  basis: theory
+  topic: Surface energy balance
+  domains: [heat]
+  expr: 'lambda_pk = b_W/T_em'
+  inverse: {T_em: 'b_W/lambda_pk'}
+  source: [tiesinga2021]
+  note: >-
+    The peak of the spectrum per unit wavelength of a black body. It explains why the energy balance separates shortwave and longwave radiation: the sun (about 5772 K) peaks near 0.5 um
+    and the soil surface (about 290 K) near 10 um. It also tells where to measure surface temperature from emitted radiation.
+  tests:
+    - {given: {T_em: 5772 K}, expect: 0.5020394932 um, kind: hand}
+    - {given: {T_em: 15 degC}, expect: 10.05647043 um, kind: hand}
+
 - id: net_radiation
   name: Net radiation at the soil surface
   layer: balance

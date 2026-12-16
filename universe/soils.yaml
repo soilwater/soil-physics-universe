@@ -76,6 +76,27 @@ rosetta_2001:
     silty clay: 28
     clay: 84
 
+rawls_1982:
+  name: Brooks-Corey parameters by USDA texture class
+  model: brooks_corey
+  source: rawls1982
+  note: >-
+    Geometric means of measured soils, taken from two later publications that agree, not from the paper itself. Silt is not listed. Add the saturated and residual water contents of your soil, or
+    those of another table for the same class. The means of h_b hide a wide spread within each class.
+  columns: {h_b: cm, lambda_bc: '1'}
+  soils:
+    sand: [7.26, 0.592]
+    loamy sand: [8.69, 0.474]
+    sandy loam: [14.7, 0.322]
+    loam: [11.2, 0.220]
+    silt loam: [20.8, 0.211]
+    sandy clay loam: [28.1, 0.250]
+    clay loam: [25.9, 0.194]
+    silty clay loam: [32.6, 0.151]
+    sandy clay: [29.2, 0.168]
+    silty clay: [34.2, 0.127]
+    clay: [37.3, 0.131]
+
 clapp_hornberger_1978:
   name: Campbell parameters by USDA texture class
   model: campbell

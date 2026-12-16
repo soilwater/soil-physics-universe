@@ -96,6 +96,26 @@
   tests:
     - {given: {P_r: 50 mm, I_r: 20 mm, R_o: 5 mm}, expect: 65 mm, kind: exact}
 
+- id: water_stress_coefficient
+  name: Water stress coefficient of a crop (FAO-56)
+  layer: estimation
+  basis: semi_empirical
+  topic: Water balance
+  domains: [water]
+  expr: 'K_st = max(0, min(1, f_aw/(1 - p_d)))'
+  requires: ['p_d >= 0', 'p_d < 1']
+  derived_from: [fraction_available_water]
+  source: [allen1998]
+  note: >-
+    FAO-56 writes it with the depletion Dr of the root zone, (TAW - Dr)/((1 - p)*TAW), which is the same because f_aw = 1 - Dr/TAW. p_d is 0.5 for many crops, 0.3 for shallow roots and high demand, and
+    0.7 for deep roots and low demand; FAO-56 adjusts it with p + 0.04*(5 - ETc), where ETc is in mm d-1, within 0.1 and 0.8. Waterlogging and salinity are not included.
+  tests:
+    - {given: {f_aw: 0.58125, p_d: 0.4}, expect: 0.97, kind: published, rtol: 0.006, why: "FAO-56, example 37, day 3"}
+    - {given: {f_aw: 0.37, p_d: 0.4}, expect: 0.62, kind: published, rtol: 0.006, why: "FAO-56, example 37, day 10"}
+    - {given: {f_aw: 0.8, p_d: 0.5}, expect: 1, kind: exact}
+    - {given: {f_aw: -0.1, p_d: 0.5}, expect: 0, kind: exact}
+    - {given: {f_aw: 0.3, p_d: 0.4}, expect: 0.5, kind: exact}
+
 - id: crop_evapotranspiration
   name: Evapotranspiration of a crop from the reference rate (FAO-56)
   layer: estimation

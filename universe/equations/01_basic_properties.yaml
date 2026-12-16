@@ -150,6 +150,23 @@
   tests:
     - {given: {mu_w: 1.002e-3 Pa s, L_s: 10 cm, rho_s: 2650 kg m-3, rho_w: 998.2 kg m-3, d_p: 2 um}, expect: 7.732 h, kind: hand, why: The usual sampling time for clay at 10 cm and 20 °C is close to 8 h}
 
+- id: aggregate_geometric_mean_diameter
+  name: Geometric mean diameter of soil aggregates
+  layer: definition
+  basis: definition
+  topic: Solid phase
+  domains: [soil]
+  expr: 'd_ga = exp(sum(w_ag*log(d_ag))/sum(w_ag))'
+  units: {d_ga: mm, d_ag: mm, w_ag: '1'}
+  requires: ['d_ag > 0']
+  source: [mazurak1950, kemper1986]
+  note: >-
+    Give w_ag and d_ag as lists of the same length, one value per sieve class. d_ag is the mean diameter of the class, usually the middle between its two sieves. w_ag can be masses or fractions,
+    since the total cancels. Any sieving method gives such classes, but dry and wet sieving answer different questions, so do not compare their results.
+  tests:
+    - {given: {w_ag: [0.2, 0.5, 0.3], d_ag: [[4.0, 1.0, 0.25], mm]}, expect: 0.8705505633 mm, kind: hand}
+    - {given: {w_ag: 30, d_ag: 2 mm}, expect: 2 mm, kind: exact}
+
 - id: geometric_mean_diameter
   name: Geometric mean particle diameter from texture
   layer: estimation
@@ -319,6 +336,24 @@
   note: The limits are conventions, not soil constants. Field capacity depends on the drainage rate that is considered negligible.
   tests:
     - {given: {theta_fc: 0.3, theta_1500: 0.15, L_z: 1 m}, expect: 150 mm, kind: exact}
+
+- id: fraction_available_water
+  name: Fraction of available water
+  layer: definition
+  basis: definition
+  topic: Water content
+  domains: [soil, water]
+  expr: 'f_aw = (theta - theta_1500)/(theta_fc - theta_1500)'
+  inverse: {theta: 'theta_1500 + f_aw*(theta_fc - theta_1500)'}
+  requires: ['theta_fc > theta_1500']
+  derived_from: [available_water_capacity]
+  source: [allen1998]
+  note: >-
+    Use the mean water content of the root zone. It is 0 at the wilting point and 1 at field capacity; a drier soil gives a negative value and a wetter soil more than 1. One minus this fraction
+    is the root zone depletion of FAO-56 divided by the total available water.
+  tests:
+    - {given: {theta: 0.2, theta_fc: 0.3, theta_1500: 0.1}, expect: 0.5, kind: exact}
+    - {given: {theta: 0.19, theta_fc: 0.32, theta_1500: 0.12}, expect: 0.35, kind: hand}
 
 - id: integral_energy
   name: Integral energy of plant-available water

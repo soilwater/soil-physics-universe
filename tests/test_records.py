@@ -122,6 +122,8 @@ def test_inverse_round_trip(eq, case):
 def test_sympy_agrees(eq):
     """The symbolic form gives the same number as the compiled function."""
     import sympy
+    if "sum(" in eq.record["expr"]:
+        pytest.skip("a sum over lists; see test_sum_over_classes")
     case = eq.tests[-1]
     given = {k: U.quantity(k, v) for k, v in case["given"].items()}
     for v in eq.inputs:
@@ -175,6 +177,8 @@ def test_every_input_is_tested(eq):
     unseen = {v for v in eq.inputs if U.variables[v].value is None}
     if eq.id == "johansen_conductivity":
         unseen.discard("f_clay")        # only chooses between two formulas; each has a test
+    if eq.id == "aggregate_geometric_mean_diameter":
+        unseen.discard("w_ag")          # 3% more in every class cancels; test_sum_over_classes changes the classes
     for test in eq.tests:
         want = test.get("want", eq.output)
         unseen.discard(want)

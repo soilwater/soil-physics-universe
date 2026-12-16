@@ -50,7 +50,7 @@ def _numpy_namespace():
     from scipy.special import erfc, exp1, k0, k1
     return {"exp": np.exp, "log": np.log, "log10": np.log10, "sqrt": np.sqrt, "abs": np.abs,
             "sin": np.sin, "cos": np.cos, "tan": np.tan, "acos": np.arccos, "erfc": erfc, "E1": exp1, "K0": k0, "K1": k1, "max": np.maximum, "min": np.minimum,
-            "where": np.where, "one_minus_pow": _one_minus_pow}
+            "where": np.where, "one_minus_pow": _one_minus_pow, "sum": lambda x: np.sum(np.atleast_1d(x), axis=-1)}
 
 
 def _torch_namespace():
@@ -86,7 +86,7 @@ def _torch_namespace():
     return {**names, "where": where, "E1": absent, "K0": absent, "K1": absent,
             "max": lambda a, b: torch.maximum(*tensors(a, b)),
             "min": lambda a, b: torch.minimum(*tensors(a, b)),
-            "one_minus_pow": one_minus_pow, "power": power}
+            "one_minus_pow": one_minus_pow, "power": power, "sum": lambda x: torch.sum(torch.atleast_1d(*tensors(x)), -1)}
 
 
 _NAMESPACES = {"numpy": _numpy_namespace, "torch": _torch_namespace}

@@ -328,7 +328,7 @@ def test_from_weather_and_soil_to_the_water_balance(universe):
 def test_the_file_for_ai_models_is_enough_without_python(universe):
     """A chat that has only llms.txt finds every equation with its conditions, every table value, and the mark that shows that the file is whole."""
     text = (ROOT / "llms.txt").read_text(encoding="utf-8")
-    assert text.endswith("\nEnd of file\n") and len(text.encode()) < 160_000
+    assert text.endswith("\nEnd of file\n") and len(text.encode()) < 170_000
     for equation in universe.equations.values():
         assert f"- {equation.id}: " in text and equation.record["expr"] in text
     for key in universe.references:
@@ -381,3 +381,41 @@ def test_generated_functions_show_defaults_and_a_docstring(universe):
     fixed_units = universe["groenevelt_grant_retention"]                            # written in cm, but function() takes SI
     assert "oven dryness [cm]" in fixed_units.python() and "oven dryness [m]" in fixed_units.function().__doc__
     assert inspect.signature(fixed_units.function()).parameters["h_ov"].default == pytest.approx(79432.82, rel=1e-6)
+
+
+def test_sum_over_classes(universe):
+    """Lists hold one value per class; the symbolic form has the same sum; two samples can be given as rows."""
+    import sympy
+    sieves = universe["aggregate_geometric_mean_diameter"]
+    mass, size = [20.0, 50.0, 30.0], [4.0, 1.0, 0.25]
+    assert sieves.evaluate(w_ag=[50.0, 20.0, 30.0], d_ag=(size, "mm")).to("mm").value > 1.2          # the masses matter
+    want = 4**0.2 * 0.25**0.3
+    assert sieves.evaluate(w_ag=mass, d_ag=(size, "mm")).to("mm").value == pytest.approx(want, rel=1e-12)
+    assert np.allclose(sieves.evaluate(w_ag=[mass, mass], d_ag=(size, "mm")).to("mm").value, [want, want])
+    total = sieves.sympy().rhs.subs(sympy.Symbol("n_classes", integer=True, positive=True), 3).doit()
+    values = {sympy.Indexed(k, i + 1): v[i] for k, v in (("w_ag", mass), ("d_ag", size)) for i in range(3)}
+    assert float(total.subs(values)) == pytest.approx(want, rel=1e-12)
+
+
+def test_soil_moisture_limits_evapotranspiration(universe):
+    """FAO-56, example 37: ten days without rain. The default of no stress is used only if nothing is said about the soil."""
+    soil = {"theta_fc": 0.32, "theta_1500": 0.12, "p_d": 0.4}
+    crop = {"K_c": 1.2, "ET_0": "5 mm d-1", "t": "1 d"}
+    depletion, published = 55.0, [6.0, 6.0, 5.8, 5.4, 5.1, 4.8, 4.5, 4.2, 3.9, 3.7]
+    for want in published:
+        result = universe.compute("ET", theta=0.32 - depletion / 800, **soil, **crop)
+        assert [s["equation"] for s in result.steps] == ["fraction_available_water", "water_stress_coefficient", "crop_evapotranspiration"]
+        assert result.to("mm").value == pytest.approx(want, abs=0.06)
+        depletion += result.to("mm").value
+    assert depletion == pytest.approx(104.5, abs=0.2)
+    assert universe.compute("ET", **crop).to("mm").value == pytest.approx(6.0)
+
+
+def test_pressure_follows_elevation(universe):
+    high = universe.compute("gamma_p", z_el="1800 m", L_v="2.45e6 J kg-1")
+    assert "air_pressure_elevation" in [s["equation"] for s in high.steps]
+
+
+def test_brooks_corey_table(universe):
+    loam = universe.soil("rawls_1982", "loam")
+    assert universe.evaluate("bc_retention", h="-330 cm", **loam).value == pytest.approx((11.2 / 330) ** 0.220, rel=1e-9)

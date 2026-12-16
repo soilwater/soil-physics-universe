@@ -8,6 +8,7 @@ Grammar: numbers, registered variable IDs, ``+ - * / **``, comparisons, and
 
     exp log log10 sqrt abs sin cos tan acos erfc max min
     E1 K0 K1                              exponential integral, modified Bessel functions
+    sum(x)                                sum over the classes of an input given as a list
     one_minus_pow(x, m)                   1 - (1 - x)**m, accurate for small x
     Piecewise((value, condition), ..., (value, True))
     D(y, x)  Dt(y, x)                     partial and total derivative
@@ -25,7 +26,7 @@ from html import escape
 from .units import ONE, describe
 
 FUNCTIONS = {"exp": 1, "log": 1, "log10": 1, "sqrt": 1, "abs": 1, "sin": 1, "cos": 1, "tan": 1, "acos": 1,
-             "erfc": 1, "E1": 1, "K0": 1, "K1": 1, "max": 2, "min": 2, "one_minus_pow": 2}
+             "erfc": 1, "E1": 1, "K0": 1, "K1": 1, "max": 2, "min": 2, "one_minus_pow": 2, "sum": 1}
 FIELD = {"D", "Dt", "Integral"}
 RESERVED = set(FUNCTIONS) | FIELD | {"Piecewise", "oo", "True"}
 
@@ -208,6 +209,8 @@ def _layout(node, inline=False):
         one = ast.Constant(1)
         power = ast.BinOp(ast.BinOp(one, ast.Sub(), args[0]), ast.Pow(), args[1])
         return ("fence", "[", _layout(ast.BinOp(one, ast.Sub(), power), inline), "]")
+    if name == "sum":
+        return ("row", [("op", "∑"), _paren(args[0], _prec(args[0]) == 1, inline)])
     inner = []
     for i, a in enumerate(args):
         inner += ([("op", ",")] if i else []) + [_layout(a, inline)]
@@ -226,7 +229,7 @@ def _number(value):
     return mantissa.rstrip("0").rstrip("."), int(exponent)
 
 
-_TEX = {"−": "-", "×": r"\times ", "≤": r"\le ", "≥": r"\ge ", "∂": r"\partial ", "∞": r"\infty ",
+_TEX = {"−": "-", "×": r"\times ", "≤": r"\le ", "≥": r"\ge ", "∂": r"\partial ", "∞": r"\infty ", "∑": r"\sum ",
         "d": r"\mathrm{d}", ",": ",\\,"}
 _TEX_FN = {"ln": r"\ln", "exp": r"\exp", "log10": r"\log_{10}", "sin": r"\sin", "cos": r"\cos", "tan": r"\tan", "acos": r"\arccos",
            "max": r"\max", "min": r"\min", "erfc": r"\operatorname{erfc}",
@@ -428,6 +431,9 @@ def _sympy(node, sp, names):
         return sp.Derivative(a[0], a[1], evaluate=False)
     if name == "Integral":
         return sp.Integral(a[0], (a[1], a[2], a[3]))
+    if name == "sum":                   # every symbol inside is a list with one value per class
+        i, count = sp.Symbol("i", integer=True), sp.Symbol("n_classes", integer=True, positive=True)
+        return sp.Sum(a[0].subs({s: sp.Indexed(s.name, i) for s in a[0].free_symbols}), (i, 1, count))
     if name == "log10":
         return sp.log(a[0], 10)
     if name == "one_minus_pow":
@@ -521,7 +527,7 @@ def _dimensions(node, dims):
         return tuple(x + y for x, y in zip(go(args[0]) or ONE, go(args[1])))
     if name == "sqrt":
         return tuple(x / 2 for x in (go(args[0]) or ONE))
-    if name == "abs":
+    if name in ("abs", "sum"):
         return go(args[0])
     if name in ("max", "min"):
         return same(args[0], args[1], name)
