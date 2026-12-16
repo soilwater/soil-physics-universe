@@ -301,3 +301,19 @@ def test_gshp_fits_reproduce_unsoda_measurements(universe):
             theta = universe.compute("theta", h=points["h"][mine], **fit).value
             errors.append(np.sqrt(np.mean((theta - points["theta"][mine]) ** 2)))
     assert len(errors) > 100 and np.median(errors) < 0.02
+
+
+def test_percolation_conductivity(universe):
+    """All 38 samples of Patrignani et al. (2023): the implicit equation of Ghanbarian and Daigle (2016) is satisfied from dry to saturated."""
+    names = list(universe.soils["kansas_mesonet_thermal"]["soils"])
+    assert len(names) == 38
+    for name in names:
+        soil = universe.soil("kansas_mesonet_thermal", name)
+        wet, dry, theta_s = soil["lambda_sat"], soil["lambda_dry"], soil["theta_s"]
+        estimated = {"theta_c": universe.evaluate("percolation_critical_water_content", f_clay=soil["f_clay"]).value, "t_sc": universe.evaluate("percolation_exponent", f_clay=soil["f_clay"]).value}
+        for p in (estimated, {"theta_c": soil["theta_c"], "t_sc": soil["t_sc"]}):
+            theta = np.linspace(0, theta_s, 30)
+            result = universe.evaluate("percolation_conductivity", theta=theta, theta_s=theta_s, lambda_sat=wet, lambda_dry=dry, **p).value
+            assert result[0] == pytest.approx(dry, rel=1e-6) and result[-1] == pytest.approx(wet, rel=1e-9) and np.all(np.diff(result) > 0)
+            x, r, k = (result / wet) ** (1 / p["t_sc"]), (dry / wet) ** (1 / p["t_sc"]), (theta_s - p["theta_c"]) / p["theta_c"]
+            assert np.allclose((theta_s - theta) * (r - x) / (r + k * x) + theta * (1 - x) / (1 + k * x), 0, atol=1e-6)

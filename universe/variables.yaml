@@ -407,6 +407,9 @@ lambda_satf: {name: Conductivity of soil whose pores are full of water and ice, 
 lambda_ic: {name: Thermal conductivity of ice, latex: '\lambda_{i}', unit: W m-1 K-1, kind: parameter, range: [0, null], default: 2.29}
 lambda_so: {name: Thermal conductivity of soil solids, latex: '\lambda_{s}', unit: W m-1 K-1, kind: parameter, range: [0, null]}
 lambda_sat: {name: Thermal conductivity of saturated soil, latex: '\lambda_{sat}', unit: W m-1 K-1, kind: parameter, range: [0, null]}
+lambda_dry: {name: Thermal conductivity of dry soil, latex: '\lambda_{dry}', unit: W m-1 K-1, kind: parameter, range: [0, null]}
+theta_c: {name: Critical water content for conduction, latex: '\theta_{c}', unit: m3 m-3, kind: parameter, range: [0, 1], note: 'Water content at which the water first forms a connected path through the soil.'}
+t_sc:   {name: Percolation scaling exponent, latex: 't_{s}', unit: '1', kind: parameter, range: [0, null]}
 lambda_wa: {name: Thermal conductivity of water, latex: '\lambda_{w}', unit: W m-1 K-1, kind: parameter, range: [0, null], default: 0.594, note: 'The default is for liquid water at 20 °C.'}
 lambda_ai: {name: Thermal conductivity of soil air, latex: '\lambda_{a}', unit: W m-1 K-1, kind: parameter, range: [0, null], default: 0.025, note: 'The default is for dry air. Vapor flow raises it several times in moist soil.'}
 lambda_ga: {name: Apparent thermal conductivity of moist soil air, latex: '\lambda_{g}', unit: W m-1 K-1, kind: state, range: [0, null]}

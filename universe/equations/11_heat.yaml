@@ -182,6 +182,55 @@
   tests:
     - {given: {theta: 0.25, phi: 0.5, f_clay: 0.2, f_sand: 0.4, rho_b: 1.3 g cm-3}, expect: 1.11899561 W m-1 K-1, kind: hand}
 
+- id: percolation_conductivity
+  name: Thermal conductivity of soil from percolation theory
+  layer: constitutive
+  basis: semi_empirical
+  topic: Thermal conductivity
+  domains: [heat, water, soil]
+  expr: 'lambda_T = lambda_sat*Piecewise(((a_perc + b_perc)/(2*(theta_s - theta_c)), a_perc > 0), (2*theta_c*r_dry/(b_perc - a_perc), True))**t_sc'
+  where:
+    r_dry: '(lambda_dry/lambda_sat)**(1/t_sc)'
+    a_perc: '(1 - r_dry)*theta + r_dry*(theta_s - theta_c) - theta_c'
+    b_perc: 'sqrt(a_perc**2 + 4*theta_c*(theta_s - theta_c)*r_dry)'
+  requires: ['theta_s > theta_c', 'theta <= theta_s', 't_sc > 0', 'lambda_dry > 0', 'lambda_sat > lambda_dry']
+  source: [patrignani2023, sadeghi2018, ghanbarian2016]
+  note: >-
+    The percolation-based effective-medium approximation (P-EMA) in the explicit form of Sadeghi et al. (2018), written with the ratio of dry to saturated conductivity so that small exponents cause no loss of precision. It returns
+    lambda_dry at theta = 0 and lambda_sat at theta = theta_s. Without fitted parameters use percolation_critical_water_content and percolation_exponent. With measured dry and saturated conductivities the error was 0.08 W m-1 K-1 for 38
+    undisturbed soils, the same as with the model of Johansen. In equation 2e of Patrignani et al. (2023) the minus sign should be a plus, as in the last equation of its supplement.
+  tests:
+    - {given: {lambda_sat: 1.5 W m-1 K-1, lambda_dry: 0.4 W m-1 K-1, theta: 0.2, theta_s: 0.45, theta_c: 0.1, t_sc: 0.25}, expect: 1.103417391 W m-1 K-1, kind: hand, why: Equation 2 of Patrignani et al. with the coefficient of the supplement}
+    - {given: {lambda_sat: 1.5 W m-1 K-1, lambda_dry: 0.4 W m-1 K-1, theta: 0.05, theta_s: 0.45, theta_c: 0.1, t_sc: 0.25}, expect: 0.4712828531 W m-1 K-1, kind: hand, why: Below the critical water content}
+    - {given: {lambda_sat: 1.5 W m-1 K-1, lambda_dry: 0.4 W m-1 K-1, theta: 0, theta_s: 0.45, theta_c: 0.1, t_sc: 0.25}, expect: 0.4 W m-1 K-1, kind: exact, why: Dry soil}
+
+- id: percolation_critical_water_content
+  name: Critical water content for conduction from clay content
+  layer: estimation
+  basis: regression
+  topic: Thermal conductivity
+  domains: [heat, water, soil]
+  expr: 'theta_c = 0.33*f_clay'
+  units: {theta_c: '1', f_clay: '1'}
+  source: [sadeghi2018, patrignani2023]
+  note: >-
+    Fitted to 17 packed soils (r2 = 0.93). Values fitted to 38 undisturbed soils of Kansas follow theta_c = 0.062 + 0.26*f_clay, but with much scatter (r2 = 0.24).
+  tests:
+    - {given: {f_clay: 0.2}, expect: 0.066, kind: published, why: "Samples 12 to 14 of Patrignani et al. (2023)"}
+
+- id: percolation_exponent
+  name: Percolation scaling exponent from clay content
+  layer: estimation
+  basis: regression
+  topic: Thermal conductivity
+  domains: [heat, soil]
+  expr: 't_sc = 0.342 - 0.25*f_clay'
+  units: {t_sc: '1', f_clay: '1'}
+  source: [sadeghi2018, patrignani2023]
+  note: Fitted to 17 packed soils (r2 = 0.72). In 38 undisturbed soils of Kansas the fitted exponent had no significant relationship with clay (r2 = 0.02).
+  tests:
+    - {given: {f_clay: 0.2}, expect: 0.292, kind: published, why: "Samples 12 to 14 of Patrignani et al. (2023)"}
+
 - id: campbell_thermal_conductivity
   name: Thermal conductivity from clay and bulk density (Campbell)
   layer: estimation

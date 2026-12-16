@@ -4534,6 +4534,43 @@
    "unless": [],
    "difference": false
   },
+  "lambda_dry": {
+   "name": "Thermal conductivity of dry soil",
+   "latex": "\\lambda_{dry}",
+   "unit": "W m-1 K-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "theta_c": {
+   "name": "Critical water content for conduction",
+   "latex": "\\theta_{c}",
+   "unit": "m3 m-3",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false,
+   "note": "Water content at which the water first forms a connected path through the soil."
+  },
+  "t_sc": {
+   "name": "Percolation scaling exponent",
+   "latex": "t_{s}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
   "lambda_wa": {
    "name": "Thermal conductivity of water",
    "latex": "\\lambda_{w}",
@@ -8488,6 +8525,7 @@
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
@@ -8636,6 +8674,7 @@
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
@@ -9097,6 +9136,7 @@
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
@@ -11286,6 +11326,7 @@
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
@@ -11644,6 +11685,7 @@
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
@@ -11915,6 +11957,7 @@
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
@@ -12227,6 +12270,7 @@
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
@@ -18345,6 +18389,7 @@
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
@@ -23214,6 +23259,7 @@
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
@@ -27907,6 +27953,7 @@
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
@@ -28103,6 +28150,7 @@
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
@@ -28237,6 +28285,7 @@
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
@@ -28366,6 +28415,7 @@
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
@@ -28708,6 +28758,7 @@
      "saxton_rawls_air_entry",
      "saxton_rawls_ks",
      "saxton_rawls_33_density",
+     "percolation_conductivity",
      "liquid_tortuosity"
     ],
     "same_form": []
@@ -29072,6 +29123,7 @@
      "saxton_rawls_air_entry",
      "saxton_rawls_ks",
      "saxton_rawls_33_density",
+     "percolation_conductivity",
      "liquid_tortuosity"
     ],
     "same_form": []
@@ -29512,6 +29564,7 @@
      "saxton_rawls_air_entry",
      "saxton_rawls_ks",
      "saxton_rawls_33_density",
+     "percolation_conductivity",
      "liquid_tortuosity"
     ],
     "same_form": []
@@ -30303,7 +30356,8 @@
     "output_used_by": [
      "johansen_conductivity",
      "cote_konrad_conductivity",
-     "lu2007_conductivity"
+     "lu2007_conductivity",
+     "percolation_conductivity"
     ],
     "same_form": []
    }
@@ -30396,6 +30450,7 @@
      "cote_konrad_conductivity",
      "lu2007_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
@@ -30673,6 +30728,7 @@
      "johansen_conductivity",
      "lu2007_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
@@ -30800,6 +30856,7 @@
      "johansen_conductivity",
      "cote_konrad_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
@@ -30921,6 +30978,7 @@
      "johansen_conductivity",
      "cote_konrad_conductivity",
      "lu2007_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
@@ -30954,6 +31012,284 @@
      "heat_pulse_icpc",
      "heater_needle_cooling",
      "heat_pulse_water_flux"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "percolation_conductivity",
+   "name": "Thermal conductivity of soil from percolation theory",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Thermal conductivity",
+   "domains": [
+    "heat",
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "lambda_T = lambda_sat*Piecewise(((a_perc + b_perc)/(2*(theta_s - theta_c)), a_perc > 0), (2*theta_c*r_dry/(b_perc - a_perc), True))**t_sc",
+   "where": {
+    "r_dry": "(lambda_dry/lambda_sat)**(1/t_sc)",
+    "a_perc": "(1 - r_dry)*theta + r_dry*(theta_s - theta_c) - theta_c",
+    "b_perc": "sqrt(a_perc**2 + 4*theta_c*(theta_s - theta_c)*r_dry)"
+   },
+   "latex": "\\begin{gathered} \\lambda = \\lambda_{sat} \\, {\\left( \\begin{cases} \\frac{a_{perc} + b_{perc}}{2 \\, \\left( \\theta_{s} - \\theta_{c} \\right)} & a_{perc} > 0 \\\\ \\frac{2 \\, \\theta_{c} \\, r_{dry}}{b_{perc} - a_{perc}} & \\text{otherwise} \\end{cases} \\right)}^{t_{s}} \\\\ r_{dry} = {\\left( \\frac{\\lambda_{dry}}{\\lambda_{sat}} \\right)}^{1 / t_{s}} \\\\ a_{perc} = \\left( 1 - r_{dry} \\right) \\, \\theta + r_{dry} \\, \\left( \\theta_{s} - \\theta_{c} \\right) - \\theta_{c} \\\\ b_{perc} = \\sqrt{{a_{perc}}^{2} + 4 \\, \\theta_{c} \\, \\left( \\theta_{s} - \\theta_{c} \\right) \\, r_{dry}} \\end{gathered}",
+   "variables": [
+    "lambda_T",
+    "lambda_dry",
+    "lambda_sat",
+    "t_sc",
+    "theta_c",
+    "theta",
+    "theta_s"
+   ],
+   "gives": [
+    "lambda_T"
+   ],
+   "inputs": [
+    "lambda_dry",
+    "lambda_sat",
+    "t_sc",
+    "theta_c",
+    "theta",
+    "theta_s"
+   ],
+   "inverse": {},
+   "python": "def percolation_conductivity(lambda_dry, lambda_sat, t_sc, theta_c, theta, theta_s):\n    \"\"\"Thermal conductivity of soil from percolation theory.\n    Gives lambda_T: Thermal conductivity of soil [W m-1 K-1]\n      lambda_dry: Thermal conductivity of dry soil [W m-1 K-1]\n      lambda_sat: Thermal conductivity of saturated soil [W m-1 K-1]\n      t_sc: Percolation scaling exponent [1]\n      theta_c: Critical water content for conduction [m3 m-3]\n      theta: Volumetric water content [m3 m-3]\n      theta_s: Saturated water content (fitted) [m3 m-3]\n    The percolation-based effective-medium approximation (P-EMA) in the explicit form of Sadeghi et al. (2018),\n    written with the ratio of dry to saturated conductivity so that small exponents cause no loss of precision. It\n    returns lambda_dry at theta = 0 and lambda_sat at theta = theta_s. Without fitted parameters use\n    percolation_critical_water_content and percolation_exponent. With measured dry and saturated conductivities\n    the error was 0.08 W m-1 K-1 for 38 undisturbed soils, the same as with the model of Johansen. In equation 2e\n    of Patrignani et al. (2023) the minus sign should be a plus, as in the last equation of its supplement.\n    Source: patrignani2023, sadeghi2018, ghanbarian2016\n    \"\"\"\n    r_dry = ((lambda_dry / lambda_sat) ** (1.0 / t_sc))\n    a_perc = ((((1.0 - r_dry) * theta) + (r_dry * (theta_s - theta_c))) - theta_c)\n    b_perc = sqrt(((a_perc ** 2.0) + (((4.0 * theta_c) * (theta_s - theta_c)) * r_dry)))\n    return (lambda_sat * (where(((a_perc > 0.0)), ((a_perc + b_perc) / (2.0 * (theta_s - theta_c))), (((2.0 * theta_c) * r_dry) / (b_perc - a_perc))) ** t_sc))",
+   "fixed_units": {},
+   "requires": [
+    "theta_s > theta_c",
+    "theta <= theta_s",
+    "t_sc > 0",
+    "lambda_dry > 0",
+    "lambda_sat > lambda_dry"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The percolation-based effective-medium approximation (P-EMA) in the explicit form of Sadeghi et al. (2018), written with the ratio of dry to saturated conductivity so that small exponents cause no loss of precision. It returns lambda_dry at theta = 0 and lambda_sat at theta = theta_s. Without fitted parameters use percolation_critical_water_content and percolation_exponent. With measured dry and saturated conductivities the error was 0.08 W m-1 K-1 for 38 undisturbed soils, the same as with the model of Johansen. In equation 2e of Patrignani et al. (2023) the minus sign should be a plus, as in the last equation of its supplement.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "patrignani2023",
+    "sadeghi2018",
+    "ghanbarian2016"
+   ],
+   "tests": [
+    {
+     "given": {
+      "lambda_sat": "1.5 W m-1 K-1",
+      "lambda_dry": "0.4 W m-1 K-1",
+      "theta": 0.2,
+      "theta_s": 0.45,
+      "theta_c": 0.1,
+      "t_sc": 0.25
+     },
+     "expect": "1.103417391 W m-1 K-1",
+     "kind": "hand",
+     "why": "Equation 2 of Patrignani et al. with the coefficient of the supplement"
+    },
+    {
+     "given": {
+      "lambda_sat": "1.5 W m-1 K-1",
+      "lambda_dry": "0.4 W m-1 K-1",
+      "theta": 0.05,
+      "theta_s": 0.45,
+      "theta_c": 0.1,
+      "t_sc": 0.25
+     },
+     "expect": "0.4712828531 W m-1 K-1",
+     "kind": "hand",
+     "why": "Below the critical water content"
+    },
+    {
+     "given": {
+      "lambda_sat": "1.5 W m-1 K-1",
+      "lambda_dry": "0.4 W m-1 K-1",
+      "theta": 0,
+      "theta_s": 0.45,
+      "theta_c": 0.1,
+      "t_sc": 0.25
+     },
+     "expect": "0.4 W m-1 K-1",
+     "kind": "exact",
+     "why": "Dry soil"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "johansen_conductivity",
+     "cote_konrad_conductivity",
+     "lu2007_conductivity",
+     "lu2014_conductivity",
+     "campbell_thermal_conductivity",
+     "chung_horton_conductivity",
+     "sigmoidal_conductivity",
+     "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity"
+    ],
+    "output_used_by": [
+     "dispersive_thermal_conductivity",
+     "thermal_diffusivity",
+     "thermal_inertia",
+     "fourier",
+     "fourier_steady",
+     "total_heat_flux",
+     "heat_equation",
+     "conduction_convection",
+     "coupled_heat",
+     "heat_equation_freezing",
+     "heat_equation_axisymmetric",
+     "line_heat_source_flow",
+     "point_heat_source_flow",
+     "step_heat_flux",
+     "stallman",
+     "tracer_amplitude",
+     "tracer_lag",
+     "bredehoeft_papadopulos",
+     "stefan",
+     "heat_pulse_temperature",
+     "heat_pulse_rise",
+     "heat_pulse_finite_heater",
+     "heat_pulse_icpc",
+     "heater_needle_cooling",
+     "heat_pulse_water_flux"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "percolation_critical_water_content",
+   "name": "Critical water content for conduction from clay content",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Thermal conductivity",
+   "domains": [
+    "heat",
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "theta_c = 0.33*f_clay",
+   "where": {},
+   "latex": "\\theta_{c} = 0.33 \\, f_{clay}",
+   "variables": [
+    "theta_c",
+    "f_clay"
+   ],
+   "gives": [
+    "theta_c"
+   ],
+   "inputs": [
+    "f_clay"
+   ],
+   "inverse": {},
+   "python": "def percolation_critical_water_content(f_clay):\n    \"\"\"Critical water content for conduction from clay content.\n    Gives theta_c: Critical water content for conduction [1]\n      f_clay: Mass fraction of clay [1]\n    Fitted to 17 packed soils (r2 = 0.93). Values fitted to 38 undisturbed soils of Kansas follow theta_c = 0.062\n    + 0.26*f_clay, but with much scatter (r2 = 0.24).\n    Source: sadeghi2018, patrignani2023\n    \"\"\"\n    return (0.33 * f_clay)",
+   "fixed_units": {
+    "theta_c": "1",
+    "f_clay": "1"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Fitted to 17 packed soils (r2 = 0.93). Values fitted to 38 undisturbed soils of Kansas follow theta_c = 0.062 + 0.26*f_clay, but with much scatter (r2 = 0.24).",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "sadeghi2018",
+    "patrignani2023"
+   ],
+   "tests": [
+    {
+     "given": {
+      "f_clay": 0.2
+     },
+     "expect": 0.066,
+     "kind": "published",
+     "why": "Samples 12 to 14 of Patrignani et al. (2023)"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "percolation_conductivity"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "percolation_exponent",
+   "name": "Percolation scaling exponent from clay content",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Thermal conductivity",
+   "domains": [
+    "heat",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "t_sc = 0.342 - 0.25*f_clay",
+   "where": {},
+   "latex": "t_{s} = 0.342 - 0.25 \\, f_{clay}",
+   "variables": [
+    "t_sc",
+    "f_clay"
+   ],
+   "gives": [
+    "t_sc"
+   ],
+   "inputs": [
+    "f_clay"
+   ],
+   "inverse": {},
+   "python": "def percolation_exponent(f_clay):\n    \"\"\"Percolation scaling exponent from clay content.\n    Gives t_sc: Percolation scaling exponent [1]\n      f_clay: Mass fraction of clay [1]\n    Fitted to 17 packed soils (r2 = 0.72). In 38 undisturbed soils of Kansas the fitted exponent had no\n    significant relationship with clay (r2 = 0.02).\n    Source: sadeghi2018, patrignani2023\n    \"\"\"\n    return (0.342 - (0.25 * f_clay))",
+   "fixed_units": {
+    "t_sc": "1",
+    "f_clay": "1"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Fitted to 17 packed soils (r2 = 0.72). In 38 undisturbed soils of Kansas the fitted exponent had no significant relationship with clay (r2 = 0.02).",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "sadeghi2018",
+    "patrignani2023"
+   ],
+   "tests": [
+    {
+     "given": {
+      "f_clay": 0.2
+     },
+     "expect": 0.292,
+     "kind": "published",
+     "why": "Samples 12 to 14 of Patrignani et al. (2023)"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "percolation_conductivity"
     ],
     "same_form": []
    }
@@ -31042,6 +31378,7 @@
      "cote_konrad_conductivity",
      "lu2007_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
      "devries_conductivity",
@@ -31145,6 +31482,7 @@
      "cote_konrad_conductivity",
      "lu2007_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "sigmoidal_conductivity",
      "devries_conductivity",
@@ -31247,6 +31585,7 @@
      "cote_konrad_conductivity",
      "lu2007_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "devries_conductivity",
@@ -31384,6 +31723,7 @@
      "cote_konrad_conductivity",
      "lu2007_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
@@ -31565,6 +31905,7 @@
      "cote_konrad_conductivity",
      "lu2007_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
@@ -31701,6 +32042,7 @@
      "cote_konrad_conductivity",
      "lu2007_conductivity",
      "lu2014_conductivity",
+     "percolation_conductivity",
      "campbell_thermal_conductivity",
      "chung_horton_conductivity",
      "sigmoidal_conductivity",
@@ -45524,6 +45866,27 @@
    "where": "Soil Science Society of America Journal 86:1495-1508",
    "doi": "10.1002/saj2.20465"
   },
+  "patrignani2023": {
+   "authors": "Patrignani, A., Ghanbarian, B., Kluitenberg, G.J., Parker, N.",
+   "year": 2023,
+   "title": "Validation of the percolation-based effective-medium approximation model to estimate soil thermal conductivity",
+   "where": "Soil Science Society of America Journal 87:1275-1284",
+   "doi": "10.1002/saj2.20585"
+  },
+  "sadeghi2018": {
+   "authors": "Sadeghi, M., Ghanbarian, B., Horton, R.",
+   "year": 2018,
+   "title": "Derivation of an explicit form of the percolation-based effective-medium approximation for thermal conductivity of partially saturated soils",
+   "where": "Water Resources Research 54:1389-1399",
+   "doi": "10.1002/2017WR021714"
+  },
+  "ghanbarian2016": {
+   "authors": "Ghanbarian, B., Daigle, H.",
+   "year": 2016,
+   "title": "Thermal conductivity in porous media: Percolation-based effective-medium approximation",
+   "where": "Water Resources Research 52:295-314",
+   "doi": "10.1002/2015WR017236"
+  },
   "scott2013": {
    "authors": "Scott, B.L., Ochsner, T.E., Illston, B.G., Fiebrich, C.A., Basara, J.B., Sutherland, A.J.",
    "year": 2013,
@@ -47225,6 +47588,485 @@
     "silty clay loam": 104,
     "silty clay": 52,
     "clay": 10
+   }
+  },
+  "kansas_mesonet_thermal": {
+   "name": "Measured thermal conductivity of 38 undisturbed samples, Kansas",
+   "model": "any",
+   "source": [
+    "patrignani2023"
+   ],
+   "fitted_to": "Kansas Mesonet",
+   "note": "Tables 1 and 2 of Patrignani et al. (2023), from six stations at depths of 5 to 50 cm. These samples belong to the database summarized in kansas_mesonet, so the tables are not independent. Two cores were taken at most depths; they share the texture and organic matter of one of them. lambda_dry was measured after drying at 40 °C, when 0.02 to 0.03 of water remained. theta_c and t_sc were fitted to the measured curve of each sample for use in percolation_conductivity.",
+   "columns": {
+    "f_sand": "%",
+    "f_clay": "%",
+    "f_om": "%",
+    "rho_b": "g cm-3",
+    "K_s": "cm d-1",
+    "theta_s": "1",
+    "lambda_sat": "W m-1 K-1",
+    "lambda_dry": "W m-1 K-1",
+    "theta_c": "1",
+    "t_sc": "1"
+   },
+   "soils": {
+    "Rossville 2SE 5 cm (sample 1)": [
+     49,
+     11,
+     1.5,
+     1.52,
+     16.6,
+     0.408,
+     1.66,
+     0.3,
+     0.028,
+     0.307
+    ],
+    "Rossville 2SE 10 cm (sample 2)": [
+     46,
+     11,
+     1.4,
+     1.67,
+     2.7,
+     0.345,
+     1.72,
+     0.38,
+     0.072,
+     0.19
+    ],
+    "Rossville 2SE 50 cm (sample 3)": [
+     25,
+     16,
+     1.6,
+     1.39,
+     23.2,
+     0.43,
+     1.52,
+     0.33,
+     0.112,
+     0.257
+    ],
+    "Elmdale 1SE 5 cm (sample 4)": [
+     8,
+     43,
+     5.7,
+     1.27,
+     3.9,
+     0.488,
+     1.26,
+     0.45,
+     0.256,
+     0.5
+    ],
+    "Elmdale 1SE 10 cm (sample 5)": [
+     6,
+     48,
+     4.3,
+     1.44,
+     0.3,
+     0.42,
+     1.4,
+     0.62,
+     0.104,
+     0.037
+    ],
+    "Elmdale 1SE 20 cm (sample 6)": [
+     3,
+     55,
+     3.5,
+     1.42,
+     0.3,
+     0.44,
+     1.37,
+     0.67,
+     0.135,
+     0.141
+    ],
+    "Elmdale 1SE 50 cm (sample 7)": [
+     3,
+     53,
+     2.1,
+     1.62,
+     0.2,
+     0.398,
+     1.42,
+     0.71,
+     0.192,
+     0.103
+    ],
+    "Elmdale 1SE 5 cm (sample 8)": [
+     8,
+     43,
+     5.7,
+     1.25,
+     2.3,
+     0.52,
+     1.4,
+     0.49,
+     0.125,
+     0.5
+    ],
+    "Elmdale 1SE 10 cm (sample 9)": [
+     6,
+     48,
+     4.3,
+     1.3,
+     0.9,
+     0.51,
+     1.32,
+     0.56,
+     0.159,
+     0.209
+    ],
+    "Elmdale 1SE 20 cm (sample 10)": [
+     3,
+     55,
+     3.5,
+     1.4,
+     0.3,
+     0.46,
+     1.35,
+     0.46,
+     0.249,
+     0.165
+    ],
+    "Elmdale 1SE 50 cm (sample 11)": [
+     3,
+     53,
+     2.1,
+     1.53,
+     0.3,
+     0.401,
+     1.44,
+     0.56,
+     0.297,
+     0.041
+    ],
+    "Parsons 20 cm (sample 12)": [
+     13,
+     20,
+     1.6,
+     1.58,
+     0.3,
+     0.376,
+     2.02,
+     0.61,
+     0.031,
+     0.034
+    ],
+    "Parsons 5 cm (sample 13)": [
+     16,
+     20,
+     2.4,
+     1.47,
+     16.8,
+     0.41,
+     1.82,
+     0.58,
+     0.098,
+     0.096
+    ],
+    "Parsons 10 cm (sample 14)": [
+     13,
+     20,
+     1.7,
+     1.55,
+     88.5,
+     0.398,
+     1.85,
+     0.62,
+     0.076,
+     0.3
+    ],
+    "Sedan 5 cm (sample 15)": [
+     27,
+     28,
+     5.8,
+     1.26,
+     1.6,
+     0.484,
+     1.39,
+     0.37,
+     0.198,
+     0.215
+    ],
+    "Sedan 10 cm (sample 16)": [
+     28,
+     31,
+     4.3,
+     1.34,
+     552,
+     0.49,
+     1.49,
+     0.44,
+     0.142,
+     0.121
+    ],
+    "Sedan 20 cm (sample 17)": [
+     29,
+     32,
+     3.7,
+     1.42,
+     0.3,
+     0.417,
+     1.49,
+     0.56,
+     0.129,
+     0.213
+    ],
+    "Sedan 50 cm (sample 18)": [
+     14,
+     55,
+     2.4,
+     1.59,
+     0.6,
+     0.368,
+     1.52,
+     0.56,
+     0.109,
+     0.175
+    ],
+    "Sedan 5 cm (sample 19)": [
+     27,
+     28,
+     5.8,
+     1.31,
+     2.3,
+     0.453,
+     1.46,
+     0.45,
+     0.214,
+     0.135
+    ],
+    "Sedan 10 cm (sample 20)": [
+     28,
+     31,
+     4.3,
+     1.29,
+     491,
+     0.465,
+     1.53,
+     0.36,
+     0.1,
+     0.201
+    ],
+    "Sedan 20 cm (sample 21)": [
+     29,
+     32,
+     3.7,
+     1.45,
+     1.5,
+     0.431,
+     1.51,
+     0.41,
+     0.102,
+     0.5
+    ],
+    "Sedan 50 cm (sample 22)": [
+     14,
+     55,
+     2.4,
+     1.5,
+     0.7,
+     0.422,
+     1.33,
+     0.5,
+     0.255,
+     0.088
+    ],
+    "Jewell 5 cm (sample 23)": [
+     14,
+     24,
+     3.5,
+     1.35,
+     5.6,
+     0.442,
+     1.27,
+     0.35,
+     0.198,
+     0.043
+    ],
+    "Jewell 10 cm (sample 24)": [
+     15,
+     23,
+     2.9,
+     1.28,
+     21.2,
+     0.451,
+     1.23,
+     0.29,
+     0.066,
+     0.212
+    ],
+    "Jewell 20 cm (sample 25)": [
+     15,
+     28,
+     2.9,
+     1.33,
+     5.4,
+     0.433,
+     1.28,
+     0.34,
+     0.092,
+     0.343
+    ],
+    "Jewell 50 cm (sample 26)": [
+     12,
+     38,
+     1.5,
+     1.59,
+     0.3,
+     0.364,
+     1.35,
+     0.55,
+     0.222,
+     0.038
+    ],
+    "Jewell 5 cm (sample 27)": [
+     14,
+     24,
+     3.5,
+     1.38,
+     1.1,
+     0.466,
+     1.38,
+     0.38,
+     0.227,
+     0.093
+    ],
+    "Jewell 10 cm (sample 28)": [
+     15,
+     23,
+     2.9,
+     1.27,
+     9.4,
+     0.481,
+     1.28,
+     0.42,
+     0.16,
+     0.115
+    ],
+    "Jewell 20 cm (sample 29)": [
+     15,
+     28,
+     2.9,
+     1.32,
+     1.1,
+     0.508,
+     1.32,
+     0.29,
+     0.115,
+     0.421
+    ],
+    "Jewell 50 cm (sample 30)": [
+     12,
+     38,
+     1.5,
+     1.57,
+     0.2,
+     0.4,
+     1.35,
+     0.48,
+     0.263,
+     0.045
+    ],
+    "Hays 5 cm (sample 31)": [
+     15,
+     27,
+     4.4,
+     1.35,
+     0.4,
+     0.434,
+     1.23,
+     0.41,
+     0.093,
+     0.188
+    ],
+    "Hays 10 cm (sample 32)": [
+     14,
+     32,
+     3.3,
+     1.26,
+     35,
+     0.461,
+     1.21,
+     0.32,
+     0.151,
+     0.31
+    ],
+    "Hays 20 cm (sample 33)": [
+     12,
+     43,
+     2.8,
+     1.41,
+     0.3,
+     0.423,
+     1.29,
+     0.51,
+     0.147,
+     0.151
+    ],
+    "Hays 50 cm (sample 34)": [
+     13,
+     45,
+     1.6,
+     1.55,
+     0.3,
+     0.401,
+     1.33,
+     0.2,
+     0.081,
+     0.226
+    ],
+    "Hays 5 cm (sample 35)": [
+     15,
+     27,
+     4.4,
+     1.2,
+     29.1,
+     0.489,
+     1.2,
+     0.31,
+     0.223,
+     0.117
+    ],
+    "Hays 10 cm (sample 36)": [
+     14,
+     32,
+     3.3,
+     1.26,
+     80.8,
+     0.481,
+     1.22,
+     0.48,
+     0.151,
+     0.139
+    ],
+    "Hays 20 cm (sample 37)": [
+     12,
+     43,
+     2.8,
+     1.3,
+     11,
+     0.483,
+     1.22,
+     0.27,
+     0.15,
+     0.136
+    ],
+    "Hays 50 cm (sample 38)": [
+     13,
+     45,
+     1.6,
+     1.52,
+     0.3,
+     0.42,
+     1.28,
+     0.65,
+     0.202,
+     0.03
+    ]
    }
   },
   "uscrn_depths": {

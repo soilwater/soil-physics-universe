@@ -388,6 +388,55 @@ kansas_mesonet_vg:
     silty clay: 52
     clay: 10
 
+kansas_mesonet_thermal:
+  name: Measured thermal conductivity of 38 undisturbed samples, Kansas
+  model: any
+  source: patrignani2023
+  fitted_to: Kansas Mesonet
+  note: >-
+    Tables 1 and 2 of Patrignani et al. (2023), from six stations at depths of 5 to 50 cm. These samples belong to the database summarized in kansas_mesonet, so the tables are not independent. Two cores were taken at most depths; they share the
+    texture and organic matter of one of them. lambda_dry was measured after drying at 40 °C, when 0.02 to 0.03 of water remained. theta_c and t_sc were fitted to the measured curve of each sample for use in percolation_conductivity.
+  columns: {f_sand: '%', f_clay: '%', f_om: '%', rho_b: g cm-3, K_s: cm d-1, theta_s: '1', lambda_sat: W m-1 K-1, lambda_dry: W m-1 K-1, theta_c: '1', t_sc: '1'}
+  soils:
+    Rossville 2SE 5 cm (sample 1): [49, 11, 1.5, 1.52, 16.6, 0.408, 1.66, 0.3, 0.028, 0.307]
+    Rossville 2SE 10 cm (sample 2): [46, 11, 1.4, 1.67, 2.7, 0.345, 1.72, 0.38, 0.072, 0.19]
+    Rossville 2SE 50 cm (sample 3): [25, 16, 1.6, 1.39, 23.2, 0.43, 1.52, 0.33, 0.112, 0.257]
+    Elmdale 1SE 5 cm (sample 4): [8, 43, 5.7, 1.27, 3.9, 0.488, 1.26, 0.45, 0.256, 0.5]
+    Elmdale 1SE 10 cm (sample 5): [6, 48, 4.3, 1.44, 0.3, 0.42, 1.4, 0.62, 0.104, 0.037]
+    Elmdale 1SE 20 cm (sample 6): [3, 55, 3.5, 1.42, 0.3, 0.44, 1.37, 0.67, 0.135, 0.141]
+    Elmdale 1SE 50 cm (sample 7): [3, 53, 2.1, 1.62, 0.2, 0.398, 1.42, 0.71, 0.192, 0.103]
+    Elmdale 1SE 5 cm (sample 8): [8, 43, 5.7, 1.25, 2.3, 0.52, 1.4, 0.49, 0.125, 0.5]
+    Elmdale 1SE 10 cm (sample 9): [6, 48, 4.3, 1.3, 0.9, 0.51, 1.32, 0.56, 0.159, 0.209]
+    Elmdale 1SE 20 cm (sample 10): [3, 55, 3.5, 1.4, 0.3, 0.46, 1.35, 0.46, 0.249, 0.165]
+    Elmdale 1SE 50 cm (sample 11): [3, 53, 2.1, 1.53, 0.3, 0.401, 1.44, 0.56, 0.297, 0.041]
+    Parsons 20 cm (sample 12): [13, 20, 1.6, 1.58, 0.3, 0.376, 2.02, 0.61, 0.031, 0.034]
+    Parsons 5 cm (sample 13): [16, 20, 2.4, 1.47, 16.8, 0.41, 1.82, 0.58, 0.098, 0.096]
+    Parsons 10 cm (sample 14): [13, 20, 1.7, 1.55, 88.5, 0.398, 1.85, 0.62, 0.076, 0.3]
+    Sedan 5 cm (sample 15): [27, 28, 5.8, 1.26, 1.6, 0.484, 1.39, 0.37, 0.198, 0.215]
+    Sedan 10 cm (sample 16): [28, 31, 4.3, 1.34, 552, 0.49, 1.49, 0.44, 0.142, 0.121]
+    Sedan 20 cm (sample 17): [29, 32, 3.7, 1.42, 0.3, 0.417, 1.49, 0.56, 0.129, 0.213]
+    Sedan 50 cm (sample 18): [14, 55, 2.4, 1.59, 0.6, 0.368, 1.52, 0.56, 0.109, 0.175]
+    Sedan 5 cm (sample 19): [27, 28, 5.8, 1.31, 2.3, 0.453, 1.46, 0.45, 0.214, 0.135]
+    Sedan 10 cm (sample 20): [28, 31, 4.3, 1.29, 491, 0.465, 1.53, 0.36, 0.1, 0.201]
+    Sedan 20 cm (sample 21): [29, 32, 3.7, 1.45, 1.5, 0.431, 1.51, 0.41, 0.102, 0.5]
+    Sedan 50 cm (sample 22): [14, 55, 2.4, 1.5, 0.7, 0.422, 1.33, 0.5, 0.255, 0.088]
+    Jewell 5 cm (sample 23): [14, 24, 3.5, 1.35, 5.6, 0.442, 1.27, 0.35, 0.198, 0.043]
+    Jewell 10 cm (sample 24): [15, 23, 2.9, 1.28, 21.2, 0.451, 1.23, 0.29, 0.066, 0.212]
+    Jewell 20 cm (sample 25): [15, 28, 2.9, 1.33, 5.4, 0.433, 1.28, 0.34, 0.092, 0.343]
+    Jewell 50 cm (sample 26): [12, 38, 1.5, 1.59, 0.3, 0.364, 1.35, 0.55, 0.222, 0.038]
+    Jewell 5 cm (sample 27): [14, 24, 3.5, 1.38, 1.1, 0.466, 1.38, 0.38, 0.227, 0.093]
+    Jewell 10 cm (sample 28): [15, 23, 2.9, 1.27, 9.4, 0.481, 1.28, 0.42, 0.16, 0.115]
+    Jewell 20 cm (sample 29): [15, 28, 2.9, 1.32, 1.1, 0.508, 1.32, 0.29, 0.115, 0.421]
+    Jewell 50 cm (sample 30): [12, 38, 1.5, 1.57, 0.2, 0.4, 1.35, 0.48, 0.263, 0.045]
+    Hays 5 cm (sample 31): [15, 27, 4.4, 1.35, 0.4, 0.434, 1.23, 0.41, 0.093, 0.188]
+    Hays 10 cm (sample 32): [14, 32, 3.3, 1.26, 35, 0.461, 1.21, 0.32, 0.151, 0.31]
+    Hays 20 cm (sample 33): [12, 43, 2.8, 1.41, 0.3, 0.423, 1.29, 0.51, 0.147, 0.151]
+    Hays 50 cm (sample 34): [13, 45, 1.6, 1.55, 0.3, 0.401, 1.33, 0.2, 0.081, 0.226]
+    Hays 5 cm (sample 35): [15, 27, 4.4, 1.2, 29.1, 0.489, 1.2, 0.31, 0.223, 0.117]
+    Hays 10 cm (sample 36): [14, 32, 3.3, 1.26, 80.8, 0.481, 1.22, 0.48, 0.151, 0.139]
+    Hays 20 cm (sample 37): [12, 43, 2.8, 1.3, 11, 0.483, 1.22, 0.27, 0.15, 0.136]
+    Hays 50 cm (sample 38): [13, 45, 1.6, 1.52, 0.3, 0.42, 1.28, 0.65, 0.202, 0.03]
+
 uscrn_depths:
   name: Measured soil properties by depth, United States
   model: any
