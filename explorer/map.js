@@ -293,9 +293,9 @@ function buildMap() {
       drag.spread = spread; pan(dx / 2, dy / 2);
     } else if (drag.move) pan(dx, dy);
     else {
-      aim.yaw += dx * 0.006; aim.pitch = Math.max(-1.45, Math.min(1.45, aim.pitch + dy * 0.006));
+      aim.yaw -= dx * 0.006; aim.pitch = Math.max(-1.45, Math.min(1.45, aim.pitch + dy * 0.006));
       cam.yaw = aim.yaw; cam.pitch = aim.pitch;
-      spin = dx * 0.006 / Math.max(8, now - drag.t);
+      spin = -dx * 0.006 / Math.max(8, now - drag.t);
     }
     drag.t = now; touched = now; wake();
   });
@@ -315,7 +315,7 @@ function buildMap() {
   canvas.addEventListener("pointerleave", e => { if (!drag && hovered !== null) { hovered = null; tip.hidden = true; canvas.classList.remove("near"); wake(); } });
   canvas.addEventListener("wheel", e => { e.preventDefault(); const box = canvas.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * 0.0015), e.clientX - box.left, e.clientY - box.top); }, { passive: false });
   canvas.addEventListener("keydown", e => {
-    const turn = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, -0.12], ArrowDown: [0, 0.12] }[e.key];
+    const turn = { ArrowLeft: [0.12, 0], ArrowRight: [-0.12, 0], ArrowUp: [0, -0.12], ArrowDown: [0, 0.12] }[e.key];
     if (turn) { aim.yaw += turn[0]; aim.pitch = Math.max(-1.45, Math.min(1.45, aim.pitch + turn[1])); }
     else if (e.key === "+" || e.key === "=") zoom(1.3);
     else if (e.key === "-") zoom(1 / 1.3);
