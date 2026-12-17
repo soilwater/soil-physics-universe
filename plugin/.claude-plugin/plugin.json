@@ -1,0 +1,13 @@
+{
+  "name": "soil-physics-universe",
+  "displayName": "Soil Physics Universe",
+  "version": "0.1.0",
+  "description": "Tested soil physics equations and soil data for the storage, transport, and fate of water, heat, gases, and solutes. Claude reads them when you ask a soil physics question.",
+  "author": { "name": "Andres Patrignani", "url": "https://github.com/soilwater" },
+  "homepage": "https://soilwater.github.io/soil-physics-universe",
+  "repository": "https://github.com/soilwater/soil-physics-universe",
+  "documentationUrl": "https://soilwater.github.io/soil-physics-universe/explorer/#/use",
+  "supportUrl": "https://github.com/soilwater/soil-physics-universe/issues",
+  "license": "CC0-1.0",
+  "keywords": ["soil physics", "soil water", "hydraulic conductivity", "infiltration", "soil temperature", "gas diffusion", "solute transport", "equations"]
+}

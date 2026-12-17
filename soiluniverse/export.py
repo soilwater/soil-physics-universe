@@ -1,11 +1,13 @@
-"""Write the generated files: universe.json (for people's code and AI models), llms.txt, and explorer/data.js.
+"""Write the generated files: universe.json (for people's code and AI models), llms.txt, explorer/data.js, and the skill for Claude.
 
 Run it after changing any record:  python -m soiluniverse export
 The tests fail if these files are out of date, so they can never disagree with the records.
 """
 from __future__ import annotations
 
+import io
 import json
+import zipfile
 from pathlib import Path
 
 from .core import ROOT
@@ -206,16 +208,65 @@ def llms_txt(universe) -> str:
     return "\n".join([*lines, "", "End of file"]) + "\n"
 
 
+SKILL_NAME = "soil-physics-universe"
+SKILL_DIR = f"plugin/skills/{SKILL_NAME}"
+SKILL_ZIP = "soil-physics-universe-skill.zip"           # for claude.ai: Customize, Skills, Upload skill
+
+# The description decides when Claude reaches for the skill by itself: it names the questions, not the collection (at most 1024 characters).
+SKILL = f"""---
+name: {SKILL_NAME}
+description: Tested soil physics equations, published soil parameters, and measured soils for the storage, transport, and fate of water, heat, gases, and solutes in soil. Use it to calculate, compare, or choose equations for water retention and hydraulic conductivity, infiltration and runoff, drainage, redistribution, evaporation and transpiration, root water uptake, soil temperature and thermal properties, freezing and vapor flow, gas diffusion and soil respiration, solute transport, dispersion, sorption, and decay, and pedotransfer functions; for example, how fast a soil drains, wets, dries, warms, breathes, or leaches.
+license: CC0-1.0
+---
+
+# Soil Physics Universe
+
+A tested, connected collection of soil physics equations and soil data, built so that researchers and AI models can combine them.
+Site: https://soilwater.github.io/soil-physics-universe
+
+## How to use it
+
+1. Read [llms.txt](references/llms.txt) in full before you answer. It holds the instructions, every equation with its ID, conditions, and
+   source, the soil parameter tables, the variables, and the references. It ends with the line "End of file": if you have not reached that
+   line, read the rest. Do not conclude that an equation is missing from a part that you have not read.
+2. Follow its rules on signs, units, and texture tables. Calculate with code if you can run it, not in your head.
+3. In the answer, name the IDs of the equations you used, with their conditions and sources. If the collection lacks an equation that
+   you need, say so, and do not present your substitute as part of it.
+4. Give the user a link to check each equation: https://soilwater.github.io/soil-physics-universe/explorer/#/eq/ID
+5. If the Python package `soiluniverse` is already installed, use it as the file explains: it converts units, checks limits, finds chains
+   of equations, and solves the Richards equation. Otherwise, tell the user it exists
+   (https://github.com/soilwater/soil-physics-universe) and work from the file.
+"""
+
+
 def build(universe) -> dict:
     """Path -> text of every generated file."""
+    llms = llms_txt(universe)
     return {
         "universe.json": json.dumps(universe_json(universe), ensure_ascii=False, indent=1) + "\n",
-        "llms.txt": llms_txt(universe),
+        "llms.txt": llms,
         "explorer/data.js": explorer_js(universe),
+        f"{SKILL_DIR}/SKILL.md": SKILL,                     # the skill for Claude: the same file, so it never falls behind
+        f"{SKILL_DIR}/references/llms.txt": llms,
     }
 
 
+def skill_zip(files: dict) -> bytes:
+    """The skill folder as claude.ai wants it uploaded: the folder at the top of the archive."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for name in (f"{SKILL_DIR}/SKILL.md", f"{SKILL_DIR}/references/llms.txt"):
+            info = zipfile.ZipInfo(name.removeprefix("plugin/skills/"), date_time=(2020, 1, 1, 0, 0, 0))     # a fixed date: the same files, the same archive
+            info.compress_type = zipfile.ZIP_DEFLATED
+            z.writestr(info, files[name])
+    return out.getvalue()
+
+
 def write(universe, root=ROOT):
-    for name, text in build(universe).items():
+    files = build(universe)
+    for name, text in files.items():
+        (Path(root) / name).parent.mkdir(parents=True, exist_ok=True)
         (Path(root) / name).write_text(text, encoding="utf-8", newline="\n")
         print(f"wrote {name} ({len(text) / 1024:.0f} kB)")
+    (Path(root) / SKILL_ZIP).write_bytes(skill_zip(files))
+    print(f"wrote {SKILL_ZIP}")

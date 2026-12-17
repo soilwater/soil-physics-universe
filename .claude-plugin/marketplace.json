@@ -1,0 +1,11 @@
+{
+  "name": "soilwater",
+  "owner": { "name": "Andres Patrignani", "url": "https://github.com/soilwater" },
+  "plugins": [
+    {
+      "name": "soil-physics-universe",
+      "source": "./plugin",
+      "description": "Tested soil physics equations and soil data for the storage, transport, and fate of water, heat, gases, and solutes."
+    }
+  ]
+}

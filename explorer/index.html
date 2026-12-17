@@ -40,16 +40,27 @@
 <main id="soils" class="page" hidden></main>
 <main id="use" class="page" hidden>
   <h1>Use with AI</h1>
-  <p class="lead">Give your AI model one file, then ask your research question. There is nothing to sign up for or connect here.</p>
+  <p class="lead">Give your AI model the collection once, then ask your research questions. There is nothing to sign up for or connect here.</p>
   <section>
-    <h2>ChatGPT, Claude, or another chat</h2>
+    <h2>Claude</h2>
+    <p>Add the skill once. Then ask your soil physics questions as usual: Claude reads the collection by itself when a question needs it.</p>
+    <ol>
+      <li><a href="../soil-physics-universe-skill.zip" download>Download the skill</a>.</li>
+      <li>In Claude on the web or in the desktop app, open Customize, then Skills, and upload the file. Code execution must be on, in Settings under Capabilities.</li>
+    </ol>
+    <p>In Claude Code, type these two lines instead:</p>
+    <pre>/plugin marketplace add soilwater/soil-physics-universe
+/plugin install soil-physics-universe@soilwater</pre>
+  </section>
+  <section>
+    <h2>ChatGPT or another chat</h2>
     <p>Nothing to install.</p>
     <ol>
       <li><a href="../llms.txt" download="soil-physics-universe.txt">Download the file for AI models</a>. It holds the instructions, every equation, and the soil parameter tables.</li>
       <li>Attach it to a new chat. To use it often, add it to a project instead.</li>
       <li>Ask your question, for example:</li>
     </ol>
-    <pre>Use the attached Soil Physics Universe file. How long does a saturated loam profile, 1 m deep and without evaporation, take to drain to a mean pressure head of -1 m under a unit gradient? Name the equations you use, and say which values or assumptions did not come from the file.</pre>
+    <pre>Use the attached Soil Physics Universe file. How long does a saturated loam profile, 1 m deep and without evaporation, take to drain to a mean pressure head of -1 m under a unit gradient? Name the equations you use.</pre>
     <p class="quiet">Attach the file rather than pasting its address. Some chats read only the first part of a long page and do not tell you.</p>
   </section>
   <section>

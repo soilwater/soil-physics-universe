@@ -13,7 +13,12 @@ records are building blocks that can be combined to solve problems in soil physi
 
 ## Use it with an AI model
 
-**ChatGPT, Claude, or another chat:** [download `llms.txt`](https://soilwater.github.io/soil-physics-universe/llms.txt), attach it to a chat, and ask your question. That one file holds the
+**Claude:** add the skill once, then ask your soil physics questions as usual. Claude reads the collection by itself when a question needs it.
+On the web or in the desktop app, [download the skill](https://soilwater.github.io/soil-physics-universe/soil-physics-universe-skill.zip) and upload it
+under Customize, Skills (code execution must be on). In Claude Code, type `/plugin marketplace add soilwater/soil-physics-universe`, then
+`/plugin install soil-physics-universe@soilwater`.
+
+**ChatGPT or another chat:** [download `llms.txt`](https://soilwater.github.io/soil-physics-universe/llms.txt), attach it to a chat, and ask your question. That one file holds the
 instructions, every equation, and the soil parameter tables. Attach it rather than pasting its address, because some chats read only the first
 part of a long page.
 
@@ -48,6 +53,7 @@ The [guide](docs/GUIDE.md) has more examples, the tests, and the known limits.
 | `universe/` | The records in YAML, the parameter tables, and measured soils |
 | `soiluniverse/` | The Python package that evaluates and combines the equations |
 | `explorer/` | The website |
+| `plugin/` | The skill for Claude, as a plugin; `soil-physics-universe-skill.zip` is the same skill for upload |
 | [`docs/`](docs/GUIDE.md) | The guide and the [design](docs/DESIGN.md) |
 
 ## Cite and reuse
