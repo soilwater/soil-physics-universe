@@ -78,16 +78,26 @@ function buildMap() {
   const middle = ["x", "y", "z"].map(k => { const v = nodes.map(n => n[k]); return (Math.min(...v) + Math.max(...v)) / 2; });
   const spread = nodes.map(n => Math.hypot(n.x - middle[0], n.y - middle[1], n.z - middle[2])).sort((a, b) => a - b), radius = spread[Math.floor(spread.length * 0.99)];     // a few points far out do not shrink the rest
   const canvas = element("canvas", { tabindex: "0", role: "img", "aria-label": "Map of the equations in three dimensions. Drag to turn it, scroll to zoom, select a point to read it. The Equations and Web pages hold the same information as text." });
-  const pen = canvas.getContext("2d"), tip = element("div", { class: "map-tip", hidden: "" }), panel = element("aside", { class: "map-panel" });
+  const pen = canvas.getContext("2d"), tip = element("div", { class: "map-tip", "aria-hidden": "true" }), panel = element("aside", { class: "map-panel" });
   const lights = Object.fromEntries(Object.entries(GLOW).map(([f, c]) => [f, glowSprite(c)]));
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const specks = Array.from({ length: 260 }, (_, i) => ({ x: (Math.sin(i * 91.7) * 43758.5) % 1, y: (Math.sin(i * 12.9) * 24634.6) % 1, far: (Math.sin(i * 3.3) * 9631.1) % 1 })).map(s => ({ x: Math.abs(s.x), y: Math.abs(s.y), far: Math.abs(s.far) }));
+  const specks = Array.from({ length: 320 }, (_, i) => ({ x: Math.abs(Math.sin(i * 91.7) * 43758.5 % 1), y: Math.abs(Math.sin(i * 12.9) * 24634.6 % 1), far: Math.abs(Math.sin(i * 3.3) * 9631.1 % 1), phase: i % 7 }));
   const font = getComputedStyle(document.body).fontFamily;
-  nodes.forEach(n => { n.glow = 0; n.show = 1; });
+  const members = Object.fromEntries(Object.keys(FIELDS).map(f => [f, nodes.filter(n => n.fields?.length === 1 && n.fields[0] === f)])), clouds = { water: 0, heat: 0, gas: 0, solute: 0 };
+  nodes.forEach((n, i) => {                                             // nothing chosen by hand: a point is as large as it is connected, so the hubs emerge by themselves
+    n.glow = 0; n.show = 1;
+    n.weight = n.variable ? 0.32 * n.count ** 0.4 : 0.75 + 0.1 * Math.sqrt(near[i].length);
+  });
 
-  const home = { yaw: -0.35, pitch: 0.18, zoom: 1, pivot: [...middle] };
+  const home = { yaw: 0, pitch: 0, zoom: 1, pivot: [...middle] };      // from the front, as on the opening page
   const cam = structuredClone(home), aim = structuredClone(home);
-  let W = 1, H = 1, scale = 1, hovered = null, selected = null, marked = null, off = new Set(), touched = -1e9, spin = 0, dirty = true, running = false, last = 0;
+  const STEP = 4200, REST = 1500;                                       // ms: one step of the walk; the pause after a touch before the map moves by itself
+  let web = 1;                                                          // the strength of the links, from the slider
+  let W = 1, H = 1, scale = 1, hovered = null, selected = null, marked = null, off = new Set(), touched = -1e9, spin = 0, running = false, last = 0, clock = 0;
+  let kin = null;                                                       // with an equation selected: the other equations that share one of its variables
+  let paused = false, moved = 0;                                        // the pause button; moved is the clock of the motions of its own, stopped by the pause
+  const still = () => calm.matches || paused;
+  let walker = place.profile_water_balance ?? 0, via = null, trail = null, walked = -STEP + 900, sway = null, phase = 0;
 
   // ---- looking at it -----------------------------------------------------------------------------
   const axes = () => {                                                  // the directions of the screen, in the coordinates of the map
@@ -95,16 +105,17 @@ function buildMap() {
     return { right: [cy, 0, sy], down: [sy * sp, cp, -cy * sp], back: [-sy * cp, sp, cy * cp] };
   };
   function project() {
-    const { right, down, back } = axes(), eye = radius * 3.2;
+    const { right, down, back } = axes(), eye = radius * 3.2, bob = calm.matches ? 0 : 1;      // the bob follows moved, so a pause holds it where it is
     scale = Math.min(W * 0.48, H * 0.52) / radius * cam.zoom;
-    for (const n of nodes) {
+    const unit = 1.25 * Math.max(1.7, Math.min(3.6, Math.min(W * 0.48, H * 0.52) / radius * 4.2)) * Math.min(2.6, Math.sqrt(Math.max(1, cam.zoom)));
+    nodes.forEach((n, i) => {
       const x = n.x - cam.pivot[0], y = n.y - cam.pivot[1], z = n.z - cam.pivot[2];
       n.depth = x * back[0] + y * back[1] + z * back[2];
       n.f = eye / (eye + n.depth);
       n.sx = W / 2 + (x * right[0] + y * right[1] + z * right[2]) * n.f * scale;
-      n.sy = H / 2 + (x * down[0] + y * down[1] + z * down[2]) * n.f * scale;
-      n.r = Math.max(n.variable ? 1 : 2.2, Math.min(n.variable ? 6 : 9, n.size * n.f * scale * (n.variable ? 0.55 : 0.5)));
-    }
+      n.sy = H / 2 + (x * down[0] + y * down[1] + z * down[2]) * n.f * scale + bob * 2.5 * Math.sin(moved / 1900 + i);
+      n.unit = unit * n.f; n.r = n.unit * n.weight;
+    });
   }
   const visible = (i, f = off) => {                                     // not switched off with the buttons of the fields
     const n = nodes[i];
@@ -112,59 +123,93 @@ function buildMap() {
     if (!f.size) return true;
     return n.variable ? near[i].some(([k]) => nodes[k].fields.some(x => !f.has(x))) : n.fields.some(x => !f.has(x));
   };
-  const focus = () => selected ?? hovered;
+  const resting = () => selected === null && hovered === null && !drag && !marked && clock - touched > REST;
+  const focus = () => selected ?? hovered ?? (resting() ? walker : null);
+
+  function walk() {                                                     // as on the opening page: equation -> a variable it contains -> another equation with that variable
+    const from = walker, steps = near[from].map(p => p[0]).filter(v => !nodes[v].variable || near[v].length > 1);
+    const anywhere = () => { const all = UNIVERSE.equations.map((e, i) => i).filter(i => visible(i)); return all[Math.floor(Math.random() * all.length)]; };
+    trail = null; via = null;
+    if (!steps.length || !visible(from)) { walker = anywhere(); return; }
+    const next = steps[Math.floor(Math.random() * steps.length)];
+    if (!nodes[next].variable) { walker = next; return; }
+    const ends = near[next].map(p => p[0]).filter(i => i !== from && !nodes[i].variable && visible(i));
+    if (!ends.length) { walker = anywhere(); return; }
+    via = next; walker = ends[Math.floor(Math.random() * ends.length)];
+    trail = { path: [from, via, walker], start: clock };
+  }
 
   function draw() {
     pen.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
     pen.clearRect(0, 0, W, H);
+    const time = calm.matches ? 0 : moved, drift = [Math.sin(time / 7000), Math.sin(time / 11000 + 1)];
     pen.fillStyle = "#cfe0e4";
-    for (const s of specks) {                                           // far behind, they move a little as the map turns
-      pen.globalAlpha = 0.15 + 0.35 * s.far;
-      const x = ((s.x - cam.yaw * 0.02 * s.far) % 1 + 1) % 1, y = ((s.y + cam.pitch * 0.02 * s.far) % 1 + 1) % 1, r = 0.7 + 0.8 * s.far;
-      pen.fillRect(x * W, y * H, r, r);
+    for (const s of specks) {                                           // the faint specks far behind are only sky
+      pen.globalAlpha = (0.2 + 0.45 * s.far) * (0.75 + 0.25 * Math.sin(time / 1400 + s.phase));
+      const x = ((s.x - cam.yaw * 0.02 * s.far) % 1 + 1) % 1, y = ((s.y + cam.pitch * 0.02 * s.far) % 1 + 1) % 1, r = 0.8 + 0.8 * s.far;
+      pen.fillRect(x * W + drift[0] * 4 * s.far, y * H + drift[1] * 4 * s.far, r, r);
     }
     project();
     const at = focus(), lit = at === null ? null : new Set([at, ...near[at].map(p => p[0])]), strong = at === null ? null : new Set(near[at].map(p => p[1]));
-    let settling = false;
+    if (at === walker && via !== null) lit.add(via);
+    const ease = calm.matches ? 1 : 0.12;
     nodes.forEach((n, i) => {
-      const glow = lit?.has(i) ? 1 : 0, show = !visible(i) ? 0.1 : !lit || lit.has(i) ? 1 : selected === null ? 0.45 : 0.25, ease = calm.matches ? 1 : 0.18;
-      n.glow += (glow - n.glow) * ease; n.show += (show - n.show) * ease;
-      if (Math.abs(glow - n.glow) + Math.abs(show - n.show) > 0.01) settling = true;
+      n.glow += ((lit?.has(i) ? 1 : 0) - n.glow) * ease;
+      n.show += ((!visible(i) ? 0.12 : selected === null || lit.has(i) ? 1 : kin?.has(i) ? 0.7 : 0.03) - n.show) * ease;      // a selection keeps only its own links
     });
-    const fog = n => Math.max(0.35, Math.min(1, 0.8 - n.depth / radius * 0.4));    // nearer is brighter
+    const fog = n => Math.max(0.6, Math.min(1, 0.85 - n.depth / radius * 0.3));      // nearer is a little brighter
 
-    pen.lineWidth = 0.6;
-    for (const [band, alpha] of [[0, 0.06], [1, 0.1], [2, 0.16]]) {    // the lines, faint, in three depths
-      pen.strokeStyle = `rgba(150,185,195,${alpha * (lit || off.size || marked ? 0.45 : 1)})`; pen.beginPath();
-      pairs.forEach(([i, j], k) => {
-        const a = nodes[i], b = nodes[j], d = (a.depth + b.depth) / 2, which = d > radius * 0.25 ? 0 : d > -radius * 0.25 ? 1 : 2;
-        if (which !== band || (strong?.has(k)) || Math.min(a.show, b.show) < 0.2) return;
-        pen.moveTo(a.sx, a.sy); pen.lineTo(b.sx, b.sy);
-      });
+    pen.globalAlpha = 1; pen.lineWidth = 0.7; pen.globalCompositeOperation = "lighter";      // where many lines cross, they add up to a brighter web
+    const dim = off.size || marked || selected !== null ? 0.35 : 1, bundles = {};
+    pairs.forEach(([i, j], k) => {
+      const a = nodes[i], b = nodes[j], d = (a.depth + b.depth) / 2, band = d > radius * 0.25 ? 0 : d > -radius * 0.25 ? 1 : 2;
+      if (strong?.has(k) || Math.min(a.show, b.show) < 0.2) return;
+      (bundles[band] ||= []).push(k);
+    });
+    for (const [key, ks] of Object.entries(bundles)) {                  // in three depths, a little fainter far away
+      pen.strokeStyle = `rgba(185,212,220,${[0.075, 0.1, 0.13][key] * dim * web})`; pen.beginPath();
+      for (const k of ks) { const [i, j] = pairs[k]; pen.moveTo(nodes[i].sx, nodes[i].sy); pen.lineTo(nodes[j].sx, nodes[j].sy); }
       pen.stroke();
     }
+    pen.globalCompositeOperation = "source-over";
     if (at !== null) {                                                  // the links of the chosen point, and on to the equations that share its variables
-      pen.strokeStyle = "rgba(150,185,195,0.18)"; pen.lineWidth = 0.7; pen.beginPath();
-      for (const [v] of near[at]) if (nodes[v].variable) for (const [k] of near[v].slice(0, 60)) { pen.moveTo(nodes[v].sx, nodes[v].sy); pen.lineTo(nodes[k].sx, nodes[k].sy); }
+      pen.strokeStyle = `rgba(150,185,195,${(selected !== null ? 0.3 : 0.16) * nodes[at].glow})`; pen.lineWidth = 0.7; pen.beginPath();
+      for (const [v] of near[at]) if (nodes[v].variable) for (const [k] of near[v].slice(0, selected !== null ? Infinity : 40)) { pen.moveTo(nodes[v].sx, nodes[v].sy); pen.lineTo(nodes[k].sx, nodes[k].sy); }
       pen.stroke();
-      pen.strokeStyle = `rgba(225,240,243,${0.85 * nodes[at].glow})`; pen.lineWidth = 1.4; pen.beginPath();
-      for (const [v] of near[at]) { pen.moveTo(nodes[at].sx, nodes[at].sy); pen.lineTo(nodes[v].sx, nodes[v].sy); }
-      pen.stroke();
+      for (const [v] of near[at]) {
+        const main = v === via && at === walker;
+        pen.strokeStyle = `rgba(225,240,243,${(main || selected !== null ? 0.85 : 0.42) * nodes[at].glow})`; pen.lineWidth = main || selected !== null ? 1.5 : 1;
+        pen.beginPath(); pen.moveTo(nodes[at].sx, nodes[at].sy); pen.lineTo(nodes[v].sx, nodes[v].sy); pen.stroke();
+      }
     }
 
     const order = nodes.map((n, i) => i).sort((a, b) => nodes[b].depth - nodes[a].depth);      // far first
     pen.globalCompositeOperation = "lighter";
+    for (const [f, own] of Object.entries(members)) {                   // a faint cloud behind each field
+      const mean = k => own.reduce((s, n) => s + n[k], 0) / own.length, r = scale * 620;
+      clouds[f] += ((off.has(f) || selected !== null ? 0.02 : 0.13) - clouds[f]) * ease;
+      pen.globalAlpha = clouds[f]; pen.drawImage(lights[f], mean("sx") - r, mean("sy") - r * 0.8, 2 * r, 1.6 * r);
+    }
     for (const i of order) {
       const n = nodes[i];
       if (n.variable) continue;
-      const r = n.r * (3.6 + 2.5 * n.glow);
-      pen.globalAlpha = (0.3 + 0.4 * n.glow) * n.show * fog(n); pen.drawImage(lights[n.fields[0] || "soil"], n.sx - r, n.sy - r, 2 * r, 2 * r);
+      const r = n.r * (6 + 5 * n.glow);
+      pen.globalAlpha = (0.3 + 0.35 * n.glow) * n.show * fog(n); pen.drawImage(lights[n.fields[0] || "soil"], n.sx - r, n.sy - r, 2 * r, 2 * r);
+    }
+    if (trail) {                                                        // a light that runs along the step of the walk
+      const s = (clock - trail.start) / 600, k = Math.floor(s);
+      if (k > 1 || at !== walker) trail = null;
+      else {
+        const a = nodes[trail.path[k]], b = nodes[trail.path[k + 1]], f = s - k, r = a.unit * 5, x = a.sx + (b.sx - a.sx) * f, y = a.sy + (b.sy - a.sy) * f;
+        pen.globalAlpha = 1; pen.drawImage(lights.soil, x - r, y - r, 2 * r, 2 * r);
+        pen.fillStyle = "#fff"; pen.beginPath(); pen.arc(x, y, a.unit * 0.7, 0, 7); pen.fill();
+      }
     }
     pen.globalCompositeOperation = "source-over";
     for (const i of order) {
-      const n = nodes[i], r = n.r * (1 + 0.5 * n.glow) * (i === at ? 1.3 : 1);
-      pen.globalAlpha = (n.variable ? 0.45 + 0.5 * n.glow : 0.75 + 0.25 * n.glow) * n.show * (n.glow > 0.5 ? 1 : fog(n));
-      if (n.variable || n.fields.length < 2) { pen.fillStyle = n.variable ? "#a9bcc2" : GLOW[n.fields[0] || "soil"]; pen.beginPath(); pen.arc(n.sx, n.sy, r, 0, 7); pen.fill(); }
+      const n = nodes[i], r = n.r * (1 + 0.7 * n.glow) * (i === at ? 1.35 : 1);
+      pen.globalAlpha = Math.min(1, n.variable ? 0.45 + 0.4 * Math.min(1, n.count / 60) + 0.45 * n.glow : 0.82 + 0.18 * n.glow) * n.show * (n.glow > 0.5 ? 1 : fog(n));
+      if (n.variable || n.fields.length < 2 || r < 1.5) { pen.fillStyle = n.variable ? "#a9bcc2" : GLOW[n.fields[0] || "soil"]; pen.beginPath(); pen.arc(n.sx, n.sy, r, 0, 7); pen.fill(); }
       else n.fields.forEach((f, k) => {
         pen.fillStyle = GLOW[f]; pen.beginPath(); pen.moveTo(n.sx, n.sy);
         pen.arc(n.sx, n.sy, r, 2 * Math.PI * k / n.fields.length - Math.PI / 2, 2 * Math.PI * (k + 1) / n.fields.length - Math.PI / 2); pen.fill();
@@ -172,54 +217,66 @@ function buildMap() {
       if (i === selected) { pen.globalAlpha = 1; pen.strokeStyle = "#fff"; pen.lineWidth = 1.5; pen.beginPath(); pen.arc(n.sx, n.sy, r + 3, 0, 7); pen.stroke(); }
     }
     pen.globalAlpha = 1;
-    names(at, lit);
-    if (hovered !== null && !tip.hidden) place_tip();
-    return settling;
+    if (selected !== null) names(at, lit); else if (at === null && cam.zoom > 1.25) names(null, null);
+    label(hovered ?? at);
   }
 
   function names(at, lit) {                                             // the most used names first; a name that would cover another waits for a closer view
     const taken = [], cut = 42 / cam.zoom ** 1.5;
-    const order = nodes.map((n, i) => i).filter(i => lit ? lit.has(i) && i !== hovered : nodes[i].show > 0.5 && (nodes[i].variable ? nodes[i].count >= cut : cam.zoom > 3.2) && nodes[i].depth < radius * 0.2)
-      .sort((a, b) => (b === at) - (a === at) || (nodes[b].count || 0) - (nodes[a].count || 0) || nodes[a].depth - nodes[b].depth);
+    const order = nodes.map((n, i) => i).filter(i => lit ? lit.has(i) && i !== at : nodes[i].show > 0.5 && (nodes[i].variable ? nodes[i].count >= cut : cam.zoom > 3.2) && nodes[i].depth < radius * 0.2)
+      .sort((a, b) => (nodes[b].count || 0) - (nodes[a].count || 0) || nodes[a].depth - nodes[b].depth);
     pen.textAlign = "center"; pen.lineJoin = "round";
+    if (at !== null) { const n = nodes[at]; taken.push([n.sx - 20, n.sy - 60, n.sx + 280, n.sy]); }      // where the label of the chosen point goes
     for (const i of order.slice(0, 80)) {
-      const n = nodes[i], big = i === at, size = big ? 14 : n.variable ? 12 : 11.5;
-      pen.font = `${n.variable || big ? 600 : 400} ${size}px ${font}`;
+      const n = nodes[i], size = n.variable ? 12 : 11.5;
+      pen.font = `${n.variable ? 600 : 400} ${size}px ${font}`;
       const w = pen.measureText(n.name).width, x = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, n.sx)), y = n.sy - n.r - 5;
       const box = [x - w / 2 - 2, y - size, x + w / 2 + 2, y + 3];
       if (y < size || y > H || taken.some(t => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
       taken.push(box);
       pen.strokeStyle = "rgba(11,19,22,0.92)"; pen.lineWidth = 4; pen.strokeText(n.name, x, y);
-      pen.fillStyle = n.variable || big ? "#eaf1f2" : "#c6d5d9"; pen.fillText(n.name, x, y);
+      pen.fillStyle = n.variable ? "#eaf1f2" : "#c6d5d9"; pen.fillText(n.name, x, y);
     }
   }
 
-  function place_tip() {
-    const n = nodes[hovered];
-    tip.style.left = `${Math.min(Math.max(n.sx, 100), W - 100)}px`; tip.style.top = `${n.sy + n.r + 10}px`;
+  function label(at) {                                                  // the name of the point in the light, as on the opening page
+    tip.classList.toggle("on", at !== null);
+    if (at === null) return;
+    const n = nodes[at], key = `${at} ${at === walker ? via : ""}`;
+    if (tip.dataset.key !== key) {
+      tip.dataset.key = key;
+      tip.replaceChildren(n.variable ? V[n.id].name : n.name, element("small", {}, n.links + (at === walker && via !== null ? `, here through ${nodes[via].name.toLowerCase()}` : "")));
+    }
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.transform = `translate(${Math.max(8, Math.min(W - w - 8, n.sx + 14))}px, ${Math.max(8, Math.min(H - h - 8, n.sy - h - 10))}px)`;
   }
 
   function tick(now) {
-    const dt = Math.min(50, now - (last || now)); last = now;
+    const dt = Math.min(50, now - (last || now)); last = now; clock += dt; if (!paused) moved += dt;
     if ($("map").hidden || document.hidden) { running = false; return; }
-    const idle = now - touched > 5000 && selected === null && hovered === null && !drag;
     if (spin && !drag) { aim.yaw += spin * dt; spin *= 0.94; if (Math.abs(spin) < 1e-5) spin = 0; }
-    if (idle && !calm.matches) aim.yaw += dt * 0.00005;                // turns slowly by itself until someone takes it in hand
-    let moving = Boolean(spin) || (idle && !calm.matches);
+    if (resting() && !spin && !paused) {
+      if (clock - walked > STEP) { walked = clock; walk(); }
+      if (!still()) {                                              // a slow sway of its own, around where it was left
+        if (sway === null) sway = aim.yaw - 0.2 * Math.sin(phase);
+        phase += dt / 9000; aim.yaw = sway + 0.2 * Math.sin(phase);
+      }
+    } else sway = null;
     const ease = calm.matches ? 1 : 0.14;
-    for (const k of ["yaw", "pitch", "zoom"]) { cam[k] += (aim[k] - cam[k]) * ease; if (Math.abs(aim[k] - cam[k]) > 1e-4) moving = true; }
-    for (let k = 0; k < 3; k++) { cam.pivot[k] += (aim.pivot[k] - cam.pivot[k]) * ease; if (Math.abs(aim.pivot[k] - cam.pivot[k]) > 0.05) moving = true; }
-    if (moving || dirty) { dirty = draw(); }
+    for (const k of ["yaw", "pitch", "zoom"]) cam[k] += (aim[k] - cam[k]) * ease;
+    for (let k = 0; k < 3; k++) cam.pivot[k] += (aim.pivot[k] - cam.pivot[k]) * ease;
+    draw();
     requestAnimationFrame(tick);
   }
-  function wake() { dirty = true; if (!running) { running = true; last = 0; requestAnimationFrame(tick); } }
+  function wake() { if (!running) { running = true; last = 0; requestAnimationFrame(tick); } }
 
   // ---- reading it --------------------------------------------------------------------------------
   function describe(id) {
     if (!id) {
       panel.replaceChildren(element("h2", {}, "How to read it"), element("p", {}, "Each light is an equation. Its colors are the fields it belongs to, so a point with two colors couples two fields."),
         element("p", {}, "Grey points are variables, with lines to the equations that contain them. A line straight between two equations means that one is derived from the other. Constants, time, and coordinates are left out, because they touch almost everything."),
-        element("p", {}, "Drag to turn the map, scroll or pinch to zoom, and drag with the right button or with Shift to move it. Select a point to read it and to turn around it. The arrow keys turn it too."));
+        element("p", {}, "Each field is gathered around a place of its own to make the map easier to read. The shared variables alone pull the fields apart too, about three times less, with water in the middle touching all of them."),
+        element("p", {}, "Drag to turn the map, scroll or pinch to zoom, and drag with the right button or with Shift to move it. Select a point to read it: its links light up and the rest fades. The arrow keys turn the map too, and Pause stops its motion."));
       return;
     }
     const e = EQUATIONS[id];
@@ -232,7 +289,8 @@ function buildMap() {
     panel.scrollTop = 0;
   }
   function select(id) {
-    selected = place[id] ?? null; hovered = null; tip.hidden = true;
+    selected = place[id] ?? null; hovered = null; touched = clock;
+    kin = selected === null || nodes[selected].variable ? null : new Set(near[selected].flatMap(([v]) => nodes[v].variable ? near[v].map(p => p[0]) : []));
     marked = selected === null && V[id] ? new Set(UNIVERSE.equations.map((e, i) => e.variables.includes(id) ? i : -1).filter(i => i >= 0)) : null;     // a coordinate or a constant
     describe(id);
     if (selected !== null) {                                            // fly to it, and turn around it from now on
@@ -241,11 +299,11 @@ function buildMap() {
     }
     wake();
   }
-  function reset() { Object.assign(aim, structuredClone(home)); spin = 0; touched = -1e9; if (selected !== null || marked) location.hash = "#/map"; wake(); }
+  function reset() { Object.assign(aim, structuredClone(home)); spin = 0; phase = 0; sway = null; touched = -1e9; if (selected !== null || marked) location.hash = "#/map"; }
   function zoom(factor, px = W / 2, py = H / 2) {                       // keeps the point under the pointer in place
     const before = scale, next = Math.min(12, Math.max(0.35, aim.zoom * factor)), after = before * next / cam.zoom, { right, down } = axes();
     for (let k = 0; k < 3; k++) aim.pivot[k] += (right[k] * (px - W / 2) + down[k] * (py - H / 2)) * (1 / before - 1 / after);
-    aim.zoom = next; touched = performance.now(); wake();
+    aim.zoom = next; touched = clock;
   }
   function pan(dx, dy) {
     const { right, down } = axes();
@@ -264,27 +322,22 @@ function buildMap() {
   // ---- taking it in hand -------------------------------------------------------------------------
   const pointers = new Map();
   let drag = null;
-  canvas.addEventListener("contextmenu", e => { if (drag?.moved || drag?.was) e.preventDefault(); });
+  canvas.addEventListener("contextmenu", e => e.preventDefault());       // the right button moves the map
   canvas.addEventListener("pointerdown", e => {
     pointers.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId);
-    drag = { x: e.clientX, y: e.clientY, moved: false, move: e.button === 2 || e.shiftKey, spread: null, t: performance.now() };
-    spin = 0; touched = performance.now(); tip.hidden = true; canvas.classList.add("held");
+    drag = { x: e.clientX, y: e.clientY, moved: false, move: e.button === 2 || e.shiftKey, spread: null, t: clock };
+    spin = 0; touched = clock; canvas.classList.add("held");
   });
   canvas.addEventListener("pointermove", e => {
     const box = canvas.getBoundingClientRect();
     if (!drag) {
       const i = hit(e.clientX - box.left, e.clientY - box.top);
       canvas.classList.toggle("near", i !== null);
-      if (i !== hovered) {
-        hovered = i; touched = performance.now();
-        if (i === null || e.pointerType === "touch") tip.hidden = true;
-        else { tip.replaceChildren(nodes[i].variable ? V[nodes[i].id].name : nodes[i].name, element("small", {}, nodes[i].links)); tip.hidden = false; place_tip(); }
-        wake();
-      }
+      if (i !== hovered && e.pointerType !== "touch") { hovered = i; touched = clock; }
       return;
     }
     pointers.set(e.pointerId, [e.clientX, e.clientY]);
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y, now = performance.now();
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y, now = clock;
     if (!drag.moved && Math.hypot(dx, dy) < 4) return;
     drag.moved = true; drag.x = e.clientX; drag.y = e.clientY;
     if (pointers.size > 1) {                                            // two fingers: pinch to zoom, move both to slide
@@ -297,7 +350,7 @@ function buildMap() {
       cam.yaw = aim.yaw; cam.pitch = aim.pitch;
       spin = -dx * 0.006 / Math.max(8, now - drag.t);
     }
-    drag.t = now; touched = now; wake();
+    drag.t = now; touched = now;
   });
   const release = e => {
     pointers.delete(e.pointerId); canvas.classList.remove("held");
@@ -306,13 +359,12 @@ function buildMap() {
       const box = canvas.getBoundingClientRect(), i = hit(e.clientX - box.left, e.clientY - box.top);
       location.hash = i === null ? "#/map" : `#/map/${nodes[i].id}`;
     }
-    if (calm.matches || performance.now() - drag.t > 80) spin = 0;
-    drag.was = drag.moved;
+    if (calm.matches || clock - drag.t > 80) spin = 0;
     if (pointers.size === 0) drag = null; else drag.spread = null;
   };
   canvas.addEventListener("pointerup", release);
   canvas.addEventListener("pointercancel", release);
-  canvas.addEventListener("pointerleave", e => { if (!drag && hovered !== null) { hovered = null; tip.hidden = true; canvas.classList.remove("near"); wake(); } });
+  canvas.addEventListener("pointerleave", () => { if (!drag) { hovered = null; canvas.classList.remove("near"); } });
   canvas.addEventListener("wheel", e => { e.preventDefault(); const box = canvas.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * 0.0015), e.clientX - box.left, e.clientY - box.top); }, { passive: false });
   canvas.addEventListener("keydown", e => {
     const turn = { ArrowLeft: [0.12, 0], ArrowRight: [-0.12, 0], ArrowUp: [0, -0.12], ArrowDown: [0, 0.12] }[e.key];
@@ -321,7 +373,7 @@ function buildMap() {
     else if (e.key === "-") zoom(1 / 1.3);
     else if (e.key === "Escape") location.hash = "#/map";
     else return;
-    e.preventDefault(); touched = performance.now(); wake();
+    e.preventDefault(); touched = clock;
   });
 
   const keys = Object.keys(FIELDS).map(f => {
@@ -330,13 +382,18 @@ function buildMap() {
       if (off.has(f)) off.delete(f); else off.add(f);
       if (off.size === Object.keys(FIELDS).length) off.clear();
       keys.forEach((k, i) => k.setAttribute("aria-pressed", String(!off.has(Object.keys(FIELDS)[i]))));
-      if (selected !== null || marked) location.hash = "#/map"; else wake();
+      if (selected !== null || marked) location.hash = "#/map";
     });
     return b;
   });
+  const slider = element("input", { type: "range", min: "0", max: "3", step: "0.05", value: "1", "aria-label": "Strength of the links" });
+  slider.addEventListener("input", () => { web = Number(slider.value); });
   const tool = (text, label, action) => { const b = element("button", { type: "button", "aria-label": label }, text); b.addEventListener("click", action); return b; };
+  const hold = tool("Pause", "Pause the motion", () => {                // stops the walk, the sway, and the twinkle; dragging and zooming still work
+    paused = !paused; hold.textContent = paused ? "Play" : "Pause"; hold.setAttribute("aria-label", paused ? "Play the motion" : "Pause the motion");
+  });
   const bar = element("div", { class: "map-bar" }, ...keys, element("span", { class: "quiet" }, element("span", { class: "key soil" }), "soil only"),
-    goTo("map"), tool("+", "Zoom in", () => zoom(1.4)), tool("−", "Zoom out", () => zoom(1 / 1.4)), tool("Reset view", "Reset view", reset));
+    element("label", { class: "map-web" }, "Links ", slider), goTo("map"), tool("+", "Zoom in", () => zoom(1.4)), tool("−", "Zoom out", () => zoom(1 / 1.4)), hold, tool("Reset view", "Reset view", reset));
   const field = element("div", { class: "map-field" }, canvas, tip);
   $("map").replaceChildren(bar, field, panel);
   const fit = () => {
