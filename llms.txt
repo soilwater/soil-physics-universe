@@ -710,6 +710,19 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - ritchie_soil_evaporation_below_canopy: Potential evaporation from soil below a canopy in the DSSAT models (Ritchie) [water]. `E_0 = Piecewise((ET_0*(1 - 0.43*LAI), LAI < 1), (E_eq*exp(-0.4*LAI), True))` (ritchie1998)
 - ritchie_potential_transpiration: Potential transpiration from leaf area (Ritchie) [water]. `T_p = min(ET_0*min(1, LAI/3), ET_0 - E_r)` (ritchie1998)
 - leaf_resistance: Resistance of a leaf from its two sides [water, gas]. `r_lf = 1/(1/r_lu + 1/r_ll)` (ritchie1973)
+### Crop growth and transpiration
+- tanner_sinclair: Crop growth from transpiration (Tanner-Sinclair) [water, gas]. `G_b = k_wd*T_a*rho_w/D_vd` (tanner1983, sinclair2020, stockle2003)
+- transpiration_efficiency_coefficient: Transpiration efficiency coefficient of a crop from its physiology (Tanner-Sinclair) [water, gas]. `k_wd = 0.68*b_cv*c_dr*p_CO2*44.01*L_sun/(1.5*18.015*L_tr)` (tanner1983, sinclair2020)
+- daytime_vapor_pressure_deficit: Vapor pressure deficit of the daytime from temperature extremes (Tanner-Sinclair) [water, gas]. `D_vd = 0.75*610.8*(exp(17.27*T_max/(T_max + 237.3)) - exp(17.27*T_min/(T_min + 237.3)))` Fixed units: D_vd Pa, T_max degC, T_min degC. Only for: The dew point is near the minimum temperature. (tanner1983, sinclair2020)
+- canopy_intercepted_par: Photosynthetically active radiation intercepted by a canopy [heat]. `I_pi = I_par*(1 - exp(-k_cn*LAI))` (monteith1977, sinclair2020)
+- crop_growth_radiation: Crop growth from intercepted radiation (Monteith) [heat]. `G_b = e_ru*I_pi` (monteith1977, sinclair2020, stockle2003)
+- cropsyst_potential_growth: Potential crop growth limited by transpiration or radiation (CropSyst) [water, heat]. `G_p = min(k_wd*T_p*rho_w/D_vd, e_ru*I_pi)` (stockle2003)
+- cropsyst_actual_growth: Crop growth limited by water and nitrogen (CropSyst) [water]. `G_b = G_p*T_a/T_p*f_Nst` (stockle2003)
+- nitrogen_stress_factor: Nitrogen stress factor from the nitrogen concentration of a crop (CropSyst) [solute]. `f_Nst = min(1, max(0, (N_pc - N_mn)/(N_cr - N_mn)))` (stockle2003)
+- nitrogen_canopy_resistance: Canopy resistance of a crop short of nitrogen (CropSyst) [water, gas]. `r_sn = r_s/f_Nst` (stockle2003)
+- nitrogen_limited_transpiration: Potential transpiration of a crop short of nitrogen (CropSyst) [water, gas]. `T_pn = T_p*(s_e + gamma_p*(1 + r_s/r_a))/(s_e + gamma_p*(1 + r_sn/r_a))` (stockle2003)
+- leaf_area_from_biomass: Leaf area index from aboveground biomass (CropSyst) [heat]. `LAI = s_la*B_ag/(1 + p_lb*B_ag)` Only for: Vegetative growth, before leaves age. (stockle2003)
+- harvest_index_yield: Yield from biomass and harvest index [water]. `Y_g = B_ag*h_ix` (stockle2003)
 
 ## Soil data
 
@@ -1585,6 +1598,28 @@ Format: id [SI unit]: name
 - k_dr [s-1]: Fraction of the drainable water that leaves a soil profile per time
 - theta_x1 [m3 m-3]: Water content above the lower limit in the upper layer
 - theta_x2 [m3 m-3]: Water content above the lower limit in the lower layer
+- G_b [kg m-2 s-1]: Growth rate of crop biomass (dry mass per area of ground)
+- G_p [kg m-2 s-1]: Growth rate of crop biomass without water or nitrogen stress
+- k_wd [Pa]: Transpiration efficiency coefficient of a crop (Tanner-Sinclair)
+- D_vd [Pa]: Vapor pressure deficit weighted over the hours of transpiration
+- e_ru [kg J-1]: Radiation use efficiency (biomass per intercepted photosynthetically active radiation)
+- I_par [W m-2]: Incident photosynthetically active radiation (daily mean)
+- I_pi [W m-2]: Photosynthetically active radiation intercepted by a canopy (daily mean)
+- k_cn [1]: Extinction coefficient of a canopy for daily radiation, default 0.7
+- b_cv [kg kg-1]: Fraction of photosynthate that becomes plant mass
+- L_sun [m2 m-2]: Leaf area index in direct sunlight, default 1.4
+- L_tr [m2 m-2]: Effective leaf area index of transpiring leaves, default 2.2
+- N_pc [kg kg-1]: Nitrogen concentration of a crop (aboveground)
+- N_cr [kg kg-1]: Critical nitrogen concentration of a crop (below it growth slows)
+- N_mn [kg kg-1]: Minimum nitrogen concentration of a crop (growth stops)
+- f_Nst [1]: Nitrogen stress factor of crop growth
+- r_sn [s m-1]: Canopy resistance of a crop short of nitrogen
+- T_pn [m s-1]: Potential transpiration limited by nitrogen
+- B_ag [kg m-2]: Aboveground biomass of a crop (dry mass per area of ground)
+- s_la [m2 kg-1]: Specific leaf area
+- p_lb [m2 kg-1]: Partition coefficient of biomass between stems and leaves (0 puts it all in leaves)
+- Y_g [kg m-2]: Harvested yield (dry mass per area of ground)
+- h_ix [kg kg-1]: Harvest index
 
 ## References
 
@@ -1841,5 +1876,9 @@ Format: id [SI unit]: name
 - ritchie1998: Ritchie, J.T. 1998. Soil water balance and plant water stress. In: Tsuji, G.Y., et al. (eds.) Understanding Options for Agricultural Production, 41-54. Kluwer. doi:10.1007/978-94-017-3624-4_3
 - suleiman2003: Suleiman, A.A., Ritchie, J.T. 2003. Modeling soil water redistribution during second-stage evaporation. Soil Sci. Soc. Am. J. 67:377-386. doi:10.2136/sssaj2003.3770
 - savabi1995: Savabi, M.R., Williams, J.R. 1995. Water balance and percolation. In: Flanagan, D.C., Nearing, M.A. (eds.) USDA Water Erosion Prediction Project: Hillslope Profile and Watershed Model Documentation, chapter 5. NSERL Report 10, West Lafayette, Indiana.
+- tanner1983: Tanner, C.B., Sinclair, T.R. 1983. Efficient water use in crop production: Research or re-search?. In: Taylor, H.M., Jordan, W.R., Sinclair, T.R. (eds.) Limitations to Efficient Water Use in Crop Production, 1-27. ASA, CSSA, SSSA, Madison, Wisconsin. doi:10.2134/1983.limitationstoefficientwateruse.c1
+- monteith1977: Monteith, J.L. 1977. Climate and the efficiency of crop production in Britain. Philosophical Transactions of the Royal Society B 281:277-294. doi:10.1098/rstb.1977.0140
+- stockle2003: Stöckle, C.O., Donatelli, M., Nelson, R. 2003. CropSyst, a cropping systems simulation model. European Journal of Agronomy 18:289-307. doi:10.1016/S1161-0301(02)00109-0
+- sinclair2020: Sinclair, T.R., Ghanem, M.E. 2020. Plant-based predictions of canopy transpiration instead of meteorological approximations. Crop Science 60:1133-1141. doi:10.1002/csc2.20067
 
 End of file

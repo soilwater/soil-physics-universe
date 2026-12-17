@@ -861,3 +861,27 @@ f_gr:     {name: Water stress factor of expansion growth, latex: 'f_{g}', unit: 
 k_dr:     {name: Fraction of the drainable water that leaves a soil profile per time, latex: 'k_{d}', unit: s-1, kind: parameter, range: [0, null], show: d-1}
 theta_x1: {name: Water content above the lower limit in the upper layer, latex: '\theta''_{1}', unit: m3 m-3, kind: state, range: [0, 1]}
 theta_x2: {name: Water content above the lower limit in the lower layer, latex: '\theta''_{2}', unit: m3 m-3, kind: state, range: [0, 1]}
+
+# Crop growth and transpiration (Tanner-Sinclair, CropSyst)
+G_b:      {name: Growth rate of crop biomass (dry mass per area of ground), latex: 'G', unit: kg m-2 s-1, kind: state, range: [0, null], show: g m-2 d-1}
+G_p:      {name: Growth rate of crop biomass without water or nitrogen stress, latex: 'G_{p}', unit: kg m-2 s-1, kind: state, range: [0, null], show: g m-2 d-1}
+k_wd:     {name: Transpiration efficiency coefficient of a crop (Tanner-Sinclair), latex: 'k_{d}', unit: Pa, kind: parameter, range: [0, null], note: 'About 9 Pa for C4 crops (maize, sorghum, sugarcane), 6 Pa for C3 cereals, and 5 Pa for C3 legumes (Sinclair and Ghanem, 2020).'}
+D_vd:     {name: Vapor pressure deficit weighted over the hours of transpiration, latex: '\mathrm{VPD}', unit: Pa, kind: state, range: [0, null], show: kPa}
+e_ru:     {name: Radiation use efficiency (biomass per intercepted photosynthetically active radiation), latex: '\mathrm{RUE}', unit: kg J-1, kind: parameter, range: [0, null], show: g MJ-1, note: 'Upper limits without stress of about 3.6 g/MJ for maize and sugarcane, 3.0 for wheat and rice, and 2.4 for soybean (Sinclair and Ghanem, 2020).'}
+I_par:    {name: Incident photosynthetically active radiation (daily mean), latex: 'I_{0}', unit: W m-2, kind: state, range: [0, null], show: MJ m-2 d-1}
+I_pi:     {name: Photosynthetically active radiation intercepted by a canopy (daily mean), latex: 'I_{int}', unit: W m-2, kind: state, range: [0, null], show: MJ m-2 d-1}
+k_cn:     {name: Extinction coefficient of a canopy for daily radiation, latex: 'k', unit: '1', kind: parameter, range: [0, null], default: 0.7, note: 'The shadow of a leaf divided by the sine of the weighted elevation of the sun; 0.7 near 30 degrees latitude with leaves at about 50 degrees.'}
+b_cv:     {name: Fraction of photosynthate that becomes plant mass, latex: 'b', unit: kg kg-1, kind: parameter, range: [0, 1], note: '0.65 to 0.75 during vegetative growth; from 0.42 (sesame seed) to 0.75 (rice and barley seed).'}
+L_sun:    {name: Leaf area index in direct sunlight, latex: 'L_{d}', unit: m2 m-2, kind: parameter, range: [0, null], default: 1.4}
+L_tr:     {name: Effective leaf area index of transpiring leaves, latex: 'L_{T}', unit: m2 m-2, kind: parameter, range: [0, null], default: 2.2}
+N_pc:     {name: Nitrogen concentration of a crop (aboveground), latex: 'N_{c}', unit: kg kg-1, kind: state, range: [0, 1], show: '%'}
+N_cr:     {name: Critical nitrogen concentration of a crop (below it growth slows), latex: 'N_{crit}', unit: kg kg-1, kind: parameter, range: [0, 1], show: '%'}
+N_mn:     {name: Minimum nitrogen concentration of a crop (growth stops), latex: 'N_{min}', unit: kg kg-1, kind: parameter, range: [0, 1], show: '%'}
+f_Nst:    {name: Nitrogen stress factor of crop growth, latex: 'f_{N}', unit: '1', kind: state, range: [0, 1]}
+r_sn:     {name: Canopy resistance of a crop short of nitrogen, latex: 'r_{c,N}', unit: s m-1, kind: state, range: [0, null]}
+T_pn:     {name: Potential transpiration limited by nitrogen, latex: 'T_{N}', unit: m s-1, kind: state, range: [0, null], show: mm d-1}
+B_ag:     {name: Aboveground biomass of a crop (dry mass per area of ground), latex: 'B', unit: kg m-2, kind: state, range: [0, null], show: Mg ha-1}
+s_la:     {name: Specific leaf area, latex: '\mathrm{SLA}', unit: m2 kg-1, kind: parameter, range: [0, null]}
+p_lb:     {name: Partition coefficient of biomass between stems and leaves (0 puts it all in leaves), latex: 'p', unit: m2 kg-1, kind: parameter, range: [0, null]}
+Y_g:      {name: Harvested yield (dry mass per area of ground), latex: 'Y', unit: kg m-2, kind: state, range: [0, null], show: Mg ha-1}
+h_ix:     {name: Harvest index, latex: '\mathrm{HI}', unit: kg kg-1, kind: parameter, range: [0, 1]}

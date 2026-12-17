@@ -9859,6 +9859,289 @@
    ],
    "unless": [],
    "difference": false
+  },
+  "G_b": {
+   "name": "Growth rate of crop biomass (dry mass per area of ground)",
+   "latex": "G",
+   "unit": "kg m-2 s-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "g m-2 d-1"
+  },
+  "G_p": {
+   "name": "Growth rate of crop biomass without water or nitrogen stress",
+   "latex": "G_{p}",
+   "unit": "kg m-2 s-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "g m-2 d-1"
+  },
+  "k_wd": {
+   "name": "Transpiration efficiency coefficient of a crop (Tanner-Sinclair)",
+   "latex": "k_{d}",
+   "unit": "Pa",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "note": "About 9 Pa for C4 crops (maize, sorghum, sugarcane), 6 Pa for C3 cereals, and 5 Pa for C3 legumes (Sinclair and Ghanem, 2020)."
+  },
+  "D_vd": {
+   "name": "Vapor pressure deficit weighted over the hours of transpiration",
+   "latex": "\\mathrm{VPD}",
+   "unit": "Pa",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "kPa"
+  },
+  "e_ru": {
+   "name": "Radiation use efficiency (biomass per intercepted photosynthetically active radiation)",
+   "latex": "\\mathrm{RUE}",
+   "unit": "kg J-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "g MJ-1",
+   "note": "Upper limits without stress of about 3.6 g/MJ for maize and sugarcane, 3.0 for wheat and rice, and 2.4 for soybean (Sinclair and Ghanem, 2020)."
+  },
+  "I_par": {
+   "name": "Incident photosynthetically active radiation (daily mean)",
+   "latex": "I_{0}",
+   "unit": "W m-2",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "MJ m-2 d-1"
+  },
+  "I_pi": {
+   "name": "Photosynthetically active radiation intercepted by a canopy (daily mean)",
+   "latex": "I_{int}",
+   "unit": "W m-2",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "MJ m-2 d-1"
+  },
+  "k_cn": {
+   "name": "Extinction coefficient of a canopy for daily radiation",
+   "latex": "k",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 0.7,
+   "unless": [],
+   "difference": false,
+   "note": "The shadow of a leaf divided by the sine of the weighted elevation of the sun; 0.7 near 30 degrees latitude with leaves at about 50 degrees."
+  },
+  "b_cv": {
+   "name": "Fraction of photosynthate that becomes plant mass",
+   "latex": "b",
+   "unit": "kg kg-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false,
+   "note": "0.65 to 0.75 during vegetative growth; from 0.42 (sesame seed) to 0.75 (rice and barley seed)."
+  },
+  "L_sun": {
+   "name": "Leaf area index in direct sunlight",
+   "latex": "L_{d}",
+   "unit": "m2 m-2",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 1.4,
+   "unless": [],
+   "difference": false
+  },
+  "L_tr": {
+   "name": "Effective leaf area index of transpiring leaves",
+   "latex": "L_{T}",
+   "unit": "m2 m-2",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 2.2,
+   "unless": [],
+   "difference": false
+  },
+  "N_pc": {
+   "name": "Nitrogen concentration of a crop (aboveground)",
+   "latex": "N_{c}",
+   "unit": "kg kg-1",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "%"
+  },
+  "N_cr": {
+   "name": "Critical nitrogen concentration of a crop (below it growth slows)",
+   "latex": "N_{crit}",
+   "unit": "kg kg-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "%"
+  },
+  "N_mn": {
+   "name": "Minimum nitrogen concentration of a crop (growth stops)",
+   "latex": "N_{min}",
+   "unit": "kg kg-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "%"
+  },
+  "f_Nst": {
+   "name": "Nitrogen stress factor of crop growth",
+   "latex": "f_{N}",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "r_sn": {
+   "name": "Canopy resistance of a crop short of nitrogen",
+   "latex": "r_{c,N}",
+   "unit": "s m-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "T_pn": {
+   "name": "Potential transpiration limited by nitrogen",
+   "latex": "T_{N}",
+   "unit": "m s-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm d-1"
+  },
+  "B_ag": {
+   "name": "Aboveground biomass of a crop (dry mass per area of ground)",
+   "latex": "B",
+   "unit": "kg m-2",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "Mg ha-1"
+  },
+  "s_la": {
+   "name": "Specific leaf area",
+   "latex": "\\mathrm{SLA}",
+   "unit": "m2 kg-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "p_lb": {
+   "name": "Partition coefficient of biomass between stems and leaves (0 puts it all in leaves)",
+   "latex": "p",
+   "unit": "m2 kg-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "Y_g": {
+   "name": "Harvested yield (dry mass per area of ground)",
+   "latex": "Y",
+   "unit": "kg m-2",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "Mg ha-1"
+  },
+  "h_ix": {
+   "name": "Harvest index",
+   "latex": "\\mathrm{HI}",
+   "unit": "kg kg-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
   }
  },
  "equations": [
@@ -9968,7 +10251,8 @@
      "wien_displacement",
      "leaching_fraction",
      "degree_of_compactness",
-     "soil_evaporation_efficiency"
+     "soil_evaporation_efficiency",
+     "nitrogen_canopy_resistance"
     ]
    }
   },
@@ -10055,7 +10339,8 @@
      "wien_displacement",
      "leaching_fraction",
      "degree_of_compactness",
-     "soil_evaporation_efficiency"
+     "soil_evaporation_efficiency",
+     "nitrogen_canopy_resistance"
     ]
    }
   },
@@ -10143,7 +10428,9 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
-     "root_uptake_per_volume"
+     "root_uptake_per_volume",
+     "crop_growth_radiation",
+     "harvest_index_yield"
     ]
    }
   },
@@ -11129,7 +11416,8 @@
      "wien_displacement",
      "leaching_fraction",
      "degree_of_compactness",
-     "soil_evaporation_efficiency"
+     "soil_evaporation_efficiency",
+     "nitrogen_canopy_resistance"
     ]
    }
   },
@@ -11288,7 +11576,8 @@
      "wien_displacement",
      "leaching_fraction",
      "degree_of_compactness",
-     "soil_evaporation_efficiency"
+     "soil_evaporation_efficiency",
+     "nitrogen_canopy_resistance"
     ]
    }
   },
@@ -11528,7 +11817,8 @@
      "wien_displacement",
      "leaching_fraction",
      "degree_of_compactness",
-     "soil_evaporation_efficiency"
+     "soil_evaporation_efficiency",
+     "nitrogen_canopy_resistance"
     ]
    }
   },
@@ -12062,7 +12352,9 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
-     "root_uptake_per_volume"
+     "root_uptake_per_volume",
+     "crop_growth_radiation",
+     "harvest_index_yield"
     ]
    }
   },
@@ -12563,7 +12855,9 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
-     "root_uptake_per_volume"
+     "root_uptake_per_volume",
+     "crop_growth_radiation",
+     "harvest_index_yield"
     ]
    }
   },
@@ -15523,7 +15817,9 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
-     "root_uptake_per_volume"
+     "root_uptake_per_volume",
+     "crop_growth_radiation",
+     "harvest_index_yield"
     ]
    }
   },
@@ -15775,7 +16071,8 @@
      "evaporation_effective_conductivity"
     ],
     "same_form": [
-     "drop_reynolds_number"
+     "drop_reynolds_number",
+     "tanner_sinclair"
     ]
    }
   },
@@ -18627,7 +18924,8 @@
      "wien_displacement",
      "leaching_fraction",
      "degree_of_compactness",
-     "soil_evaporation_efficiency"
+     "soil_evaporation_efficiency",
+     "nitrogen_canopy_resistance"
     ]
    }
   },
@@ -19234,7 +19532,8 @@
      "wien_displacement",
      "leaching_fraction",
      "degree_of_compactness",
-     "soil_evaporation_efficiency"
+     "soil_evaporation_efficiency",
+     "nitrogen_canopy_resistance"
     ]
    }
   },
@@ -21012,7 +21311,9 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
-     "root_uptake_per_volume"
+     "root_uptake_per_volume",
+     "crop_growth_radiation",
+     "harvest_index_yield"
     ]
    }
   },
@@ -23324,7 +23625,8 @@
      "wien_displacement",
      "leaching_fraction",
      "degree_of_compactness",
-     "soil_evaporation_efficiency"
+     "soil_evaporation_efficiency",
+     "nitrogen_canopy_resistance"
     ]
    }
   },
@@ -26534,7 +26836,10 @@
    "reviewed_by": [],
    "connections": {
     "derived_from": [],
-    "leads_to": [],
+    "leads_to": [
+     "tanner_sinclair",
+     "transpiration_efficiency_coefficient"
+    ],
     "alternatives": [],
     "output_used_by": [],
     "same_form": []
@@ -27305,7 +27610,8 @@
      "priestley_taylor",
      "fao56_reference_et",
      "droplet_evaporation",
-     "penman_1963"
+     "penman_1963",
+     "nitrogen_limited_transpiration"
     ],
     "alternatives": [
      "priestley_taylor"
@@ -28616,7 +28922,8 @@
      "fao56_reference_et",
      "droplet_evaporation",
      "surface_cooling_by_wetting",
-     "penman_1963"
+     "penman_1963",
+     "nitrogen_limited_transpiration"
     ],
     "same_form": []
    }
@@ -28743,7 +29050,9 @@
      "drip_volume",
      "droplet_evaporation_diffusion",
      "droplet_evaporation",
-     "jensen_haise"
+     "jensen_haise",
+     "tanner_sinclair",
+     "cropsyst_potential_growth"
     ],
     "same_form": []
    }
@@ -29135,7 +29444,8 @@
      "fao56_reference_et",
      "moist_air_thermal_conductivity",
      "droplet_evaporation",
-     "penman_1963"
+     "penman_1963",
+     "nitrogen_limited_transpiration"
     ],
     "same_form": []
    }
@@ -29367,7 +29677,9 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
-     "root_uptake_per_volume"
+     "root_uptake_per_volume",
+     "crop_growth_radiation",
+     "harvest_index_yield"
     ]
    }
   },
@@ -36620,7 +36932,8 @@
      "wien_displacement",
      "leaching_fraction",
      "degree_of_compactness",
-     "soil_evaporation_efficiency"
+     "soil_evaporation_efficiency",
+     "nitrogen_canopy_resistance"
     ]
    }
   },
@@ -40700,7 +41013,8 @@
      "thermal_diffusivity",
      "leaching_fraction",
      "degree_of_compactness",
-     "soil_evaporation_efficiency"
+     "soil_evaporation_efficiency",
+     "nitrogen_canopy_resistance"
     ]
    }
   },
@@ -41151,7 +41465,8 @@
      "surface_vapor_flux",
      "thin_layer_moisture_scale",
      "evaporation_efficiency_resistance",
-     "evaporation_efficiency_vapor"
+     "evaporation_efficiency_vapor",
+     "nitrogen_limited_transpiration"
     ],
     "same_form": []
    }
@@ -41224,7 +41539,9 @@
      "penman_monteith",
      "surface_vapor_flux",
      "evaporation_efficiency_resistance",
-     "evaporation_efficiency_vapor"
+     "evaporation_efficiency_vapor",
+     "nitrogen_canopy_resistance",
+     "nitrogen_limited_transpiration"
     ],
     "same_form": []
    }
@@ -41305,7 +41622,9 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
-     "root_uptake_per_volume"
+     "root_uptake_per_volume",
+     "crop_growth_radiation",
+     "harvest_index_yield"
     ]
    }
   },
@@ -41632,7 +41951,9 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
-     "root_uptake_per_volume"
+     "root_uptake_per_volume",
+     "crop_growth_radiation",
+     "harvest_index_yield"
     ]
    }
   },
@@ -42571,7 +42892,9 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
-     "root_uptake_per_volume"
+     "root_uptake_per_volume",
+     "crop_growth_radiation",
+     "harvest_index_yield"
     ]
    }
   },
@@ -44580,7 +44903,9 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
-     "root_uptake_per_volume"
+     "root_uptake_per_volume",
+     "crop_growth_radiation",
+     "harvest_index_yield"
     ]
    }
   },
@@ -45405,7 +45730,9 @@
      "gas_surface_flux_production",
      "linear_isotherm",
      "kd_from_koc",
-     "root_uptake_per_volume"
+     "root_uptake_per_volume",
+     "crop_growth_radiation",
+     "harvest_index_yield"
     ]
    }
   },
@@ -45594,7 +45921,9 @@
      "gas_surface_flux_production",
      "mass_concentration",
      "kd_from_koc",
-     "root_uptake_per_volume"
+     "root_uptake_per_volume",
+     "crop_growth_radiation",
+     "harvest_index_yield"
     ]
    }
   },
@@ -45837,7 +46166,9 @@
      "gas_surface_flux_production",
      "mass_concentration",
      "linear_isotherm",
-     "root_uptake_per_volume"
+     "root_uptake_per_volume",
+     "crop_growth_radiation",
+     "harvest_index_yield"
     ]
    }
   },
@@ -48764,7 +49095,8 @@
      "thermal_diffusivity",
      "wien_displacement",
      "degree_of_compactness",
-     "soil_evaporation_efficiency"
+     "soil_evaporation_efficiency",
+     "nitrogen_canopy_resistance"
     ]
    }
   },
@@ -50342,7 +50674,8 @@
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
-     "soil_evaporation_efficiency"
+     "soil_evaporation_efficiency",
+     "nitrogen_canopy_resistance"
     ]
    }
   },
@@ -52112,7 +52445,8 @@
      "splash_parameter"
     ],
     "same_form": [
-     "permeability"
+     "permeability",
+     "tanner_sinclair"
     ]
    }
   },
@@ -54313,7 +54647,8 @@
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
-     "degree_of_compactness"
+     "degree_of_compactness",
+     "nitrogen_canopy_resistance"
     ]
    }
   },
@@ -55182,7 +55517,9 @@
      "penman_monteith",
      "surface_vapor_flux",
      "evaporation_efficiency_resistance",
-     "evaporation_efficiency_vapor"
+     "evaporation_efficiency_vapor",
+     "nitrogen_canopy_resistance",
+     "nitrogen_limited_transpiration"
     ],
     "same_form": []
    }
@@ -55269,7 +55606,9 @@
      "penman_monteith",
      "surface_vapor_flux",
      "evaporation_efficiency_resistance",
-     "evaporation_efficiency_vapor"
+     "evaporation_efficiency_vapor",
+     "nitrogen_canopy_resistance",
+     "nitrogen_limited_transpiration"
     ],
     "same_form": []
    }
@@ -55358,7 +55697,9 @@
      "penman_monteith",
      "surface_vapor_flux",
      "evaporation_efficiency_resistance",
-     "evaporation_efficiency_vapor"
+     "evaporation_efficiency_vapor",
+     "nitrogen_canopy_resistance",
+     "nitrogen_limited_transpiration"
     ],
     "same_form": []
    }
@@ -58807,7 +59148,10 @@
     "output_used_by": [
      "root_uptake",
      "transpiration_supply_factor",
-     "expansion_supply_factor"
+     "expansion_supply_factor",
+     "cropsyst_potential_growth",
+     "cropsyst_actual_growth",
+     "nitrogen_limited_transpiration"
     ],
     "same_form": []
    }
@@ -59325,7 +59669,9 @@
      "gas_surface_flux_production",
      "mass_concentration",
      "linear_isotherm",
-     "kd_from_koc"
+     "kd_from_koc",
+     "crop_growth_radiation",
+     "harvest_index_yield"
     ]
    }
   },
@@ -59452,6 +59798,913 @@
     "alternatives": [],
     "output_used_by": [],
     "same_form": []
+   }
+  },
+  {
+   "id": "tanner_sinclair",
+   "name": "Crop growth from transpiration (Tanner-Sinclair)",
+   "layer": "constitutive",
+   "basis": "theory",
+   "topic": "Crop growth and transpiration",
+   "domains": [
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "G_b = k_wd*T_a*rho_w/D_vd",
+   "where": {},
+   "latex": "G = \\frac{k_{d} \\, T_{a} \\, \\rho_{w}}{\\mathrm{VPD}}",
+   "variables": [
+    "G_b",
+    "D_vd",
+    "rho_w",
+    "k_wd",
+    "T_a"
+   ],
+   "gives": [
+    "G_b",
+    "T_a"
+   ],
+   "inputs": [
+    "D_vd",
+    "rho_w",
+    "k_wd",
+    "T_a"
+   ],
+   "inverse": {
+    "T_a": "G_b*D_vd/(k_wd*rho_w)"
+   },
+   "python": "def tanner_sinclair(D_vd, k_wd, T_a, rho_w=1000.0):\n    \"\"\"Crop growth from transpiration (Tanner-Sinclair).\n    Gives G_b: Growth rate of crop biomass (dry mass per area of ground) [kg m-2 s-1]\n      D_vd: Vapor pressure deficit weighted over the hours of transpiration [Pa]\n      k_wd: Transpiration efficiency coefficient of a crop (Tanner-Sinclair) [Pa]\n      T_a: Actual transpiration rate [m s-1]\n      rho_w: Density of liquid water [kg m-3]\n    Daily totals. Solved for T_a it predicts transpiration from growth without a crop coefficient. D_vd is not the\n    daily mean deficit: Tanner and Sinclair use 0.75 of the deficit at the maximum temperature\n    (daytime_vapor_pressure_deficit). The relation fails at very low deficits, where it would give endless growth;\n    CropSyst takes the smaller of this and crop_growth_radiation. Sinclair and Ghanem (2020) give 1 g m-2 d-1 =\n    10^-5 mm d-1; it is 10^-3 mm d-1.\n    Source: tanner1983, sinclair2020, stockle2003\n    \"\"\"\n    return (((k_wd * T_a) * rho_w) / D_vd)",
+   "fixed_units": {},
+   "requires": [
+    "D_vd > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Daily totals. Solved for T_a it predicts transpiration from growth without a crop coefficient. D_vd is not the daily mean deficit: Tanner and Sinclair use 0.75 of the deficit at the maximum temperature (daytime_vapor_pressure_deficit). The relation fails at very low deficits, where it would give endless growth; CropSyst takes the smaller of this and crop_growth_radiation. Sinclair and Ghanem (2020) give 1 g m-2 d-1 = 10^-5 mm d-1; it is 10^-3 mm d-1.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "tanner1983",
+    "sinclair2020",
+    "stockle2003"
+   ],
+   "tests": [
+    {
+     "given": {
+      "k_wd": "9 Pa",
+      "T_a": "3.3333333 mm d-1",
+      "rho_w": "1000 kg m-3",
+      "D_vd": "1500 Pa"
+     },
+     "expect": "20 g m-2 d-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "leaf_water_use_efficiency"
+    ],
+    "leads_to": [
+     "cropsyst_potential_growth"
+    ],
+    "alternatives": [
+     "crop_growth_radiation",
+     "cropsyst_actual_growth"
+    ],
+    "output_used_by": [],
+    "same_form": [
+     "permeability",
+     "drop_reynolds_number"
+    ]
+   }
+  },
+  {
+   "id": "transpiration_efficiency_coefficient",
+   "name": "Transpiration efficiency coefficient of a crop from its physiology (Tanner-Sinclair)",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Crop growth and transpiration",
+   "domains": [
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "k_wd = 0.68*b_cv*c_dr*p_CO2*44.01*L_sun/(1.5*18.015*L_tr)",
+   "where": {},
+   "latex": "k_{d} = \\frac{0.68 \\, b \\, c \\, p_{c} \\times  44.01 \\, L_{d}}{1.5 \\times  18.015 \\, L_{T}}",
+   "variables": [
+    "k_wd",
+    "L_sun",
+    "L_tr",
+    "p_CO2",
+    "c_dr",
+    "b_cv"
+   ],
+   "gives": [
+    "k_wd"
+   ],
+   "inputs": [
+    "L_sun",
+    "L_tr",
+    "p_CO2",
+    "c_dr",
+    "b_cv"
+   ],
+   "inverse": {},
+   "python": "def transpiration_efficiency_coefficient(p_CO2, c_dr, b_cv, L_sun=1.4, L_tr=2.2):\n    \"\"\"Transpiration efficiency coefficient of a crop from its physiology (Tanner-Sinclair).\n    Gives k_wd: Transpiration efficiency coefficient of a crop (Tanner-Sinclair) [Pa]\n      p_CO2: Partial pressure of carbon dioxide in the air [Pa]\n      c_dr: Relative drop of carbon dioxide from the air to the inside of the leaf [1]\n      b_cv: Fraction of photosynthate that becomes plant mass [kg kg-1]\n      L_sun: Leaf area index in direct sunlight [m2 m-2]\n      L_tr: Effective leaf area index of transpiring leaves [m2 m-2]\n    0.68 converts CO2 to carbohydrate, b_cv carbohydrate to plant mass, and 1.5 is the ratio of the resistances to\n    CO2 and water vapor. Rising CO2 raises it, so the same growth needs less water. Sinclair and Ghanem (2020)\n    write the molar masses as P/(1.5*rho*epsilon) with rho an \"atmospheric density\"; for the units to work, rho\n    must be the molar mass of air over that of CO2. With their values, C3 crops get 5 to 6 Pa as listed, but C4\n    crops (c_dr 0.7) get 13 to 15 Pa instead of the 9 Pa they list, which corresponds to a daily c_dr near 0.45.\n    Source: tanner1983, sinclair2020\n    \"\"\"\n    return ((((((0.68 * b_cv) * c_dr) * p_CO2) * 44.01) * L_sun) / ((1.5 * 18.015) * L_tr))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "0.68 converts CO2 to carbohydrate, b_cv carbohydrate to plant mass, and 1.5 is the ratio of the resistances to CO2 and water vapor. Rising CO2 raises it, so the same growth needs less water. Sinclair and Ghanem (2020) write the molar masses as P/(1.5*rho*epsilon) with rho an \"atmospheric density\"; for the units to work, rho must be the molar mass of air over that of CO2. With their values, C3 crops get 5 to 6 Pa as listed, but C4 crops (c_dr 0.7) get 13 to 15 Pa instead of the 9 Pa they list, which corresponds to a daily c_dr near 0.45.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "tanner1983",
+    "sinclair2020"
+   ],
+   "tests": [
+    {
+     "given": {
+      "b_cv": 0.75,
+      "c_dr": 0.3,
+      "p_CO2": "40.53 Pa",
+      "L_sun": 1.4,
+      "L_tr": 2.2
+     },
+     "expect": "6.426865815 Pa",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "leaf_water_use_efficiency"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "tanner_sinclair",
+     "cropsyst_potential_growth"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "daytime_vapor_pressure_deficit",
+   "name": "Vapor pressure deficit of the daytime from temperature extremes (Tanner-Sinclair)",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Crop growth and transpiration",
+   "domains": [
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "D_vd = 0.75*610.8*(exp(17.27*T_max/(T_max + 237.3)) - exp(17.27*T_min/(T_min + 237.3)))",
+   "where": {},
+   "latex": "\\mathrm{VPD} = 0.75 \\times  610.8 \\, \\left( \\exp \\left( \\frac{17.27 \\, T_{max}}{T_{max} + 237.3} \\right) - \\exp \\left( \\frac{17.27 \\, T_{min}}{T_{min} + 237.3} \\right) \\right)",
+   "variables": [
+    "D_vd",
+    "T_max",
+    "T_min"
+   ],
+   "gives": [
+    "D_vd"
+   ],
+   "inputs": [
+    "T_max",
+    "T_min"
+   ],
+   "inverse": {},
+   "python": "def daytime_vapor_pressure_deficit(T_max, T_min):\n    \"\"\"Vapor pressure deficit of the daytime from temperature extremes (Tanner-Sinclair).\n    Gives D_vd: Vapor pressure deficit weighted over the hours of transpiration [Pa]\n      T_max: Daily maximum air temperature [degC]\n      T_min: Daily minimum air temperature [degC]\n    Only for: The dew point is near the minimum temperature.\n    Weighted toward the hours when plants transpire. In arid climates the dew point is well below the minimum\n    temperature, and this underestimates the deficit.\n    Source: tanner1983, sinclair2020\n    \"\"\"\n    return ((0.75 * 610.8) * (exp(((17.27 * T_max) / (T_max + 237.3))) - exp(((17.27 * T_min) / (T_min + 237.3)))))",
+   "fixed_units": {
+    "D_vd": "Pa",
+    "T_max": "degC",
+    "T_min": "degC"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "The dew point is near the minimum temperature.",
+   "note": "Weighted toward the hours when plants transpire. In arid climates the dew point is well below the minimum temperature, and this underestimates the deficit.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "tanner1983",
+    "sinclair2020"
+   ],
+   "tests": [
+    {
+     "given": {
+      "T_max": "30 degC",
+      "T_min": "15 degC"
+     },
+     "expect": "1903.28912 Pa",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "tanner_sinclair",
+     "cropsyst_potential_growth"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "canopy_intercepted_par",
+   "name": "Photosynthetically active radiation intercepted by a canopy",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Crop growth and transpiration",
+   "domains": [
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "I_pi = I_par*(1 - exp(-k_cn*LAI))",
+   "where": {},
+   "latex": "I_{int} = I_{0} \\, \\left( 1 - \\exp \\left( - k \\, \\mathrm{LAI} \\right) \\right)",
+   "variables": [
+    "I_pi",
+    "I_par",
+    "LAI",
+    "k_cn"
+   ],
+   "gives": [
+    "I_pi"
+   ],
+   "inputs": [
+    "I_par",
+    "LAI",
+    "k_cn"
+   ],
+   "inverse": {},
+   "python": "def canopy_intercepted_par(I_par, LAI, k_cn=0.7):\n    \"\"\"Photosynthetically active radiation intercepted by a canopy.\n    Gives I_pi: Photosynthetically active radiation intercepted by a canopy (daily mean) [W m-2]\n      I_par: Incident photosynthetically active radiation (daily mean) [W m-2]\n      LAI: Leaf area index [m2 m-2]\n      k_cn: Extinction coefficient of a canopy for daily radiation [1]\n    Beer's law with daily totals. Rows and clumped leaves intercept less than this until the canopy closes.\n    Source: monteith1977, sinclair2020\n    \"\"\"\n    return (I_par * (1.0 - exp(((-k_cn) * LAI))))",
+   "fixed_units": {},
+   "requires": [
+    "LAI >= 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Beer's law with daily totals. Rows and clumped leaves intercept less than this until the canopy closes.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "monteith1977",
+    "sinclair2020"
+   ],
+   "tests": [
+    {
+     "given": {
+      "I_par": "10 MJ m-2 d-1",
+      "k_cn": 0.7,
+      "LAI": 2
+     },
+     "expect": "7.534030361 MJ m-2 d-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "crop_growth_radiation",
+     "cropsyst_potential_growth"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "crop_growth_radiation",
+   "name": "Crop growth from intercepted radiation (Monteith)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Crop growth and transpiration",
+   "domains": [
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "G_b = e_ru*I_pi",
+   "where": {},
+   "latex": "G = \\mathrm{RUE} \\, I_{int}",
+   "variables": [
+    "G_b",
+    "e_ru",
+    "I_pi"
+   ],
+   "gives": [
+    "G_b",
+    "e_ru"
+   ],
+   "inputs": [
+    "e_ru",
+    "I_pi"
+   ],
+   "inverse": {
+    "e_ru": "G_b/I_pi"
+   },
+   "python": "def crop_growth_radiation(e_ru, I_pi):\n    \"\"\"Crop growth from intercepted radiation (Monteith).\n    Gives G_b: Growth rate of crop biomass (dry mass per area of ground) [kg m-2 s-1]\n      e_ru: Radiation use efficiency (biomass per intercepted photosynthetically active radiation) [kg J-1]\n      I_pi: Photosynthetically active radiation intercepted by a canopy (daily mean) [W m-2]\n    Radiation use efficiency is close to constant without stress, but falls with cold, drought, and lack of\n    nitrogen. Measured in a humid place it overestimates growth where the air is dry. With tanner_sinclair this\n    gives transpiration from radiation, leaf area, and the deficit, without a crop coefficient.\n    Source: monteith1977, sinclair2020, stockle2003\n    \"\"\"\n    return (e_ru * I_pi)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Radiation use efficiency is close to constant without stress, but falls with cold, drought, and lack of nitrogen. Measured in a humid place it overestimates growth where the air is dry. With tanner_sinclair this gives transpiration from radiation, leaf area, and the deficit, without a crop coefficient.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "monteith1977",
+    "sinclair2020",
+    "stockle2003"
+   ],
+   "tests": [
+    {
+     "given": {
+      "e_ru": "2 g MJ-1",
+      "I_pi": "10 MJ m-2 d-1"
+     },
+     "expect": "20 g m-2 d-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "cropsyst_potential_growth"
+    ],
+    "alternatives": [
+     "tanner_sinclair",
+     "cropsyst_actual_growth"
+    ],
+    "output_used_by": [],
+    "same_form": [
+     "organic_matter_from_carbon",
+     "water_storage_layer",
+     "potential_per_mass",
+     "miller_head",
+     "drainage_from_rate",
+     "vapor_density",
+     "partial_pressure",
+     "henry_law",
+     "gas_diffusivity_soil",
+     "gas_surface_flux_production",
+     "mass_concentration",
+     "linear_isotherm",
+     "kd_from_koc",
+     "root_uptake_per_volume",
+     "harvest_index_yield"
+    ]
+   }
+  },
+  {
+   "id": "cropsyst_potential_growth",
+   "name": "Potential crop growth limited by transpiration or radiation (CropSyst)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Crop growth and transpiration",
+   "domains": [
+    "water",
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "G_p = min(k_wd*T_p*rho_w/D_vd, e_ru*I_pi)",
+   "where": {},
+   "latex": "G_{p} = \\min \\left( \\frac{k_{d} \\, T_{p} \\, \\rho_{w}}{\\mathrm{VPD}} ,\\, \\mathrm{RUE} \\, I_{int} \\right)",
+   "variables": [
+    "G_p",
+    "D_vd",
+    "e_ru",
+    "I_pi",
+    "rho_w",
+    "k_wd",
+    "T_p"
+   ],
+   "gives": [
+    "G_p"
+   ],
+   "inputs": [
+    "D_vd",
+    "e_ru",
+    "I_pi",
+    "rho_w",
+    "k_wd",
+    "T_p"
+   ],
+   "inverse": {},
+   "python": "def cropsyst_potential_growth(D_vd, e_ru, I_pi, k_wd, T_p, rho_w=1000.0):\n    \"\"\"Potential crop growth limited by transpiration or radiation (CropSyst).\n    Gives G_p: Growth rate of crop biomass without water or nitrogen stress [kg m-2 s-1]\n      D_vd: Vapor pressure deficit weighted over the hours of transpiration [Pa]\n      e_ru: Radiation use efficiency (biomass per intercepted photosynthetically active radiation) [kg J-1]\n      I_pi: Photosynthetically active radiation intercepted by a canopy (daily mean) [W m-2]\n      k_wd: Transpiration efficiency coefficient of a crop (Tanner-Sinclair) [Pa]\n      T_p: Potential transpiration rate [m s-1]\n      rho_w: Density of liquid water [kg m-3]\n    When the air is humid, radiation limits growth. CropSyst lowers the radiation use efficiency early in the\n    season with a factor that rises from 0 at the base temperature to 1 at an optimum.\n    Source: stockle2003\n    \"\"\"\n    return min((((k_wd * T_p) * rho_w) / D_vd), (e_ru * I_pi))",
+   "fixed_units": {},
+   "requires": [
+    "D_vd > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "When the air is humid, radiation limits growth. CropSyst lowers the radiation use efficiency early in the season with a factor that rises from 0 at the base temperature to 1 at an optimum.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "stockle2003"
+   ],
+   "tests": [
+    {
+     "given": {
+      "k_wd": "9 Pa",
+      "T_p": "5 mm d-1",
+      "rho_w": "1000 kg m-3",
+      "D_vd": "1500 Pa",
+      "e_ru": "3 g MJ-1",
+      "I_pi": "8 MJ m-2 d-1"
+     },
+     "expect": "24 g m-2 d-1",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "k_wd": "9 Pa",
+      "T_p": "5 mm d-1",
+      "rho_w": "1000 kg m-3",
+      "D_vd": "2500 Pa",
+      "e_ru": "3 g MJ-1",
+      "I_pi": "8 MJ m-2 d-1"
+     },
+     "expect": "18 g m-2 d-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "tanner_sinclair",
+     "crop_growth_radiation"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "cropsyst_actual_growth"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "cropsyst_actual_growth",
+   "name": "Crop growth limited by water and nitrogen (CropSyst)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Crop growth and transpiration",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "G_b = G_p*T_a/T_p*f_Nst",
+   "where": {},
+   "latex": "G = \\frac{G_{p} \\, T_{a}}{T_{p}} \\, f_{N}",
+   "variables": [
+    "G_b",
+    "f_Nst",
+    "T_p",
+    "G_p",
+    "T_a"
+   ],
+   "gives": [
+    "G_b"
+   ],
+   "inputs": [
+    "f_Nst",
+    "T_p",
+    "G_p",
+    "T_a"
+   ],
+   "inverse": {},
+   "python": "def cropsyst_actual_growth(f_Nst, T_p, G_p, T_a):\n    \"\"\"Crop growth limited by water and nitrogen (CropSyst).\n    Gives G_b: Growth rate of crop biomass (dry mass per area of ground) [kg m-2 s-1]\n      f_Nst: Nitrogen stress factor of crop growth [1]\n      T_p: Potential transpiration rate [m s-1]\n      G_p: Growth rate of crop biomass without water or nitrogen stress [kg m-2 s-1]\n      T_a: Actual transpiration rate [m s-1]\n    Source: stockle2003\n    \"\"\"\n    return (((G_p * T_a) / T_p) * f_Nst)",
+   "fixed_units": {},
+   "requires": [
+    "T_p > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "stockle2003"
+   ],
+   "tests": [
+    {
+     "given": {
+      "G_p": "20 g m-2 d-1",
+      "T_a": "3 mm d-1",
+      "T_p": "4 mm d-1",
+      "f_Nst": 0.8
+     },
+     "expect": "12 g m-2 d-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "tanner_sinclair",
+     "crop_growth_radiation"
+    ],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "nitrogen_stress_factor",
+   "name": "Nitrogen stress factor from the nitrogen concentration of a crop (CropSyst)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Crop growth and transpiration",
+   "domains": [
+    "solute"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "f_Nst = min(1, max(0, (N_pc - N_mn)/(N_cr - N_mn)))",
+   "where": {},
+   "latex": "f_{N} = \\min \\left( 1 ,\\, \\max \\left( 0 ,\\, \\frac{N_{c} - N_{min}}{N_{crit} - N_{min}} \\right) \\right)",
+   "variables": [
+    "f_Nst",
+    "N_pc",
+    "N_mn",
+    "N_cr"
+   ],
+   "gives": [
+    "f_Nst"
+   ],
+   "inputs": [
+    "N_pc",
+    "N_mn",
+    "N_cr"
+   ],
+   "inverse": {},
+   "python": "def nitrogen_stress_factor(N_pc, N_mn, N_cr):\n    \"\"\"Nitrogen stress factor from the nitrogen concentration of a crop (CropSyst).\n    Gives f_Nst: Nitrogen stress factor of crop growth [1]\n      N_pc: Nitrogen concentration of a crop (aboveground) [kg kg-1]\n      N_mn: Minimum nitrogen concentration of a crop (growth stops) [kg kg-1]\n      N_cr: Critical nitrogen concentration of a crop (below it growth slows) [kg kg-1]\n    CropSyst writes it as 1 - (N_crit - N_c)/(N_crit - N_min). The critical and minimum concentrations fall as the\n    crop grows (dilution of nitrogen in more biomass).\n    Source: stockle2003\n    \"\"\"\n    return min(1.0, max(0.0, ((N_pc - N_mn) / (N_cr - N_mn))))",
+   "fixed_units": {},
+   "requires": [
+    "N_cr > N_mn"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "CropSyst writes it as 1 - (N_crit - N_c)/(N_crit - N_min). The critical and minimum concentrations fall as the crop grows (dilution of nitrogen in more biomass).",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "stockle2003"
+   ],
+   "tests": [
+    {
+     "given": {
+      "N_pc": 0.025,
+      "N_mn": 0.01,
+      "N_cr": 0.03
+     },
+     "expect": 0.75,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "cropsyst_actual_growth",
+     "nitrogen_canopy_resistance"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "nitrogen_canopy_resistance",
+   "name": "Canopy resistance of a crop short of nitrogen (CropSyst)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Crop growth and transpiration",
+   "domains": [
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "r_sn = r_s/f_Nst",
+   "where": {},
+   "latex": "r_{c,N} = \\frac{r_{s}}{f_{N}}",
+   "variables": [
+    "r_sn",
+    "r_s",
+    "f_Nst"
+   ],
+   "gives": [
+    "r_sn"
+   ],
+   "inputs": [
+    "r_s",
+    "f_Nst"
+   ],
+   "inverse": {},
+   "python": "def nitrogen_canopy_resistance(r_s, f_Nst):\n    \"\"\"Canopy resistance of a crop short of nitrogen (CropSyst).\n    Gives r_sn: Canopy resistance of a crop short of nitrogen [s m-1]\n      r_s: Surface resistance [s m-1]\n      f_Nst: Nitrogen stress factor of crop growth [1]\n    CropSyst caps it at the resistance of a canopy with closed stomata.\n    Source: stockle2003\n    \"\"\"\n    return (r_s / f_Nst)",
+   "fixed_units": {},
+   "requires": [
+    "f_Nst > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "CropSyst caps it at the resistance of a canopy with closed stomata.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "stockle2003"
+   ],
+   "tests": [
+    {
+     "given": {
+      "r_s": "70 s m-1",
+      "f_Nst": 0.5
+     },
+     "expect": "140 s m-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "nitrogen_limited_transpiration"
+    ],
+    "same_form": [
+     "bulk_density",
+     "particle_density",
+     "gravimetric_water_content",
+     "volumetric_water_content",
+     "degree_of_saturation",
+     "diffusivity",
+     "pore_water_velocity",
+     "log_conductivity_slope",
+     "thermal_diffusivity",
+     "wien_displacement",
+     "leaching_fraction",
+     "degree_of_compactness",
+     "soil_evaporation_efficiency"
+    ]
+   }
+  },
+  {
+   "id": "nitrogen_limited_transpiration",
+   "name": "Potential transpiration of a crop short of nitrogen (CropSyst)",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Crop growth and transpiration",
+   "domains": [
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "T_pn = T_p*(s_e + gamma_p*(1 + r_s/r_a))/(s_e + gamma_p*(1 + r_sn/r_a))",
+   "where": {},
+   "latex": "T_{N} = \\frac{T_{p} \\, \\left( \\Delta + \\gamma \\, \\left( 1 + \\frac{r_{s}}{r_{a}} \\right) \\right)}{\\Delta + \\gamma \\, \\left( 1 + \\frac{r_{c,N}}{r_{a}} \\right)}",
+   "variables": [
+    "T_pn",
+    "T_p",
+    "s_e",
+    "gamma_p",
+    "r_sn",
+    "r_a",
+    "r_s"
+   ],
+   "gives": [
+    "T_pn"
+   ],
+   "inputs": [
+    "T_p",
+    "s_e",
+    "gamma_p",
+    "r_sn",
+    "r_a",
+    "r_s"
+   ],
+   "inverse": {},
+   "python": "def nitrogen_limited_transpiration(T_p, s_e, gamma_p, r_sn, r_a, r_s):\n    \"\"\"Potential transpiration of a crop short of nitrogen (CropSyst).\n    Gives T_pn: Potential transpiration limited by nitrogen [m s-1]\n      T_p: Potential transpiration rate [m s-1]\n      s_e: Slope of saturation vapor pressure with temperature [Pa K-1]\n      gamma_p: Psychrometric constant [Pa K-1]\n      r_sn: Canopy resistance of a crop short of nitrogen [s m-1]\n      r_a: Aerodynamic resistance [s m-1]\n      r_s: Surface resistance [s m-1]\n    The ratio of the Penman-Monteith rates with the two canopy resistances, all else equal. The canopy then warms,\n    which this ignores.\n    Source: stockle2003\n    \"\"\"\n    return ((T_p * (s_e + (gamma_p * (1.0 + (r_s / r_a))))) / (s_e + (gamma_p * (1.0 + (r_sn / r_a)))))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The ratio of the Penman-Monteith rates with the two canopy resistances, all else equal. The canopy then warms, which this ignores.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "stockle2003"
+   ],
+   "tests": [
+    {
+     "given": {
+      "T_p": "5 mm d-1",
+      "s_e": "145 Pa K-1",
+      "gamma_p": "66 Pa K-1",
+      "r_s": "70 s m-1",
+      "r_a": "100 s m-1",
+      "r_sn": "140 s m-1"
+     },
+     "expect": "4.238628873 mm d-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "penman_monteith"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "leaf_area_from_biomass",
+   "name": "Leaf area index from aboveground biomass (CropSyst)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Crop growth and transpiration",
+   "domains": [
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "LAI = s_la*B_ag/(1 + p_lb*B_ag)",
+   "where": {},
+   "latex": "\\mathrm{LAI} = \\frac{\\mathrm{SLA} \\, B}{1 + p \\, B}",
+   "variables": [
+    "LAI",
+    "s_la",
+    "B_ag",
+    "p_lb"
+   ],
+   "gives": [
+    "LAI"
+   ],
+   "inputs": [
+    "s_la",
+    "B_ag",
+    "p_lb"
+   ],
+   "inverse": {},
+   "python": "def leaf_area_from_biomass(s_la, B_ag, p_lb):\n    \"\"\"Leaf area index from aboveground biomass (CropSyst).\n    Gives LAI: Leaf area index [m2 m-2]\n      s_la: Specific leaf area [m2 kg-1]\n      B_ag: Aboveground biomass of a crop (dry mass per area of ground) [kg m-2]\n      p_lb: Partition coefficient of biomass between stems and leaves (0 puts it all in leaves) [m2 kg-1]\n    Only for: Vegetative growth, before leaves age.\n    As the crop grows, a larger share of new biomass goes to stems. Leaves die when they reach their duration in\n    thermal time, which this does not include.\n    Source: stockle2003\n    \"\"\"\n    return ((s_la * B_ag) / (1.0 + (p_lb * B_ag)))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "Vegetative growth, before leaves age.",
+   "note": "As the crop grows, a larger share of new biomass goes to stems. Leaves die when they reach their duration in thermal time, which this does not include.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "stockle2003"
+   ],
+   "tests": [
+    {
+     "given": {
+      "s_la": "20 m2 kg-1",
+      "B_ag": "0.3 kg m-2",
+      "p_lb": "0.5 m2 kg-1"
+     },
+     "expect": 5.217391304,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "crop_interception",
+     "potential_evaporation_below_canopy",
+     "crop_albedo",
+     "crop_albedo_maturity",
+     "ritchie_soil_evaporation_below_canopy",
+     "ritchie_potential_transpiration",
+     "canopy_intercepted_par"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "harvest_index_yield",
+   "name": "Yield from biomass and harvest index",
+   "layer": "definition",
+   "basis": "definition",
+   "topic": "Crop growth and transpiration",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "Y_g = B_ag*h_ix",
+   "where": {},
+   "latex": "Y = B \\, \\mathrm{HI}",
+   "variables": [
+    "Y_g",
+    "B_ag",
+    "h_ix"
+   ],
+   "gives": [
+    "Y_g",
+    "h_ix"
+   ],
+   "inputs": [
+    "B_ag",
+    "h_ix"
+   ],
+   "inverse": {
+    "h_ix": "Y_g/B_ag"
+   },
+   "python": "def harvest_index_yield(B_ag, h_ix):\n    \"\"\"Yield from biomass and harvest index.\n    Gives Y_g: Harvested yield (dry mass per area of ground) [kg m-2]\n      B_ag: Aboveground biomass of a crop (dry mass per area of ground) [kg m-2]\n      h_ix: Harvest index [kg kg-1]\n    B_ag at physiological maturity. Water and nitrogen stress around flowering and during grain filling lower the\n    harvest index.\n    Source: stockle2003\n    \"\"\"\n    return (B_ag * h_ix)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "B_ag at physiological maturity. Water and nitrogen stress around flowering and during grain filling lower the harvest index.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "stockle2003"
+   ],
+   "tests": [
+    {
+     "given": {
+      "B_ag": "18 Mg ha-1",
+      "h_ix": 0.5
+     },
+     "expect": "9 Mg ha-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": [
+     "organic_matter_from_carbon",
+     "water_storage_layer",
+     "potential_per_mass",
+     "miller_head",
+     "drainage_from_rate",
+     "vapor_density",
+     "partial_pressure",
+     "henry_law",
+     "gas_diffusivity_soil",
+     "gas_surface_flux_production",
+     "mass_concentration",
+     "linear_isotherm",
+     "kd_from_koc",
+     "root_uptake_per_volume",
+     "crop_growth_radiation"
+    ]
    }
   }
  ],
@@ -61293,6 +62546,34 @@
    "title": "Water balance and percolation",
    "where": "In: Flanagan, D.C., Nearing, M.A. (eds.) USDA Water Erosion Prediction Project: Hillslope Profile and Watershed Model Documentation, chapter 5. NSERL Report 10, West Lafayette, Indiana",
    "url": "https://www.ars.usda.gov/ARSUserFiles/50201000/WEPP/chap5.pdf"
+  },
+  "tanner1983": {
+   "authors": "Tanner, C.B., Sinclair, T.R.",
+   "year": 1983,
+   "title": "Efficient water use in crop production: Research or re-search?",
+   "where": "In: Taylor, H.M., Jordan, W.R., Sinclair, T.R. (eds.) Limitations to Efficient Water Use in Crop Production, 1-27. ASA, CSSA, SSSA, Madison, Wisconsin",
+   "doi": "10.2134/1983.limitationstoefficientwateruse.c1"
+  },
+  "monteith1977": {
+   "authors": "Monteith, J.L.",
+   "year": 1977,
+   "title": "Climate and the efficiency of crop production in Britain",
+   "where": "Philosophical Transactions of the Royal Society B 281:277-294",
+   "doi": "10.1098/rstb.1977.0140"
+  },
+  "stockle2003": {
+   "authors": "Stöckle, C.O., Donatelli, M., Nelson, R.",
+   "year": 2003,
+   "title": "CropSyst, a cropping systems simulation model",
+   "where": "European Journal of Agronomy 18:289-307",
+   "doi": "10.1016/S1161-0301(02)00109-0"
+  },
+  "sinclair2020": {
+   "authors": "Sinclair, T.R., Ghanem, M.E.",
+   "year": 2020,
+   "title": "Plant-based predictions of canopy transpiration instead of meteorological approximations",
+   "where": "Crop Science 60:1133-1141",
+   "doi": "10.1002/csc2.20067"
   }
  },
  "soils": {

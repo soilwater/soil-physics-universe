@@ -200,3 +200,17 @@ def test_layers_dry_with_the_square_root_of_time(universe):
         lost.append(0.01*change.sum())
     assert sum(lost) == pytest.approx(c*np.sqrt(36*86400), rel=0.05)
     assert 0.7 < lost[0]/(c*np.sqrt(86400)) < 0.85
+
+
+def test_transpiration_from_radiation_without_a_crop_coefficient(universe):
+    """Sinclair and Ghanem (2020): a closed turf canopy, C4, RUE 2 g/MJ, gives about 3.3 mm/d at a deficit of 1.5 kPa."""
+    got = universe.compute("T_a", I_par="10 MJ m-2 d-1", LAI=8, k_cn=0.7, e_ru="2 g MJ-1", k_wd="9 Pa", D_vd="1.5 kPa", rho_w=1000)
+    assert got.to("mm d-1").value == pytest.approx(10*(1 - np.exp(-5.6))*2*1500/9/1000)
+    assert [s["equation"] for s in got.steps] == ["canopy_intercepted_par", "crop_growth_radiation", "tanner_sinclair"]
+
+
+def test_efficiency_coefficient_from_leaf_exchange(universe):
+    """The canopy coefficient is the leaf water use efficiency in mass, times the deficit, the conversion to biomass, and the share of sunlit leaves."""
+    leaf = value(universe, "leaf_water_use_efficiency", c_dr=0.3, p_CO2=40, e_l=2500, e_a=1000)
+    crop = value(universe, "transpiration_efficiency_coefficient", b_cv=0.75, c_dr=0.3, p_CO2=40, L_sun=1.4, L_tr=2.2)
+    assert crop == pytest.approx(leaf*44.01/18.015*1500*1.6/1.5*0.68*0.75*1.4/2.2)

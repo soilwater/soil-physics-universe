@@ -1025,3 +1025,173 @@
   note: Leaves grow more slowly before the stomata close. An assumption that is hard to test, according to the author.
   tests:
     - {given: {T_su: 6 mm d-1, T_p: 5 mm d-1}, expect: 0.8, kind: exact}
+
+# ---- crop growth and transpiration (Tanner-Sinclair, Monteith, CropSyst) -------------------------
+
+- id: tanner_sinclair
+  name: Crop growth from transpiration (Tanner-Sinclair)
+  layer: constitutive
+  basis: theory
+  topic: Crop growth and transpiration
+  domains: [water, gas]
+  expr: 'G_b = k_wd*T_a*rho_w/D_vd'
+  inverse: {T_a: 'G_b*D_vd/(k_wd*rho_w)'}
+  requires: ['D_vd > 0']
+  derived_from: [leaf_water_use_efficiency]
+  source: [tanner1983, sinclair2020, stockle2003]
+  note: >-
+    Daily totals. Solved for T_a it predicts transpiration from growth without a crop coefficient. D_vd is not the daily mean deficit: Tanner and Sinclair use 0.75 of the deficit at the
+    maximum temperature (daytime_vapor_pressure_deficit). The relation fails at very low deficits, where it would give endless growth; CropSyst takes the smaller of this and crop_growth_radiation.
+    Sinclair and Ghanem (2020) give 1 g m-2 d-1 = 10^-5 mm d-1; it is 10^-3 mm d-1.
+  tests:
+    - {given: {k_wd: 9 Pa, T_a: 3.3333333 mm d-1, rho_w: 1000 kg m-3, D_vd: 1500 Pa}, expect: 20 g m-2 d-1, kind: exact}
+
+- id: transpiration_efficiency_coefficient
+  name: Transpiration efficiency coefficient of a crop from its physiology (Tanner-Sinclair)
+  layer: solution
+  basis: theory
+  topic: Crop growth and transpiration
+  domains: [water, gas]
+  expr: 'k_wd = 0.68*b_cv*c_dr*p_CO2*44.01*L_sun/(1.5*18.015*L_tr)'
+  derived_from: [leaf_water_use_efficiency]
+  source: [tanner1983, sinclair2020]
+  note: >-
+    0.68 converts CO2 to carbohydrate, b_cv carbohydrate to plant mass, and 1.5 is the ratio of the resistances to CO2 and water vapor. Rising CO2 raises it, so the same growth needs less water.
+    Sinclair and Ghanem (2020) write the molar masses as P/(1.5*rho*epsilon) with rho an "atmospheric density"; for the units to work, rho must be the molar mass of air over that of CO2.
+    With their values, C3 crops get 5 to 6 Pa as listed, but C4 crops (c_dr 0.7) get 13 to 15 Pa instead of the 9 Pa they list, which corresponds to a daily c_dr near 0.45.
+  tests:
+    - {given: {b_cv: 0.75, c_dr: 0.3, p_CO2: 40.53 Pa, L_sun: 1.4, L_tr: 2.2}, expect: 6.426865815 Pa, kind: hand}
+
+- id: daytime_vapor_pressure_deficit
+  name: Vapor pressure deficit of the daytime from temperature extremes (Tanner-Sinclair)
+  layer: estimation
+  basis: semi_empirical
+  topic: Crop growth and transpiration
+  domains: [water, gas]
+  expr: 'D_vd = 0.75*610.8*(exp(17.27*T_max/(T_max + 237.3)) - exp(17.27*T_min/(T_min + 237.3)))'
+  units: {D_vd: Pa, T_max: degC, T_min: degC}
+  conditions: The dew point is near the minimum temperature.
+  source: [tanner1983, sinclair2020]
+  note: Weighted toward the hours when plants transpire. In arid climates the dew point is well below the minimum temperature, and this underestimates the deficit.
+  tests:
+    - {given: {T_max: 30 degC, T_min: 15 degC}, expect: 1903.28912 Pa, kind: hand}
+
+- id: canopy_intercepted_par
+  name: Photosynthetically active radiation intercepted by a canopy
+  layer: estimation
+  basis: semi_empirical
+  topic: Crop growth and transpiration
+  domains: [heat]
+  expr: 'I_pi = I_par*(1 - exp(-k_cn*LAI))'
+  requires: ['LAI >= 0']
+  source: [monteith1977, sinclair2020]
+  note: Beer's law with daily totals. Rows and clumped leaves intercept less than this until the canopy closes.
+  tests:
+    - {given: {I_par: 10 MJ m-2 d-1, k_cn: 0.7, LAI: 2}, expect: 7.534030361 MJ m-2 d-1, kind: hand}
+
+- id: crop_growth_radiation
+  name: Crop growth from intercepted radiation (Monteith)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Crop growth and transpiration
+  domains: [heat]
+  expr: 'G_b = e_ru*I_pi'
+  inverse: {e_ru: 'G_b/I_pi'}
+  source: [monteith1977, sinclair2020, stockle2003]
+  note: >-
+    Radiation use efficiency is close to constant without stress, but falls with cold, drought, and lack of nitrogen. Measured in a humid place it overestimates growth where the air is dry.
+    With tanner_sinclair this gives transpiration from radiation, leaf area, and the deficit, without a crop coefficient.
+  tests:
+    - {given: {e_ru: 2 g MJ-1, I_pi: 10 MJ m-2 d-1}, expect: 20 g m-2 d-1, kind: exact}
+
+- id: cropsyst_potential_growth
+  name: Potential crop growth limited by transpiration or radiation (CropSyst)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Crop growth and transpiration
+  domains: [water, heat]
+  expr: 'G_p = min(k_wd*T_p*rho_w/D_vd, e_ru*I_pi)'
+  requires: ['D_vd > 0']
+  derived_from: [tanner_sinclair, crop_growth_radiation]
+  source: [stockle2003]
+  note: When the air is humid, radiation limits growth. CropSyst lowers the radiation use efficiency early in the season with a factor that rises from 0 at the base temperature to 1 at an optimum.
+  tests:
+    - {given: {k_wd: 9 Pa, T_p: 5 mm d-1, rho_w: 1000 kg m-3, D_vd: 1500 Pa, e_ru: 3 g MJ-1, I_pi: 8 MJ m-2 d-1}, expect: 24 g m-2 d-1, kind: exact}
+    - {given: {k_wd: 9 Pa, T_p: 5 mm d-1, rho_w: 1000 kg m-3, D_vd: 2500 Pa, e_ru: 3 g MJ-1, I_pi: 8 MJ m-2 d-1}, expect: 18 g m-2 d-1, kind: exact}
+
+- id: cropsyst_actual_growth
+  name: Crop growth limited by water and nitrogen (CropSyst)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Crop growth and transpiration
+  domains: [water]
+  expr: 'G_b = G_p*T_a/T_p*f_Nst'
+  requires: ['T_p > 0']
+  source: [stockle2003]
+  tests:
+    - {given: {G_p: 20 g m-2 d-1, T_a: 3 mm d-1, T_p: 4 mm d-1, f_Nst: 0.8}, expect: 12 g m-2 d-1, kind: exact}
+
+- id: nitrogen_stress_factor
+  name: Nitrogen stress factor from the nitrogen concentration of a crop (CropSyst)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Crop growth and transpiration
+  domains: [solute]
+  expr: 'f_Nst = min(1, max(0, (N_pc - N_mn)/(N_cr - N_mn)))'
+  requires: ['N_cr > N_mn']
+  source: [stockle2003]
+  note: CropSyst writes it as 1 - (N_crit - N_c)/(N_crit - N_min). The critical and minimum concentrations fall as the crop grows (dilution of nitrogen in more biomass).
+  tests:
+    - {given: {N_pc: 0.025, N_mn: 0.01, N_cr: 0.03}, expect: 0.75, kind: exact}
+
+- id: nitrogen_canopy_resistance
+  name: Canopy resistance of a crop short of nitrogen (CropSyst)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Crop growth and transpiration
+  domains: [water, gas]
+  expr: 'r_sn = r_s/f_Nst'
+  requires: ['f_Nst > 0']
+  source: [stockle2003]
+  note: CropSyst caps it at the resistance of a canopy with closed stomata.
+  tests:
+    - {given: {r_s: 70 s m-1, f_Nst: 0.5}, expect: 140 s m-1, kind: exact}
+
+- id: nitrogen_limited_transpiration
+  name: Potential transpiration of a crop short of nitrogen (CropSyst)
+  layer: solution
+  basis: theory
+  topic: Crop growth and transpiration
+  domains: [water, gas]
+  expr: 'T_pn = T_p*(s_e + gamma_p*(1 + r_s/r_a))/(s_e + gamma_p*(1 + r_sn/r_a))'
+  derived_from: [penman_monteith]
+  source: [stockle2003]
+  note: The ratio of the Penman-Monteith rates with the two canopy resistances, all else equal. The canopy then warms, which this ignores.
+  tests:
+    - {given: {T_p: 5 mm d-1, s_e: 145 Pa K-1, gamma_p: 66 Pa K-1, r_s: 70 s m-1, r_a: 100 s m-1, r_sn: 140 s m-1}, expect: 4.238628873 mm d-1, kind: hand}
+
+- id: leaf_area_from_biomass
+  name: Leaf area index from aboveground biomass (CropSyst)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Crop growth and transpiration
+  domains: [heat]
+  expr: 'LAI = s_la*B_ag/(1 + p_lb*B_ag)'
+  conditions: Vegetative growth, before leaves age.
+  source: [stockle2003]
+  note: As the crop grows, a larger share of new biomass goes to stems. Leaves die when they reach their duration in thermal time, which this does not include.
+  tests:
+    - {given: {s_la: 20 m2 kg-1, B_ag: 0.3 kg m-2, p_lb: 0.5 m2 kg-1}, expect: 5.217391304, kind: hand}
+
+- id: harvest_index_yield
+  name: Yield from biomass and harvest index
+  layer: definition
+  basis: definition
+  topic: Crop growth and transpiration
+  domains: [water]
+  expr: 'Y_g = B_ag*h_ix'
+  inverse: {h_ix: 'Y_g/B_ag'}
+  source: [stockle2003]
+  note: B_ag at physiological maturity. Water and nitrogen stress around flowering and during grain filling lower the harvest index.
+  tests:
+    - {given: {B_ag: 18 Mg ha-1, h_ix: 0.5}, expect: 9 Mg ha-1, kind: exact}
