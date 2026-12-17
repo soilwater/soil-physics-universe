@@ -531,3 +531,41 @@
   source: [allen1998]
   tests:
     - {given: {c_p: 1013 J kg-1 K-1, P_a: 101.3 kPa, L_v: 2.45 MJ kg-1}, expect: 67.3 Pa K-1, rtol: 0.002, kind: published, why: FAO-56 gives 0.067 kPa per °C at sea level}
+
+- id: profile_drainage_curve
+  name: Water in a draining profile against time (Richards-Gardner-Ogata)
+  layer: solution
+  basis: semi_empirical
+  topic: Drainage
+  domains: [water]
+  expr: 'W = a_Wd*(t/t_wd)**b_Wd'
+  inverse: {t: 't_wd*(W/a_Wd)**(1/b_Wd)'}
+  requires: ['t > 0', 'b_Wd < 0']
+  conditions: Profile wetted throughout, surface covered, no water table, and no roots.
+  source: [richards1956, stone2011]
+  note: >-
+    A straight line on log-log axes. Count time from when ponded water disappears; the line fits only after about 1 day in sands and 2 to 3 days in silt loams. W is the water of the whole profile down to a stated depth.
+    Stone et al. (2011) list a and b for 1.52, 1.83, and 2.44 m in six soils of Kansas and Nebraska; for 1.83 m: Keith silt loam 715 mm and -0.0450, Richfield silt loam 690 and -0.0399,
+    Ulysses silt loam 729 and -0.0586, Valentine loamy sand 306 and -0.121, and Valent fine sand 195 and -0.114.
+    The power law is what unit-gradient drainage gives once the whole profile has started to drain: integrating campbell_drainage over depth gives b = -1/(2*b_c + 2).
+  tests:
+    - {given: {a_Wd: 715 mm, b_Wd: -0.045035, t: 5.8 d}, expect: 660 mm, rtol: 0.002, kind: published, why: "Keith silt loam, 1.83 m, drained upper limit after 5.8 days (Stone et al., 2011)"}
+
+- id: wilcox_drainage
+  name: Drainage rate of a profile from its water content (Wilcox)
+  layer: solution
+  basis: semi_empirical
+  topic: Drainage
+  domains: [water]
+  expr: 'q_d = -a_Wd*b_Wd/t_wd*(W/a_Wd)**((b_Wd - 1)/b_Wd)'
+  requires: ['b_Wd < 0', 'W >= 0']
+  conditions: Same as profile_drainage_curve.
+  derived_from: [profile_drainage_curve]
+  source: [wilcox1959, sisson1980, stone2011]
+  note: >-
+    The time derivative of profile_drainage_curve, written with the water content instead of the time, so it can run in a daily water balance after any wetting. Stone et al. (2011) print it as dW/dT = -a*|b|*(W/a)^((b - 1)/b) with the negative sign of a loss.
+    The exponent is large (9 to 28), so the rate falls steeply as the profile dries. At the drained upper limit found in the field the rate is still 4 to 27 mm/d in these soils, so field capacity does not mean that drainage has stopped.
+    Uptake by roots and evaporation also lower W, and the equation then still gives the drainage that matches the water content.
+  tests:
+    - {given: {a_Wd: 100 mm, b_Wd: -0.5, W: 50 mm}, expect: 6.25 mm d-1, kind: exact}
+    - {given: {a_Wd: 598 mm, b_Wd: -0.0409699, W: 557 mm}, expect: 4.04 mm d-1, rtol: 0.01, kind: published, why: "Keith silt loam, 1.52 m: dW/dT = -24.5(W/598)^25.39 (Stone et al., 2011)"}

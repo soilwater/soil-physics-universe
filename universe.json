@@ -10142,6 +10142,45 @@
    ],
    "unless": [],
    "difference": false
+  },
+  "a_Wd": {
+   "name": "Water in a draining profile after one unit of drainage time",
+   "latex": "a",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "b_Wd": {
+   "name": "Slope of log profile water against log drainage time",
+   "latex": "b",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    null,
+    0
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "t_wd": {
+   "name": "Unit of drainage time for a profile drainage curve",
+   "latex": "T_{1}",
+   "unit": "s",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 86400.0,
+   "unless": [],
+   "difference": false,
+   "show": "d"
   }
  },
  "equations": [
@@ -12338,7 +12377,9 @@
     ],
     "leads_to": [],
     "alternatives": [],
-    "output_used_by": [],
+    "output_used_by": [
+     "wilcox_drainage"
+    ],
     "same_form": [
      "organic_matter_from_carbon",
      "potential_per_mass",
@@ -23885,6 +23926,7 @@
      "stage2_evaporation",
      "drainage_characteristic",
      "campbell_drainage",
+     "profile_drainage_curve",
      "philip_de_vries",
      "heat_balance",
      "heat_equation",
@@ -25365,7 +25407,9 @@
      "talsma_parlange",
      "haverkamp_infiltration"
     ],
-    "same_form": []
+    "same_form": [
+     "profile_drainage_curve"
+    ]
    }
   },
   {
@@ -25636,6 +25680,7 @@
      "stage2_evaporation",
      "drainage_characteristic",
      "campbell_drainage",
+     "profile_drainage_curve",
      "philip_de_vries",
      "heat_balance",
      "heat_equation",
@@ -25799,6 +25844,7 @@
      "stage2_evaporation",
      "drainage_characteristic",
      "campbell_drainage",
+     "profile_drainage_curve",
      "philip_de_vries",
      "heat_balance",
      "heat_equation",
@@ -26326,6 +26372,7 @@
      "field_capacity_nachabe"
     ],
     "alternatives": [
+     "wilcox_drainage",
      "layer_drainage"
     ],
     "output_used_by": [
@@ -28924,6 +28971,172 @@
      "surface_cooling_by_wetting",
      "penman_1963",
      "nitrogen_limited_transpiration"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "profile_drainage_curve",
+   "name": "Water in a draining profile against time (Richards-Gardner-Ogata)",
+   "layer": "solution",
+   "basis": "semi_empirical",
+   "topic": "Drainage",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "W = a_Wd*(t/t_wd)**b_Wd",
+   "where": {},
+   "latex": "W = a \\, {\\left( \\frac{t}{T_{1}} \\right)}^{b}",
+   "variables": [
+    "W",
+    "a_Wd",
+    "b_Wd",
+    "t",
+    "t_wd"
+   ],
+   "gives": [
+    "W",
+    "t"
+   ],
+   "inputs": [
+    "a_Wd",
+    "b_Wd",
+    "t",
+    "t_wd"
+   ],
+   "inverse": {
+    "t": "t_wd*(W/a_Wd)**(1/b_Wd)"
+   },
+   "python": "def profile_drainage_curve(a_Wd, b_Wd, t, t_wd=86400.0):\n    \"\"\"Water in a draining profile against time (Richards-Gardner-Ogata).\n    Gives W: Soil water storage [m]\n      a_Wd: Water in a draining profile after one unit of drainage time [m]\n      b_Wd: Slope of log profile water against log drainage time [1]\n      t: Time [s]\n      t_wd: Unit of drainage time for a profile drainage curve [s]\n    Only for: Profile wetted throughout, surface covered, no water table, and no roots.\n    A straight line on log-log axes. Count time from when ponded water disappears; the line fits only after about\n    1 day in sands and 2 to 3 days in silt loams. W is the water of the whole profile down to a stated depth.\n    Stone et al. (2011) list a and b for 1.52, 1.83, and 2.44 m in six soils of Kansas and Nebraska; for 1.83 m:\n    Keith silt loam 715 mm and -0.0450, Richfield silt loam 690 and -0.0399, Ulysses silt loam 729 and -0.0586,\n    Valentine loamy sand 306 and -0.121, and Valent fine sand 195 and -0.114. The power law is what unit-gradient\n    drainage gives once the whole profile has started to drain: integrating campbell_drainage over depth gives b =\n    -1/(2*b_c + 2).\n    Source: richards1956, stone2011\n    \"\"\"\n    return (a_Wd * ((t / t_wd) ** b_Wd))",
+   "fixed_units": {},
+   "requires": [
+    "t > 0",
+    "b_Wd < 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "Profile wetted throughout, surface covered, no water table, and no roots.",
+   "note": "A straight line on log-log axes. Count time from when ponded water disappears; the line fits only after about 1 day in sands and 2 to 3 days in silt loams. W is the water of the whole profile down to a stated depth. Stone et al. (2011) list a and b for 1.52, 1.83, and 2.44 m in six soils of Kansas and Nebraska; for 1.83 m: Keith silt loam 715 mm and -0.0450, Richfield silt loam 690 and -0.0399, Ulysses silt loam 729 and -0.0586, Valentine loamy sand 306 and -0.121, and Valent fine sand 195 and -0.114. The power law is what unit-gradient drainage gives once the whole profile has started to drain: integrating campbell_drainage over depth gives b = -1/(2*b_c + 2).",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "richards1956",
+    "stone2011"
+   ],
+   "tests": [
+    {
+     "given": {
+      "a_Wd": "715 mm",
+      "b_Wd": -0.045035,
+      "t": "5.8 d"
+     },
+     "expect": "660 mm",
+     "rtol": 0.002,
+     "kind": "published",
+     "why": "Keith silt loam, 1.83 m, drained upper limit after 5.8 days (Stone et al., 2011)"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "wilcox_drainage"
+    ],
+    "alternatives": [],
+    "output_used_by": [
+     "wilcox_drainage"
+    ],
+    "same_form": [
+     "kostiakov"
+    ]
+   }
+  },
+  {
+   "id": "wilcox_drainage",
+   "name": "Drainage rate of a profile from its water content (Wilcox)",
+   "layer": "solution",
+   "basis": "semi_empirical",
+   "topic": "Drainage",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "q_d = -a_Wd*b_Wd/t_wd*(W/a_Wd)**((b_Wd - 1)/b_Wd)",
+   "where": {},
+   "latex": "q_{d} = \\frac{- a \\, b}{T_{1}} \\, {\\left( \\frac{W}{a} \\right)}^{\\left( b - 1 \\right) / b}",
+   "variables": [
+    "q_d",
+    "t_wd",
+    "b_Wd",
+    "W",
+    "a_Wd"
+   ],
+   "gives": [
+    "q_d"
+   ],
+   "inputs": [
+    "t_wd",
+    "b_Wd",
+    "W",
+    "a_Wd"
+   ],
+   "inverse": {},
+   "python": "def wilcox_drainage(b_Wd, W, a_Wd, t_wd=86400.0):\n    \"\"\"Drainage rate of a profile from its water content (Wilcox).\n    Gives q_d: Drainage rate (positive downward) [m s-1]\n      b_Wd: Slope of log profile water against log drainage time [1]\n      W: Soil water storage [m]\n      a_Wd: Water in a draining profile after one unit of drainage time [m]\n      t_wd: Unit of drainage time for a profile drainage curve [s]\n    Only for: Same as profile_drainage_curve.\n    The time derivative of profile_drainage_curve, written with the water content instead of the time, so it can\n    run in a daily water balance after any wetting. Stone et al. (2011) print it as dW/dT = -a*|b|*(W/a)^((b -\n    1)/b) with the negative sign of a loss. The exponent is large (9 to 28), so the rate falls steeply as the\n    profile dries. At the drained upper limit found in the field the rate is still 4 to 27 mm/d in these soils, so\n    field capacity does not mean that drainage has stopped. Uptake by roots and evaporation also lower W, and the\n    equation then still gives the drainage that matches the water content.\n    Source: wilcox1959, sisson1980, stone2011\n    \"\"\"\n    return ((((-a_Wd) * b_Wd) / t_wd) * ((W / a_Wd) ** ((b_Wd - 1.0) / b_Wd)))",
+   "fixed_units": {},
+   "requires": [
+    "b_Wd < 0",
+    "W >= 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "Same as profile_drainage_curve.",
+   "note": "The time derivative of profile_drainage_curve, written with the water content instead of the time, so it can run in a daily water balance after any wetting. Stone et al. (2011) print it as dW/dT = -a*|b|*(W/a)^((b - 1)/b) with the negative sign of a loss. The exponent is large (9 to 28), so the rate falls steeply as the profile dries. At the drained upper limit found in the field the rate is still 4 to 27 mm/d in these soils, so field capacity does not mean that drainage has stopped. Uptake by roots and evaporation also lower W, and the equation then still gives the drainage that matches the water content.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "wilcox1959",
+    "sisson1980",
+    "stone2011"
+   ],
+   "tests": [
+    {
+     "given": {
+      "a_Wd": "100 mm",
+      "b_Wd": -0.5,
+      "W": "50 mm"
+     },
+     "expect": "6.25 mm d-1",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "a_Wd": "598 mm",
+      "b_Wd": -0.0409699,
+      "W": "557 mm"
+     },
+     "expect": "4.04 mm d-1",
+     "rtol": 0.01,
+     "kind": "published",
+     "why": "Keith silt loam, 1.52 m: dW/dT = -24.5(W/598)^25.39 (Stone et al., 2011)"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "profile_drainage_curve"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "unit_gradient_drainage",
+     "layer_drainage"
+    ],
+    "output_used_by": [
+     "drainage_from_rate"
     ],
     "same_form": []
    }
@@ -59375,7 +59588,8 @@
     "derived_from": [],
     "leads_to": [],
     "alternatives": [
-     "unit_gradient_drainage"
+     "unit_gradient_drainage",
+     "wilcox_drainage"
     ],
     "output_used_by": [
      "drainage_from_rate"
@@ -62574,6 +62788,27 @@
    "title": "Plant-based predictions of canopy transpiration instead of meteorological approximations",
    "where": "Crop Science 60:1133-1141",
    "doi": "10.1002/csc2.20067"
+  },
+  "richards1956": {
+   "authors": "Richards, L.A., Gardner, W.R., Ogata, G.",
+   "year": 1956,
+   "title": "Physical processes determining water loss from soil",
+   "where": "Soil Science Society of America Proceedings 20:310-314",
+   "doi": "10.2136/sssaj1956.03615995002000030004x"
+  },
+  "wilcox1959": {
+   "authors": "Wilcox, J.C.",
+   "year": 1959,
+   "title": "Rate of soil drainage following an irrigation: I. Nature of soil drainage curves",
+   "where": "Canadian Journal of Soil Science 39:107-119",
+   "doi": "10.4141/cjss59-015"
+  },
+  "stone2011": {
+   "authors": "Stone, L.R., Klocke, N.L., Schlegel, A.J., Lamm, F.R., Tomsicek, D.J.",
+   "year": 2011,
+   "title": "Equations for drainage component of the field water balance",
+   "where": "Applied Engineering in Agriculture 27:345-350",
+   "doi": "10.13031/2013.37076"
   }
  },
  "soils": {

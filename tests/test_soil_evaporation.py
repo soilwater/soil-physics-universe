@@ -214,3 +214,27 @@ def test_efficiency_coefficient_from_leaf_exchange(universe):
     leaf = value(universe, "leaf_water_use_efficiency", c_dr=0.3, p_CO2=40, e_l=2500, e_a=1000)
     crop = value(universe, "transpiration_efficiency_coefficient", b_cv=0.75, c_dr=0.3, p_CO2=40, L_sun=1.4, L_tr=2.2)
     assert crop == pytest.approx(leaf*44.01/18.015*1500*1.6/1.5*0.68*0.75*1.4/2.2)
+
+
+def test_wilcox_rate_drains_along_the_power_law(universe):
+    """Step the Wilcox rate through time; the water follows W = a T^b of Richards et al. (1956)."""
+    a, b, day = 0.729, -0.05857, 86400.0                  # Ulysses silt loam, 1.83 m
+    water, t, step = a, day, day/200
+    for _ in range(200*30):
+        rate = value(universe, "wilcox_drainage", a_Wd=a, b_Wd=b, W=water)
+        half = water - rate*step/2
+        water -= value(universe, "wilcox_drainage", a_Wd=a, b_Wd=b, W=half)*step
+        t += step
+    assert water == pytest.approx(value(universe, "profile_drainage_curve", a_Wd=a, b_Wd=b, t=t), rel=1e-5)
+
+
+def test_unit_gradient_drainage_gives_the_wilcox_power_law(universe):
+    """Water of a profile drained by campbell_drainage falls as t**(-1/(2 b_c + 2)), the straight log-log line of Richards et al. (1956)."""
+    b_c, theta_s, K_s, depth = 5.0, 0.45, 1e-6, 1.8
+    z = -depth*np.linspace(1, 0, 4001)[:-1]**1
+    def water(t):
+        theta = universe.evaluate("campbell_drainage", z=z, t=t, b_c=b_c, theta_s=theta_s, K_s=K_s).value
+        return np.trapz(np.broadcast_to(theta, z.shape), z)
+    t1, t2 = 5*86400.0, 40*86400.0
+    slope = np.log(water(t2)/water(t1))/np.log(t2/t1)
+    assert slope == pytest.approx(-1/(2*b_c + 2), rel=1e-3)

@@ -885,3 +885,8 @@ s_la:     {name: Specific leaf area, latex: '\mathrm{SLA}', unit: m2 kg-1, kind:
 p_lb:     {name: Partition coefficient of biomass between stems and leaves (0 puts it all in leaves), latex: 'p', unit: m2 kg-1, kind: parameter, range: [0, null]}
 Y_g:      {name: Harvested yield (dry mass per area of ground), latex: 'Y', unit: kg m-2, kind: state, range: [0, null], show: Mg ha-1}
 h_ix:     {name: Harvest index, latex: '\mathrm{HI}', unit: kg kg-1, kind: parameter, range: [0, 1]}
+
+# Drainage of a whole profile (Richards, Wilcox)
+a_Wd:     {name: Water in a draining profile after one unit of drainage time, latex: 'a', unit: m, kind: parameter, range: [0, null], show: mm}
+b_Wd:     {name: Slope of log profile water against log drainage time, latex: 'b', unit: '1', kind: parameter, range: [null, 0]}
+t_wd:     {name: Unit of drainage time for a profile drainage curve, latex: 'T_{1}', unit: s, kind: parameter, range: [0, null], default: 86400.0, show: d}
