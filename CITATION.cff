@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use this collection, please cite it together with the original publication of each equation."
 title: "Soil Physics Universe"
 type: dataset
+abstract: "A tested, connected collection of soil physics equations and soil data for the storage, transport, and fate of water, heat, gases, and solutes, built so that researchers and AI models can combine them."
 version: 0.1.0
 date-released: 2026-12-15
 authors:

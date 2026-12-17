@@ -1,7 +1,6 @@
 # Soil Physics Universe
 
-A machine-readable collection of soil physics equations and soil data for the storage and transport of water, heat, gases, and solutes, built for
-researchers and AI models.
+A tested, connected collection of soil physics equations and soil data for the storage, transport, and fate of water, heat, gases, and solutes, built so that researchers and AI models can combine them.
 
 The collection has 579 equations, 444 of which involve water and 145 heat, 127 gases, and 61 solutes. Each equation is a record with its units,
 assumptions, limits, source, and tests, and is linked to the others through shared variables. Together with published soil properties, the

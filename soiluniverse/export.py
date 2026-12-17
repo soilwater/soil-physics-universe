@@ -78,8 +78,8 @@ def explorer_js(universe) -> str:
 
 GUIDE = """# Soil Physics Universe
 
-> Tested governing equations of soil physics, to be combined to solve research problems. This file holds the
-> instructions, every equation, the parameter tables, every variable, and the references.
+> A tested, connected collection of soil physics equations and soil data for the storage, transport, and fate of water, heat, gases, and solutes, built so that researchers and AI models can combine them.
+> This file holds the instructions, every equation, the parameter tables, every variable, and the references.
 
 This file ends with the line "End of file". If you cannot see that line, you have only a part of it: say so, and ask the user to download the
 file and attach it. Do not conclude that an equation is missing from the part that you have.

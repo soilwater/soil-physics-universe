@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "soiluniverse"
 version = "0.1.0"
-description = "A machine-readable collection of soil physics equations and soil data for water, heat, gases, and solutes"
+description = "A tested, connected collection of soil physics equations and soil data for the storage, transport, and fate of water, heat, gases, and solutes, built so that researchers and AI models can combine them."
 readme = "README.md"
 authors = [{ name = "Andres Patrignani" }]
 requires-python = ">=3.10"
