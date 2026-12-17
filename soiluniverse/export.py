@@ -129,8 +129,11 @@ Values are numbers in SI, strings with units ("-100 cm"), or arrays in SI. A res
   and v < 0. Infiltration, drainage, and the soil heat flux G_0 are positive downward.
 - Amounts of gases and solutes are in mol. c_g is per volume of soil air, c_s per volume of soil solution, S_g per volume of bulk soil.
 - Write temperatures as "20 degC", but temperature differences and amplitudes as "5 K".
-- Several tables have the same texture class, with very different results. Unless the user chose one, calculate with each and report the range.
-- Parameters averaged over a texture class are not those of any one soil. Where results are not linear in them (nearly always), repeat the calculation over measured soils or the sd.
+- If the user gives only a texture class, give one answer from one table: rosetta_2001 for van Genuchten parameters, or the table of the
+  model that the equation needs (rawls_1983 for Green-Ampt, clapp_hornberger_1978 for Campbell, rawls_1982 for Brooks-Corey). Say which
+  table you used, then add one sentence: other tables and measured soils of the same class give different values, and you can compare them.
+- Calculate with several tables, or over measured soils or the sd, only when the user asks for a range or a comparison. Parameters averaged
+  over a texture class are not those of any one soil, and results are rarely linear in them, so such a comparison often shows a wide range.
 - A dataset is not a random sample of the world. Report how many soils you used and where they come from.
 - Read the note of a record before relying on it, if you can reach the full records. Report conditions, assumptions, and warnings with every answer.
 - Do not mix parameters of different models. If compute raises AMBIGUOUS, rival equations disagree: choose one with a
