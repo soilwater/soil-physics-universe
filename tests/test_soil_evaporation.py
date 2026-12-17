@@ -1,6 +1,7 @@
 """Soil evaporation efficiency, against an independent energy balance and Darcy's law in water films."""
 import numpy as np
 import pytest
+from scipy.integrate import trapezoid
 from scipy.optimize import brentq
 
 SIGMA, RHO, CP, GAMMA = 5.670374419e-8, 1.2, 1005.0, 66.0
@@ -234,7 +235,7 @@ def test_unit_gradient_drainage_gives_the_wilcox_power_law(universe):
     z = -depth*np.linspace(1, 0, 4001)[:-1]**1
     def water(t):
         theta = universe.evaluate("campbell_drainage", z=z, t=t, b_c=b_c, theta_s=theta_s, K_s=K_s).value
-        return np.trapz(np.broadcast_to(theta, z.shape), z)
+        return trapezoid(np.broadcast_to(theta, z.shape), z)
     t1, t2 = 5*86400.0, 40*86400.0
     slope = np.log(water(t2)/water(t1))/np.log(t2/t1)
     assert slope == pytest.approx(-1/(2*b_c + 2), rel=1e-3)
