@@ -60,7 +60,6 @@ button:hover { color: var(--ink); border-color: var(--ink-2); }
     <button class="field" type="button" data-field="heat" aria-pressed="false"><i style="background: var(--heat)"></i>Heat</button>
     <button class="field" type="button" data-field="gas" aria-pressed="false"><i style="background: var(--gas)"></i>Gas</button>
     <button class="field" type="button" data-field="solute" aria-pressed="false"><i style="background: var(--solute)"></i>Solutes</button>
-    <button id="pause" type="button">Pause motion</button>
   </div>
 </main>
 <a id="label" tabindex="-1" aria-hidden="true"></a>
@@ -71,9 +70,9 @@ button:hover { color: var(--ink); border-color: var(--ink-2); }
 // The pointer, or a slow random walk when there is none, shows what is linked to what.
 // The faint specks far behind are only sky.
 const V = UNIVERSE.variables;
-const sky = document.getElementById("sky"), pen = sky.getContext("2d"), label = document.getElementById("label"), pause = document.getElementById("pause");
+const sky = document.getElementById("sky"), pen = sky.getContext("2d"), label = document.getElementById("label");
 const css = getComputedStyle(document.documentElement), color = Object.fromEntries(["water", "heat", "gas", "solute", "soil"].map(f => [f, css.getPropertyValue("--" + f)]));
-const still = matchMedia("(prefers-reduced-motion: reduce)");
+const still = matchMedia("(prefers-reduced-motion: reduce)");            // then the network stays in place, and only the lights change
 const STEP = 4200;                                                      // ms, one step of the walk
 
 const { nodes, pairs } = layout(), near = nodes.map(() => []);
@@ -97,8 +96,8 @@ const clouds = { water: 0, heat: 0, gas: 0, solute: 0 };
 const belongs = (i, f) => !f || (nodes[i].variable ? near[i].some(k => nodes[k].fields?.includes(f)) : nodes[i].fields.includes(f));
 
 let field = null, pinned = null, trail = null;                          // the chosen field; the light that runs along a step of the walk
-let clear = stars, W, H, size, at, clock = 0, last = 0, moving = !still.matches, frame = 0;
-let mouse = null, focus = nodes.findIndex(n => n.id === "profile_water_balance"), via = null, walked = 0;     // the walk starts at the soil water balance
+let clear = stars, W, H, size, at, clock = 0, last = 0;
+let mouse = null, away = true, focus = nodes.findIndex(n => n.id === "profile_water_balance"), via = null, walked = 0;     // the walk starts at the soil water balance
 
 function resize() {
   const dpr = Math.min(2, devicePixelRatio || 1), wide = innerWidth > 820;
@@ -107,7 +106,6 @@ function resize() {
   at = wide ? [W * 0.67, H * 0.5] : [W * 0.5, H * 0.26];
   const words = [...document.querySelectorAll("main > *")].map(e => e.getBoundingClientRect());
   clear = stars.filter(s => !words.some(b => s.x * W > b.left - 12 && s.x * W < b.right + 12 && s.y * H > b.top - 12 && s.y * H < b.bottom + 12));     // no specks behind the words
-  if (!moving) draw();
 }
 
 function walk() {                                                       // equation -> a variable it contains -> another equation with that variable
@@ -132,25 +130,24 @@ function choose(f) {                                                    // light
   field = f; trail = null;
   if (f && (focus === null || !belongs(focus, f))) { focus = anywhere(); via = null; }
   walked = clock;
-  if (!moving) draw();
 }
 
 function draw() {
   pen.clearRect(0, 0, W, H);
-  const drift = [Math.sin(clock / 7000), Math.sin(clock / 11000 + 1)];  // a slow movement of its own; the pointer lights things up but moves nothing
+  const time = still.matches ? 0 : clock, drift = [Math.sin(time / 7000), Math.sin(time / 11000 + 1)];  // a slow movement of its own; the pointer lights things up but moves nothing
   pen.fillStyle = "#cfe0e4";
   for (const s of clear) {
-    pen.globalAlpha = (0.2 + 0.45 * s.far) * (0.75 + 0.25 * Math.sin(clock / 1400 + s.phase));
+    pen.globalAlpha = (0.2 + 0.45 * s.far) * (0.75 + 0.25 * Math.sin(time / 1400 + s.phase));
     const r = 0.8 + 0.8 * s.far; pen.fillRect(s.x * W + drift[0] * 4 * s.far, s.y * H + drift[1] * 4 * s.far, r, r);
   }
   pen.globalAlpha = 1;
-  const turn = 0.2 * Math.sin(clock / 9000), sin = Math.sin(turn), cos = Math.cos(turn), ease = moving ? 0.12 : 1;
+  const turn = 0.2 * Math.sin(time / 9000), sin = Math.sin(turn), cos = Math.cos(turn), ease = 0.12;
   const lit = new Set(focus === null ? [] : [focus, ...near[focus]]);
   if (focus !== null && via !== null) lit.add(via);
   nodes.forEach((n, i) => {
     n.near = 1 + 0.0003 * (n.z * 330 * cos - (n.x - cx) * sin);         // perspective: nearer points are larger and farther from the middle
     n.px = at[0] + size * n.near * ((n.x - cx) * cos + n.z * 330 * sin) + drift[0] * (8 + 8 * n.z);
-    n.py = at[1] + size * n.near * (n.y - cy) + drift[1] * (6 + 6 * n.z) + 3 * Math.sin(clock / 1900 + i);
+    n.py = at[1] + size * n.near * (n.y - cy) + drift[1] * (6 + 6 * n.z) + 3 * Math.sin(time / 1900 + i);
     n.glow += ((lit.has(i) ? 1 : 0) - n.glow) * ease;
     n.show += ((belongs(i, field) ? 1 : 0.12) - n.show) * ease;
   });
@@ -222,34 +219,33 @@ function draw() {
 
 function tick(now) {
   clock += Math.min(50, now - (last || now)); last = now;
-  if (mouse) point(); else if (clock - walked > STEP) { walked = clock; walk(); }
+  if (mouse) point();
+  if (away && clock - walked > STEP) { walked = clock; walk(); }
   draw();
-  frame = moving ? requestAnimationFrame(tick) : 0;
+  requestAnimationFrame(tick);
 }
 
-function point() {                                                      // the equation nearest to the pointer
-  let best = null, least = 46 ** 2;
-  for (let i = 0; i < UNIVERSE.equations.length; i++) {
-    const n = nodes[i], d = (n.px - mouse[0]) ** 2 + (n.py - mouse[1]) ** 2;
-    if (d < least && belongs(i, field)) { least = d; best = i; }
-  }
-  if (best !== focus || via !== null) { focus = best; via = null; trail = null; }
+function point() {                                                      // the equation nearest to the pointer; away from the network, the walk goes on
+  let best = null, least = 46 ** 2, inside = false;
+  nodes.forEach((n, i) => {
+    const d = (n.px - mouse[0]) ** 2 + (n.py - mouse[1]) ** 2;
+    if (d < 80 ** 2) inside = true;
+    if (d < least && !n.variable && belongs(i, field)) { least = d; best = i; }
+  });
   sky.classList.toggle("near", best !== null);
+  if (!inside) { leave(); return; }
+  away = false;
+  if (best !== null && (best !== focus || via !== null)) { focus = best; via = null; trail = null; }
 }
 
-const follow = e => { mouse = [e.clientX, e.clientY]; label.classList.toggle("touch", e.pointerType === "touch"); if (!moving) { point(); draw(); } };
-const leave = () => { mouse = null; walked = clock; sky.classList.remove("near"); };
+const follow = e => { mouse = [e.clientX, e.clientY]; label.classList.toggle("touch", e.pointerType === "touch"); };
+const leave = () => { if (!away) walked = clock - STEP + 700; away = true; sky.classList.remove("near"); };     // the walk takes over soon, from where the pointer was
 sky.addEventListener("pointermove", follow);
-let rest; sky.addEventListener("pointerdown", e => { follow(e); clearTimeout(rest); if (e.pointerType === "touch") rest = setTimeout(leave, 8000); });      // after a tap the walk goes on
-sky.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") leave(); });
-sky.addEventListener("click", e => { if (e.pointerType !== "touch" && focus !== null && mouse) location.href = `explorer/#/eq/${nodes[focus].id}`; });
+let rest; sky.addEventListener("pointerdown", e => { follow(e); clearTimeout(rest); if (e.pointerType === "touch") rest = setTimeout(() => { leave(); mouse = null; }, 8000); });      // after a tap the walk goes on
+sky.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") { leave(); mouse = null; } });
+sky.addEventListener("click", e => { if (e.pointerType !== "touch" && focus !== null && sky.classList.contains("near")) location.href = `explorer/#/eq/${nodes[focus].id}`; });
 addEventListener("resize", resize);
 
-function run(on) {
-  moving = on; pause.textContent = on ? "Pause motion" : "Play motion"; last = 0; cancelAnimationFrame(frame);
-  if (on) frame = requestAnimationFrame(tick);
-}
-pause.addEventListener("click", () => run(!moving));
 for (const b of document.querySelectorAll(".field")) {
   b.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") choose(b.dataset.field); });
   b.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") choose(pinned); });
@@ -258,7 +254,7 @@ for (const b of document.querySelectorAll(".field")) {
     document.querySelectorAll(".field").forEach(o => o.setAttribute("aria-pressed", String(o.dataset.field === pinned)));
   });
 }
-resize(); run(moving);
+resize(); requestAnimationFrame(tick);
 </script>
 </body>
 </html>
