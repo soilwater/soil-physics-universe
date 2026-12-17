@@ -321,6 +321,7 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - net_longwave_fao56: Daily mean net outgoing longwave radiation (FAO-56) [heat]. `R_nl = sigma_SB*(T_max**4 + T_min**4)/2*(0.34 - 0.14*sqrt(e_a))*(1.35*min(R_s/R_so, 1) - 0.35)` Fixed units: R_nl W m-2, sigma_SB W m-2 K-4, T_max K, T_min K, e_a kPa, R_s W m-2, R_so W m-2. (allen1998)
 - net_radiation_fao56: Daily mean net radiation (FAO-56) [heat]. `R_n = (1 - a_sf)*R_s - R_nl` (allen1998)
 - hargreaves_et: Reference evapotranspiration from temperature (Hargreaves) [water, heat]. `ET_0 = 0.0023*0.408*R_a*(T_air + 17.8)*sqrt(T_max - T_min)` Fixed units: ET_0 mm d-1, R_a MJ m-2 d-1, T_air degC, T_max degC, T_min degC. Only for: Stations that measure only temperature; means of a day or longer, checked against fao56_reference_et in the region. (hargreaves1985, allen1998)
+- jensen_haise: Reference evapotranspiration from radiation and temperature (Jensen-Haise) [water, heat]. `ET_0 = R_s*max(0, 0.025*T_air + 0.08)/(L_v*rho_w)` Fixed units: ET_0 m s-1, R_s W m-2, T_air degC, L_v J kg-1, rho_w kg m-3. (jensen1963, or2019)
 ### Properties of water
 - water_density: Density of water [water, heat]. `rho_w = 1000*(1 - (T + 288.9414)/(508929.2*(T + 68.12963))*(T - 3.9863)**2)` Fixed units: rho_w kg m-3, T degC. (mccutcheon1993)
 - water_viscosity: Viscosity of water [water, heat]. `mu_w = 1.002e-3*10**((20 - T)/(T + 96)*(1.2364 - 1.37e-3*(20 - T) + 5.7e-6*(20 - T)**2))` Fixed units: mu_w Pa s, T degC. (kestin1978)
@@ -668,6 +669,17 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - evaporation_efficiency_humidity: Evaporation efficiency of soil during stage 2, from relative humidity (Wang) [water, gas, soil]. `SEE = (log(h_r)/log(h_rs2))**(1/3)*log(log(h_roz)/log(h_r))/log(log(h_roz)/log(h_rs2))*log(log(h_rad)/log(h_r))/log(log(h_rad)/log(h_rs2))` (wang2019)
 - evaporation_film_and_vapor: Evaporation from drying soil with films and vapor diffusion (Wang) [water, gas, soil]. `E_r = SEE*(E_0 - E_vsf) + E_vsf` (wang2019)
 - evaporation_efficiency_weather: Soil evaporation efficiency from the humidity of the air (Fisher) [water, gas]. `SEE = RH_a**(VPD_a/k_vpd)` (fisher2008, wang2019)
+### Surface evaporation capacitor
+- critical_evaporation_head: Pressure head at which capillary flow to the surface is interrupted [water, soil; van_genuchten]. `h_crt = -1/(alpha_vg*m_vg**(1 + m_vg))` (lehmann2008, or2019)
+- tangent_air_entry_head: Pressure head of air entry from the tangent of the retention curve [water, soil; van_genuchten]. `h_tan = -(m_vg**(-m_vg) + (m_vg**2 - 1)*(1 + 1/m_vg)**m_vg)/(alpha_vg*m_vg)` (lehmann2008, or2019)
+- critical_evaporation_moisture: Water content at which capillary flow to the surface is interrupted [water, soil; van_genuchten]. `theta_cr = theta_r + (theta_s - theta_r)*(1 + m_vg**((m_vg + 1)/(m_vg - 1)))**(-m_vg)` (assouline2014, or2019)
+- evaporation_effective_conductivity: Effective conductivity for evaporation from the critical water content [water, soil; van_genuchten]. `K_eff = 4*K_s*sqrt((theta_cr - theta_r)/(theta_s - theta_r))*(1 - (1 - ((theta_cr - theta_r)/(theta_s - theta_r))**(1/m_vg))**m_vg)**2` (or2019, lehmann2018)
+- capillary_limited_evaporation: Evaporation limited by capillary flow to the surface (Lehmann-Or) [water]. `E_r = E_0*K*(1 + E_0/K_eff)/(E_0 + K*(1 + E_0/K_eff))` (lehmann2018, or2019)
+- capacitor_leakage: Leakage of the surface evaporation capacitor (Youngs) [water]. `Q_cp = L_C*(theta_c0 - theta_cr)*(1 - exp(-t*K_cp0/(L_C*(theta_c0 - theta_cr))))` (or2019, assouline2014)
+- capacitor_water_balance: Water balance of the surface evaporation capacitor [water]. `theta_cp = theta_c0 + (P_r - I_cn - R_o - Q_cp - E_c)/L_C` Only for: The water spreads evenly over the capacitor at once. (or2019, lehmann2019)
+- capacitor_rain_threshold: Rain that fills the surface evaporation capacitor to its critical water content [water]. `P_cp = L_C*(theta_cr - theta_i)` (lehmann2019)
+- stage2_evaporation_plane: Cumulative evaporation of stage 2 from the receding vaporization plane [water, gas]. `E_c = Dtheta_vp*(sqrt(z_vp0**2 + 2*z_vp0*E_20*t/Dtheta_vp) - z_vp0)` Only for: Vapor diffuses in steady state through a dry layer, whose lower limit recedes as the water evaporates; t from the start of stage 2. (or2019)
+- potential_evaporation_below_canopy: Potential evaporation from soil below a canopy (Ritchie) [water]. `E_0 = ET_0*exp(-0.398*LAI)` (ritchie1972, or2019)
 
 ## Soil data
 
@@ -1506,6 +1518,17 @@ Format: id [SI unit]: name
 - RH_a [1]: Relative humidity of the air
 - VPD_a [Pa]: Vapor pressure deficit of the air
 - k_vpd [Pa]: Vapor pressure deficit that scales the dryness of the soil surface, default 1000
+- h_crt [m]: Pressure head at which capillary flow to the surface is interrupted
+- h_tan [m]: Pressure head of air entry from the tangent of the retention curve
+- theta_cr [m3 m-3]: Water content at which capillary flow to the surface is interrupted
+- theta_cp [m3 m-3]: Mean water content of the surface evaporation capacitor
+- theta_c0 [m3 m-3]: Mean water content of the surface evaporation capacitor at the start
+- K_cp0 [m s-1]: Conductivity of the surface evaporation capacitor at the start
+- Q_cp [m]: Leakage of the surface evaporation capacitor (water below the reach of evaporation)
+- P_cp [m]: Rain needed to bring the surface evaporation capacitor to its critical water content
+- z_vp0 [m]: Depth of the vaporization plane at the start of stage 2, default 0.01
+- E_20 [m s-1]: Evaporation rate at the start of stage 2
+- Dtheta_vp [m3 m-3]: Decrease in water content as the vaporization plane passes
 
 ## References
 
@@ -1753,5 +1776,10 @@ Format: id [SI unit]: name
 - albergel2012: Albergel, C., et al. 2012. A bare ground evaporation revision in the ECMWF land-surface scheme: evaluation of its impact using ground soil moisture and satellite microwave data. Hydrology and Earth System Sciences 16:3607-3620. doi:10.5194/hess-16-3607-2012
 - monteith1981: Monteith, J.L. 1981. Evaporation and surface temperature. Quarterly Journal of the Royal Meteorological Society 107:1-27. doi:10.1002/qj.49710745102
 - fisher2008: Fisher, J.B., Tu, K.P., Baldocchi, D.D. 2008. Global estimates of the land-atmosphere water flux based on monthly AVHRR and ISLSCP-II data, validated at 16 FLUXNET sites. Remote Sensing of Environment 112:901-919. doi:10.1016/j.rse.2007.06.025
+- or2019: Or, D., Lehmann, P. 2019. Surface evaporative capacitance: How soil type and rainfall characteristics affect global-scale surface evaporation. Water Resour. Res. 55:519-539. doi:10.1029/2018WR024050
+- lehmann2019: Lehmann, P., et al. 2019. Surface evaporation in arid regions: Insights from lysimeter decadal record and global application of a surface evaporation capacitor (SEC) model. Geophysical Research Letters 46:9648-9657. doi:10.1029/2019GL083932
+- lehmann2018: Lehmann, P., et al. 2018. Soil texture effects on surface resistance to bare-soil evaporation. Geophysical Research Letters 45. doi:10.1029/2018GL078803
+- assouline2014: Assouline, S., Or, D. 2014. The concept of field capacity revisited: Defining intrinsic static and dynamic criteria for soil internal drainage dynamics. Water Resour. Res. 50:4787-4802. doi:10.1002/2014WR015475
+- jensen1963: Jensen, M.E., Haise, H.R. 1963. Estimating evapotranspiration from solar radiation. Journal of the Irrigation and Drainage Division 89:15-41. doi:10.1061/JRCEA4.0000287
 
 End of file

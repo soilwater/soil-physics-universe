@@ -8,7 +8,7 @@ from soiluniverse.export import ROOT
 
 def test_examples_run(capsys):
     readme, guide = (re.findall(r"```python\n(.*?)```", (ROOT / f).read_text(encoding="utf-8"), re.S) for f in ("README.md", "docs/GUIDE.md"))
-    assert len(readme) == 1 and len(guide) == 7
+    assert len(readme) == 1 and len(guide) == 9
     exec(compile(readme[0], "README.md", "exec"), {})
     blocks = guide
     code = "\n".join(blocks)

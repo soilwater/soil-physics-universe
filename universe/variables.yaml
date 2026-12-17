@@ -820,3 +820,16 @@ h_rsf:    {name: Effective relative humidity of the soil surface, latex: '\alpha
 RH_a:     {name: Relative humidity of the air, latex: '\mathrm{RH}', unit: '1', kind: state, range: [0, 1]}
 VPD_a:    {name: Vapor pressure deficit of the air, latex: '\mathrm{VPD}', unit: Pa, kind: state, range: [0, null], show: kPa}
 k_vpd:    {name: Vapor pressure deficit that scales the dryness of the soil surface, latex: '\beta', unit: Pa, kind: parameter, range: [0, null], default: 1000.0, show: kPa}
+
+# Surface evaporation capacitor
+h_crt:    {name: Pressure head at which capillary flow to the surface is interrupted, latex: 'h_{crit}', unit: m, kind: state, model: van_genuchten, range: [null, 0], show: cm}
+h_tan:    {name: Pressure head of air entry from the tangent of the retention curve, latex: 'h_{air}', unit: m, kind: state, model: van_genuchten, range: [null, 0], show: cm}
+theta_cr: {name: Water content at which capillary flow to the surface is interrupted, latex: '\theta_{crit}', unit: m3 m-3, kind: state, range: [0, 1]}
+theta_cp: {name: Mean water content of the surface evaporation capacitor, latex: '\theta_{cap}', unit: m3 m-3, kind: state, range: [0, 1]}
+theta_c0: {name: Mean water content of the surface evaporation capacitor at the start, latex: '\theta_{cap,0}', unit: m3 m-3, kind: state, range: [0, 1]}
+K_cp0:    {name: Conductivity of the surface evaporation capacitor at the start, latex: 'K_{cap}', unit: m s-1, kind: state, range: [0, null], show: mm d-1}
+Q_cp:     {name: Leakage of the surface evaporation capacitor (water below the reach of evaporation), latex: 'Q', unit: m, kind: state, range: [0, null], show: mm}
+P_cp:     {name: Rain needed to bring the surface evaporation capacitor to its critical water content, latex: 'P_{crit}', unit: m, kind: state, range: [0, null], show: mm}
+z_vp0:    {name: Depth of the vaporization plane at the start of stage 2, latex: '\xi', unit: m, kind: parameter, range: [0, null], default: 0.01, show: mm, note: '5 to 15 mm in the laboratory, in all soils.'}
+E_20:     {name: Evaporation rate at the start of stage 2, latex: 'E_{2}', unit: m s-1, kind: parameter, range: [0, null], show: mm d-1, note: 'Or and Lehmann (2019) use 1 mm/d, or half of the potential rate if that is less.'}
+Dtheta_vp: {name: Decrease in water content as the vaporization plane passes, latex: '\Delta\theta', unit: m3 m-3, kind: parameter, range: [0, 1]}

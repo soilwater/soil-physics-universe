@@ -9382,6 +9382,150 @@
    "unless": [],
    "difference": false,
    "show": "kPa"
+  },
+  "h_crt": {
+   "name": "Pressure head at which capillary flow to the surface is interrupted",
+   "latex": "h_{crit}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    null,
+    0
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "cm",
+   "model": "van_genuchten"
+  },
+  "h_tan": {
+   "name": "Pressure head of air entry from the tangent of the retention curve",
+   "latex": "h_{air}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    null,
+    0
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "cm",
+   "model": "van_genuchten"
+  },
+  "theta_cr": {
+   "name": "Water content at which capillary flow to the surface is interrupted",
+   "latex": "\\theta_{crit}",
+   "unit": "m3 m-3",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "theta_cp": {
+   "name": "Mean water content of the surface evaporation capacitor",
+   "latex": "\\theta_{cap}",
+   "unit": "m3 m-3",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "theta_c0": {
+   "name": "Mean water content of the surface evaporation capacitor at the start",
+   "latex": "\\theta_{cap,0}",
+   "unit": "m3 m-3",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "K_cp0": {
+   "name": "Conductivity of the surface evaporation capacitor at the start",
+   "latex": "K_{cap}",
+   "unit": "m s-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm d-1"
+  },
+  "Q_cp": {
+   "name": "Leakage of the surface evaporation capacitor (water below the reach of evaporation)",
+   "latex": "Q",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "P_cp": {
+   "name": "Rain needed to bring the surface evaporation capacitor to its critical water content",
+   "latex": "P_{crit}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "z_vp0": {
+   "name": "Depth of the vaporization plane at the start of stage 2",
+   "latex": "\\xi",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 0.01,
+   "unless": [],
+   "difference": false,
+   "show": "mm",
+   "note": "5 to 15 mm in the laboratory, in all soils."
+  },
+  "E_20": {
+   "name": "Evaporation rate at the start of stage 2",
+   "latex": "E_{2}",
+   "unit": "m s-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm d-1",
+   "note": "Or and Lehmann (2019) use 1 mm/d, or half of the potential rate if that is less."
+  },
+  "Dtheta_vp": {
+   "name": "Decrease in water content as the vaporization plane passes",
+   "latex": "\\Delta\\theta",
+   "unit": "m3 m-3",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
   }
  },
  "equations": [
@@ -11643,7 +11787,8 @@
      "available_water_from_depletion"
     ],
     "same_form": [
-     "water_transfer_dual"
+     "water_transfer_dual",
+     "capacitor_rain_threshold"
     ]
    }
   },
@@ -13092,7 +13237,10 @@
      "vg_burdine",
      "evaporation_gravity_length",
      "inflection_head",
-     "inflection_water_content"
+     "inflection_water_content",
+     "critical_evaporation_head",
+     "tangent_air_entry_head",
+     "critical_evaporation_moisture"
     ],
     "alternatives": [
      "vg_air_entry_retention",
@@ -13179,7 +13327,9 @@
     "derived_from": [],
     "leads_to": [
      "vg_mualem",
-     "vg_air_entry_mualem"
+     "vg_air_entry_mualem",
+     "critical_evaporation_head",
+     "tangent_air_entry_head"
     ],
     "alternatives": [
      "vg_burdine_constraint"
@@ -13195,7 +13345,11 @@
      "shao_horton_alpha",
      "air_relative_permeability_vg",
      "inflection_head",
-     "inflection_water_content"
+     "inflection_water_content",
+     "critical_evaporation_head",
+     "tangent_air_entry_head",
+     "critical_evaporation_moisture",
+     "evaporation_effective_conductivity"
     ],
     "same_form": []
    }
@@ -13272,7 +13426,11 @@
      "shao_horton_alpha",
      "air_relative_permeability_vg",
      "inflection_head",
-     "inflection_water_content"
+     "inflection_water_content",
+     "critical_evaporation_head",
+     "tangent_air_entry_head",
+     "critical_evaporation_moisture",
+     "evaporation_effective_conductivity"
     ],
     "same_form": []
    }
@@ -15247,7 +15405,8 @@
      "gardner_evaporation",
      "campbell_drainage",
      "field_capacity_nachabe",
-     "field_capacity_flux"
+     "field_capacity_flux",
+     "evaporation_effective_conductivity"
     ],
     "same_form": [
      "drop_reynolds_number"
@@ -15593,7 +15752,8 @@
      "gardner_evaporation",
      "campbell_drainage",
      "field_capacity_nachabe",
-     "field_capacity_flux"
+     "field_capacity_flux",
+     "evaporation_effective_conductivity"
     ],
     "same_form": []
    }
@@ -15707,7 +15867,8 @@
      "gardner_evaporation",
      "campbell_drainage",
      "field_capacity_nachabe",
-     "field_capacity_flux"
+     "field_capacity_flux",
+     "evaporation_effective_conductivity"
     ],
     "same_form": []
    }
@@ -15842,7 +16003,8 @@
      "gardner_evaporation",
      "campbell_drainage",
      "field_capacity_nachabe",
-     "field_capacity_flux"
+     "field_capacity_flux",
+     "evaporation_effective_conductivity"
     ],
     "same_form": []
    }
@@ -16095,7 +16257,8 @@
      "thermal_liquid_conductivity",
      "liquid_flux_nonisothermal",
      "philip_de_vries",
-     "frozen_conductivity"
+     "frozen_conductivity",
+     "capillary_limited_evaporation"
     ],
     "same_form": []
    }
@@ -16269,7 +16432,8 @@
      "thermal_liquid_conductivity",
      "liquid_flux_nonisothermal",
      "philip_de_vries",
-     "frozen_conductivity"
+     "frozen_conductivity",
+     "capillary_limited_evaporation"
     ],
     "same_form": []
    }
@@ -16390,7 +16554,8 @@
      "thermal_liquid_conductivity",
      "liquid_flux_nonisothermal",
      "philip_de_vries",
-     "frozen_conductivity"
+     "frozen_conductivity",
+     "capillary_limited_evaporation"
     ],
     "same_form": []
    }
@@ -16633,7 +16798,9 @@
      "vg_retention",
      "vg_mualem_constraint"
     ],
-    "leads_to": [],
+    "leads_to": [
+     "evaporation_effective_conductivity"
+    ],
     "alternatives": [
      "vg_burdine",
      "vg_air_entry_mualem",
@@ -16667,7 +16834,8 @@
      "thermal_liquid_conductivity",
      "liquid_flux_nonisothermal",
      "philip_de_vries",
-     "frozen_conductivity"
+     "frozen_conductivity",
+     "capillary_limited_evaporation"
     ],
     "same_form": []
    }
@@ -16772,7 +16940,8 @@
      "thermal_liquid_conductivity",
      "liquid_flux_nonisothermal",
      "philip_de_vries",
-     "frozen_conductivity"
+     "frozen_conductivity",
+     "capillary_limited_evaporation"
     ],
     "same_form": []
    }
@@ -16906,7 +17075,8 @@
      "thermal_liquid_conductivity",
      "liquid_flux_nonisothermal",
      "philip_de_vries",
-     "frozen_conductivity"
+     "frozen_conductivity",
+     "capillary_limited_evaporation"
     ],
     "same_form": []
    }
@@ -17015,7 +17185,8 @@
      "thermal_liquid_conductivity",
      "liquid_flux_nonisothermal",
      "philip_de_vries",
-     "frozen_conductivity"
+     "frozen_conductivity",
+     "capillary_limited_evaporation"
     ],
     "same_form": []
    }
@@ -17122,7 +17293,8 @@
      "thermal_liquid_conductivity",
      "liquid_flux_nonisothermal",
      "philip_de_vries",
-     "frozen_conductivity"
+     "frozen_conductivity",
+     "capillary_limited_evaporation"
     ],
     "same_form": []
    }
@@ -17232,7 +17404,8 @@
      "thermal_liquid_conductivity",
      "liquid_flux_nonisothermal",
      "philip_de_vries",
-     "frozen_conductivity"
+     "frozen_conductivity",
+     "capillary_limited_evaporation"
     ],
     "same_form": []
    }
@@ -17345,7 +17518,8 @@
      "thermal_liquid_conductivity",
      "liquid_flux_nonisothermal",
      "philip_de_vries",
-     "frozen_conductivity"
+     "frozen_conductivity",
+     "capillary_limited_evaporation"
     ],
     "same_form": []
    }
@@ -17488,7 +17662,8 @@
      "thermal_liquid_conductivity",
      "liquid_flux_nonisothermal",
      "philip_de_vries",
-     "frozen_conductivity"
+     "frozen_conductivity",
+     "capillary_limited_evaporation"
     ],
     "same_form": []
    }
@@ -17656,7 +17831,8 @@
      "thermal_liquid_conductivity",
      "liquid_flux_nonisothermal",
      "philip_de_vries",
-     "frozen_conductivity"
+     "frozen_conductivity",
+     "capillary_limited_evaporation"
     ],
     "same_form": []
    }
@@ -17766,7 +17942,8 @@
      "thermal_liquid_conductivity",
      "liquid_flux_nonisothermal",
      "philip_de_vries",
-     "frozen_conductivity"
+     "frozen_conductivity",
+     "capillary_limited_evaporation"
     ],
     "same_form": []
    }
@@ -17871,7 +18048,8 @@
      "thermal_liquid_conductivity",
      "liquid_flux_nonisothermal",
      "philip_de_vries",
-     "frozen_conductivity"
+     "frozen_conductivity",
+     "capillary_limited_evaporation"
     ],
     "same_form": [
      "haverkamp_conductivity"
@@ -17986,7 +18164,8 @@
      "thermal_liquid_conductivity",
      "liquid_flux_nonisothermal",
      "philip_de_vries",
-     "frozen_conductivity"
+     "frozen_conductivity",
+     "capillary_limited_evaporation"
     ],
     "same_form": [
      "gardner_power"
@@ -20560,7 +20739,8 @@
      "profile_water_balance",
      "infiltration_from_rain",
      "root_zone_depletion",
-     "evaporation_depletion"
+     "evaporation_depletion",
+     "capacitor_water_balance"
     ],
     "same_form": []
    }
@@ -21535,7 +21715,8 @@
     "alternatives": [],
     "output_used_by": [],
     "same_form": [
-     "available_water_capacity"
+     "available_water_capacity",
+     "capacitor_rain_threshold"
     ]
    }
   },
@@ -23064,7 +23245,9 @@
      "mobile_immobile_exchange",
      "convective_lognormal",
      "pore_volumes",
-     "canopy_water_balance"
+     "canopy_water_balance",
+     "capacitor_leakage",
+     "stage2_evaporation_plane"
     ],
     "same_form": []
    }
@@ -23950,7 +24133,9 @@
      "vg_capacity",
      "vg_air_entry_mualem",
      "evaporation_gravity_length",
-     "inflection_head"
+     "inflection_head",
+     "critical_evaporation_head",
+     "tangent_air_entry_head"
     ],
     "same_form": []
    }
@@ -24810,7 +24995,9 @@
      "mobile_immobile_exchange",
      "convective_lognormal",
      "pore_volumes",
-     "canopy_water_balance"
+     "canopy_water_balance",
+     "capacitor_leakage",
+     "stage2_evaporation_plane"
     ],
     "same_form": []
    }
@@ -24970,7 +25157,9 @@
      "mobile_immobile_exchange",
      "convective_lognormal",
      "pore_volumes",
-     "canopy_water_balance"
+     "canopy_water_balance",
+     "capacitor_leakage",
+     "stage2_evaporation_plane"
     ],
     "same_form": []
    }
@@ -25235,7 +25424,9 @@
     ],
     "leads_to": [],
     "alternatives": [],
-    "output_used_by": [],
+    "output_used_by": [
+     "capacitor_water_balance"
+    ],
     "same_form": [
      "philip_absorption"
     ]
@@ -25373,9 +25564,15 @@
      "evaporation_gravity_length",
      "buckingham_darcy"
     ],
-    "leads_to": [],
+    "leads_to": [
+     "capillary_limited_evaporation"
+    ],
     "alternatives": [],
-    "output_used_by": [],
+    "output_used_by": [
+     "capacitor_leakage",
+     "capacitor_water_balance",
+     "capacitor_rain_threshold"
+    ],
     "same_form": []
    }
   },
@@ -26857,13 +27054,15 @@
     "derived_from": [],
     "leads_to": [],
     "alternatives": [
-     "hargreaves_et"
+     "hargreaves_et",
+     "jensen_haise"
     ],
     "output_used_by": [
      "evaporation_depletion",
      "dual_crop_evapotranspiration",
      "initial_crop_coefficient",
-     "crop_evapotranspiration"
+     "crop_evapotranspiration",
+     "potential_evaporation_below_canopy"
     ],
     "same_form": []
    }
@@ -26975,7 +27174,8 @@
      "evaporation_depletion",
      "dual_crop_evapotranspiration",
      "initial_crop_coefficient",
-     "crop_evapotranspiration"
+     "crop_evapotranspiration",
+     "potential_evaporation_below_canopy"
     ],
     "same_form": []
    }
@@ -27842,13 +28042,15 @@
     "derived_from": [],
     "leads_to": [],
     "alternatives": [
-     "makkink_et"
+     "makkink_et",
+     "jensen_haise"
     ],
     "output_used_by": [
      "evaporation_depletion",
      "dual_crop_evapotranspiration",
      "initial_crop_coefficient",
-     "crop_evapotranspiration"
+     "crop_evapotranspiration",
+     "potential_evaporation_below_canopy"
     ],
     "same_form": []
    }
@@ -28119,7 +28321,8 @@
      "droplet_sliding_velocity",
      "drip_volume",
      "droplet_evaporation_diffusion",
-     "droplet_evaporation"
+     "droplet_evaporation",
+     "jensen_haise"
     ],
     "same_form": []
    }
@@ -28345,7 +28548,8 @@
      "total_heat_flux",
      "coupled_heat",
      "soil_energy_balance_evaporation",
-     "droplet_evaporation"
+     "droplet_evaporation",
+     "jensen_haise"
     ],
     "same_form": []
    }
@@ -28917,7 +29121,8 @@
      "gardner_evaporation",
      "campbell_drainage",
      "field_capacity_nachabe",
-     "field_capacity_flux"
+     "field_capacity_flux",
+     "evaporation_effective_conductivity"
     ],
     "same_form": [
      "water_content_conversion",
@@ -29342,7 +29547,8 @@
     "leads_to": [
      "isothermal_vapor_conductivity",
      "thermal_vapor_conductivity",
-     "vapor_flux"
+     "vapor_flux",
+     "stage2_evaporation_plane"
     ],
     "alternatives": [],
     "output_used_by": [],
@@ -32081,7 +32287,9 @@
      "liquid_tortuosity",
      "inflection_water_content",
      "tillage_wet_limit",
-     "soil_resistance_saturation"
+     "soil_resistance_saturation",
+     "critical_evaporation_moisture",
+     "evaporation_effective_conductivity"
     ],
     "same_form": []
    }
@@ -32185,7 +32393,8 @@
      "gardner_evaporation",
      "campbell_drainage",
      "field_capacity_nachabe",
-     "field_capacity_flux"
+     "field_capacity_flux",
+     "evaporation_effective_conductivity"
     ],
     "same_form": []
    }
@@ -32450,7 +32659,9 @@
      "liquid_tortuosity",
      "inflection_water_content",
      "tillage_wet_limit",
-     "soil_resistance_saturation"
+     "soil_resistance_saturation",
+     "critical_evaporation_moisture",
+     "evaporation_effective_conductivity"
     ],
     "same_form": []
    }
@@ -32717,7 +32928,8 @@
      "gardner_evaporation",
      "campbell_drainage",
      "field_capacity_nachabe",
-     "field_capacity_flux"
+     "field_capacity_flux",
+     "evaporation_effective_conductivity"
     ],
     "same_form": []
    }
@@ -32894,7 +33106,9 @@
      "liquid_tortuosity",
      "inflection_water_content",
      "tillage_wet_limit",
-     "soil_resistance_saturation"
+     "soil_resistance_saturation",
+     "critical_evaporation_moisture",
+     "evaporation_effective_conductivity"
     ],
     "same_form": []
    }
@@ -32980,7 +33194,9 @@
      "vg_capacity",
      "vg_air_entry_mualem",
      "evaporation_gravity_length",
-     "inflection_head"
+     "inflection_head",
+     "critical_evaporation_head",
+     "tangent_air_entry_head"
     ],
     "same_form": []
    }
@@ -33202,7 +33418,8 @@
      "gardner_evaporation",
      "campbell_drainage",
      "field_capacity_nachabe",
-     "field_capacity_flux"
+     "field_capacity_flux",
+     "evaporation_effective_conductivity"
     ],
     "same_form": []
    }
@@ -52988,7 +53205,9 @@
      "crop_interception",
      "turfgrass_interception"
     ],
-    "output_used_by": [],
+    "output_used_by": [
+     "capacitor_water_balance"
+    ],
     "same_form": [
      "air_filled_porosity"
     ]
@@ -53374,7 +53593,9 @@
      "crop_interception",
      "turfgrass_interception"
     ],
-    "output_used_by": [],
+    "output_used_by": [
+     "capacitor_water_balance"
+    ],
     "same_form": []
    }
   },
@@ -53455,7 +53676,9 @@
      "gash_interception",
      "turfgrass_interception"
     ],
-    "output_used_by": [],
+    "output_used_by": [
+     "capacitor_water_balance"
+    ],
     "same_form": []
    }
   },
@@ -53530,7 +53753,9 @@
      "gash_interception",
      "crop_interception"
     ],
-    "output_used_by": [],
+    "output_used_by": [
+     "capacitor_water_balance"
+    ],
     "same_form": []
    }
   },
@@ -55754,6 +55979,832 @@
     ],
     "same_form": []
    }
+  },
+  {
+   "id": "critical_evaporation_head",
+   "name": "Pressure head at which capillary flow to the surface is interrupted",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Surface evaporation capacitor",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": "van_genuchten",
+   "evaluable": true,
+   "expression": "h_crt = -1/(alpha_vg*m_vg**(1 + m_vg))",
+   "where": {},
+   "latex": "h_{crit} = - \\frac{1}{\\alpha \\, {m}^{1 + m}}",
+   "variables": [
+    "h_crt",
+    "alpha_vg",
+    "m_vg"
+   ],
+   "gives": [
+    "h_crt"
+   ],
+   "inputs": [
+    "alpha_vg",
+    "m_vg"
+   ],
+   "inverse": {},
+   "python": "def critical_evaporation_head(alpha_vg, m_vg):\n    \"\"\"Pressure head at which capillary flow to the surface is interrupted.\n    Gives h_crt: Pressure head at which capillary flow to the surface is interrupted [m]\n      alpha_vg: van Genuchten α [m-1]\n      m_vg: van Genuchten m [1]\n    Only with m_vg = 1 - 1/n_vg. Where the tangent at the inflection of the retention curve reaches the residual\n    water content, with the head on a linear axis. The larger connected pores are then empty. It depends on\n    retention only, so in clay (n_vg near 1) it can be many meters of suction, a value that viscous losses keep\n    the soil from reaching.\n    Source: lehmann2008, or2019\n    \"\"\"\n    return ((-1.0) / (alpha_vg * (m_vg ** (1.0 + m_vg))))",
+   "fixed_units": {},
+   "requires": [
+    "m_vg > 0",
+    "alpha_vg > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Only with m_vg = 1 - 1/n_vg. Where the tangent at the inflection of the retention curve reaches the residual water content, with the head on a linear axis. The larger connected pores are then empty. It depends on retention only, so in clay (n_vg near 1) it can be many meters of suction, a value that viscous losses keep the soil from reaching.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "lehmann2008",
+    "or2019"
+   ],
+   "tests": [
+    {
+     "given": {
+      "alpha_vg": "2 m-1",
+      "m_vg": 0.5
+     },
+     "expect": "-1.414213562 m",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "vg_retention",
+     "vg_mualem_constraint"
+    ],
+    "leads_to": [
+     "critical_evaporation_moisture"
+    ],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "tangent_air_entry_head",
+   "name": "Pressure head of air entry from the tangent of the retention curve",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Surface evaporation capacitor",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": "van_genuchten",
+   "evaluable": true,
+   "expression": "h_tan = -(m_vg**(-m_vg) + (m_vg**2 - 1)*(1 + 1/m_vg)**m_vg)/(alpha_vg*m_vg)",
+   "where": {},
+   "latex": "h_{air} = - \\frac{{m}^{- m} + \\left( {m}^{2} - 1 \\right) \\, {\\left( 1 + \\frac{1}{m} \\right)}^{m}}{\\alpha \\, m}",
+   "variables": [
+    "h_tan",
+    "alpha_vg",
+    "m_vg"
+   ],
+   "gives": [
+    "h_tan"
+   ],
+   "inputs": [
+    "alpha_vg",
+    "m_vg"
+   ],
+   "inverse": {},
+   "python": "def tangent_air_entry_head(alpha_vg, m_vg):\n    \"\"\"Pressure head of air entry from the tangent of the retention curve.\n    Gives h_tan: Pressure head of air entry from the tangent of the retention curve [m]\n      alpha_vg: van Genuchten α [m-1]\n      m_vg: van Genuchten m [1]\n    Only with m_vg = 1 - 1/n_vg. Where the tangent at the inflection reaches saturation. The difference h_tan -\n    h_crt is the gravity length L_G.\n    Source: lehmann2008, or2019\n    \"\"\"\n    return ((-((m_vg ** (-m_vg)) + (((m_vg ** 2.0) - 1.0) * ((1.0 + (1.0 / m_vg)) ** m_vg)))) / (alpha_vg * m_vg))",
+   "fixed_units": {},
+   "requires": [
+    "m_vg > 0",
+    "alpha_vg > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Only with m_vg = 1 - 1/n_vg. Where the tangent at the inflection reaches saturation. The difference h_tan - h_crt is the gravity length L_G.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "lehmann2008",
+    "or2019"
+   ],
+   "tests": [
+    {
+     "given": {
+      "alpha_vg": "2 m-1",
+      "m_vg": 0.5
+     },
+     "expect": "-0.1151754567 m",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "vg_retention",
+     "vg_mualem_constraint"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "critical_evaporation_moisture",
+   "name": "Water content at which capillary flow to the surface is interrupted",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Surface evaporation capacitor",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": "van_genuchten",
+   "evaluable": true,
+   "expression": "theta_cr = theta_r + (theta_s - theta_r)*(1 + m_vg**((m_vg + 1)/(m_vg - 1)))**(-m_vg)",
+   "where": {},
+   "latex": "\\theta_{crit} = \\theta_{r} + \\left( \\theta_{s} - \\theta_{r} \\right) \\, {\\left( 1 + {m}^{\\left( m + 1 \\right) / \\left( m - 1 \\right)} \\right)}^{- m}",
+   "variables": [
+    "theta_cr",
+    "theta_r",
+    "theta_s",
+    "m_vg"
+   ],
+   "gives": [
+    "theta_cr"
+   ],
+   "inputs": [
+    "theta_r",
+    "theta_s",
+    "m_vg"
+   ],
+   "inverse": {},
+   "python": "def critical_evaporation_moisture(theta_r, theta_s, m_vg):\n    \"\"\"Water content at which capillary flow to the surface is interrupted.\n    Gives theta_cr: Water content at which capillary flow to the surface is interrupted [m3 m-3]\n      theta_r: Residual water content (fitted) [m3 m-3]\n      theta_s: Saturated water content (fitted) [m3 m-3]\n      m_vg: van Genuchten m [1]\n    The water content at h_crt, only with m_vg = 1 - 1/n_vg. Also proposed as field capacity, because the water\n    that drains by itself is then gone (Assouline and Or, 2014). Equation 2b of Or and Lehmann (2019) is printed\n    without the outer exponent -m.\n    Source: assouline2014, or2019\n    \"\"\"\n    return (theta_r + ((theta_s - theta_r) * ((1.0 + (m_vg ** ((m_vg + 1.0) / (m_vg - 1.0)))) ** (-m_vg))))",
+   "fixed_units": {},
+   "requires": [
+    "m_vg > 0",
+    "m_vg < 1",
+    "theta_s > theta_r"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The water content at h_crt, only with m_vg = 1 - 1/n_vg. Also proposed as field capacity, because the water that drains by itself is then gone (Assouline and Or, 2014). Equation 2b of Or and Lehmann (2019) is printed without the outer exponent -m.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "assouline2014",
+    "or2019"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_r": 0.05,
+      "theta_s": 0.45,
+      "m_vg": 0.5
+     },
+     "expect": 0.1833333333,
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "theta_r": 0.07,
+      "theta_s": 0.292,
+      "m_vg": 0.6108949416
+     },
+     "expect": 0.13,
+     "rtol": 0.007,
+     "kind": "published",
+     "why": "Lehmann et al. (2019), lysimeter in Nevada"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "critical_evaporation_head",
+     "vg_retention"
+    ],
+    "leads_to": [
+     "evaporation_effective_conductivity"
+    ],
+    "alternatives": [],
+    "output_used_by": [
+     "evaporation_effective_conductivity",
+     "capacitor_leakage",
+     "capacitor_rain_threshold"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "evaporation_effective_conductivity",
+   "name": "Effective conductivity for evaporation from the critical water content",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Surface evaporation capacitor",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": "van_genuchten",
+   "evaluable": true,
+   "expression": "K_eff = 4*K_s*sqrt((theta_cr - theta_r)/(theta_s - theta_r))*(1 - (1 - ((theta_cr - theta_r)/(theta_s - theta_r))**(1/m_vg))**m_vg)**2",
+   "where": {},
+   "latex": "K_{eff} = 4 \\, K_{s} \\, \\sqrt{\\frac{\\theta_{crit} - \\theta_{r}}{\\theta_{s} - \\theta_{r}}} \\, {\\left( 1 - {\\left( 1 - {\\left( \\frac{\\theta_{crit} - \\theta_{r}}{\\theta_{s} - \\theta_{r}} \\right)}^{1 / m} \\right)}^{m} \\right)}^{2}",
+   "variables": [
+    "K_eff",
+    "K_s",
+    "m_vg",
+    "theta_cr",
+    "theta_r",
+    "theta_s"
+   ],
+   "gives": [
+    "K_eff"
+   ],
+   "inputs": [
+    "K_s",
+    "m_vg",
+    "theta_cr",
+    "theta_r",
+    "theta_s"
+   ],
+   "inverse": {},
+   "python": "def evaporation_effective_conductivity(K_s, m_vg, theta_cr, theta_r, theta_s):\n    \"\"\"Effective conductivity for evaporation from the critical water content.\n    Gives K_eff: Effective conductivity of the drying region [m s-1]\n      K_s: Saturated hydraulic conductivity [m s-1]\n      m_vg: van Genuchten m [1]\n      theta_cr: Water content at which capillary flow to the surface is interrupted [m3 m-3]\n      theta_r: Residual water content (fitted) [m3 m-3]\n      theta_s: Saturated water content (fitted) [m3 m-3]\n    Four times the Mualem conductivity at theta_cr, with a pore-connectivity parameter of 0.5. The factor 4 stands\n    for the wetter soil below the surface. K_s measured with macropores gives a capacitor that is too deep.\n    Source: or2019, lehmann2018\n    \"\"\"\n    return (((4.0 * K_s) * sqrt(((theta_cr - theta_r) / (theta_s - theta_r)))) * ((1.0 - ((1.0 - (((theta_cr - theta_r) / (theta_s - theta_r)) ** (1.0 / m_vg))) ** m_vg)) ** 2.0))",
+   "fixed_units": {},
+   "requires": [
+    "m_vg > 0",
+    "theta_cr > theta_r",
+    "theta_cr <= theta_s"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Four times the Mualem conductivity at theta_cr, with a pore-connectivity parameter of 0.5. The factor 4 stands for the wetter soil below the surface. K_s measured with macropores gives a capacitor that is too deep.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "or2019",
+    "lehmann2018"
+   ],
+   "tests": [
+    {
+     "given": {
+      "K_s": "240 mm d-1",
+      "theta_r": 0.05,
+      "theta_s": 0.45,
+      "theta_cr": 0.1833333333,
+      "m_vg": 0.5
+     },
+     "expect": "1.812864543 mm d-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "critical_evaporation_moisture",
+     "vg_mualem"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "evaporation_characteristic_length",
+     "capillary_limited_evaporation"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "capillary_limited_evaporation",
+   "name": "Evaporation limited by capillary flow to the surface (Lehmann-Or)",
+   "layer": "solution",
+   "basis": "semi_empirical",
+   "topic": "Surface evaporation capacitor",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "E_r = E_0*K*(1 + E_0/K_eff)/(E_0 + K*(1 + E_0/K_eff))",
+   "where": {},
+   "latex": "E_{r} = \\frac{E_{0} \\, K \\, \\left( 1 + \\frac{E_{0}}{K_{eff}} \\right)}{E_{0} + K \\, \\left( 1 + \\frac{E_{0}}{K_{eff}} \\right)}",
+   "variables": [
+    "E_r",
+    "E_0",
+    "K",
+    "K_eff"
+   ],
+   "gives": [
+    "E_r"
+   ],
+   "inputs": [
+    "E_0",
+    "K",
+    "K_eff"
+   ],
+   "inverse": {},
+   "python": "def capillary_limited_evaporation(E_0, K, K_eff):\n    \"\"\"Evaporation limited by capillary flow to the surface (Lehmann-Or).\n    Gives E_r: Evaporation rate [m s-1]\n      E_0: Evaporation rate imposed by the atmosphere [m s-1]\n      K: Hydraulic conductivity [m s-1]\n      K_eff: Effective conductivity of the drying region [m s-1]\n    For stage 1, with K at the water content of the surface layer. The term in parentheses is the gradient\n    L_G/L_C. The evaporation falls below the potential rate even in wet soil if K is not much larger than E_0.\n    Below theta_cr use stage2_evaporation_plane; at theta_cr in fine soil this equation still gives 20% of the\n    potential rate.\n    Source: lehmann2018, or2019\n    \"\"\"\n    return (((E_0 * K) * (1.0 + (E_0 / K_eff))) / (E_0 + (K * (1.0 + (E_0 / K_eff)))))",
+   "fixed_units": {},
+   "requires": [
+    "K_eff > 0",
+    "E_0 > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "For stage 1, with K at the water content of the surface layer. The term in parentheses is the gradient L_G/L_C. The evaporation falls below the potential rate even in wet soil if K is not much larger than E_0. Below theta_cr use stage2_evaporation_plane; at theta_cr in fine soil this equation still gives 20% of the potential rate.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "lehmann2018",
+    "or2019"
+   ],
+   "tests": [
+    {
+     "given": {
+      "E_0": "5 mm d-1",
+      "K": "2 mm d-1",
+      "K_eff": "5 mm d-1"
+     },
+     "expect": "2.222222222 mm d-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "evaporation_characteristic_length"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "soil_evaporation_efficiency"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "capacitor_leakage",
+   "name": "Leakage of the surface evaporation capacitor (Youngs)",
+   "layer": "solution",
+   "basis": "semi_empirical",
+   "topic": "Surface evaporation capacitor",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "Q_cp = L_C*(theta_c0 - theta_cr)*(1 - exp(-t*K_cp0/(L_C*(theta_c0 - theta_cr))))",
+   "where": {},
+   "latex": "Q = L_{C} \\, \\left( \\theta_{cap,0} - \\theta_{crit} \\right) \\, \\left( 1 - \\exp \\left( \\frac{- t \\, K_{cap}}{L_{C} \\, \\left( \\theta_{cap,0} - \\theta_{crit} \\right)} \\right) \\right)",
+   "variables": [
+    "Q_cp",
+    "L_C",
+    "theta_c0",
+    "theta_cr",
+    "K_cp0",
+    "t"
+   ],
+   "gives": [
+    "Q_cp"
+   ],
+   "inputs": [
+    "L_C",
+    "theta_c0",
+    "theta_cr",
+    "K_cp0",
+    "t"
+   ],
+   "inverse": {},
+   "python": "def capacitor_leakage(L_C, theta_c0, theta_cr, K_cp0, t):\n    \"\"\"Leakage of the surface evaporation capacitor (Youngs).\n    Gives Q_cp: Leakage of the surface evaporation capacitor (water below the reach of evaporation) [m]\n      L_C: Evaporation characteristic length [m]\n      theta_c0: Mean water content of the surface evaporation capacitor at the start [m3 m-3]\n      theta_cr: Water content at which capillary flow to the surface is interrupted [m3 m-3]\n      K_cp0: Conductivity of the surface evaporation capacitor at the start [m s-1]\n      t: Time [s]\n    Water that moves below the reach of evaporation, though roots can still take it. The rate starts at K_cp0 and\n    decreases exponentially. There is no leakage below theta_cr. Real drainage slows down more than this, because\n    the conductivity drops faster than the storage.\n    Source: or2019, assouline2014\n    \"\"\"\n    return ((L_C * (theta_c0 - theta_cr)) * (1.0 - exp((((-t) * K_cp0) / (L_C * (theta_c0 - theta_cr))))))",
+   "fixed_units": {},
+   "requires": [
+    "theta_c0 > theta_cr",
+    "L_C > 0",
+    "t >= 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Water that moves below the reach of evaporation, though roots can still take it. The rate starts at K_cp0 and decreases exponentially. There is no leakage below theta_cr. Real drainage slows down more than this, because the conductivity drops faster than the storage.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "or2019",
+    "assouline2014"
+   ],
+   "tests": [
+    {
+     "given": {
+      "L_C": "300 mm",
+      "theta_c0": 0.3,
+      "theta_cr": 0.2,
+      "t": "1 d",
+      "K_cp0": "10 mm d-1"
+     },
+     "expect": "8.504060683 mm",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "capacitor_water_balance"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "capacitor_water_balance",
+   "name": "Water balance of the surface evaporation capacitor",
+   "layer": "balance",
+   "basis": "theory",
+   "topic": "Surface evaporation capacitor",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "theta_cp = theta_c0 + (P_r - I_cn - R_o - Q_cp - E_c)/L_C",
+   "where": {},
+   "latex": "\\theta_{cap} = \\theta_{cap,0} + \\frac{P - I - R_{o} - Q - E}{L_{C}}",
+   "variables": [
+    "theta_cp",
+    "theta_c0",
+    "L_C",
+    "E_c",
+    "Q_cp",
+    "R_o",
+    "P_r",
+    "I_cn"
+   ],
+   "gives": [
+    "theta_cp"
+   ],
+   "inputs": [
+    "theta_c0",
+    "L_C",
+    "E_c",
+    "Q_cp",
+    "R_o",
+    "P_r",
+    "I_cn"
+   ],
+   "inverse": {},
+   "python": "def capacitor_water_balance(theta_c0, L_C, E_c, Q_cp, R_o, P_r, I_cn):\n    \"\"\"Water balance of the surface evaporation capacitor.\n    Gives theta_cp: Mean water content of the surface evaporation capacitor [m3 m-3]\n      theta_c0: Mean water content of the surface evaporation capacitor at the start [m3 m-3]\n      L_C: Evaporation characteristic length [m]\n      E_c: Cumulative evaporation [m]\n      Q_cp: Leakage of the surface evaporation capacitor (water below the reach of evaporation) [m]\n      R_o: Runoff [m]\n      P_r: Precipitation [m]\n      I_cn: Rain intercepted by the canopy and lost by evaporation [m]\n    Only for: The water spreads evenly over the capacitor at once.\n    One daily step. The even spreading fails for small rains on dry soil: the water stays in a thin wet layer that\n    evaporates at the potential rate, while the mean stays below theta_cr and the capacitor only gives stage 2.\n    For 10 mm on a dry loam, Richards' equation gives about four times more evaporation in the first day (see the\n    guide). Check the rain against capacitor_rain_threshold.\n    Source: or2019, lehmann2019\n    \"\"\"\n    return (theta_c0 + (((((P_r - I_cn) - R_o) - Q_cp) - E_c) / L_C))",
+   "fixed_units": {},
+   "requires": [
+    "L_C > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "The water spreads evenly over the capacitor at once.",
+   "note": "One daily step. The even spreading fails for small rains on dry soil: the water stays in a thin wet layer that evaporates at the potential rate, while the mean stays below theta_cr and the capacitor only gives stage 2. For 10 mm on a dry loam, Richards' equation gives about four times more evaporation in the first day (see the guide). Check the rain against capacitor_rain_threshold.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "or2019",
+    "lehmann2019"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_c0": 0.15,
+      "P_r": "30 mm",
+      "I_cn": "2 mm",
+      "R_o": "3 mm",
+      "Q_cp": "5 mm",
+      "E_c": "4 mm",
+      "L_C": "320 mm"
+     },
+     "expect": 0.2,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "capacitor_rain_threshold"
+    ],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "capacitor_rain_threshold",
+   "name": "Rain that fills the surface evaporation capacitor to its critical water content",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Surface evaporation capacitor",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "P_cp = L_C*(theta_cr - theta_i)",
+   "where": {},
+   "latex": "P_{crit} = L_{C} \\, \\left( \\theta_{crit} - \\theta_{i} \\right)",
+   "variables": [
+    "P_cp",
+    "L_C",
+    "theta_cr",
+    "theta_i"
+   ],
+   "gives": [
+    "P_cp"
+   ],
+   "inputs": [
+    "L_C",
+    "theta_cr",
+    "theta_i"
+   ],
+   "inverse": {},
+   "python": "def capacitor_rain_threshold(L_C, theta_cr, theta_i):\n    \"\"\"Rain that fills the surface evaporation capacitor to its critical water content.\n    Gives P_cp: Rain needed to bring the surface evaporation capacitor to its critical water content [m]\n      L_C: Evaporation characteristic length [m]\n      theta_cr: Water content at which capillary flow to the surface is interrupted [m3 m-3]\n      theta_i: Initial water content [m3 m-3]\n    Less rain than this evaporates completely in the long run; what exceeds it leaks below. Lehmann et al. (2019)\n    use the rain of a month and the residual water content for theta_i. In a desert only three wet periods in ten\n    years exceeded it.\n    Source: lehmann2019\n    \"\"\"\n    return (L_C * (theta_cr - theta_i))",
+   "fixed_units": {},
+   "requires": [
+    "theta_cr >= theta_i"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Less rain than this evaporates completely in the long run; what exceeds it leaks below. Lehmann et al. (2019) use the rain of a month and the residual water content for theta_i. In a desert only three wet periods in ten years exceeded it.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "lehmann2019"
+   ],
+   "tests": [
+    {
+     "given": {
+      "L_C": "0.34 m",
+      "theta_cr": 0.27,
+      "theta_i": 0.07
+     },
+     "expect": "70 mm",
+     "rtol": 0.03,
+     "kind": "published",
+     "why": "Lehmann et al. (2019), mean of arid regions"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "capacitor_water_balance"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": [
+     "available_water_capacity",
+     "water_transfer_dual"
+    ]
+   }
+  },
+  {
+   "id": "stage2_evaporation_plane",
+   "name": "Cumulative evaporation of stage 2 from the receding vaporization plane",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Surface evaporation capacitor",
+   "domains": [
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "E_c = Dtheta_vp*(sqrt(z_vp0**2 + 2*z_vp0*E_20*t/Dtheta_vp) - z_vp0)",
+   "where": {},
+   "latex": "E = \\Delta\\theta \\, \\left( \\sqrt{{\\xi}^{2} + \\frac{2 \\, \\xi \\, E_{2} \\, t}{\\Delta\\theta}} - \\xi \\right)",
+   "variables": [
+    "E_c",
+    "Dtheta_vp",
+    "z_vp0",
+    "t",
+    "E_20"
+   ],
+   "gives": [
+    "E_c"
+   ],
+   "inputs": [
+    "Dtheta_vp",
+    "z_vp0",
+    "t",
+    "E_20"
+   ],
+   "inverse": {},
+   "python": "def stage2_evaporation_plane(Dtheta_vp, t, E_20, z_vp0=0.01):\n    \"\"\"Cumulative evaporation of stage 2 from the receding vaporization plane.\n    Gives E_c: Cumulative evaporation [m]\n      Dtheta_vp: Decrease in water content as the vaporization plane passes [m3 m-3]\n      t: Time [s]\n      E_20: Evaporation rate at the start of stage 2 [m s-1]\n      z_vp0: Depth of the vaporization plane at the start of stage 2 [m]\n    Only for: Vapor diffuses in steady state through a dry layer, whose lower limit recedes as the water\n    evaporates; t from the start of stage 2.\n    Approaches stage2_evaporation after a long time, with C_E = sqrt(2*Dtheta_vp*z_vp0*E_20). Equation B2 of Or\n    and Lehmann (2019) as printed does not start at zero: it includes the water Dtheta_vp*z_vp0 that the dry layer\n    lost before, about 1 mm, which is subtracted here.\n    Source: or2019\n    \"\"\"\n    return (Dtheta_vp * (sqrt(((z_vp0 ** 2.0) + ((((2.0 * z_vp0) * E_20) * t) / Dtheta_vp))) - z_vp0))",
+   "fixed_units": {},
+   "requires": [
+    "z_vp0 > 0",
+    "Dtheta_vp > 0",
+    "t >= 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "isothermal",
+    "homogeneous"
+   ],
+   "conditions": "Vapor diffuses in steady state through a dry layer, whose lower limit recedes as the water evaporates; t from the start of stage 2.",
+   "note": "Approaches stage2_evaporation after a long time, with C_E = sqrt(2*Dtheta_vp*z_vp0*E_20). Equation B2 of Or and Lehmann (2019) as printed does not start at zero: it includes the water Dtheta_vp*z_vp0 that the dry layer lost before, about 1 mm, which is subtracted here.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "or2019"
+   ],
+   "tests": [
+    {
+     "given": {
+      "Dtheta_vp": 0.1,
+      "z_vp0": "10 mm",
+      "E_20": "1 mm d-1",
+      "t": "30 d"
+     },
+     "expect": "6.810249676 mm",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "vapor_diffusion"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "capacitor_water_balance"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "potential_evaporation_below_canopy",
+   "name": "Potential evaporation from soil below a canopy (Ritchie)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Surface evaporation capacitor",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "E_0 = ET_0*exp(-0.398*LAI)",
+   "where": {},
+   "latex": "E_{0} = \\mathrm{ET}_{0} \\, \\exp \\left( - 0.398 \\, \\mathrm{LAI} \\right)",
+   "variables": [
+    "E_0",
+    "ET_0",
+    "LAI"
+   ],
+   "gives": [
+    "E_0",
+    "LAI"
+   ],
+   "inputs": [
+    "ET_0",
+    "LAI"
+   ],
+   "inverse": {
+    "LAI": "log(ET_0/E_0)/0.398"
+   },
+   "python": "def potential_evaporation_below_canopy(ET_0, LAI):\n    \"\"\"Potential evaporation from soil below a canopy (Ritchie).\n    Gives E_0: Evaporation rate imposed by the atmosphere [m s-1]\n      ET_0: Reference evapotranspiration [m s-1]\n      LAI: Leaf area index [m2 m-2]\n    Shade of a closed or even canopy. Rows leave sunlit soil, and the coefficient depends on the crop.\n    Source: ritchie1972, or2019\n    \"\"\"\n    return (ET_0 * exp(((-0.398) * LAI)))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Shade of a closed or even canopy. Rows leave sunlit soil, and the coefficient depends on the crop.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ritchie1972",
+    "or2019"
+   ],
+   "tests": [
+    {
+     "given": {
+      "ET_0": "5 mm d-1",
+      "LAI": 3
+     },
+     "expect": "1.515034048 mm d-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "evaporation_characteristic_length",
+     "soil_evaporation_efficiency",
+     "evaporation_film_and_vapor",
+     "capillary_limited_evaporation"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "jensen_haise",
+   "name": "Reference evapotranspiration from radiation and temperature (Jensen-Haise)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Weather data",
+   "domains": [
+    "water",
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "ET_0 = R_s*max(0, 0.025*T_air + 0.08)/(L_v*rho_w)",
+   "where": {},
+   "latex": "\\mathrm{ET}_{0} = \\frac{R_{s} \\, \\max \\left( 0 ,\\, 0.025 \\, T_{a} + 0.08 \\right)}{L_{v} \\, \\rho_{w}}",
+   "variables": [
+    "ET_0",
+    "R_s",
+    "L_v",
+    "rho_w",
+    "T_air"
+   ],
+   "gives": [
+    "ET_0"
+   ],
+   "inputs": [
+    "R_s",
+    "L_v",
+    "rho_w",
+    "T_air"
+   ],
+   "inverse": {},
+   "python": "def jensen_haise(R_s, L_v, T_air, rho_w=1000.0):\n    \"\"\"Reference evapotranspiration from radiation and temperature (Jensen-Haise).\n    Gives ET_0: Reference evapotranspiration [m s-1]\n      R_s: Incoming shortwave (solar) radiation [W m-2]\n      L_v: Latent heat of vaporization of water [J kg-1]\n      T_air: Air temperature [degC]\n      rho_w: Density of liquid water [kg m-3]\n    Daily means of radiation and temperature. No wind or humidity, so it is too low in windy, dry places.\n    Source: jensen1963, or2019\n    \"\"\"\n    return ((R_s * max(0.0, ((0.025 * T_air) + 0.08))) / (L_v * rho_w))",
+   "fixed_units": {
+    "ET_0": "m s-1",
+    "R_s": "W m-2",
+    "T_air": "degC",
+    "L_v": "J kg-1",
+    "rho_w": "kg m-3"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Daily means of radiation and temperature. No wind or humidity, so it is too low in windy, dry places.",
+   "fitted_to": "Irrigated crops in the western United States",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "jensen1963",
+    "or2019"
+   ],
+   "tests": [
+    {
+     "given": {
+      "R_s": "250 W m-2",
+      "T_air": "25 degC",
+      "L_v": "2.45 MJ kg-1",
+      "rho_w": "1000 kg m-3"
+     },
+     "expect": "6.215510204 mm d-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "makkink_et",
+     "hargreaves_et"
+    ],
+    "output_used_by": [
+     "evaporation_depletion",
+     "dual_crop_evapotranspiration",
+     "initial_crop_coefficient",
+     "crop_evapotranspiration",
+     "potential_evaporation_below_canopy"
+    ],
+    "same_form": []
+   }
   }
  ],
  "assumptions": {
@@ -57531,6 +58582,41 @@
    "title": "Global estimates of the land-atmosphere water flux based on monthly AVHRR and ISLSCP-II data, validated at 16 FLUXNET sites",
    "where": "Remote Sensing of Environment 112:901-919",
    "doi": "10.1016/j.rse.2007.06.025"
+  },
+  "or2019": {
+   "authors": "Or, D., Lehmann, P.",
+   "year": 2019,
+   "title": "Surface evaporative capacitance: How soil type and rainfall characteristics affect global-scale surface evaporation",
+   "where": "Water Resources Research 55:519-539",
+   "doi": "10.1029/2018WR024050"
+  },
+  "lehmann2019": {
+   "authors": "Lehmann, P., Berli, M., Koonce, J.E., Or, D.",
+   "year": 2019,
+   "title": "Surface evaporation in arid regions: Insights from lysimeter decadal record and global application of a surface evaporation capacitor (SEC) model",
+   "where": "Geophysical Research Letters 46:9648-9657",
+   "doi": "10.1029/2019GL083932"
+  },
+  "lehmann2018": {
+   "authors": "Lehmann, P., Merlin, O., Gentine, P., Or, D.",
+   "year": 2018,
+   "title": "Soil texture effects on surface resistance to bare-soil evaporation",
+   "where": "Geophysical Research Letters 45",
+   "doi": "10.1029/2018GL078803"
+  },
+  "assouline2014": {
+   "authors": "Assouline, S., Or, D.",
+   "year": 2014,
+   "title": "The concept of field capacity revisited: Defining intrinsic static and dynamic criteria for soil internal drainage dynamics",
+   "where": "Water Resources Research 50:4787-4802",
+   "doi": "10.1002/2014WR015475"
+  },
+  "jensen1963": {
+   "authors": "Jensen, M.E., Haise, H.R.",
+   "year": 1963,
+   "title": "Estimating evapotranspiration from solar radiation",
+   "where": "Journal of the Irrigation and Drainage Division 89:15-41",
+   "doi": "10.1061/JRCEA4.0000287"
   }
  },
  "soils": {

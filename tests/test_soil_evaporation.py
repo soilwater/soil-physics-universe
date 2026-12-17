@@ -99,3 +99,53 @@ def test_film_flow_from_darcy(universe):
         assert efficiency == pytest.approx(flux(h)/flux(h_c), rel=1e-5)
         humid = {k: float(np.exp(0.01801528*9.80665*x/8.314462618/293.15)) for k, x in dict(h_r=h, h_rs2=h_c, h_rad=h_m, h_roz=h_0).items()}
         assert value(universe, "evaporation_efficiency_humidity", **humid) == pytest.approx(efficiency, rel=1e-6)
+
+
+@pytest.mark.parametrize("n", [1.2, 1.56, 2.68])
+def test_capacitor_from_the_tangent_of_the_retention_curve(universe, n):
+    """Draw the tangent numerically; its ends give the critical head, the air entry, and the gravity length."""
+    alpha, m, limits = 2.0, 1 - 1/n, dict(theta_r=0.05, theta_s=0.45)
+
+    def se(h):
+        return value(universe, "vg_retention", h=h, alpha_vg=alpha, n_vg=n, m_vg=m)
+
+    def steepness(x):
+        return (se(-np.exp(x)*(1 - 1e-4)) - se(-np.exp(x)*(1 + 1e-4)))/(2e-4*np.exp(x))
+
+    grid = np.linspace(np.log(1e-3), np.log(50), 4001)
+    x = grid[np.argmax([steepness(g) for g in grid])]
+    end = -np.exp(x) - se(-np.exp(x))/steepness(x)
+    start = -np.exp(x) + (1 - se(-np.exp(x)))/steepness(x)
+    h_crt = value(universe, "critical_evaporation_head", alpha_vg=alpha, m_vg=m)
+    h_tan = value(universe, "tangent_air_entry_head", alpha_vg=alpha, m_vg=m)
+    assert (h_crt, h_tan) == (pytest.approx(end, rel=1e-3), pytest.approx(start, abs=1e-3*abs(end)))
+    assert h_tan - h_crt == pytest.approx(value(universe, "evaporation_gravity_length", n_vg=n, alpha_vg=alpha))
+    theta = value(universe, "critical_evaporation_moisture", m_vg=m, **limits)
+    assert theta == pytest.approx(0.05 + 0.4*se(h_crt))
+    conductivity = value(universe, "vg_mualem", K_s=1.0, Se=se(h_crt), m_vg=m, l_vg=0.5) if "l_vg" in universe["vg_mualem"].inputs else float(
+        universe.compute("K", h=h_crt, K_s=1.0, alpha_vg=alpha, n_vg=n, **limits).value)
+    assert value(universe, "evaporation_effective_conductivity", K_s=1.0, theta_cr=theta, m_vg=m, **limits) == pytest.approx(4*conductivity)
+
+
+def test_capacitor_of_the_lysimeter_in_nevada(universe):
+    """Lehmann et al. (2019): 0.57 m and 0.13, from the soil properties alone."""
+    soil = dict(theta_r=0.07, theta_s=0.292, alpha_vg="1.57 m-1", n_vg=2.57, K_s="0.48 m d-1")
+    assert universe.compute("L_C", E_0="5.5 mm d-1", **soil).value == pytest.approx(0.57, abs=0.005)
+    assert universe.compute("theta_cr", **soil).value == pytest.approx(0.13, abs=0.005)
+
+
+def test_vaporization_plane_recedes_by_diffusion(universe):
+    """Step the front down with a flux that is inverse to its depth."""
+    day, change, depth, rate = 86400.0, 0.12, 0.01, 1e-3/86400
+    z, lost, step = depth, 0.0, day/2000
+    for _ in range(20*2000):
+        flux = rate*depth/z
+        lost += flux*step
+        z += flux*step/change
+    assert value(universe, "stage2_evaporation_plane", Dtheta_vp=change, z_vp0=depth, E_20=rate, t=20*day) == pytest.approx(lost, rel=1e-3)
+
+
+def test_leakage_empties_the_excess_at_a_decreasing_rate(universe):
+    known = dict(L_C=0.3, theta_c0=0.30, theta_cr=0.20, K_cp0=1e-2/86400)
+    assert value(universe, "capacitor_leakage", t=1.0, **known) == pytest.approx(1e-2/86400, rel=1e-4)
+    assert value(universe, "capacitor_leakage", t=1e9, **known) == pytest.approx(0.03)

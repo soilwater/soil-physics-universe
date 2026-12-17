@@ -60,6 +60,36 @@ K = universe.evaluate("marshall_conductivity", theta=sand["theta_s"], r_cl=r, rh
 print(K.to("cm d-1"))                                                        # to compare with the measured mean, sand["K_s"]
 ```
 
+A concept that grows out of basic equations: the surface evaporation capacitor of Or and Lehmann (2019). The tangent of the retention curve gives the suction
+at which capillary flow to the surface breaks, and the conductivity gives the viscous losses. Capillary, gravitational, and viscous forces then set the depth from which
+water can evaporate, `L_C`. The inputs are only the properties of the soil and the weather:
+
+```python
+desert = {"theta_r": 0.07, "theta_s": 0.292, "alpha_vg": "1.57 m-1", "n_vg": 2.57, "K_s": "0.48 m d-1"}     # lysimeter in Nevada
+depth = universe.compute("L_C", E_0="5.5 mm d-1", **desert)
+print(depth.to("m"), [step["equation"] for step in depth.steps])             # the paper gives 0.57 m
+print(universe.compute("P_cp", E_0="5.5 mm d-1", theta_i=0.07, **desert).to("mm"))     # rain that must fall before any water is safe from evaporation
+```
+
+The same equations show where the concept fails. The capacitor spreads the rain over its whole depth, so after a small rain on dry soil its mean water content stays below the critical
+value. Richards' equation keeps the water near the surface:
+
+```python
+from soiluniverse.richards import SoilModel, solve
+
+loam, day, demand, rain = universe.soil("carsel_parrish_1988", "loam"), 86400, 5.5e-3/86400, 0.010           # 10 mm of rain
+model = SoilModel(universe, "vg_retention", "vg_mualem", loam)
+options = {"depth": 0.3, "nodes": 151, "mean": "geometric", "tolerance": 1e-11}
+h, lost, top = solve(model, initial=-20.0, duration=2*3600, top=("flux", rain/7200), **options).h[-1], 0, ("flux", -demand)
+for _ in range(48):                                                          # half hours
+    if top[0] == "flux" and h[-1] < -10:                                     # the surface is about to dry: hold it at a suction of 150 m
+        top = ("head", -150.0)
+    run = solve(model, initial=h, duration=1800, top=top, **options)
+    h, lost = run.h[-1], lost - run.infiltration[-1]
+filled = universe.compute("P_cp", E_0=demand, theta_i=float(model.theta(-20.0)), **loam)
+print(f"{1000*lost:.1f} mm evaporate in one day. The capacitor would need {filled.to('mm').value:.0f} mm of rain to leave stage 2, and gives less than 1 mm.")
+```
+
 Comparing models: should a sensor calibration include electrical conductivity as it is (Kargas and Soulis) or its square root (Evett)? Theory gives what
 the sensor would read in soils that conduct, and a fit to those readings shows which form comes closer at each frequency:
 

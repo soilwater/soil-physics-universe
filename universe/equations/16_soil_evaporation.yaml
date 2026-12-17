@@ -424,3 +424,177 @@
     From the PT-JPL model for satellites, which needs no soil water content. It assumes that the air is in equilibrium with the land below it, which fails where dry air comes from elsewhere or for single days after rain. Too high in dry regions.
   tests:
     - {given: {RH_a: 0.5, VPD_a: 1.5 kPa, k_vpd: 1 kPa}, expect: 0.3535533906, kind: hand}
+
+# ---- surface evaporation capacitor (Lehmann, Or, and others) -------------------------------------
+# The depth from which capillary forces can lift water to the surface, L_C, makes a leaky bucket whose size follows from the soil.
+# The lengths L_G and L_C are evaporation_gravity_length and evaporation_characteristic_length.
+
+- id: critical_evaporation_head
+  name: Pressure head at which capillary flow to the surface is interrupted
+  layer: solution
+  basis: theory
+  topic: Surface evaporation capacitor
+  domains: [water, soil]
+  model: van_genuchten
+  expr: 'h_crt = -1/(alpha_vg*m_vg**(1 + m_vg))'
+  requires: ['m_vg > 0', 'alpha_vg > 0']
+  derived_from: [vg_retention, vg_mualem_constraint]
+  source: [lehmann2008, or2019]
+  note: >-
+    Only with m_vg = 1 - 1/n_vg. Where the tangent at the inflection of the retention curve reaches the residual water content, with the head on a linear axis. The larger connected pores are then empty. It depends on retention only,
+    so in clay (n_vg near 1) it can be many meters of suction, a value that viscous losses keep the soil from reaching.
+  tests:
+    - {given: {alpha_vg: 2 m-1, m_vg: 0.5}, expect: -1.414213562 m, kind: exact}
+
+- id: tangent_air_entry_head
+  name: Pressure head of air entry from the tangent of the retention curve
+  layer: solution
+  basis: theory
+  topic: Surface evaporation capacitor
+  domains: [water, soil]
+  model: van_genuchten
+  expr: 'h_tan = -(m_vg**(-m_vg) + (m_vg**2 - 1)*(1 + 1/m_vg)**m_vg)/(alpha_vg*m_vg)'
+  requires: ['m_vg > 0', 'alpha_vg > 0']
+  derived_from: [vg_retention, vg_mualem_constraint]
+  source: [lehmann2008, or2019]
+  note: Only with m_vg = 1 - 1/n_vg. Where the tangent at the inflection reaches saturation. The difference h_tan - h_crt is the gravity length L_G.
+  tests:
+    - {given: {alpha_vg: 2 m-1, m_vg: 0.5}, expect: -0.1151754567 m, kind: hand}
+
+- id: critical_evaporation_moisture
+  name: Water content at which capillary flow to the surface is interrupted
+  layer: solution
+  basis: theory
+  topic: Surface evaporation capacitor
+  domains: [water, soil]
+  model: van_genuchten
+  expr: 'theta_cr = theta_r + (theta_s - theta_r)*(1 + m_vg**((m_vg + 1)/(m_vg - 1)))**(-m_vg)'
+  requires: ['m_vg > 0', 'm_vg < 1', 'theta_s > theta_r']
+  derived_from: [critical_evaporation_head, vg_retention]
+  source: [assouline2014, or2019]
+  note: >-
+    The water content at h_crt, only with m_vg = 1 - 1/n_vg. Also proposed as field capacity, because the water that drains by itself is then gone (Assouline and Or, 2014). Equation 2b of Or and Lehmann (2019) is printed without the outer exponent -m.
+  tests:
+    - {given: {theta_r: 0.05, theta_s: 0.45, m_vg: 0.5}, expect: 0.1833333333, kind: exact}
+    - {given: {theta_r: 0.07, theta_s: 0.292, m_vg: 0.6108949416}, expect: 0.13, rtol: 0.007, kind: published, why: "Lehmann et al. (2019), lysimeter in Nevada"}
+
+- id: evaporation_effective_conductivity
+  name: Effective conductivity for evaporation from the critical water content
+  layer: estimation
+  basis: semi_empirical
+  topic: Surface evaporation capacitor
+  domains: [water, soil]
+  model: van_genuchten
+  expr: 'K_eff = 4*K_s*sqrt((theta_cr - theta_r)/(theta_s - theta_r))*(1 - (1 - ((theta_cr - theta_r)/(theta_s - theta_r))**(1/m_vg))**m_vg)**2'
+  requires: ['m_vg > 0', 'theta_cr > theta_r', 'theta_cr <= theta_s']
+  derived_from: [critical_evaporation_moisture, vg_mualem]
+  source: [or2019, lehmann2018]
+  note: >-
+    Four times the Mualem conductivity at theta_cr, with a pore-connectivity parameter of 0.5. The factor 4 stands for the wetter soil below the surface. K_s measured with macropores gives a capacitor that is too deep.
+  tests:
+    - {given: {K_s: 240 mm d-1, theta_r: 0.05, theta_s: 0.45, theta_cr: 0.1833333333, m_vg: 0.5}, expect: 1.812864543 mm d-1, kind: hand}
+
+- id: capillary_limited_evaporation
+  name: Evaporation limited by capillary flow to the surface (Lehmann-Or)
+  layer: solution
+  basis: semi_empirical
+  topic: Surface evaporation capacitor
+  domains: [water]
+  expr: 'E_r = E_0*K*(1 + E_0/K_eff)/(E_0 + K*(1 + E_0/K_eff))'
+  requires: ['K_eff > 0', 'E_0 > 0']
+  derived_from: [evaporation_characteristic_length]
+  source: [lehmann2018, or2019]
+  note: >-
+    For stage 1, with K at the water content of the surface layer. The term in parentheses is the gradient L_G/L_C. The evaporation falls below the potential rate even in wet soil if K is not much larger than E_0. Below theta_cr use stage2_evaporation_plane;
+    at theta_cr in fine soil this equation still gives 20% of the potential rate.
+  tests:
+    - {given: {E_0: 5 mm d-1, K: 2 mm d-1, K_eff: 5 mm d-1}, expect: 2.222222222 mm d-1, kind: hand}
+
+- id: capacitor_leakage
+  name: Leakage of the surface evaporation capacitor (Youngs)
+  layer: solution
+  basis: semi_empirical
+  topic: Surface evaporation capacitor
+  domains: [water]
+  expr: 'Q_cp = L_C*(theta_c0 - theta_cr)*(1 - exp(-t*K_cp0/(L_C*(theta_c0 - theta_cr))))'
+  requires: ['theta_c0 > theta_cr', 'L_C > 0', 't >= 0']
+  source: [or2019, assouline2014]
+  note: >-
+    Water that moves below the reach of evaporation, though roots can still take it. The rate starts at K_cp0 and decreases exponentially. There is no leakage below theta_cr. Real drainage slows down more than this, because the conductivity drops faster than the storage.
+  tests:
+    - {given: {L_C: 300 mm, theta_c0: 0.30, theta_cr: 0.20, t: 1 d, K_cp0: 10 mm d-1}, expect: 8.504060683 mm, kind: hand}
+
+- id: capacitor_water_balance
+  name: Water balance of the surface evaporation capacitor
+  layer: balance
+  basis: theory
+  topic: Surface evaporation capacitor
+  domains: [water]
+  expr: 'theta_cp = theta_c0 + (P_r - I_cn - R_o - Q_cp - E_c)/L_C'
+  requires: ['L_C > 0']
+  conditions: The water spreads evenly over the capacitor at once.
+  source: [or2019, lehmann2019]
+  note: >-
+    One daily step. The even spreading fails for small rains on dry soil: the water stays in a thin wet layer that evaporates at the potential rate, while the mean stays below theta_cr and the capacitor only gives stage 2. For 10 mm
+    on a dry loam, Richards' equation gives about four times more evaporation in the first day (see the guide). Check the rain against capacitor_rain_threshold.
+  tests:
+    - {given: {theta_c0: 0.15, P_r: 30 mm, I_cn: 2 mm, R_o: 3 mm, Q_cp: 5 mm, E_c: 4 mm, L_C: 320 mm}, expect: 0.20, kind: exact}
+
+- id: capacitor_rain_threshold
+  name: Rain that fills the surface evaporation capacitor to its critical water content
+  layer: solution
+  basis: theory
+  topic: Surface evaporation capacitor
+  domains: [water]
+  expr: 'P_cp = L_C*(theta_cr - theta_i)'
+  requires: ['theta_cr >= theta_i']
+  derived_from: [capacitor_water_balance]
+  source: [lehmann2019]
+  note: >-
+    Less rain than this evaporates completely in the long run; what exceeds it leaks below. Lehmann et al. (2019) use the rain of a month and the residual water content for theta_i. In a desert only three wet periods in ten years exceeded it.
+  tests:
+    - {given: {L_C: 0.34 m, theta_cr: 0.27, theta_i: 0.07}, expect: 70 mm, rtol: 0.03, kind: published, why: "Lehmann et al. (2019), mean of arid regions"}
+
+- id: stage2_evaporation_plane
+  name: Cumulative evaporation of stage 2 from the receding vaporization plane
+  layer: solution
+  basis: theory
+  topic: Surface evaporation capacitor
+  domains: [water, gas]
+  expr: 'E_c = Dtheta_vp*(sqrt(z_vp0**2 + 2*z_vp0*E_20*t/Dtheta_vp) - z_vp0)'
+  requires: ['z_vp0 > 0', 'Dtheta_vp > 0', 't >= 0']
+  assumptions: [isothermal, homogeneous]
+  conditions: Vapor diffuses in steady state through a dry layer, whose lower limit recedes as the water evaporates; t from the start of stage 2.
+  derived_from: [vapor_diffusion]
+  source: [or2019]
+  note: >-
+    Approaches stage2_evaporation after a long time, with C_E = sqrt(2*Dtheta_vp*z_vp0*E_20). Equation B2 of Or and Lehmann (2019) as printed does not start at zero: it includes the water Dtheta_vp*z_vp0 that the dry layer lost before, about 1 mm, which is subtracted here.
+  tests:
+    - {given: {Dtheta_vp: 0.1, z_vp0: 10 mm, E_20: 1 mm d-1, t: 30 d}, expect: 6.810249676 mm, kind: hand}
+
+- id: potential_evaporation_below_canopy
+  name: Potential evaporation from soil below a canopy (Ritchie)
+  layer: estimation
+  basis: regression
+  topic: Surface evaporation capacitor
+  domains: [water]
+  expr: 'E_0 = ET_0*exp(-0.398*LAI)'
+  inverse: {LAI: 'log(ET_0/E_0)/0.398'}
+  source: [ritchie1972, or2019]
+  note: Shade of a closed or even canopy. Rows leave sunlit soil, and the coefficient depends on the crop.
+  tests:
+    - {given: {ET_0: 5 mm d-1, LAI: 3}, expect: 1.515034048 mm d-1, kind: hand}
+
+- id: jensen_haise
+  name: Reference evapotranspiration from radiation and temperature (Jensen-Haise)
+  layer: estimation
+  basis: regression
+  topic: Weather data
+  domains: [water, heat]
+  expr: 'ET_0 = R_s*max(0, 0.025*T_air + 0.08)/(L_v*rho_w)'
+  units: {ET_0: m s-1, R_s: W m-2, T_air: degC, L_v: J kg-1, rho_w: kg m-3}
+  source: [jensen1963, or2019]
+  fitted_to: Irrigated crops in the western United States
+  note: Daily means of radiation and temperature. No wind or humidity, so it is too low in windy, dry places.
+  tests:
+    - {given: {R_s: 250 W m-2, T_air: 25 degC, L_v: 2.45 MJ kg-1, rho_w: 1000 kg m-3}, expect: 6.215510204 mm d-1, kind: hand}
