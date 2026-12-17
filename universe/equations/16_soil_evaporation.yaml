@@ -598,3 +598,430 @@
   note: Daily means of radiation and temperature. No wind or humidity, so it is too low in windy, dry places.
   tests:
     - {given: {R_s: 250 W m-2, T_air: 25 degC, L_v: 2.45 MJ kg-1, rho_w: 1000 kg m-3}, expect: 6.215510204 mm d-1, kind: hand}
+
+# ---- evaporation in two stages (Ritchie) ---------------------------------------------------------
+# Stage 1 at the potential rate until the amount REW (U of Ritchie) is lost, then stage 2 with the square root of time.
+
+- id: two_stage_evaporation
+  name: Cumulative evaporation from bare soil in two stages (Ritchie)
+  layer: solution
+  basis: semi_empirical
+  topic: Evaporation in two stages
+  domains: [water]
+  expr: 'E_c = Piecewise((E_0*t, E_0*t <= REW), (REW + C_E*sqrt(t - REW/E_0), True))'
+  requires: ['E_0 > 0', 't >= 0']
+  conditions: Constant potential rate, no rain, and the soil wet at t = 0.
+  derived_from: [stage2_evaporation]
+  source: [ritchie1972]
+  note: >-
+    REW is the limit U of stage 1. Ritchie (1972) lists U and C_E for four soils: 12 mm and 5.08 mm d^-0.5 in Adelanto clay loam, 9 and 4.04 in Yolo loam, 6 and 3.50 in Houston Black clay, and 6 and 3.34 in Plainfield sand.
+    Right after the change the second part rises faster than the potential rate, for a fraction of a day; ritchie_daily_evaporation avoids this.
+  tests:
+    - {given: {E_0: 6 mm d-1, REW: 9 mm, C_E: 4.04 mm d-0.5, t: 1 d}, expect: 6 mm, kind: exact}
+    - {given: {E_0: 6 mm d-1, REW: 9 mm, C_E: 4.04 mm d-0.5, t: 10.5 d}, expect: 21.12 mm, kind: exact}
+
+- id: ritchie_daily_evaporation
+  name: Evaporation from the soil on one day (Ritchie)
+  layer: solution
+  basis: semi_empirical
+  topic: Evaporation in two stages
+  domains: [water]
+  expr: 'E_sd = Piecewise((E_0*t_dy, E_s1 + E_0*t_dy <= REW), (E_0*t_dy - 0.4*(E_s1 + E_0*t_dy - REW), E_s1 < REW), (min(E_0*t_dy, sqrt(E_s2**2 + C_E**2*t_dy) - E_s2), True))'
+  requires: ['E_s1 >= 0', 'E_s2 >= 0']
+  conditions: Steps of one day.
+  derived_from: [two_stage_evaporation]
+  source: [ritchie1972, ritchie1998]
+  note: >-
+    For a potential rate that changes from day to day. The last part continues the curve C_E*sqrt(t) from the amount E_s2 already lost. On the day of the change, 60% of the demand beyond REW counts as stage 2, so E_s2 starts at 0.6*(E_s1 + E_0*t_dy - REW).
+    Rain is first subtracted from E_s2 and, when that reaches zero, from E_s1. The four soils are in two_stage_evaporation.
+  tests:
+    - {given: {E_0: 4 mm d-1, t_dy: 1 d, E_s1: 2 mm, REW: 9 mm, E_s2: 0 mm, C_E: 3.5 mm d-0.5}, expect: 4 mm, kind: exact}
+    - {given: {E_0: 6 mm d-1, t_dy: 1 d, E_s1: 4 mm, REW: 9 mm, E_s2: 0 mm, C_E: 3.5 mm d-0.5}, expect: 5.6 mm, kind: exact}
+    - {given: {E_0: 6 mm d-1, t_dy: 1 d, E_s1: 9 mm, REW: 9 mm, E_s2: 10 mm, C_E: 3.5 mm d-0.5}, expect: 0.5948100502 mm, kind: hand}
+
+- id: stage2_coefficient_conductivity
+  name: Stage 2 evaporation coefficient from hydraulic conductivity (Ritchie)
+  layer: estimation
+  basis: regression
+  topic: Evaporation in two stages
+  domains: [water, soil]
+  expr: 'C_E = 2.44 + 1.72*K_01b'
+  units: {C_E: mm d-0.5, K_01b: mm d-1}
+  valid: {K_01b: [0.5 mm d-1, 1.5 mm d-1]}
+  source: [ritchie1972]
+  fitted_to: Four soils from sand to clay
+  note: >-
+    Only four soils. A manual that reprints the line gives the same coefficients for a conductivity in cm/d, but they reproduce the data only with mm/d.
+  tests:
+    - {given: {K_01b: 1.5 mm d-1}, expect: 5.08 mm d-0.5, rtol: 0.015, kind: published, why: Adelanto clay loam}
+    - {given: {K_01b: 1.0 mm d-1}, expect: 4.04 mm d-0.5, rtol: 0.035, kind: published, why: Yolo loam}
+    - {given: {K_01b: 0.6 mm d-1}, expect: 3.50 mm d-0.5, rtol: 0.015, kind: published, why: Houston Black clay}
+    - {given: {K_01b: 0.5 mm d-1}, expect: 3.34 mm d-0.5, rtol: 0.015, kind: published, why: Plainfield sand}
+
+- id: stage1_limit_from_stage2
+  name: Limit of stage 1 evaporation from the coefficient of stage 2 (WEPP)
+  layer: estimation
+  basis: regression
+  topic: Evaporation in two stages
+  domains: [water, soil]
+  expr: 'REW = 9*max(0, C_E - 3)**0.42'
+  units: {REW: mm, C_E: mm d-0.5}
+  source: [savabi1995, ritchie1972]
+  fitted_to: Four soils from sand to clay
+  note: Reproduces the four soils of Ritchie (1972) within 1 mm. It gives zero for C_E below 3 mm d^-0.5, where it should not be used.
+  tests:
+    - {given: {C_E: 5.08 mm d-0.5}, expect: 12 mm, rtol: 0.025, kind: published, why: Adelanto clay loam}
+    - {given: {C_E: 4.04 mm d-0.5}, expect: 9 mm, rtol: 0.025, kind: published, why: Yolo loam}
+    - {given: {C_E: 3.34 mm d-0.5}, expect: 6 mm, rtol: 0.05, kind: published, why: Plainfield sand}
+
+- id: stage2_coefficient_texture
+  name: Stage 2 evaporation coefficient from texture (WEPP)
+  layer: estimation
+  basis: regression
+  topic: Evaporation in two stages
+  domains: [water, soil]
+  expr: 'C_E = 4.165 + 0.02456*f_sand - 0.01703*f_clay - 0.0004*f_sand**2'
+  units: {C_E: mm d-0.5, f_sand: '%', f_clay: '%'}
+  source: [savabi1995]
+  fitted_to: Soils of the WEPP model
+  note: Highest near 31% sand. The manual calls the coefficient the transmissivity of the soil.
+  tests:
+    - {given: {f_sand: 40 %, f_clay: 20 %}, expect: 4.1668 mm d-0.5, kind: hand}
+
+- id: stage2_coefficient_field_capacity
+  name: Stage 2 evaporation coefficient from field capacity (Suleiman-Ritchie)
+  layer: estimation
+  basis: regression
+  topic: Evaporation in two stages
+  domains: [water, soil]
+  expr: 'C_E = 13.9*theta_fc'
+  units: {C_E: mm d-0.5, theta_fc: m3 m-3}
+  valid: {theta_fc: [0.05, 0.43]}
+  source: [suleiman2003]
+  fitted_to: Simulated drying of 12 texture classes
+  note: >-
+    For soil that starts at field capacity (the drained upper limit), without a water table. Eight soils in the laboratory gave 11.9 instead of 13.9, with much more scatter. In columns that were still saturated below a depth of 45 to 75 cm, the coefficient was about four times larger.
+  tests:
+    - {given: {theta_fc: 0.30}, expect: 4.17 mm d-0.5, kind: exact}
+
+- id: desorptivity_mean_diffusivity
+  name: Stage 2 evaporation coefficient from the mean diffusivity
+  layer: solution
+  basis: theory
+  topic: Evaporation in two stages
+  domains: [water]
+  expr: 'C_E = 2*(theta_i - theta_dd)*sqrt(D_wb/pi)'
+  requires: ['theta_i > theta_dd', 'D_wb >= 0']
+  assumptions: [horizontal_1d, uniform_initial, homogeneous, semi_infinite]
+  conditions: The surface is kept at the air-dry water content theta_dd and gravity is ignored.
+  source: [black1969, suleiman2003]
+  note: Exact for a constant diffusivity. With the weighted mean of desorption_mean_diffusivity it is about 1% above the numerical solution for a loam and a clay.
+  tests:
+    - {given: {theta_i: 0.25, theta_dd: 0.05, D_wb: 3.14159265359 cm2 d-1}, expect: 4 mm d-0.5, kind: exact}
+
+- id: desorption_mean_diffusivity
+  name: Weighted mean diffusivity of a drying soil
+  layer: solution
+  basis: theory
+  topic: Evaporation in two stages
+  domains: [water]
+  expr: 'D_wb = 1.85/(theta_i - theta_dd)**1.85*Integral(D_w(theta)*(theta_i - theta)**0.85, theta, theta_dd, theta_i)'
+  requires: ['theta_i > theta_dd']
+  source: [suleiman2003]
+  note: The weight is greatest at the dry surface, through which all the water leaves. In a wetting soil the wet end counts most, so the mean is different.
+
+- id: exponential_diffusivity
+  name: Exponential soil water diffusivity
+  layer: constitutive
+  basis: semi_empirical
+  topic: Flow integrals
+  domains: [water]
+  expr: 'D_w = D_x0*exp(b_Dx*theta)'
+  source: [suleiman2003]
+  note: >-
+    Fitted over a limited range of water contents. In 12 texture classes, b_Dx goes from 15 in clay to 93 in sand, and D_x0 from 0.05 to 0.29 cm2/d.
+  tests:
+    - {given: {D_x0: 0.0951 cm2 d-1, b_Dx: 27.205, theta: 0.2}, expect: 21.93697766 cm2 d-1, kind: hand}
+
+- id: stage2_layer_drying
+  name: Daily drying of a soil layer during stage 2 evaporation (Suleiman-Ritchie)
+  layer: solution
+  basis: semi_empirical
+  topic: Evaporation in two stages
+  domains: [water]
+  expr: 'Dtheta_d = C_sc*(theta_i - theta_dd)'
+  requires: ['theta_i >= theta_dd']
+  conditions: No rain or uptake; theta_i at the start of the day.
+  derived_from: [soil_moisture_drydown]
+  source: [suleiman2003]
+  note: >-
+    theta_dd is the air-dry water content. Use steps of one day, because C_sc was fitted that way. The sum over layers of 1 cm gives the evaporation; the paper equates its first day to C_E, but by calculation it is about 25% less then and approaches C_E*sqrt(t) after some weeks.
+  tests:
+    - {given: {C_sc: 0.5, theta_i: 0.30, theta_dd: 0.04}, expect: 0.13, kind: exact}
+
+- id: stage2_layer_fraction
+  name: Daily loss from a soil layer during stage 2 by depth (Suleiman-Ritchie)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Evaporation in two stages
+  domains: [water]
+  expr: 'C_sc = a_sc*z_lm**b_sc'
+  units: {C_sc: '1', a_sc: '1', z_lm: cm, b_sc: '1'}
+  valid: {z_lm: [1 cm, 100 cm]}
+  source: [suleiman2003]
+  note: Not for depths of less than 1 cm, where the power function goes above 1.
+  tests:
+    - {given: {a_sc: 0.6, z_lm: 2 cm, b_sc: -2}, expect: 0.15, kind: exact}
+
+- id: stage2_layer_factor
+  name: Daily loss at 1 cm during stage 2 from field capacity (Suleiman-Ritchie)
+  layer: estimation
+  basis: regression
+  topic: Evaporation in two stages
+  domains: [water, soil]
+  expr: 'a_sc = 0.56 + 0.3*theta_fc'
+  valid: {theta_fc: [0.05, 0.43]}
+  source: [suleiman2003]
+  fitted_to: Simulated drying of 12 texture classes
+  note: Use it with stage2_layer_exponent and stage2_coefficient_field_capacity. For the eight soils in the laboratory it is 0.5 + 0.24*theta_fc.
+  tests:
+    - {given: {theta_fc: 0.389}, expect: 0.68, rtol: 0.01, kind: published, why: "Clay, Fig. 4"}
+
+- id: stage2_layer_exponent
+  name: Exponent of depth during stage 2 from field capacity (Suleiman-Ritchie)
+  layer: estimation
+  basis: regression
+  topic: Evaporation in two stages
+  domains: [water, soil]
+  expr: 'b_sc = -1.99 + 0.22*theta_fc'
+  valid: {theta_fc: [0.05, 0.43]}
+  source: [suleiman2003]
+  fitted_to: Simulated drying of 12 texture classes
+  note: For the eight soils in the laboratory it is -2.04 + 0.2*theta_fc.
+  tests:
+    - {given: {theta_fc: 0.389}, expect: -1.90, rtol: 0.005, kind: published, why: "Clay, Fig. 4"}
+
+# ---- evapotranspiration of crops in the DSSAT models (Ritchie) -----------------------------------
+
+- id: daytime_temperature
+  name: Mean daytime temperature from daily extremes (Ritchie)
+  layer: estimation
+  basis: regression
+  topic: Crop evapotranspiration (Ritchie)
+  domains: [heat]
+  expr: 'T_dm = 0.6*T_max + 0.4*T_min'
+  source: [ritchie1998]
+  tests:
+    - {given: {T_max: 30 degC, T_min: 15 degC}, expect: 24 degC, kind: exact}
+
+- id: crop_albedo
+  name: Albedo of a growing crop (Ritchie)
+  layer: estimation
+  basis: semi_empirical
+  topic: Crop evapotranspiration (Ritchie)
+  domains: [heat]
+  expr: 'a_sf = 0.23 - (0.23 - a_sb)*exp(-0.75*LAI)'
+  conditions: Before flowering.
+  source: [ritchie1998]
+  note: Goes from the albedo of the soil to 0.23, the albedo of a closed canopy.
+  tests:
+    - {given: {a_sb: 0.13, LAI: 2}, expect: 0.207686984, kind: hand}
+
+- id: crop_albedo_maturity
+  name: Albedo of a maturing crop (Ritchie)
+  layer: estimation
+  basis: regression
+  topic: Crop evapotranspiration (Ritchie)
+  domains: [heat]
+  expr: 'a_sf = 0.23 + (LAI - 4)**2/160'
+  valid: {LAI: [0, 4]}
+  conditions: After flowering, as the green leaf area decreases.
+  source: [ritchie1998]
+  note: >-
+    The chapter prints (LAI - 4) x 2/160, with the exponent turned into a factor. That would lower the albedo of a maturing crop, against its own text; other models print the square.
+  tests:
+    - {given: {LAI: 2}, expect: 0.255, kind: exact}
+
+- id: equilibrium_evaporation_ritchie
+  name: Equilibrium evaporation from solar radiation and temperature (Ritchie)
+  layer: estimation
+  basis: regression
+  topic: Crop evapotranspiration (Ritchie)
+  domains: [water, heat]
+  expr: 'E_eq = R_s*(4.88e-3 - 4.37e-3*a_sf)*(T_dm + 29)'
+  units: {E_eq: mm d-1, R_s: MJ m-2 d-1, a_sf: '1', T_dm: degC}
+  derived_from: [priestley_taylor]
+  source: [ritchie1998]
+  note: A short form of the equation of Priestley and Taylor (without their coefficient), with net radiation of the daytime. The 24-hour net radiation is lower.
+  tests:
+    - {given: {R_s: 20 MJ m-2 d-1, a_sf: 0.2, T_dm: 25 degC}, expect: 4.32648 mm d-1, kind: hand}
+
+- id: ritchie_potential_evapotranspiration
+  name: Potential evapotranspiration of a crop from radiation and temperature (Ritchie)
+  layer: estimation
+  basis: regression
+  topic: Crop evapotranspiration (Ritchie)
+  domains: [water, heat]
+  expr: 'ET_0 = E_eq*Piecewise((0.01*exp(0.18*(T_max + 20)), T_max < 5), (1.1 + 0.05*max(0, T_max - T_ath), True))'
+  units: {ET_0: mm d-1, E_eq: mm d-1, T_max: degC, T_ath: degC}
+  derived_from: [priestley_taylor]
+  source: [ritchie1998]
+  note: >-
+    The factor is 1.1, and not the 1.26 of Priestley and Taylor, because E_eq is for the daytime. It increases on hot days because of warm, dry air from the surroundings. At 5 degC the factor jumps from 0.90 to 1.1. The albedo is that of the crop, so this is not the evapotranspiration of a reference grass.
+  tests:
+    - {given: {E_eq: 4 mm d-1, T_max: 25 degC, T_ath: 32 degC}, expect: 4.4 mm d-1, kind: exact}
+    - {given: {E_eq: 4 mm d-1, T_max: 36 degC, T_ath: 32 degC}, expect: 5.2 mm d-1, kind: exact}
+    - {given: {E_eq: 1 mm d-1, T_max: 0 degC, T_ath: 32 degC}, expect: 0.3659823444 mm d-1, kind: hand}
+
+- id: ritchie_soil_evaporation_below_canopy
+  name: Potential evaporation from soil below a canopy in the DSSAT models (Ritchie)
+  layer: estimation
+  basis: regression
+  topic: Crop evapotranspiration (Ritchie)
+  domains: [water]
+  expr: 'E_0 = Piecewise((ET_0*(1 - 0.43*LAI), LAI < 1), (E_eq*exp(-0.4*LAI), True))'
+  requires: ['LAI >= 0']
+  derived_from: [potential_evaporation_below_canopy]
+  source: [ritchie1998]
+  note: The second part uses the equilibrium rate, because the canopy keeps wind and dry air from the soil. At a leaf area index of 1 the two parts differ by 7%.
+  tests:
+    - {given: {ET_0: 5.5 mm d-1, E_eq: 5 mm d-1, LAI: 0.5}, expect: 4.3175 mm d-1, kind: exact}
+    - {given: {ET_0: 5.5 mm d-1, E_eq: 5 mm d-1, LAI: 3}, expect: 1.50597106 mm d-1, kind: hand}
+
+- id: ritchie_potential_transpiration
+  name: Potential transpiration from leaf area (Ritchie)
+  layer: estimation
+  basis: semi_empirical
+  topic: Crop evapotranspiration (Ritchie)
+  domains: [water]
+  expr: 'T_p = min(ET_0*min(1, LAI/3), ET_0 - E_r)'
+  requires: ['LAI >= 0', 'ET_0 >= E_r']
+  source: [ritchie1998]
+  note: >-
+    E_r is the actual evaporation from the soil. Wet soil makes the air in the canopy more humid, so the plants transpire less. Ritchie (1973) found full evapotranspiration of corn above a leaf area index of 2.7, as long as at least a quarter of the extractable water remained.
+  tests:
+    - {given: {ET_0: 6 mm d-1, LAI: 1.5, E_r: 2 mm d-1}, expect: 3 mm d-1, kind: exact}
+    - {given: {ET_0: 6 mm d-1, LAI: 4, E_r: 1 mm d-1}, expect: 5 mm d-1, kind: exact}
+
+- id: penman_1963
+  name: Potential evaporation from a crop (Penman, 1963)
+  layer: estimation
+  basis: semi_empirical
+  topic: Weather data
+  domains: [water, heat, gas]
+  expr: 'ET_0 = (s_e/gamma_p*R_n/2.4686 + 0.262*(1 + 0.0061*u_2)*(e_s - e_a))/(s_e/gamma_p + 1)'
+  units: {ET_0: mm d-1, s_e: Pa K-1, gamma_p: Pa K-1, R_n: MJ m-2 d-1, u_2: km d-1, e_s: hPa, e_a: hPa}
+  derived_from: [penman_monteith]
+  source: [ritchie1973]
+  note: >-
+    Daily means. The 1 in the wind function is for the roughness of a crop; open water has 0.5. The soil heat flux is ignored. Equation 2 of Ritchie (1973) has an unbalanced parenthesis that puts the term of the wind inside the one of the radiation; the factor of the slope belongs to the radiation only.
+  tests:
+    - {given: {s_e: 145 Pa K-1, gamma_p: 66 Pa K-1, R_n: 15 MJ m-2 d-1, u_2: 200 km d-1, e_s: 25 hPa, e_a: 15 hPa}, expect: 5.995017021 mm d-1, kind: hand}
+
+- id: leaf_resistance
+  name: Resistance of a leaf from its two sides
+  layer: definition
+  basis: theory
+  topic: Crop evapotranspiration (Ritchie)
+  domains: [water, gas]
+  expr: 'r_lf = 1/(1/r_lu + 1/r_ll)'
+  requires: ['r_lu > 0', 'r_ll > 0']
+  source: [ritchie1973]
+  note: The two sides conduct in parallel, per area of one side of the leaf. In corn, daytime values of up to 3 s/cm did not reduce evapotranspiration.
+  tests:
+    - {given: {r_lu: 6 s cm-1, r_ll: 3 s cm-1}, expect: 2 s cm-1, kind: exact}
+
+# ---- soil water balance and root uptake in the DSSAT models (Ritchie) ----------------------------
+
+- id: layer_drainage
+  name: Drainage of a soil layer above field capacity (Ritchie)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Drainage
+  domains: [water]
+  expr: 'q_d = k_dr*max(0, theta - theta_fc)*L_z'
+  conditions: The same coefficient for the whole profile, in steps of one day.
+  source: [ritchie1998]
+  note: >-
+    The water goes to the layer below, whose content increases before its own drainage is calculated. Water beyond saturation passes down at once. Drainage stops at field capacity, which real soils pass slowly.
+  tests:
+    - {given: {k_dr: 0.5 d-1, theta: 0.35, theta_fc: 0.25, L_z: 20 cm}, expect: 10 mm d-1, kind: exact}
+
+- id: layer_upward_flow
+  name: Flow between two dry soil layers (Ritchie)
+  layer: estimation
+  basis: regression
+  topic: Evaporation in two stages
+  domains: [water]
+  expr: 'q = min(100, 0.88*exp(35.4*(theta_x1 + theta_x2)/2))*(theta_x2 - theta_x1)/((L_1 + L_2)/2)'
+  units: {q: cm d-1, theta_x1: m3 m-3, theta_x2: m3 m-3, L_1: cm, L_2: cm}
+  source: [ritchie1998]
+  fitted_to: Data of Rose (1968)
+  conditions: Layer 1 lies above layer 2; only the top layers, as the surface dries.
+  derived_from: [diffusivity]
+  note: >-
+    The same diffusivity for all soils, in terms of the water content above the lower limit of uptake (at least 0). Between soils with different lower limits, water moves by potential and not by this difference. The diffusivity has units of cm2/d; the chapter prints cm/d for its limit of 100.
+  tests:
+    - {given: {theta_x1: 0.05, theta_x2: 0.10, L_1: 5 cm, L_2: 15 cm}, expect: 0.0625899387 cm d-1, kind: hand}
+
+- id: ritchie_root_uptake
+  name: Largest water uptake per length of root (Ritchie)
+  layer: estimation
+  basis: semi_empirical
+  topic: Root water uptake
+  domains: [water, soil]
+  expr: 'u_rl = min(0.03, 0.00267*exp(62*(theta - theta_1500))/(6.68 - log(L_rv)))'
+  units: {u_rl: cm2 d-1, theta: m3 m-3, theta_1500: m3 m-3, L_rv: cm cm-3}
+  valid: {L_rv: [0.01 cm cm-3, 10 cm cm-3]}
+  requires: ['theta >= theta_1500', 'L_rv > 0']
+  derived_from: [root_flux_potential_profile]
+  source: [ritchie1998]
+  note: >-
+    theta_1500 stands for the lower limit of uptake, best measured in the field. From radial flow to a root, with the same conductivity for all soils at the same water content above the lower limit, and a constant difference of potential between soil and root.
+    The limit of 0.03 cm3 per cm of root and day was found by trial and error. Later versions of the model have other constants, with an exponent that depends on the soil.
+  tests:
+    - {given: {theta: 0.10, theta_1500: 0.10, L_rv: 1 cm cm-3}, expect: 0.0004 cm2 d-1, rtol: 0.01, kind: published, why: Fig. 3}
+    - {given: {theta: 0.13, theta_1500: 0.10, L_rv: 2 cm cm-3}, expect: 0.0028648403 cm2 d-1, kind: hand}
+    - {given: {theta: 0.25, theta_1500: 0.10, L_rv: 1 cm cm-3}, expect: 0.03 cm2 d-1, kind: exact}
+
+- id: root_uptake_per_volume
+  name: Root water uptake from the uptake per length of root
+  layer: definition
+  basis: definition
+  topic: Root water uptake
+  domains: [water]
+  expr: 'S_r = u_rl*L_rv'
+  inverse: {u_rl: 'S_r/L_rv'}
+  requires: ['L_rv > 0']
+  conditions: The soil limits the uptake.
+  source: [ritchie1998]
+  note: >-
+    The largest uptake of the layer. If the sum of all layers is more than the potential transpiration, multiply the uptake of every layer by T_p/T_su. The chapter prints the opposite condition (multiply if this ratio is more than 1).
+  tests:
+    - {given: {u_rl: 0.003 cm2 d-1, L_rv: 2 cm cm-3}, expect: 0.006 d-1, kind: exact}
+
+- id: transpiration_supply_factor
+  name: Water stress factor of transpiration from supply and demand (Ritchie)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Root water uptake
+  domains: [water]
+  expr: 'K_st = min(1, T_su/T_p)'
+  requires: ['T_p > 0']
+  source: [ritchie1998]
+  note: Also multiplies the growth of biomass. T_su is the sum of the largest uptake of all layers.
+  tests:
+    - {given: {T_su: 3 mm d-1, T_p: 5 mm d-1}, expect: 0.6, kind: exact}
+
+- id: expansion_supply_factor
+  name: Water stress factor of expansion growth from supply and demand (Ritchie)
+  layer: constitutive
+  basis: semi_empirical
+  topic: Root water uptake
+  domains: [water]
+  expr: 'f_gr = min(1, T_su/(1.5*T_p))'
+  requires: ['T_p > 0']
+  source: [ritchie1998]
+  note: Leaves grow more slowly before the stomata close. An assumption that is hard to test, according to the author.
+  tests:
+    - {given: {T_su: 6 mm d-1, T_p: 5 mm d-1}, expect: 0.8, kind: exact}

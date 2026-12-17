@@ -833,3 +833,31 @@ P_cp:     {name: Rain needed to bring the surface evaporation capacitor to its c
 z_vp0:    {name: Depth of the vaporization plane at the start of stage 2, latex: '\xi', unit: m, kind: parameter, range: [0, null], default: 0.01, show: mm, note: '5 to 15 mm in the laboratory, in all soils.'}
 E_20:     {name: Evaporation rate at the start of stage 2, latex: 'E_{2}', unit: m s-1, kind: parameter, range: [0, null], show: mm d-1, note: 'Or and Lehmann (2019) use 1 mm/d, or half of the potential rate if that is less.'}
 Dtheta_vp: {name: Decrease in water content as the vaporization plane passes, latex: '\Delta\theta', unit: m3 m-3, kind: parameter, range: [0, 1]}
+
+# Two-stage evaporation and crop water use (Ritchie)
+E_sd:     {name: Evaporation from the soil during one time step, latex: 'E_{s}', unit: m, kind: state, range: [0, null], show: mm}
+E_s1:     {name: Cumulative evaporation in stage 1 before the time step, latex: 'E_{s1}', unit: m, kind: state, range: [0, null], show: mm}
+E_s2:     {name: Cumulative evaporation in stage 2 before the time step, latex: 'E_{s2}', unit: m, kind: state, range: [0, null], default: 0.0, show: mm}
+t_dy:     {name: Time step of a daily water balance, latex: '\Delta t', unit: s, kind: parameter, range: [0, null], default: 86400.0, show: d}
+K_01b:    {name: Hydraulic conductivity at a matric potential of -0.1 bar (suction of about 1 m), latex: 'K_{0.1}', unit: m s-1, kind: parameter, range: [0, null], show: mm d-1}
+D_wb:     {name: Weighted mean soil water diffusivity of a drying soil, latex: '\bar{D}', unit: m2 s-1, kind: state, range: [0, null], show: cm2 d-1}
+D_x0:     {name: Factor of the exponential diffusivity, latex: 'C_{1}', unit: m2 s-1, kind: parameter, range: [0, null], show: cm2 d-1}
+b_Dx:     {name: Exponent of the exponential diffusivity, latex: 'C_{2}', unit: '1', kind: parameter, range: [0, null]}
+C_sc:     {name: Fraction of the water above air-dryness that a soil layer loses in one day of stage 2, latex: 'C', unit: '1', kind: state, range: [0, 1]}
+a_sc:     {name: Fraction lost at a depth of 1 cm in one day of stage 2, latex: 'a', unit: '1', kind: parameter, range: [0, 1]}
+b_sc:     {name: Exponent of depth in the water loss during stage 2, latex: 'b', unit: '1', kind: parameter, range: [null, 0]}
+z_lm:     {name: Depth of a soil layer below the surface, latex: 'z', unit: m, kind: parameter, range: [0, null], show: cm}
+Dtheta_d: {name: Decrease in water content during one day, latex: '\Delta\theta', unit: m3 m-3, kind: state, range: [0, 1]}
+T_dm:     {name: Mean air temperature of the daytime, latex: 'T_{D}', unit: K, kind: state, range: [173.15, 373.15], show: degC}
+T_ath:    {name: Daily maximum temperature above which advection raises evapotranspiration, latex: 'T_{th}', unit: K, kind: parameter, range: [173.15, 373.15], default: 305.15, show: degC, note: '32 degC for most crops and 24 degC for winter cereals (Ritchie, 1998); 35 degC in later code.'}
+a_sb:     {name: Albedo of the bare soil, latex: '\alpha_{s}', unit: '1', kind: parameter, range: [0, 1]}
+E_eq:     {name: Equilibrium evaporation rate, latex: 'E_{eq}', unit: m s-1, kind: state, range: [0, null], show: mm d-1}
+r_lf:     {name: Resistance of a leaf to vapor diffusion (both sides), latex: 'r_{l}', unit: s m-1, kind: state, range: [0, null], show: s cm-1}
+r_lu:     {name: Resistance of the upper (adaxial) side of a leaf, latex: 'r_{ad}', unit: s m-1, kind: parameter, range: [0, null], show: s cm-1}
+r_ll:     {name: Resistance of the lower (abaxial) side of a leaf, latex: 'r_{ab}', unit: s m-1, kind: parameter, range: [0, null], show: s cm-1}
+u_rl:     {name: Largest water uptake per length of root, latex: 'q_{r}', unit: m2 s-1, kind: state, range: [0, null], show: cm2 d-1}
+T_su:     {name: Largest water uptake of the whole root zone, latex: 'T_{r}', unit: m s-1, kind: state, range: [0, null], show: mm d-1}
+f_gr:     {name: Water stress factor of expansion growth, latex: 'f_{g}', unit: '1', kind: state, range: [0, 1]}
+k_dr:     {name: Fraction of the drainable water that leaves a soil profile per time, latex: 'k_{d}', unit: s-1, kind: parameter, range: [0, null], show: d-1}
+theta_x1: {name: Water content above the lower limit in the upper layer, latex: '\theta''_{1}', unit: m3 m-3, kind: state, range: [0, 1]}
+theta_x2: {name: Water content above the lower limit in the lower layer, latex: '\theta''_{2}', unit: m3 m-3, kind: state, range: [0, 1]}

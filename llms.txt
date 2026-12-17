@@ -185,6 +185,7 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - matric_flux_potential_gardner: Matric flux potential for an exponential conductivity [water; gardner]. `Phi_m = K_s*(exp(alpha_G*h_0) - exp(alpha_G*h_i))/alpha_G` (gardner1958)
 - capillary_length: Macroscopic capillary length [water]. `lambda_c = Integral(K(h), h, h_i, h_0)/(K(h_0) - K(h_i))` (white1987)
 - capillary_length_gardner: Capillary length for an exponential conductivity [water; gardner]. `lambda_c = 1/alpha_G` (white1987)
+- exponential_diffusivity: Exponential soil water diffusivity [water]. `D_w = D_x0*exp(b_Dx*theta)` (suleiman2003)
 ### Flux laws
 - darcy: Darcy's law [water]. `q = -K_s*D(H, z)` (darcy1856)
 - darcy_column: Darcy's law between two points [water]. `q = -K_s*(H_2 - H_1)/L_c` Only for: Saturated, uniform column; H1 at the lower end and H2 at the upper end. (jury2004)
@@ -281,6 +282,7 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - campbell_drainage: Water content of a draining Campbell soil [water; campbell]. `theta = theta_s*min((-z*theta_s/((2*b_c + 3)*K_s*t))**(1/(2*b_c + 2)), 1)` Only for: Initially saturated, deep soil; no flow at the surface after t = 0. (sisson1980)
 - field_capacity_nachabe: Field capacity from a drainage rate (Nachabe) [water; brooks_corey]. `theta_fc = theta_r + (theta_s - theta_r)*(q_fc/K_s)**(1/(3 + 2/lambda_bc))` (nachabe1998, krueger2024)
 - field_capacity_flux: Flux-based field capacity (Twarakavi) [water; van_genuchten]. `theta_fc = theta_r + (theta_s - theta_r)*n_vg**(0.6*log10(q_fc/K_s))` (twarakavi2009)
+- layer_drainage: Drainage of a soil layer above field capacity (Ritchie) [water]. `q_d = k_dr*max(0, theta - theta_fc)*L_z` Only for: The same coefficient for the whole profile, in steps of one day. (ritchie1998)
 ### Root water uptake
 - leaf_water_use_efficiency: Water use efficiency of a leaf [water, gas]. `WUE_l = c_dr*p_CO2/(1.6*(e_l - e_a))` (cernusak2007, sinclair1984)
 - feddes: Root water uptake reduction (Feddes) [water; feddes]. `a_r = Piecewise((0, h >= h_1), ((h_1 - h)/(h_1 - h_2), h > h_2), (1, h >= h_3), ((h - h_4)/(h_3 - h_4), h > h_4), (0, True))` (feddes1978)
@@ -291,6 +293,10 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - root_flux_potential_profile: Matric flux potential around a single root [water, soil]. `Phi_m = Phi_rt + S_r/4*(2*(r_c**2 + r_rt**2)*log(r/r_rt) + r_rt**2 - r**2)` Only for: Radial flow to one root; the soil between r_rt and r_c dries at the same rate S_r everywhere, and gravity is ignored. (dejongvanlier2008)
 - root_uptake_flux_potential: Root water uptake limited by flow through the soil to the roots [water, soil]. `S_r = 4*(Phi_b - Phi_rt)/B_r` where `B_r = r_rt**2 - a_rt**2*r_c**2 + 2*(r_c**2 + r_rt**2)*log(a_rt*r_c/r_rt)` Only for: Parallel roots at equal distances; the soil dries at the same rate everywhere, and gravity is ignored between roots. (dejongvanlier2008)
 - actual_transpiration: Actual transpiration [water]. `T_a = Integral(S_r(z), z, -L_z, 0)` (feddes1978)
+- ritchie_root_uptake: Largest water uptake per length of root (Ritchie) [water, soil]. `u_rl = min(0.03, 0.00267*exp(62*(theta - theta_1500))/(6.68 - log(L_rv)))` Fixed units: u_rl cm2 d-1, theta m3 m-3, theta_1500 m3 m-3, L_rv cm cm-3. (ritchie1998)
+- root_uptake_per_volume: Root water uptake from the uptake per length of root [water]. `S_r = u_rl*L_rv` Only for: The soil limits the uptake. (ritchie1998)
+- transpiration_supply_factor: Water stress factor of transpiration from supply and demand (Ritchie) [water]. `K_st = min(1, T_su/T_p)` (ritchie1998)
+- expansion_supply_factor: Water stress factor of expansion growth from supply and demand (Ritchie) [water]. `f_gr = min(1, T_su/(1.5*T_p))` (ritchie1998)
 ### Surface energy balance
 - penman_monteith: Evaporation from a surface (Penman-Monteith) [water, heat, gas]. `LE = (s_e*(R_n - G_0) + rho_a*c_p*(e_s - e_a)/r_a)/(s_e + gamma_p*(1 + r_s/r_a))` Only for: Steady energy balance of a surface that behaves as one layer. (penman1948, monteith1965)
 - priestley_taylor: Evaporation from a wet surface (Priestley-Taylor) [water, heat, gas]. `LE = alpha_PT*s_e/(s_e + gamma_p)*(R_n - G_0)` Only for: A large, wet surface without dry air from around it. (priestley1972)
@@ -322,6 +328,7 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - net_radiation_fao56: Daily mean net radiation (FAO-56) [heat]. `R_n = (1 - a_sf)*R_s - R_nl` (allen1998)
 - hargreaves_et: Reference evapotranspiration from temperature (Hargreaves) [water, heat]. `ET_0 = 0.0023*0.408*R_a*(T_air + 17.8)*sqrt(T_max - T_min)` Fixed units: ET_0 mm d-1, R_a MJ m-2 d-1, T_air degC, T_max degC, T_min degC. Only for: Stations that measure only temperature; means of a day or longer, checked against fao56_reference_et in the region. (hargreaves1985, allen1998)
 - jensen_haise: Reference evapotranspiration from radiation and temperature (Jensen-Haise) [water, heat]. `ET_0 = R_s*max(0, 0.025*T_air + 0.08)/(L_v*rho_w)` Fixed units: ET_0 m s-1, R_s W m-2, T_air degC, L_v J kg-1, rho_w kg m-3. (jensen1963, or2019)
+- penman_1963: Potential evaporation from a crop (Penman, 1963) [water, heat, gas]. `ET_0 = (s_e/gamma_p*R_n/2.4686 + 0.262*(1 + 0.0061*u_2)*(e_s - e_a))/(s_e/gamma_p + 1)` Fixed units: ET_0 mm d-1, s_e Pa K-1, gamma_p Pa K-1, R_n MJ m-2 d-1, u_2 km d-1, e_s hPa, e_a hPa. (ritchie1973)
 ### Properties of water
 - water_density: Density of water [water, heat]. `rho_w = 1000*(1 - (T + 288.9414)/(508929.2*(T + 68.12963))*(T - 3.9863)**2)` Fixed units: rho_w kg m-3, T degC. (mccutcheon1993)
 - water_viscosity: Viscosity of water [water, heat]. `mu_w = 1.002e-3*10**((20 - T)/(T + 96)*(1.2364 - 1.37e-3*(20 - T) + 5.7e-6*(20 - T)**2))` Fixed units: mu_w Pa s, T degC. (kestin1978)
@@ -680,6 +687,29 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - capacitor_rain_threshold: Rain that fills the surface evaporation capacitor to its critical water content [water]. `P_cp = L_C*(theta_cr - theta_i)` (lehmann2019)
 - stage2_evaporation_plane: Cumulative evaporation of stage 2 from the receding vaporization plane [water, gas]. `E_c = Dtheta_vp*(sqrt(z_vp0**2 + 2*z_vp0*E_20*t/Dtheta_vp) - z_vp0)` Only for: Vapor diffuses in steady state through a dry layer, whose lower limit recedes as the water evaporates; t from the start of stage 2. (or2019)
 - potential_evaporation_below_canopy: Potential evaporation from soil below a canopy (Ritchie) [water]. `E_0 = ET_0*exp(-0.398*LAI)` (ritchie1972, or2019)
+### Evaporation in two stages
+- two_stage_evaporation: Cumulative evaporation from bare soil in two stages (Ritchie) [water]. `E_c = Piecewise((E_0*t, E_0*t <= REW), (REW + C_E*sqrt(t - REW/E_0), True))` Only for: Constant potential rate, no rain, and the soil wet at t = 0. (ritchie1972)
+- ritchie_daily_evaporation: Evaporation from the soil on one day (Ritchie) [water]. `E_sd = Piecewise((E_0*t_dy, E_s1 + E_0*t_dy <= REW), (E_0*t_dy - 0.4*(E_s1 + E_0*t_dy - REW), E_s1 < REW), (min(E_0*t_dy, sqrt(E_s2**2 + C_E**2*t_dy) - E_s2), True))` Only for: Steps of one day. (ritchie1972, ritchie1998)
+- stage2_coefficient_conductivity: Stage 2 evaporation coefficient from hydraulic conductivity (Ritchie) [water, soil]. `C_E = 2.44 + 1.72*K_01b` Fixed units: C_E mm d-0.5, K_01b mm d-1. (ritchie1972)
+- stage1_limit_from_stage2: Limit of stage 1 evaporation from the coefficient of stage 2 (WEPP) [water, soil]. `REW = 9*max(0, C_E - 3)**0.42` Fixed units: REW mm, C_E mm d-0.5. (savabi1995, ritchie1972)
+- stage2_coefficient_texture: Stage 2 evaporation coefficient from texture (WEPP) [water, soil]. `C_E = 4.165 + 0.02456*f_sand - 0.01703*f_clay - 0.0004*f_sand**2` Fixed units: C_E mm d-0.5, f_sand %, f_clay %. (savabi1995)
+- stage2_coefficient_field_capacity: Stage 2 evaporation coefficient from field capacity (Suleiman-Ritchie) [water, soil]. `C_E = 13.9*theta_fc` Fixed units: C_E mm d-0.5, theta_fc m3 m-3. (suleiman2003)
+- desorptivity_mean_diffusivity: Stage 2 evaporation coefficient from the mean diffusivity [water]. `C_E = 2*(theta_i - theta_dd)*sqrt(D_wb/pi)` Only for: The surface is kept at the air-dry water content theta_dd and gravity is ignored. (black1969, suleiman2003)
+- desorption_mean_diffusivity: Weighted mean diffusivity of a drying soil [water]. `D_wb = 1.85/(theta_i - theta_dd)**1.85*Integral(D_w(theta)*(theta_i - theta)**0.85, theta, theta_dd, theta_i)` (suleiman2003)
+- stage2_layer_drying: Daily drying of a soil layer during stage 2 evaporation (Suleiman-Ritchie) [water]. `Dtheta_d = C_sc*(theta_i - theta_dd)` Only for: No rain or uptake; theta_i at the start of the day. (suleiman2003)
+- stage2_layer_fraction: Daily loss from a soil layer during stage 2 by depth (Suleiman-Ritchie) [water]. `C_sc = a_sc*z_lm**b_sc` Fixed units: C_sc 1, a_sc 1, z_lm cm, b_sc 1. (suleiman2003)
+- stage2_layer_factor: Daily loss at 1 cm during stage 2 from field capacity (Suleiman-Ritchie) [water, soil]. `a_sc = 0.56 + 0.3*theta_fc` (suleiman2003)
+- stage2_layer_exponent: Exponent of depth during stage 2 from field capacity (Suleiman-Ritchie) [water, soil]. `b_sc = -1.99 + 0.22*theta_fc` (suleiman2003)
+- layer_upward_flow: Flow between two dry soil layers (Ritchie) [water]. `q = min(100, 0.88*exp(35.4*(theta_x1 + theta_x2)/2))*(theta_x2 - theta_x1)/((L_1 + L_2)/2)` Fixed units: q cm d-1, theta_x1 m3 m-3, theta_x2 m3 m-3, L_1 cm, L_2 cm. Only for: Layer 1 lies above layer 2; only the top layers, as the surface dries. (ritchie1998)
+### Crop evapotranspiration (Ritchie)
+- daytime_temperature: Mean daytime temperature from daily extremes (Ritchie) [heat]. `T_dm = 0.6*T_max + 0.4*T_min` (ritchie1998)
+- crop_albedo: Albedo of a growing crop (Ritchie) [heat]. `a_sf = 0.23 - (0.23 - a_sb)*exp(-0.75*LAI)` Only for: Before flowering. (ritchie1998)
+- crop_albedo_maturity: Albedo of a maturing crop (Ritchie) [heat]. `a_sf = 0.23 + (LAI - 4)**2/160` Only for: After flowering, as the green leaf area decreases. (ritchie1998)
+- equilibrium_evaporation_ritchie: Equilibrium evaporation from solar radiation and temperature (Ritchie) [water, heat]. `E_eq = R_s*(4.88e-3 - 4.37e-3*a_sf)*(T_dm + 29)` Fixed units: E_eq mm d-1, R_s MJ m-2 d-1, a_sf 1, T_dm degC. (ritchie1998)
+- ritchie_potential_evapotranspiration: Potential evapotranspiration of a crop from radiation and temperature (Ritchie) [water, heat]. `ET_0 = E_eq*Piecewise((0.01*exp(0.18*(T_max + 20)), T_max < 5), (1.1 + 0.05*max(0, T_max - T_ath), True))` Fixed units: ET_0 mm d-1, E_eq mm d-1, T_max degC, T_ath degC. (ritchie1998)
+- ritchie_soil_evaporation_below_canopy: Potential evaporation from soil below a canopy in the DSSAT models (Ritchie) [water]. `E_0 = Piecewise((ET_0*(1 - 0.43*LAI), LAI < 1), (E_eq*exp(-0.4*LAI), True))` (ritchie1998)
+- ritchie_potential_transpiration: Potential transpiration from leaf area (Ritchie) [water]. `T_p = min(ET_0*min(1, LAI/3), ET_0 - E_r)` (ritchie1998)
+- leaf_resistance: Resistance of a leaf from its two sides [water, gas]. `r_lf = 1/(1/r_lu + 1/r_ll)` (ritchie1973)
 
 ## Soil data
 
@@ -1529,6 +1559,32 @@ Format: id [SI unit]: name
 - z_vp0 [m]: Depth of the vaporization plane at the start of stage 2, default 0.01
 - E_20 [m s-1]: Evaporation rate at the start of stage 2
 - Dtheta_vp [m3 m-3]: Decrease in water content as the vaporization plane passes
+- E_sd [m]: Evaporation from the soil during one time step
+- E_s1 [m]: Cumulative evaporation in stage 1 before the time step
+- E_s2 [m]: Cumulative evaporation in stage 2 before the time step, default 0
+- t_dy [s]: Time step of a daily water balance, default 86400
+- K_01b [m s-1]: Hydraulic conductivity at a matric potential of -0.1 bar (suction of about 1 m)
+- D_wb [m2 s-1]: Weighted mean soil water diffusivity of a drying soil
+- D_x0 [m2 s-1]: Factor of the exponential diffusivity
+- b_Dx [1]: Exponent of the exponential diffusivity
+- C_sc [1]: Fraction of the water above air-dryness that a soil layer loses in one day of stage 2
+- a_sc [1]: Fraction lost at a depth of 1 cm in one day of stage 2
+- b_sc [1]: Exponent of depth in the water loss during stage 2
+- z_lm [m]: Depth of a soil layer below the surface
+- Dtheta_d [m3 m-3]: Decrease in water content during one day
+- T_dm [K]: Mean air temperature of the daytime
+- T_ath [K]: Daily maximum temperature above which advection raises evapotranspiration, default 305.15
+- a_sb [1]: Albedo of the bare soil
+- E_eq [m s-1]: Equilibrium evaporation rate
+- r_lf [s m-1]: Resistance of a leaf to vapor diffusion (both sides)
+- r_lu [s m-1]: Resistance of the upper (adaxial) side of a leaf
+- r_ll [s m-1]: Resistance of the lower (abaxial) side of a leaf
+- u_rl [m2 s-1]: Largest water uptake per length of root
+- T_su [m s-1]: Largest water uptake of the whole root zone
+- f_gr [1]: Water stress factor of expansion growth
+- k_dr [s-1]: Fraction of the drainable water that leaves a soil profile per time
+- theta_x1 [m3 m-3]: Water content above the lower limit in the upper layer
+- theta_x2 [m3 m-3]: Water content above the lower limit in the lower layer
 
 ## References
 
@@ -1781,5 +1837,9 @@ Format: id [SI unit]: name
 - lehmann2018: Lehmann, P., et al. 2018. Soil texture effects on surface resistance to bare-soil evaporation. Geophysical Research Letters 45. doi:10.1029/2018GL078803
 - assouline2014: Assouline, S., Or, D. 2014. The concept of field capacity revisited: Defining intrinsic static and dynamic criteria for soil internal drainage dynamics. Water Resour. Res. 50:4787-4802. doi:10.1002/2014WR015475
 - jensen1963: Jensen, M.E., Haise, H.R. 1963. Estimating evapotranspiration from solar radiation. Journal of the Irrigation and Drainage Division 89:15-41. doi:10.1061/JRCEA4.0000287
+- ritchie1973: Ritchie, J.T. 1973. Influence of soil water status and meteorological conditions on evaporation from a corn canopy. Agronomy Journal 65:893-897. doi:10.2134/agronj1973.00021962006500060014x
+- ritchie1998: Ritchie, J.T. 1998. Soil water balance and plant water stress. In: Tsuji, G.Y., et al. (eds.) Understanding Options for Agricultural Production, 41-54. Kluwer. doi:10.1007/978-94-017-3624-4_3
+- suleiman2003: Suleiman, A.A., Ritchie, J.T. 2003. Modeling soil water redistribution during second-stage evaporation. Soil Sci. Soc. Am. J. 67:377-386. doi:10.2136/sssaj2003.3770
+- savabi1995: Savabi, M.R., Williams, J.R. 1995. Water balance and percolation. In: Flanagan, D.C., Nearing, M.A. (eds.) USDA Water Erosion Prediction Project: Hillslope Profile and Watershed Model Documentation, chapter 5. NSERL Report 10, West Lafayette, Indiana.
 
 End of file

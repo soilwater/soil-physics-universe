@@ -92,7 +92,7 @@ def test_has_tests_and_conditions(eq):
     if eq.is_field and not eq.record.get("solver") and not eq.record.get("solutions"):
         assert eq.id in {"continuity", "bruce_klute", "drainage_characteristic", "actual_transpiration", "vapor_flux",
                          "liquid_flux_nonisothermal", "philip_de_vries", "total_heat_flux", "coupled_heat", "continuity_3d", "gas_continuity", "air_flux", "kinetic_sorption", "solute_flux", "solute_transport", "flux_concentration",
-                         "mobile_immobile", "mobile_immobile_exchange", "integral_energy"}, "say how to solve it"
+                         "mobile_immobile", "mobile_immobile_exchange", "integral_energy", "desorption_mean_diffusivity"}, "say how to solve it"
 
 
 @pytest.mark.parametrize("eq, case", CASES)

@@ -9526,6 +9526,339 @@
    ],
    "unless": [],
    "difference": false
+  },
+  "E_sd": {
+   "name": "Evaporation from the soil during one time step",
+   "latex": "E_{s}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "E_s1": {
+   "name": "Cumulative evaporation in stage 1 before the time step",
+   "latex": "E_{s1}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "E_s2": {
+   "name": "Cumulative evaporation in stage 2 before the time step",
+   "latex": "E_{s2}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "default": 0.0,
+   "unless": [],
+   "difference": false,
+   "show": "mm"
+  },
+  "t_dy": {
+   "name": "Time step of a daily water balance",
+   "latex": "\\Delta t",
+   "unit": "s",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 86400.0,
+   "unless": [],
+   "difference": false,
+   "show": "d"
+  },
+  "K_01b": {
+   "name": "Hydraulic conductivity at a matric potential of -0.1 bar (suction of about 1 m)",
+   "latex": "K_{0.1}",
+   "unit": "m s-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm d-1"
+  },
+  "D_wb": {
+   "name": "Weighted mean soil water diffusivity of a drying soil",
+   "latex": "\\bar{D}",
+   "unit": "m2 s-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "cm2 d-1"
+  },
+  "D_x0": {
+   "name": "Factor of the exponential diffusivity",
+   "latex": "C_{1}",
+   "unit": "m2 s-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "cm2 d-1"
+  },
+  "b_Dx": {
+   "name": "Exponent of the exponential diffusivity",
+   "latex": "C_{2}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "C_sc": {
+   "name": "Fraction of the water above air-dryness that a soil layer loses in one day of stage 2",
+   "latex": "C",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "a_sc": {
+   "name": "Fraction lost at a depth of 1 cm in one day of stage 2",
+   "latex": "a",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "b_sc": {
+   "name": "Exponent of depth in the water loss during stage 2",
+   "latex": "b",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    null,
+    0
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "z_lm": {
+   "name": "Depth of a soil layer below the surface",
+   "latex": "z",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "cm"
+  },
+  "Dtheta_d": {
+   "name": "Decrease in water content during one day",
+   "latex": "\\Delta\\theta",
+   "unit": "m3 m-3",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "T_dm": {
+   "name": "Mean air temperature of the daytime",
+   "latex": "T_{D}",
+   "unit": "K",
+   "kind": "state",
+   "range": [
+    173.15,
+    373.15
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "degC"
+  },
+  "T_ath": {
+   "name": "Daily maximum temperature above which advection raises evapotranspiration",
+   "latex": "T_{th}",
+   "unit": "K",
+   "kind": "parameter",
+   "range": [
+    173.15,
+    373.15
+   ],
+   "default": 305.15,
+   "unless": [],
+   "difference": false,
+   "show": "degC",
+   "note": "32 degC for most crops and 24 degC for winter cereals (Ritchie, 1998); 35 degC in later code."
+  },
+  "a_sb": {
+   "name": "Albedo of the bare soil",
+   "latex": "\\alpha_{s}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "E_eq": {
+   "name": "Equilibrium evaporation rate",
+   "latex": "E_{eq}",
+   "unit": "m s-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm d-1"
+  },
+  "r_lf": {
+   "name": "Resistance of a leaf to vapor diffusion (both sides)",
+   "latex": "r_{l}",
+   "unit": "s m-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "s cm-1"
+  },
+  "r_lu": {
+   "name": "Resistance of the upper (adaxial) side of a leaf",
+   "latex": "r_{ad}",
+   "unit": "s m-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "s cm-1"
+  },
+  "r_ll": {
+   "name": "Resistance of the lower (abaxial) side of a leaf",
+   "latex": "r_{ab}",
+   "unit": "s m-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "s cm-1"
+  },
+  "u_rl": {
+   "name": "Largest water uptake per length of root",
+   "latex": "q_{r}",
+   "unit": "m2 s-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "cm2 d-1"
+  },
+  "T_su": {
+   "name": "Largest water uptake of the whole root zone",
+   "latex": "T_{r}",
+   "unit": "m s-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm d-1"
+  },
+  "f_gr": {
+   "name": "Water stress factor of expansion growth",
+   "latex": "f_{g}",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "k_dr": {
+   "name": "Fraction of the drainable water that leaves a soil profile per time",
+   "latex": "k_{d}",
+   "unit": "s-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "d-1"
+  },
+  "theta_x1": {
+   "name": "Water content above the lower limit in the upper layer",
+   "latex": "\\theta'_{1}",
+   "unit": "m3 m-3",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "theta_x2": {
+   "name": "Water content above the lower limit in the lower layer",
+   "latex": "\\theta'_{2}",
+   "unit": "m3 m-3",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
   }
  },
  "equations": [
@@ -9809,7 +10142,8 @@
      "gas_surface_flux_production",
      "mass_concentration",
      "linear_isotherm",
-     "kd_from_koc"
+     "kd_from_koc",
+     "root_uptake_per_volume"
     ]
    }
   },
@@ -10936,7 +11270,11 @@
      "soil_resistance_exponential",
      "soil_resistance_saturation",
      "soil_resistance_field_capacity",
-     "evaporation_efficiency_logistic"
+     "evaporation_efficiency_logistic",
+     "desorption_mean_diffusivity",
+     "exponential_diffusivity",
+     "layer_drainage",
+     "ritchie_root_uptake"
     ],
     "same_form": [
      "bulk_density",
@@ -11097,7 +11435,11 @@
      "soil_resistance_exponential",
      "soil_resistance_saturation",
      "soil_resistance_field_capacity",
-     "evaporation_efficiency_logistic"
+     "evaporation_efficiency_logistic",
+     "desorption_mean_diffusivity",
+     "exponential_diffusivity",
+     "layer_drainage",
+     "ritchie_root_uptake"
     ],
     "same_form": [
      "vapor_water_content",
@@ -11576,7 +11918,11 @@
      "soil_resistance_exponential",
      "soil_resistance_saturation",
      "soil_resistance_field_capacity",
-     "evaporation_efficiency_logistic"
+     "evaporation_efficiency_logistic",
+     "desorption_mean_diffusivity",
+     "exponential_diffusivity",
+     "layer_drainage",
+     "ritchie_root_uptake"
     ],
     "same_form": []
    }
@@ -11715,7 +12061,8 @@
      "gas_surface_flux_production",
      "mass_concentration",
      "linear_isotherm",
-     "kd_from_koc"
+     "kd_from_koc",
+     "root_uptake_per_volume"
     ]
    }
   },
@@ -11788,7 +12135,8 @@
     ],
     "same_form": [
      "water_transfer_dual",
-     "capacitor_rain_threshold"
+     "capacitor_rain_threshold",
+     "stage2_layer_drying"
     ]
    }
   },
@@ -12214,7 +12562,8 @@
      "gas_surface_flux_production",
      "mass_concentration",
      "linear_isotherm",
-     "kd_from_koc"
+     "kd_from_koc",
+     "root_uptake_per_volume"
     ]
    }
   },
@@ -13811,7 +14160,11 @@
      "soil_resistance_exponential",
      "soil_resistance_saturation",
      "soil_resistance_field_capacity",
-     "evaporation_efficiency_logistic"
+     "evaporation_efficiency_logistic",
+     "desorption_mean_diffusivity",
+     "exponential_diffusivity",
+     "layer_drainage",
+     "ritchie_root_uptake"
     ],
     "same_form": []
    }
@@ -14180,7 +14533,11 @@
      "soil_resistance_exponential",
      "soil_resistance_saturation",
      "soil_resistance_field_capacity",
-     "evaporation_efficiency_logistic"
+     "evaporation_efficiency_logistic",
+     "desorption_mean_diffusivity",
+     "exponential_diffusivity",
+     "layer_drainage",
+     "ritchie_root_uptake"
     ],
     "same_form": []
    }
@@ -14462,7 +14819,11 @@
      "soil_resistance_exponential",
      "soil_resistance_saturation",
      "soil_resistance_field_capacity",
-     "evaporation_efficiency_logistic"
+     "evaporation_efficiency_logistic",
+     "desorption_mean_diffusivity",
+     "exponential_diffusivity",
+     "layer_drainage",
+     "ritchie_root_uptake"
     ],
     "same_form": []
    }
@@ -14785,7 +15146,11 @@
      "soil_resistance_exponential",
      "soil_resistance_saturation",
      "soil_resistance_field_capacity",
-     "evaporation_efficiency_logistic"
+     "evaporation_efficiency_logistic",
+     "desorption_mean_diffusivity",
+     "exponential_diffusivity",
+     "layer_drainage",
+     "ritchie_root_uptake"
     ],
     "same_form": []
    }
@@ -15157,7 +15522,8 @@
      "gas_surface_flux_production",
      "mass_concentration",
      "linear_isotherm",
-     "kd_from_koc"
+     "kd_from_koc",
+     "root_uptake_per_volume"
     ]
    }
   },
@@ -18233,9 +18599,12 @@
     "leads_to": [
      "richards_theta",
      "horizontal_absorption",
-     "log_conductivity_slope"
+     "log_conductivity_slope",
+     "layer_upward_flow"
     ],
-    "alternatives": [],
+    "alternatives": [
+     "exponential_diffusivity"
+    ],
     "output_used_by": [
      "richards_theta",
      "horizontal_absorption",
@@ -18243,7 +18612,8 @@
      "moisture_wave_amplitude",
      "moisture_wave_lag",
      "log_conductivity_slope",
-     "sorptivity_parlange"
+     "sorptivity_parlange",
+     "desorption_mean_diffusivity"
     ],
     "same_form": [
      "bulk_density",
@@ -19919,7 +20289,9 @@
     "output_used_by": [
      "evaporation_reduction",
      "initial_crop_coefficient",
-     "evaporation_reduction_moisture"
+     "evaporation_reduction_moisture",
+     "two_stage_evaporation",
+     "ritchie_daily_evaporation"
     ],
     "same_form": []
    }
@@ -20639,7 +21011,8 @@
      "gas_surface_flux_production",
      "mass_concentration",
      "linear_isotherm",
-     "kd_from_koc"
+     "kd_from_koc",
+     "root_uptake_per_volume"
     ]
    }
   },
@@ -20879,7 +21252,9 @@
    "reviewed_by": [],
    "connections": {
     "derived_from": [],
-    "leads_to": [],
+    "leads_to": [
+     "stage2_layer_drying"
+    ],
     "alternatives": [],
     "output_used_by": [
      "degree_of_saturation",
@@ -20953,7 +21328,11 @@
      "soil_resistance_exponential",
      "soil_resistance_saturation",
      "soil_resistance_field_capacity",
-     "evaporation_efficiency_logistic"
+     "evaporation_efficiency_logistic",
+     "desorption_mean_diffusivity",
+     "exponential_diffusivity",
+     "layer_drainage",
+     "ritchie_root_uptake"
     ],
     "same_form": []
    }
@@ -21716,7 +22095,8 @@
     "output_used_by": [],
     "same_form": [
      "available_water_capacity",
-     "capacitor_rain_threshold"
+     "capacitor_rain_threshold",
+     "stage2_layer_drying"
     ]
    }
   },
@@ -22769,7 +23149,8 @@
      "moisture_wave_amplitude",
      "moisture_wave_lag",
      "log_conductivity_slope",
-     "sorptivity_parlange"
+     "sorptivity_parlange",
+     "desorption_mean_diffusivity"
     ],
     "same_form": []
    }
@@ -23247,7 +23628,8 @@
      "pore_volumes",
      "canopy_water_balance",
      "capacitor_leakage",
-     "stage2_evaporation_plane"
+     "stage2_evaporation_plane",
+     "two_stage_evaporation"
     ],
     "same_form": []
    }
@@ -24997,7 +25379,8 @@
      "pore_volumes",
      "canopy_water_balance",
      "capacitor_leakage",
-     "stage2_evaporation_plane"
+     "stage2_evaporation_plane",
+     "two_stage_evaporation"
     ],
     "same_form": []
    }
@@ -25159,7 +25542,8 @@
      "pore_volumes",
      "canopy_water_balance",
      "capacitor_leakage",
-     "stage2_evaporation_plane"
+     "stage2_evaporation_plane",
+     "two_stage_evaporation"
     ],
     "same_form": []
    }
@@ -25422,7 +25806,9 @@
     "derived_from": [
      "horizontal_absorption"
     ],
-    "leads_to": [],
+    "leads_to": [
+     "two_stage_evaporation"
+    ],
     "alternatives": [],
     "output_used_by": [
      "capacitor_water_balance"
@@ -25637,7 +26023,9 @@
     "leads_to": [
      "field_capacity_nachabe"
     ],
-    "alternatives": [],
+    "alternatives": [
+     "layer_drainage"
+    ],
     "output_used_by": [
      "drainage_from_rate"
     ],
@@ -25866,7 +26254,11 @@
      "soil_resistance_exponential",
      "soil_resistance_saturation",
      "soil_resistance_field_capacity",
-     "evaporation_efficiency_logistic"
+     "evaporation_efficiency_logistic",
+     "desorption_mean_diffusivity",
+     "exponential_diffusivity",
+     "layer_drainage",
+     "ritchie_root_uptake"
     ],
     "same_form": []
    }
@@ -25969,7 +26361,11 @@
      "least_limiting_water_range",
      "evaporation_reduction_moisture",
      "surface_humidity_moisture",
-     "soil_resistance_field_capacity"
+     "soil_resistance_field_capacity",
+     "stage2_coefficient_field_capacity",
+     "stage2_layer_factor",
+     "stage2_layer_exponent",
+     "layer_drainage"
     ],
     "same_form": []
    }
@@ -26063,7 +26459,11 @@
      "least_limiting_water_range",
      "evaporation_reduction_moisture",
      "surface_humidity_moisture",
-     "soil_resistance_field_capacity"
+     "soil_resistance_field_capacity",
+     "stage2_coefficient_field_capacity",
+     "stage2_layer_factor",
+     "stage2_layer_exponent",
+     "layer_drainage"
     ],
     "same_form": []
    }
@@ -26461,7 +26861,8 @@
      "actual_transpiration"
     ],
     "alternatives": [
-     "root_uptake_flux_potential"
+     "root_uptake_flux_potential",
+     "root_uptake_per_volume"
     ],
     "output_used_by": [
      "continuity",
@@ -26634,7 +27035,8 @@
      "matric_flux_potential"
     ],
     "leads_to": [
-     "root_uptake_flux_potential"
+     "root_uptake_flux_potential",
+     "ritchie_root_uptake"
     ],
     "alternatives": [],
     "output_used_by": [
@@ -26726,7 +27128,8 @@
     ],
     "leads_to": [],
     "alternatives": [
-     "root_uptake"
+     "root_uptake",
+     "root_uptake_per_volume"
     ],
     "output_used_by": [
      "continuity",
@@ -26901,7 +27304,8 @@
     "leads_to": [
      "priestley_taylor",
      "fao56_reference_et",
-     "droplet_evaporation"
+     "droplet_evaporation",
+     "penman_1963"
     ],
     "alternatives": [
      "priestley_taylor"
@@ -26979,7 +27383,10 @@
     "derived_from": [
      "penman_monteith"
     ],
-    "leads_to": [],
+    "leads_to": [
+     "equilibrium_evaporation_ritchie",
+     "ritchie_potential_evapotranspiration"
+    ],
     "alternatives": [
      "penman_monteith"
     ],
@@ -27055,14 +27462,17 @@
     "leads_to": [],
     "alternatives": [
      "hargreaves_et",
-     "jensen_haise"
+     "jensen_haise",
+     "penman_1963"
     ],
     "output_used_by": [
      "evaporation_depletion",
      "dual_crop_evapotranspiration",
      "initial_crop_coefficient",
      "crop_evapotranspiration",
-     "potential_evaporation_below_canopy"
+     "potential_evaporation_below_canopy",
+     "ritchie_soil_evaporation_below_canopy",
+     "ritchie_potential_transpiration"
     ],
     "same_form": []
    }
@@ -27175,7 +27585,9 @@
      "dual_crop_evapotranspiration",
      "initial_crop_coefficient",
      "crop_evapotranspiration",
-     "potential_evaporation_below_canopy"
+     "potential_evaporation_below_canopy",
+     "ritchie_soil_evaporation_below_canopy",
+     "ritchie_potential_transpiration"
     ],
     "same_form": []
    }
@@ -27323,7 +27735,8 @@
     "output_used_by": [
      "basal_coefficient_climate",
      "maximum_crop_coefficient",
-     "fao56_reference_et"
+     "fao56_reference_et",
+     "penman_1963"
     ],
     "same_form": []
    }
@@ -27399,7 +27812,8 @@
      "vapor_pressure_slope",
      "saturated_vapor_density",
      "moist_air_thermal_conductivity",
-     "droplet_evaporation"
+     "droplet_evaporation",
+     "penman_1963"
     ],
     "same_form": []
    }
@@ -27500,7 +27914,8 @@
      "evaporation_efficiency_vapor",
      "soil_resistance_half",
      "soil_resistance_efolding",
-     "surface_cooling_by_wetting"
+     "surface_cooling_by_wetting",
+     "penman_1963"
     ],
     "same_form": []
    }
@@ -27964,7 +28379,8 @@
     "output_used_by": [
      "penman_monteith",
      "priestley_taylor",
-     "fao56_reference_et"
+     "fao56_reference_et",
+     "penman_1963"
     ],
     "same_form": []
    }
@@ -28043,14 +28459,17 @@
     "leads_to": [],
     "alternatives": [
      "makkink_et",
-     "jensen_haise"
+     "jensen_haise",
+     "penman_1963"
     ],
     "output_used_by": [
      "evaporation_depletion",
      "dual_crop_evapotranspiration",
      "initial_crop_coefficient",
      "crop_evapotranspiration",
-     "potential_evaporation_below_canopy"
+     "potential_evaporation_below_canopy",
+     "ritchie_soil_evaporation_below_canopy",
+     "ritchie_potential_transpiration"
     ],
     "same_form": []
    }
@@ -28120,7 +28539,8 @@
      "surface_vapor_flux"
     ],
     "output_used_by": [
-     "soil_evaporation_efficiency"
+     "soil_evaporation_efficiency",
+     "ritchie_potential_transpiration"
     ],
     "same_form": [
      "gas_concentration"
@@ -28195,7 +28615,8 @@
      "makkink_et",
      "fao56_reference_et",
      "droplet_evaporation",
-     "surface_cooling_by_wetting"
+     "surface_cooling_by_wetting",
+     "penman_1963"
     ],
     "same_form": []
    }
@@ -28634,7 +29055,8 @@
      "vapor_pressure_slope",
      "saturated_vapor_density",
      "moist_air_thermal_conductivity",
-     "droplet_evaporation"
+     "droplet_evaporation",
+     "penman_1963"
     ],
     "same_form": []
    }
@@ -28712,7 +29134,8 @@
      "makkink_et",
      "fao56_reference_et",
      "moist_air_thermal_conductivity",
-     "droplet_evaporation"
+     "droplet_evaporation",
+     "penman_1963"
     ],
     "same_form": []
    }
@@ -28943,7 +29366,8 @@
      "gas_surface_flux_production",
      "mass_concentration",
      "linear_isotherm",
-     "kd_from_koc"
+     "kd_from_koc",
+     "root_uptake_per_volume"
     ]
    }
   },
@@ -30643,7 +31067,11 @@
      "soil_resistance_exponential",
      "soil_resistance_saturation",
      "soil_resistance_field_capacity",
-     "evaporation_efficiency_logistic"
+     "evaporation_efficiency_logistic",
+     "desorption_mean_diffusivity",
+     "exponential_diffusivity",
+     "layer_drainage",
+     "ritchie_root_uptake"
     ],
     "same_form": []
    }
@@ -30856,7 +31284,11 @@
      "soil_resistance_exponential",
      "soil_resistance_saturation",
      "soil_resistance_field_capacity",
-     "evaporation_efficiency_logistic"
+     "evaporation_efficiency_logistic",
+     "desorption_mean_diffusivity",
+     "exponential_diffusivity",
+     "layer_drainage",
+     "ritchie_root_uptake"
     ],
     "same_form": []
    }
@@ -31004,7 +31436,11 @@
      "soil_resistance_exponential",
      "soil_resistance_saturation",
      "soil_resistance_field_capacity",
-     "evaporation_efficiency_logistic"
+     "evaporation_efficiency_logistic",
+     "desorption_mean_diffusivity",
+     "exponential_diffusivity",
+     "layer_drainage",
+     "ritchie_root_uptake"
     ],
     "same_form": []
    }
@@ -31283,7 +31719,11 @@
      "soil_resistance_exponential",
      "soil_resistance_saturation",
      "soil_resistance_field_capacity",
-     "evaporation_efficiency_logistic"
+     "evaporation_efficiency_logistic",
+     "desorption_mean_diffusivity",
+     "exponential_diffusivity",
+     "layer_drainage",
+     "ritchie_root_uptake"
     ],
     "same_form": []
    }
@@ -31435,7 +31875,11 @@
      "soil_resistance_exponential",
      "soil_resistance_saturation",
      "soil_resistance_field_capacity",
-     "evaporation_efficiency_logistic"
+     "evaporation_efficiency_logistic",
+     "desorption_mean_diffusivity",
+     "exponential_diffusivity",
+     "layer_drainage",
+     "ritchie_root_uptake"
     ],
     "same_form": []
    }
@@ -31594,7 +32038,11 @@
      "soil_resistance_exponential",
      "soil_resistance_saturation",
      "soil_resistance_field_capacity",
-     "evaporation_efficiency_logistic"
+     "evaporation_efficiency_logistic",
+     "desorption_mean_diffusivity",
+     "exponential_diffusivity",
+     "layer_drainage",
+     "ritchie_root_uptake"
     ],
     "same_form": []
    }
@@ -31964,7 +32412,11 @@
      "soil_resistance_exponential",
      "soil_resistance_saturation",
      "soil_resistance_field_capacity",
-     "evaporation_efficiency_logistic"
+     "evaporation_efficiency_logistic",
+     "desorption_mean_diffusivity",
+     "exponential_diffusivity",
+     "layer_drainage",
+     "ritchie_root_uptake"
     ],
     "same_form": [
      "wet_bulk_density",
@@ -32473,7 +32925,8 @@
      "integral_energy",
      "total_evaporable_water",
      "saxton_rawls_b",
-     "least_limiting_water_range"
+     "least_limiting_water_range",
+     "ritchie_root_uptake"
     ],
     "same_form": []
    }
@@ -40162,7 +40615,8 @@
     "output_used_by": [
      "penman_monteith",
      "priestley_taylor",
-     "fao56_reference_et"
+     "fao56_reference_et",
+     "penman_1963"
     ],
     "same_form": [
      "total_potential"
@@ -40321,7 +40775,8 @@
     "output_used_by": [
      "penman_monteith",
      "priestley_taylor",
-     "fao56_reference_et"
+     "fao56_reference_et",
+     "penman_1963"
     ],
     "same_form": []
    }
@@ -40604,7 +41059,8 @@
      "evaporation_from_latent_heat"
     ],
     "output_used_by": [
-     "soil_evaporation_efficiency"
+     "soil_evaporation_efficiency",
+     "ritchie_potential_transpiration"
     ],
     "same_form": []
    }
@@ -40848,7 +41304,8 @@
      "gas_surface_flux_production",
      "mass_concentration",
      "linear_isotherm",
-     "kd_from_koc"
+     "kd_from_koc",
+     "root_uptake_per_volume"
     ]
    }
   },
@@ -41174,7 +41631,8 @@
      "gas_surface_flux_production",
      "mass_concentration",
      "linear_isotherm",
-     "kd_from_koc"
+     "kd_from_koc",
+     "root_uptake_per_volume"
     ]
    }
   },
@@ -42112,7 +42570,8 @@
      "gas_surface_flux_production",
      "mass_concentration",
      "linear_isotherm",
-     "kd_from_koc"
+     "kd_from_koc",
+     "root_uptake_per_volume"
     ]
    }
   },
@@ -44120,7 +44579,8 @@
      "gas_diffusivity_soil",
      "mass_concentration",
      "linear_isotherm",
-     "kd_from_koc"
+     "kd_from_koc",
+     "root_uptake_per_volume"
     ]
    }
   },
@@ -44944,7 +45404,8 @@
      "gas_diffusivity_soil",
      "gas_surface_flux_production",
      "linear_isotherm",
-     "kd_from_koc"
+     "kd_from_koc",
+     "root_uptake_per_volume"
     ]
    }
   },
@@ -45132,7 +45593,8 @@
      "gas_diffusivity_soil",
      "gas_surface_flux_production",
      "mass_concentration",
-     "kd_from_koc"
+     "kd_from_koc",
+     "root_uptake_per_volume"
     ]
    }
   },
@@ -45374,7 +45836,8 @@
      "gas_diffusivity_soil",
      "gas_surface_flux_production",
      "mass_concentration",
-     "linear_isotherm"
+     "linear_isotherm",
+     "root_uptake_per_volume"
     ]
    }
   },
@@ -50214,7 +50677,11 @@
      "soil_resistance_exponential",
      "soil_resistance_saturation",
      "soil_resistance_field_capacity",
-     "evaporation_efficiency_logistic"
+     "evaporation_efficiency_logistic",
+     "desorption_mean_diffusivity",
+     "exponential_diffusivity",
+     "layer_drainage",
+     "ritchie_root_uptake"
     ],
     "same_form": []
    }
@@ -55896,7 +56363,8 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [
-     "soil_evaporation_efficiency"
+     "soil_evaporation_efficiency",
+     "ritchie_potential_transpiration"
     ],
     "same_form": []
    }
@@ -56349,7 +56817,8 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [
-     "soil_evaporation_efficiency"
+     "soil_evaporation_efficiency",
+     "ritchie_potential_transpiration"
     ],
     "same_form": []
    }
@@ -56575,7 +57044,8 @@
     "output_used_by": [],
     "same_form": [
      "available_water_capacity",
-     "water_transfer_dual"
+     "water_transfer_dual",
+     "stage2_layer_drying"
     ]
    }
   },
@@ -56713,13 +57183,17 @@
    "reviewed_by": [],
    "connections": {
     "derived_from": [],
-    "leads_to": [],
+    "leads_to": [
+     "ritchie_soil_evaporation_below_canopy"
+    ],
     "alternatives": [],
     "output_used_by": [
      "evaporation_characteristic_length",
      "soil_evaporation_efficiency",
      "evaporation_film_and_vapor",
-     "capillary_limited_evaporation"
+     "capillary_limited_evaporation",
+     "two_stage_evaporation",
+     "ritchie_daily_evaporation"
     ],
     "same_form": []
    }
@@ -56794,15 +57268,2189 @@
     "leads_to": [],
     "alternatives": [
      "makkink_et",
-     "hargreaves_et"
+     "hargreaves_et",
+     "penman_1963"
     ],
     "output_used_by": [
      "evaporation_depletion",
      "dual_crop_evapotranspiration",
      "initial_crop_coefficient",
      "crop_evapotranspiration",
+     "potential_evaporation_below_canopy",
+     "ritchie_soil_evaporation_below_canopy",
+     "ritchie_potential_transpiration"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "two_stage_evaporation",
+   "name": "Cumulative evaporation from bare soil in two stages (Ritchie)",
+   "layer": "solution",
+   "basis": "semi_empirical",
+   "topic": "Evaporation in two stages",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "E_c = Piecewise((E_0*t, E_0*t <= REW), (REW + C_E*sqrt(t - REW/E_0), True))",
+   "where": {},
+   "latex": "E = \\begin{cases} E_{0} \\, t & E_{0} \\, t \\le  \\mathrm{REW} \\\\ \\mathrm{REW} + C_{E} \\, \\sqrt{t - \\frac{\\mathrm{REW}}{E_{0}}} & \\text{otherwise} \\end{cases}",
+   "variables": [
+    "E_c",
+    "E_0",
+    "t",
+    "REW",
+    "C_E"
+   ],
+   "gives": [
+    "E_c"
+   ],
+   "inputs": [
+    "E_0",
+    "t",
+    "REW",
+    "C_E"
+   ],
+   "inverse": {},
+   "python": "def two_stage_evaporation(E_0, t, REW, C_E):\n    \"\"\"Cumulative evaporation from bare soil in two stages (Ritchie).\n    Gives E_c: Cumulative evaporation [m]\n      E_0: Evaporation rate imposed by the atmosphere [m s-1]\n      t: Time [s]\n      REW: Readily evaporable water of the surface layer [m]\n      C_E: Stage-2 evaporation coefficient (desorptivity) [m s-0.5]\n    Only for: Constant potential rate, no rain, and the soil wet at t = 0.\n    REW is the limit U of stage 1. Ritchie (1972) lists U and C_E for four soils: 12 mm and 5.08 mm d^-0.5 in\n    Adelanto clay loam, 9 and 4.04 in Yolo loam, 6 and 3.50 in Houston Black clay, and 6 and 3.34 in Plainfield\n    sand. Right after the change the second part rises faster than the potential rate, for a fraction of a day;\n    ritchie_daily_evaporation avoids this.\n    Source: ritchie1972\n    \"\"\"\n    return where((((E_0 * t) <= REW)), (E_0 * t), (REW + (C_E * sqrt((t - (REW / E_0))))))",
+   "fixed_units": {},
+   "requires": [
+    "E_0 > 0",
+    "t >= 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "Constant potential rate, no rain, and the soil wet at t = 0.",
+   "note": "REW is the limit U of stage 1. Ritchie (1972) lists U and C_E for four soils: 12 mm and 5.08 mm d^-0.5 in Adelanto clay loam, 9 and 4.04 in Yolo loam, 6 and 3.50 in Houston Black clay, and 6 and 3.34 in Plainfield sand. Right after the change the second part rises faster than the potential rate, for a fraction of a day; ritchie_daily_evaporation avoids this.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ritchie1972"
+   ],
+   "tests": [
+    {
+     "given": {
+      "E_0": "6 mm d-1",
+      "REW": "9 mm",
+      "C_E": "4.04 mm d-0.5",
+      "t": "1 d"
+     },
+     "expect": "6 mm",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "E_0": "6 mm d-1",
+      "REW": "9 mm",
+      "C_E": "4.04 mm d-0.5",
+      "t": "10.5 d"
+     },
+     "expect": "21.12 mm",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "stage2_evaporation"
+    ],
+    "leads_to": [
+     "ritchie_daily_evaporation"
+    ],
+    "alternatives": [],
+    "output_used_by": [
+     "capacitor_water_balance"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "ritchie_daily_evaporation",
+   "name": "Evaporation from the soil on one day (Ritchie)",
+   "layer": "solution",
+   "basis": "semi_empirical",
+   "topic": "Evaporation in two stages",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "E_sd = Piecewise((E_0*t_dy, E_s1 + E_0*t_dy <= REW), (E_0*t_dy - 0.4*(E_s1 + E_0*t_dy - REW), E_s1 < REW), (min(E_0*t_dy, sqrt(E_s2**2 + C_E**2*t_dy) - E_s2), True))",
+   "where": {},
+   "latex": "E_{s} = \\begin{cases} E_{0} \\, \\Delta t & E_{s1} + E_{0} \\, \\Delta t \\le  \\mathrm{REW} \\\\ E_{0} \\, \\Delta t - 0.4 \\, \\left( E_{s1} + E_{0} \\, \\Delta t - \\mathrm{REW} \\right) & E_{s1} < \\mathrm{REW} \\\\ \\min \\left( E_{0} \\, \\Delta t ,\\, \\sqrt{{E_{s2}}^{2} + {C_{E}}^{2} \\, \\Delta t} - E_{s2} \\right) & \\text{otherwise} \\end{cases}",
+   "variables": [
+    "E_sd",
+    "E_0",
+    "t_dy",
+    "REW",
+    "E_s1",
+    "E_s2",
+    "C_E"
+   ],
+   "gives": [
+    "E_sd"
+   ],
+   "inputs": [
+    "E_0",
+    "t_dy",
+    "REW",
+    "E_s1",
+    "E_s2",
+    "C_E"
+   ],
+   "inverse": {},
+   "python": "def ritchie_daily_evaporation(E_0, REW, E_s1, C_E, t_dy=86400.0, E_s2=0.0):\n    \"\"\"Evaporation from the soil on one day (Ritchie).\n    Gives E_sd: Evaporation from the soil during one time step [m]\n      E_0: Evaporation rate imposed by the atmosphere [m s-1]\n      REW: Readily evaporable water of the surface layer [m]\n      E_s1: Cumulative evaporation in stage 1 before the time step [m]\n      C_E: Stage-2 evaporation coefficient (desorptivity) [m s-0.5]\n      t_dy: Time step of a daily water balance [s]\n      E_s2: Cumulative evaporation in stage 2 before the time step [m]\n    Only for: Steps of one day.\n    For a potential rate that changes from day to day. The last part continues the curve C_E*sqrt(t) from the\n    amount E_s2 already lost. On the day of the change, 60% of the demand beyond REW counts as stage 2, so E_s2\n    starts at 0.6*(E_s1 + E_0*t_dy - REW). Rain is first subtracted from E_s2 and, when that reaches zero, from\n    E_s1. The four soils are in two_stage_evaporation.\n    Source: ritchie1972, ritchie1998\n    \"\"\"\n    return where((((E_s1 + (E_0 * t_dy)) <= REW)), (E_0 * t_dy), where(((E_s1 < REW)), ((E_0 * t_dy) - (0.4 * ((E_s1 + (E_0 * t_dy)) - REW))), min((E_0 * t_dy), (sqrt(((E_s2 ** 2.0) + ((C_E ** 2.0) * t_dy))) - E_s2))))",
+   "fixed_units": {},
+   "requires": [
+    "E_s1 >= 0",
+    "E_s2 >= 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "Steps of one day.",
+   "note": "For a potential rate that changes from day to day. The last part continues the curve C_E*sqrt(t) from the amount E_s2 already lost. On the day of the change, 60% of the demand beyond REW counts as stage 2, so E_s2 starts at 0.6*(E_s1 + E_0*t_dy - REW). Rain is first subtracted from E_s2 and, when that reaches zero, from E_s1. The four soils are in two_stage_evaporation.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ritchie1972",
+    "ritchie1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "E_0": "4 mm d-1",
+      "t_dy": "1 d",
+      "E_s1": "2 mm",
+      "REW": "9 mm",
+      "E_s2": "0 mm",
+      "C_E": "3.5 mm d-0.5"
+     },
+     "expect": "4 mm",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "E_0": "6 mm d-1",
+      "t_dy": "1 d",
+      "E_s1": "4 mm",
+      "REW": "9 mm",
+      "E_s2": "0 mm",
+      "C_E": "3.5 mm d-0.5"
+     },
+     "expect": "5.6 mm",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "E_0": "6 mm d-1",
+      "t_dy": "1 d",
+      "E_s1": "9 mm",
+      "REW": "9 mm",
+      "E_s2": "10 mm",
+      "C_E": "3.5 mm d-0.5"
+     },
+     "expect": "0.5948100502 mm",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "two_stage_evaporation"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "stage2_coefficient_conductivity",
+   "name": "Stage 2 evaporation coefficient from hydraulic conductivity (Ritchie)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Evaporation in two stages",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "C_E = 2.44 + 1.72*K_01b",
+   "where": {},
+   "latex": "C_{E} = 2.44 + 1.72 \\, K_{0.1}",
+   "variables": [
+    "C_E",
+    "K_01b"
+   ],
+   "gives": [
+    "C_E"
+   ],
+   "inputs": [
+    "K_01b"
+   ],
+   "inverse": {},
+   "python": "def stage2_coefficient_conductivity(K_01b):\n    \"\"\"Stage 2 evaporation coefficient from hydraulic conductivity (Ritchie).\n    Gives C_E: Stage-2 evaporation coefficient (desorptivity) [mm d-0.5]\n      K_01b: Hydraulic conductivity at a matric potential of -0.1 bar (suction of about 1 m) [mm d-1]\n    Only four soils. A manual that reprints the line gives the same coefficients for a conductivity in cm/d, but\n    they reproduce the data only with mm/d.\n    Source: ritchie1972\n    \"\"\"\n    return (2.44 + (1.72 * K_01b))",
+   "fixed_units": {
+    "C_E": "mm d-0.5",
+    "K_01b": "mm d-1"
+   },
+   "requires": [],
+   "valid": {
+    "K_01b": [
+     "0.5 mm d-1",
+     "1.5 mm d-1"
+    ]
+   },
+   "assumptions": [],
+   "conditions": "",
+   "note": "Only four soils. A manual that reprints the line gives the same coefficients for a conductivity in cm/d, but they reproduce the data only with mm/d.",
+   "fitted_to": "Four soils from sand to clay",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ritchie1972"
+   ],
+   "tests": [
+    {
+     "given": {
+      "K_01b": "1.5 mm d-1"
+     },
+     "expect": "5.08 mm d-0.5",
+     "rtol": 0.015,
+     "kind": "published",
+     "why": "Adelanto clay loam"
+    },
+    {
+     "given": {
+      "K_01b": "1.0 mm d-1"
+     },
+     "expect": "4.04 mm d-0.5",
+     "rtol": 0.035,
+     "kind": "published",
+     "why": "Yolo loam"
+    },
+    {
+     "given": {
+      "K_01b": "0.6 mm d-1"
+     },
+     "expect": "3.50 mm d-0.5",
+     "rtol": 0.015,
+     "kind": "published",
+     "why": "Houston Black clay"
+    },
+    {
+     "given": {
+      "K_01b": "0.5 mm d-1"
+     },
+     "expect": "3.34 mm d-0.5",
+     "rtol": 0.015,
+     "kind": "published",
+     "why": "Plainfield sand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "stage2_coefficient_texture",
+     "stage2_coefficient_field_capacity",
+     "desorptivity_mean_diffusivity"
+    ],
+    "output_used_by": [
+     "stage2_evaporation",
+     "two_stage_evaporation",
+     "ritchie_daily_evaporation",
+     "stage1_limit_from_stage2"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "stage1_limit_from_stage2",
+   "name": "Limit of stage 1 evaporation from the coefficient of stage 2 (WEPP)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Evaporation in two stages",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "REW = 9*max(0, C_E - 3)**0.42",
+   "where": {},
+   "latex": "\\mathrm{REW} = 9 \\, {\\left( \\max \\left( 0 ,\\, C_{E} - 3 \\right) \\right)}^{0.42}",
+   "variables": [
+    "REW",
+    "C_E"
+   ],
+   "gives": [
+    "REW"
+   ],
+   "inputs": [
+    "C_E"
+   ],
+   "inverse": {},
+   "python": "def stage1_limit_from_stage2(C_E):\n    \"\"\"Limit of stage 1 evaporation from the coefficient of stage 2 (WEPP).\n    Gives REW: Readily evaporable water of the surface layer [mm]\n      C_E: Stage-2 evaporation coefficient (desorptivity) [mm d-0.5]\n    Reproduces the four soils of Ritchie (1972) within 1 mm. It gives zero for C_E below 3 mm d^-0.5, where it\n    should not be used.\n    Source: savabi1995, ritchie1972\n    \"\"\"\n    return (9.0 * (max(0.0, (C_E - 3.0)) ** 0.42))",
+   "fixed_units": {
+    "REW": "mm",
+    "C_E": "mm d-0.5"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Reproduces the four soils of Ritchie (1972) within 1 mm. It gives zero for C_E below 3 mm d^-0.5, where it should not be used.",
+   "fitted_to": "Four soils from sand to clay",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "savabi1995",
+    "ritchie1972"
+   ],
+   "tests": [
+    {
+     "given": {
+      "C_E": "5.08 mm d-0.5"
+     },
+     "expect": "12 mm",
+     "rtol": 0.025,
+     "kind": "published",
+     "why": "Adelanto clay loam"
+    },
+    {
+     "given": {
+      "C_E": "4.04 mm d-0.5"
+     },
+     "expect": "9 mm",
+     "rtol": 0.025,
+     "kind": "published",
+     "why": "Yolo loam"
+    },
+    {
+     "given": {
+      "C_E": "3.34 mm d-0.5"
+     },
+     "expect": "6 mm",
+     "rtol": 0.05,
+     "kind": "published",
+     "why": "Plainfield sand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "evaporation_reduction",
+     "initial_crop_coefficient",
+     "evaporation_reduction_moisture",
+     "two_stage_evaporation",
+     "ritchie_daily_evaporation"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "stage2_coefficient_texture",
+   "name": "Stage 2 evaporation coefficient from texture (WEPP)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Evaporation in two stages",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "C_E = 4.165 + 0.02456*f_sand - 0.01703*f_clay - 0.0004*f_sand**2",
+   "where": {},
+   "latex": "C_{E} = 4.165 + 0.02456 \\, f_{sand} - 0.01703 \\, f_{clay} - 0.0004 \\, {f_{sand}}^{2}",
+   "variables": [
+    "C_E",
+    "f_clay",
+    "f_sand"
+   ],
+   "gives": [
+    "C_E"
+   ],
+   "inputs": [
+    "f_clay",
+    "f_sand"
+   ],
+   "inverse": {},
+   "python": "def stage2_coefficient_texture(f_clay, f_sand):\n    \"\"\"Stage 2 evaporation coefficient from texture (WEPP).\n    Gives C_E: Stage-2 evaporation coefficient (desorptivity) [mm d-0.5]\n      f_clay: Mass fraction of clay [%]\n      f_sand: Mass fraction of sand [%]\n    Highest near 31% sand. The manual calls the coefficient the transmissivity of the soil.\n    Source: savabi1995\n    \"\"\"\n    return (((4.165 + (0.02456 * f_sand)) - (0.01703 * f_clay)) - (0.0004 * (f_sand ** 2.0)))",
+   "fixed_units": {
+    "C_E": "mm d-0.5",
+    "f_sand": "%",
+    "f_clay": "%"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Highest near 31% sand. The manual calls the coefficient the transmissivity of the soil.",
+   "fitted_to": "Soils of the WEPP model",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "savabi1995"
+   ],
+   "tests": [
+    {
+     "given": {
+      "f_sand": "40 %",
+      "f_clay": "20 %"
+     },
+     "expect": "4.1668 mm d-0.5",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "stage2_coefficient_conductivity",
+     "stage2_coefficient_field_capacity",
+     "desorptivity_mean_diffusivity"
+    ],
+    "output_used_by": [
+     "stage2_evaporation",
+     "two_stage_evaporation",
+     "ritchie_daily_evaporation",
+     "stage1_limit_from_stage2"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "stage2_coefficient_field_capacity",
+   "name": "Stage 2 evaporation coefficient from field capacity (Suleiman-Ritchie)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Evaporation in two stages",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "C_E = 13.9*theta_fc",
+   "where": {},
+   "latex": "C_{E} = 13.9 \\, \\theta_{fc}",
+   "variables": [
+    "C_E",
+    "theta_fc"
+   ],
+   "gives": [
+    "C_E"
+   ],
+   "inputs": [
+    "theta_fc"
+   ],
+   "inverse": {},
+   "python": "def stage2_coefficient_field_capacity(theta_fc):\n    \"\"\"Stage 2 evaporation coefficient from field capacity (Suleiman-Ritchie).\n    Gives C_E: Stage-2 evaporation coefficient (desorptivity) [mm d-0.5]\n      theta_fc: Water content at field capacity [m3 m-3]\n    For soil that starts at field capacity (the drained upper limit), without a water table. Eight soils in the\n    laboratory gave 11.9 instead of 13.9, with much more scatter. In columns that were still saturated below a\n    depth of 45 to 75 cm, the coefficient was about four times larger.\n    Source: suleiman2003\n    \"\"\"\n    return (13.9 * theta_fc)",
+   "fixed_units": {
+    "C_E": "mm d-0.5",
+    "theta_fc": "m3 m-3"
+   },
+   "requires": [],
+   "valid": {
+    "theta_fc": [
+     0.05,
+     0.43
+    ]
+   },
+   "assumptions": [],
+   "conditions": "",
+   "note": "For soil that starts at field capacity (the drained upper limit), without a water table. Eight soils in the laboratory gave 11.9 instead of 13.9, with much more scatter. In columns that were still saturated below a depth of 45 to 75 cm, the coefficient was about four times larger.",
+   "fitted_to": "Simulated drying of 12 texture classes",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "suleiman2003"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_fc": 0.3
+     },
+     "expect": "4.17 mm d-0.5",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "stage2_coefficient_conductivity",
+     "stage2_coefficient_texture",
+     "desorptivity_mean_diffusivity"
+    ],
+    "output_used_by": [
+     "stage2_evaporation",
+     "two_stage_evaporation",
+     "ritchie_daily_evaporation",
+     "stage1_limit_from_stage2"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "desorptivity_mean_diffusivity",
+   "name": "Stage 2 evaporation coefficient from the mean diffusivity",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Evaporation in two stages",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "C_E = 2*(theta_i - theta_dd)*sqrt(D_wb/pi)",
+   "where": {},
+   "latex": "C_{E} = 2 \\, \\left( \\theta_{i} - \\theta_{w} \\right) \\, \\sqrt{\\frac{\\bar{D}}{\\pi}}",
+   "variables": [
+    "C_E",
+    "theta_i",
+    "theta_dd",
+    "D_wb",
+    "pi"
+   ],
+   "gives": [
+    "C_E"
+   ],
+   "inputs": [
+    "theta_i",
+    "theta_dd",
+    "D_wb",
+    "pi"
+   ],
+   "inverse": {},
+   "python": "def desorptivity_mean_diffusivity(theta_i, theta_dd, D_wb, pi=3.141592653589793):\n    \"\"\"Stage 2 evaporation coefficient from the mean diffusivity.\n    Gives C_E: Stage-2 evaporation coefficient (desorptivity) [m s-0.5]\n      theta_i: Initial water content [m3 m-3]\n      theta_dd: Water content that a drydown approaches [m3 m-3]\n      D_wb: Weighted mean soil water diffusivity of a drying soil [m2 s-1]\n      pi: Ratio of circumference to diameter [1]\n    Only for: The surface is kept at the air-dry water content theta_dd and gravity is ignored.\n    Exact for a constant diffusivity. With the weighted mean of desorption_mean_diffusivity it is about 1% above\n    the numerical solution for a loam and a clay.\n    Source: black1969, suleiman2003\n    \"\"\"\n    return ((2.0 * (theta_i - theta_dd)) * sqrt((D_wb / pi)))",
+   "fixed_units": {},
+   "requires": [
+    "theta_i > theta_dd",
+    "D_wb >= 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "horizontal_1d",
+    "uniform_initial",
+    "homogeneous",
+    "semi_infinite"
+   ],
+   "conditions": "The surface is kept at the air-dry water content theta_dd and gravity is ignored.",
+   "note": "Exact for a constant diffusivity. With the weighted mean of desorption_mean_diffusivity it is about 1% above the numerical solution for a loam and a clay.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "black1969",
+    "suleiman2003"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_i": 0.25,
+      "theta_dd": 0.05,
+      "D_wb": "3.14159265359 cm2 d-1"
+     },
+     "expect": "4 mm d-0.5",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "stage2_coefficient_conductivity",
+     "stage2_coefficient_texture",
+     "stage2_coefficient_field_capacity"
+    ],
+    "output_used_by": [
+     "stage2_evaporation",
+     "two_stage_evaporation",
+     "ritchie_daily_evaporation",
+     "stage1_limit_from_stage2"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "desorption_mean_diffusivity",
+   "name": "Weighted mean diffusivity of a drying soil",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Evaporation in two stages",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": false,
+   "expression": "D_wb = 1.85/(theta_i - theta_dd)**1.85*Integral(D_w(theta)*(theta_i - theta)**0.85, theta, theta_dd, theta_i)",
+   "where": {},
+   "latex": "\\bar{D} = \\frac{1.85}{{\\left( \\theta_{i} - \\theta_{w} \\right)}^{1.85}} \\, \\int_{\\theta_{w}}^{\\theta_{i}} D \\left( \\theta \\right) \\, {\\left( \\theta_{i} - \\theta \\right)}^{0.85} \\, \\mathrm{d} \\theta",
+   "variables": [
+    "D_wb",
+    "theta",
+    "theta_dd",
+    "theta_i",
+    "D_w"
+   ],
+   "gives": [],
+   "inputs": [
+    "theta",
+    "theta_dd",
+    "theta_i",
+    "D_w"
+   ],
+   "inverse": {},
+   "python": null,
+   "fixed_units": {},
+   "requires": [
+    "theta_i > theta_dd"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The weight is greatest at the dry surface, through which all the water leaves. In a wetting soil the wet end counts most, so the mean is different.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "suleiman2003"
+   ],
+   "tests": [],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "exponential_diffusivity",
+   "name": "Exponential soil water diffusivity",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Flow integrals",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "D_w = D_x0*exp(b_Dx*theta)",
+   "where": {},
+   "latex": "D = C_{1} \\, \\exp \\left( C_{2} \\, \\theta \\right)",
+   "variables": [
+    "D_w",
+    "D_x0",
+    "b_Dx",
+    "theta"
+   ],
+   "gives": [
+    "D_w"
+   ],
+   "inputs": [
+    "D_x0",
+    "b_Dx",
+    "theta"
+   ],
+   "inverse": {},
+   "python": "def exponential_diffusivity(D_x0, b_Dx, theta):\n    \"\"\"Exponential soil water diffusivity.\n    Gives D_w: Soil water diffusivity [m2 s-1]\n      D_x0: Factor of the exponential diffusivity [m2 s-1]\n      b_Dx: Exponent of the exponential diffusivity [1]\n      theta: Volumetric water content [m3 m-3]\n    Fitted over a limited range of water contents. In 12 texture classes, b_Dx goes from 15 in clay to 93 in sand,\n    and D_x0 from 0.05 to 0.29 cm2/d.\n    Source: suleiman2003\n    \"\"\"\n    return (D_x0 * exp((b_Dx * theta)))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Fitted over a limited range of water contents. In 12 texture classes, b_Dx goes from 15 in clay to 93 in sand, and D_x0 from 0.05 to 0.29 cm2/d.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "suleiman2003"
+   ],
+   "tests": [
+    {
+     "given": {
+      "D_x0": "0.0951 cm2 d-1",
+      "b_Dx": 27.205,
+      "theta": 0.2
+     },
+     "expect": "21.93697766 cm2 d-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "diffusivity"
+    ],
+    "output_used_by": [
+     "richards_theta",
+     "horizontal_absorption",
+     "richards_linearized",
+     "moisture_wave_amplitude",
+     "moisture_wave_lag",
+     "log_conductivity_slope",
+     "sorptivity_parlange",
+     "desorption_mean_diffusivity"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "stage2_layer_drying",
+   "name": "Daily drying of a soil layer during stage 2 evaporation (Suleiman-Ritchie)",
+   "layer": "solution",
+   "basis": "semi_empirical",
+   "topic": "Evaporation in two stages",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "Dtheta_d = C_sc*(theta_i - theta_dd)",
+   "where": {},
+   "latex": "\\Delta\\theta = C \\, \\left( \\theta_{i} - \\theta_{w} \\right)",
+   "variables": [
+    "Dtheta_d",
+    "C_sc",
+    "theta_i",
+    "theta_dd"
+   ],
+   "gives": [
+    "Dtheta_d"
+   ],
+   "inputs": [
+    "C_sc",
+    "theta_i",
+    "theta_dd"
+   ],
+   "inverse": {},
+   "python": "def stage2_layer_drying(C_sc, theta_i, theta_dd):\n    \"\"\"Daily drying of a soil layer during stage 2 evaporation (Suleiman-Ritchie).\n    Gives Dtheta_d: Decrease in water content during one day [m3 m-3]\n      C_sc: Fraction of the water above air-dryness that a soil layer loses in one day of stage 2 [1]\n      theta_i: Initial water content [m3 m-3]\n      theta_dd: Water content that a drydown approaches [m3 m-3]\n    Only for: No rain or uptake; theta_i at the start of the day.\n    theta_dd is the air-dry water content. Use steps of one day, because C_sc was fitted that way. The sum over\n    layers of 1 cm gives the evaporation; the paper equates its first day to C_E, but by calculation it is about\n    25% less then and approaches C_E*sqrt(t) after some weeks.\n    Source: suleiman2003\n    \"\"\"\n    return (C_sc * (theta_i - theta_dd))",
+   "fixed_units": {},
+   "requires": [
+    "theta_i >= theta_dd"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "No rain or uptake; theta_i at the start of the day.",
+   "note": "theta_dd is the air-dry water content. Use steps of one day, because C_sc was fitted that way. The sum over layers of 1 cm gives the evaporation; the paper equates its first day to C_E, but by calculation it is about 25% less then and approaches C_E*sqrt(t) after some weeks.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "suleiman2003"
+   ],
+   "tests": [
+    {
+     "given": {
+      "C_sc": 0.5,
+      "theta_i": 0.3,
+      "theta_dd": 0.04
+     },
+     "expect": 0.13,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "soil_moisture_drydown"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": [
+     "available_water_capacity",
+     "water_transfer_dual",
+     "capacitor_rain_threshold"
+    ]
+   }
+  },
+  {
+   "id": "stage2_layer_fraction",
+   "name": "Daily loss from a soil layer during stage 2 by depth (Suleiman-Ritchie)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Evaporation in two stages",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "C_sc = a_sc*z_lm**b_sc",
+   "where": {},
+   "latex": "C = a \\, {z}^{b}",
+   "variables": [
+    "C_sc",
+    "a_sc",
+    "z_lm",
+    "b_sc"
+   ],
+   "gives": [
+    "C_sc"
+   ],
+   "inputs": [
+    "a_sc",
+    "z_lm",
+    "b_sc"
+   ],
+   "inverse": {},
+   "python": "def stage2_layer_fraction(a_sc, z_lm, b_sc):\n    \"\"\"Daily loss from a soil layer during stage 2 by depth (Suleiman-Ritchie).\n    Gives C_sc: Fraction of the water above air-dryness that a soil layer loses in one day of stage 2 [1]\n      a_sc: Fraction lost at a depth of 1 cm in one day of stage 2 [1]\n      z_lm: Depth of a soil layer below the surface [cm]\n      b_sc: Exponent of depth in the water loss during stage 2 [1]\n    Not for depths of less than 1 cm, where the power function goes above 1.\n    Source: suleiman2003\n    \"\"\"\n    return (a_sc * (z_lm ** b_sc))",
+   "fixed_units": {
+    "C_sc": "1",
+    "a_sc": "1",
+    "z_lm": "cm",
+    "b_sc": "1"
+   },
+   "requires": [],
+   "valid": {
+    "z_lm": [
+     "1 cm",
+     "100 cm"
+    ]
+   },
+   "assumptions": [],
+   "conditions": "",
+   "note": "Not for depths of less than 1 cm, where the power function goes above 1.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "suleiman2003"
+   ],
+   "tests": [
+    {
+     "given": {
+      "a_sc": 0.6,
+      "z_lm": "2 cm",
+      "b_sc": -2
+     },
+     "expect": 0.15,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "stage2_layer_drying"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "stage2_layer_factor",
+   "name": "Daily loss at 1 cm during stage 2 from field capacity (Suleiman-Ritchie)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Evaporation in two stages",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "a_sc = 0.56 + 0.3*theta_fc",
+   "where": {},
+   "latex": "a = 0.56 + 0.3 \\, \\theta_{fc}",
+   "variables": [
+    "a_sc",
+    "theta_fc"
+   ],
+   "gives": [
+    "a_sc"
+   ],
+   "inputs": [
+    "theta_fc"
+   ],
+   "inverse": {},
+   "python": "def stage2_layer_factor(theta_fc):\n    \"\"\"Daily loss at 1 cm during stage 2 from field capacity (Suleiman-Ritchie).\n    Gives a_sc: Fraction lost at a depth of 1 cm in one day of stage 2 [1]\n      theta_fc: Water content at field capacity [m3 m-3]\n    Use it with stage2_layer_exponent and stage2_coefficient_field_capacity. For the eight soils in the laboratory\n    it is 0.5 + 0.24*theta_fc.\n    Source: suleiman2003\n    \"\"\"\n    return (0.56 + (0.3 * theta_fc))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": {
+    "theta_fc": [
+     0.05,
+     0.43
+    ]
+   },
+   "assumptions": [],
+   "conditions": "",
+   "note": "Use it with stage2_layer_exponent and stage2_coefficient_field_capacity. For the eight soils in the laboratory it is 0.5 + 0.24*theta_fc.",
+   "fitted_to": "Simulated drying of 12 texture classes",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "suleiman2003"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_fc": 0.389
+     },
+     "expect": 0.68,
+     "rtol": 0.01,
+     "kind": "published",
+     "why": "Clay, Fig. 4"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "stage2_layer_fraction"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "stage2_layer_exponent",
+   "name": "Exponent of depth during stage 2 from field capacity (Suleiman-Ritchie)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Evaporation in two stages",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "b_sc = -1.99 + 0.22*theta_fc",
+   "where": {},
+   "latex": "b = - 1.99 + 0.22 \\, \\theta_{fc}",
+   "variables": [
+    "b_sc",
+    "theta_fc"
+   ],
+   "gives": [
+    "b_sc"
+   ],
+   "inputs": [
+    "theta_fc"
+   ],
+   "inverse": {},
+   "python": "def stage2_layer_exponent(theta_fc):\n    \"\"\"Exponent of depth during stage 2 from field capacity (Suleiman-Ritchie).\n    Gives b_sc: Exponent of depth in the water loss during stage 2 [1]\n      theta_fc: Water content at field capacity [m3 m-3]\n    For the eight soils in the laboratory it is -2.04 + 0.2*theta_fc.\n    Source: suleiman2003\n    \"\"\"\n    return ((-1.99) + (0.22 * theta_fc))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": {
+    "theta_fc": [
+     0.05,
+     0.43
+    ]
+   },
+   "assumptions": [],
+   "conditions": "",
+   "note": "For the eight soils in the laboratory it is -2.04 + 0.2*theta_fc.",
+   "fitted_to": "Simulated drying of 12 texture classes",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "suleiman2003"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_fc": 0.389
+     },
+     "expect": -1.9,
+     "rtol": 0.005,
+     "kind": "published",
+     "why": "Clay, Fig. 4"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "stage2_layer_fraction"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "daytime_temperature",
+   "name": "Mean daytime temperature from daily extremes (Ritchie)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Crop evapotranspiration (Ritchie)",
+   "domains": [
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "T_dm = 0.6*T_max + 0.4*T_min",
+   "where": {},
+   "latex": "T_{D} = 0.6 \\, T_{max} + 0.4 \\, T_{min}",
+   "variables": [
+    "T_dm",
+    "T_max",
+    "T_min"
+   ],
+   "gives": [
+    "T_dm"
+   ],
+   "inputs": [
+    "T_max",
+    "T_min"
+   ],
+   "inverse": {},
+   "python": "def daytime_temperature(T_max, T_min):\n    \"\"\"Mean daytime temperature from daily extremes (Ritchie).\n    Gives T_dm: Mean air temperature of the daytime [K]\n      T_max: Daily maximum air temperature [K]\n      T_min: Daily minimum air temperature [K]\n    Source: ritchie1998\n    \"\"\"\n    return ((0.6 * T_max) + (0.4 * T_min))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ritchie1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "T_max": "30 degC",
+      "T_min": "15 degC"
+     },
+     "expect": "24 degC",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "equilibrium_evaporation_ritchie"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "crop_albedo",
+   "name": "Albedo of a growing crop (Ritchie)",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Crop evapotranspiration (Ritchie)",
+   "domains": [
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "a_sf = 0.23 - (0.23 - a_sb)*exp(-0.75*LAI)",
+   "where": {},
+   "latex": "\\alpha = 0.23 - \\left( 0.23 - \\alpha_{s} \\right) \\, \\exp \\left( - 0.75 \\, \\mathrm{LAI} \\right)",
+   "variables": [
+    "a_sf",
+    "a_sb",
+    "LAI"
+   ],
+   "gives": [
+    "a_sf"
+   ],
+   "inputs": [
+    "a_sb",
+    "LAI"
+   ],
+   "inverse": {},
+   "python": "def crop_albedo(a_sb, LAI):\n    \"\"\"Albedo of a growing crop (Ritchie).\n    Gives a_sf: Albedo of the surface [1]\n      a_sb: Albedo of the bare soil [1]\n      LAI: Leaf area index [m2 m-2]\n    Only for: Before flowering.\n    Goes from the albedo of the soil to 0.23, the albedo of a closed canopy.\n    Source: ritchie1998\n    \"\"\"\n    return (0.23 - ((0.23 - a_sb) * exp(((-0.75) * LAI))))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "Before flowering.",
+   "note": "Goes from the albedo of the soil to 0.23, the albedo of a closed canopy.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ritchie1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "a_sb": 0.13,
+      "LAI": 2
+     },
+     "expect": 0.207686984,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "crop_albedo_maturity"
+    ],
+    "output_used_by": [
+     "net_radiation_fao56",
+     "net_radiation",
+     "equilibrium_evaporation_ritchie"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "crop_albedo_maturity",
+   "name": "Albedo of a maturing crop (Ritchie)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Crop evapotranspiration (Ritchie)",
+   "domains": [
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "a_sf = 0.23 + (LAI - 4)**2/160",
+   "where": {},
+   "latex": "\\alpha = 0.23 + \\frac{{\\left( \\mathrm{LAI} - 4 \\right)}^{2}}{160}",
+   "variables": [
+    "a_sf",
+    "LAI"
+   ],
+   "gives": [
+    "a_sf"
+   ],
+   "inputs": [
+    "LAI"
+   ],
+   "inverse": {},
+   "python": "def crop_albedo_maturity(LAI):\n    \"\"\"Albedo of a maturing crop (Ritchie).\n    Gives a_sf: Albedo of the surface [1]\n      LAI: Leaf area index [m2 m-2]\n    Only for: After flowering, as the green leaf area decreases.\n    The chapter prints (LAI - 4) x 2/160, with the exponent turned into a factor. That would lower the albedo of a\n    maturing crop, against its own text; other models print the square.\n    Source: ritchie1998\n    \"\"\"\n    return (0.23 + (((LAI - 4.0) ** 2.0) / 160.0))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": {
+    "LAI": [
+     0,
+     4
+    ]
+   },
+   "assumptions": [],
+   "conditions": "After flowering, as the green leaf area decreases.",
+   "note": "The chapter prints (LAI - 4) x 2/160, with the exponent turned into a factor. That would lower the albedo of a maturing crop, against its own text; other models print the square.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ritchie1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "LAI": 2
+     },
+     "expect": 0.255,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "crop_albedo"
+    ],
+    "output_used_by": [
+     "net_radiation_fao56",
+     "net_radiation",
+     "equilibrium_evaporation_ritchie"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "equilibrium_evaporation_ritchie",
+   "name": "Equilibrium evaporation from solar radiation and temperature (Ritchie)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Crop evapotranspiration (Ritchie)",
+   "domains": [
+    "water",
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "E_eq = R_s*(4.88e-3 - 4.37e-3*a_sf)*(T_dm + 29)",
+   "where": {},
+   "latex": "E_{eq} = R_{s} \\, \\left( 0.00488 - 0.00437 \\, \\alpha \\right) \\, \\left( T_{D} + 29 \\right)",
+   "variables": [
+    "E_eq",
+    "R_s",
+    "T_dm",
+    "a_sf"
+   ],
+   "gives": [
+    "E_eq"
+   ],
+   "inputs": [
+    "R_s",
+    "T_dm",
+    "a_sf"
+   ],
+   "inverse": {},
+   "python": "def equilibrium_evaporation_ritchie(R_s, T_dm, a_sf):\n    \"\"\"Equilibrium evaporation from solar radiation and temperature (Ritchie).\n    Gives E_eq: Equilibrium evaporation rate [mm d-1]\n      R_s: Incoming shortwave (solar) radiation [MJ m-2 d-1]\n      T_dm: Mean air temperature of the daytime [degC]\n      a_sf: Albedo of the surface [1]\n    A short form of the equation of Priestley and Taylor (without their coefficient), with net radiation of the\n    daytime. The 24-hour net radiation is lower.\n    Source: ritchie1998\n    \"\"\"\n    return ((R_s * (0.00488 - (0.00437 * a_sf))) * (T_dm + 29.0))",
+   "fixed_units": {
+    "E_eq": "mm d-1",
+    "R_s": "MJ m-2 d-1",
+    "a_sf": "1",
+    "T_dm": "degC"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "A short form of the equation of Priestley and Taylor (without their coefficient), with net radiation of the daytime. The 24-hour net radiation is lower.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ritchie1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "R_s": "20 MJ m-2 d-1",
+      "a_sf": 0.2,
+      "T_dm": "25 degC"
+     },
+     "expect": "4.32648 mm d-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "priestley_taylor"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "ritchie_potential_evapotranspiration",
+     "ritchie_soil_evaporation_below_canopy"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "ritchie_potential_evapotranspiration",
+   "name": "Potential evapotranspiration of a crop from radiation and temperature (Ritchie)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Crop evapotranspiration (Ritchie)",
+   "domains": [
+    "water",
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "ET_0 = E_eq*Piecewise((0.01*exp(0.18*(T_max + 20)), T_max < 5), (1.1 + 0.05*max(0, T_max - T_ath), True))",
+   "where": {},
+   "latex": "\\mathrm{ET}_{0} = E_{eq} \\, \\begin{cases} 0.01 \\, \\exp \\left( 0.18 \\, \\left( T_{max} + 20 \\right) \\right) & T_{max} < 5 \\\\ 1.1 + 0.05 \\, \\max \\left( 0 ,\\, T_{max} - T_{th} \\right) & \\text{otherwise} \\end{cases}",
+   "variables": [
+    "ET_0",
+    "E_eq",
+    "T_max",
+    "T_ath"
+   ],
+   "gives": [
+    "ET_0"
+   ],
+   "inputs": [
+    "E_eq",
+    "T_max",
+    "T_ath"
+   ],
+   "inverse": {},
+   "python": "def ritchie_potential_evapotranspiration(E_eq, T_max, T_ath=32.0):\n    \"\"\"Potential evapotranspiration of a crop from radiation and temperature (Ritchie).\n    Gives ET_0: Reference evapotranspiration [mm d-1]\n      E_eq: Equilibrium evaporation rate [mm d-1]\n      T_max: Daily maximum air temperature [degC]\n      T_ath: Daily maximum temperature above which advection raises evapotranspiration [degC]\n    The factor is 1.1, and not the 1.26 of Priestley and Taylor, because E_eq is for the daytime. It increases on\n    hot days because of warm, dry air from the surroundings. At 5 degC the factor jumps from 0.90 to 1.1. The\n    albedo is that of the crop, so this is not the evapotranspiration of a reference grass.\n    Source: ritchie1998\n    \"\"\"\n    return (E_eq * where(((T_max < 5.0)), (0.01 * exp((0.18 * (T_max + 20.0)))), (1.1 + (0.05 * max(0.0, (T_max - T_ath))))))",
+   "fixed_units": {
+    "ET_0": "mm d-1",
+    "E_eq": "mm d-1",
+    "T_max": "degC",
+    "T_ath": "degC"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The factor is 1.1, and not the 1.26 of Priestley and Taylor, because E_eq is for the daytime. It increases on hot days because of warm, dry air from the surroundings. At 5 degC the factor jumps from 0.90 to 1.1. The albedo is that of the crop, so this is not the evapotranspiration of a reference grass.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ritchie1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "E_eq": "4 mm d-1",
+      "T_max": "25 degC",
+      "T_ath": "32 degC"
+     },
+     "expect": "4.4 mm d-1",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "E_eq": "4 mm d-1",
+      "T_max": "36 degC",
+      "T_ath": "32 degC"
+     },
+     "expect": "5.2 mm d-1",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "E_eq": "1 mm d-1",
+      "T_max": "0 degC",
+      "T_ath": "32 degC"
+     },
+     "expect": "0.3659823444 mm d-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "priestley_taylor"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "evaporation_depletion",
+     "dual_crop_evapotranspiration",
+     "initial_crop_coefficient",
+     "crop_evapotranspiration",
+     "potential_evaporation_below_canopy",
+     "ritchie_soil_evaporation_below_canopy",
+     "ritchie_potential_transpiration"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "ritchie_soil_evaporation_below_canopy",
+   "name": "Potential evaporation from soil below a canopy in the DSSAT models (Ritchie)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Crop evapotranspiration (Ritchie)",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "E_0 = Piecewise((ET_0*(1 - 0.43*LAI), LAI < 1), (E_eq*exp(-0.4*LAI), True))",
+   "where": {},
+   "latex": "E_{0} = \\begin{cases} \\mathrm{ET}_{0} \\, \\left( 1 - 0.43 \\, \\mathrm{LAI} \\right) & \\mathrm{LAI} < 1 \\\\ E_{eq} \\, \\exp \\left( - 0.4 \\, \\mathrm{LAI} \\right) & \\text{otherwise} \\end{cases}",
+   "variables": [
+    "E_0",
+    "ET_0",
+    "LAI",
+    "E_eq"
+   ],
+   "gives": [
+    "E_0"
+   ],
+   "inputs": [
+    "ET_0",
+    "LAI",
+    "E_eq"
+   ],
+   "inverse": {},
+   "python": "def ritchie_soil_evaporation_below_canopy(ET_0, LAI, E_eq):\n    \"\"\"Potential evaporation from soil below a canopy in the DSSAT models (Ritchie).\n    Gives E_0: Evaporation rate imposed by the atmosphere [m s-1]\n      ET_0: Reference evapotranspiration [m s-1]\n      LAI: Leaf area index [m2 m-2]\n      E_eq: Equilibrium evaporation rate [m s-1]\n    The second part uses the equilibrium rate, because the canopy keeps wind and dry air from the soil. At a leaf\n    area index of 1 the two parts differ by 7%.\n    Source: ritchie1998\n    \"\"\"\n    return where(((LAI < 1.0)), (ET_0 * (1.0 - (0.43 * LAI))), (E_eq * exp(((-0.4) * LAI))))",
+   "fixed_units": {},
+   "requires": [
+    "LAI >= 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The second part uses the equilibrium rate, because the canopy keeps wind and dry air from the soil. At a leaf area index of 1 the two parts differ by 7%.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ritchie1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "ET_0": "5.5 mm d-1",
+      "E_eq": "5 mm d-1",
+      "LAI": 0.5
+     },
+     "expect": "4.3175 mm d-1",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "ET_0": "5.5 mm d-1",
+      "E_eq": "5 mm d-1",
+      "LAI": 3
+     },
+     "expect": "1.50597106 mm d-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
      "potential_evaporation_below_canopy"
     ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "evaporation_characteristic_length",
+     "soil_evaporation_efficiency",
+     "evaporation_film_and_vapor",
+     "capillary_limited_evaporation",
+     "two_stage_evaporation",
+     "ritchie_daily_evaporation"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "ritchie_potential_transpiration",
+   "name": "Potential transpiration from leaf area (Ritchie)",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Crop evapotranspiration (Ritchie)",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "T_p = min(ET_0*min(1, LAI/3), ET_0 - E_r)",
+   "where": {},
+   "latex": "T_{p} = \\min \\left( \\mathrm{ET}_{0} \\, \\min \\left( 1 ,\\, \\frac{\\mathrm{LAI}}{3} \\right) ,\\, \\mathrm{ET}_{0} - E_{r} \\right)",
+   "variables": [
+    "T_p",
+    "ET_0",
+    "E_r",
+    "LAI"
+   ],
+   "gives": [
+    "T_p"
+   ],
+   "inputs": [
+    "ET_0",
+    "E_r",
+    "LAI"
+   ],
+   "inverse": {},
+   "python": "def ritchie_potential_transpiration(ET_0, E_r, LAI):\n    \"\"\"Potential transpiration from leaf area (Ritchie).\n    Gives T_p: Potential transpiration rate [m s-1]\n      ET_0: Reference evapotranspiration [m s-1]\n      E_r: Evaporation rate [m s-1]\n      LAI: Leaf area index [m2 m-2]\n    E_r is the actual evaporation from the soil. Wet soil makes the air in the canopy more humid, so the plants\n    transpire less. Ritchie (1973) found full evapotranspiration of corn above a leaf area index of 2.7, as long\n    as at least a quarter of the extractable water remained.\n    Source: ritchie1998\n    \"\"\"\n    return min((ET_0 * min(1.0, (LAI / 3.0))), (ET_0 - E_r))",
+   "fixed_units": {},
+   "requires": [
+    "LAI >= 0",
+    "ET_0 >= E_r"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "E_r is the actual evaporation from the soil. Wet soil makes the air in the canopy more humid, so the plants transpire less. Ritchie (1973) found full evapotranspiration of corn above a leaf area index of 2.7, as long as at least a quarter of the extractable water remained.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ritchie1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "ET_0": "6 mm d-1",
+      "LAI": 1.5,
+      "E_r": "2 mm d-1"
+     },
+     "expect": "3 mm d-1",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "ET_0": "6 mm d-1",
+      "LAI": 4,
+      "E_r": "1 mm d-1"
+     },
+     "expect": "5 mm d-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "root_uptake",
+     "transpiration_supply_factor",
+     "expansion_supply_factor"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "penman_1963",
+   "name": "Potential evaporation from a crop (Penman, 1963)",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Weather data",
+   "domains": [
+    "water",
+    "heat",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "ET_0 = (s_e/gamma_p*R_n/2.4686 + 0.262*(1 + 0.0061*u_2)*(e_s - e_a))/(s_e/gamma_p + 1)",
+   "where": {},
+   "latex": "\\mathrm{ET}_{0} = \\frac{\\frac{\\frac{\\Delta}{\\gamma} \\, R_{n}}{2.4686} + 0.262 \\, \\left( 1 + 0.0061 \\, u_{2} \\right) \\, \\left( e_{s} - e_{a} \\right)}{\\frac{\\Delta}{\\gamma} + 1}",
+   "variables": [
+    "ET_0",
+    "s_e",
+    "gamma_p",
+    "R_n",
+    "e_s",
+    "e_a",
+    "u_2"
+   ],
+   "gives": [
+    "ET_0"
+   ],
+   "inputs": [
+    "s_e",
+    "gamma_p",
+    "R_n",
+    "e_s",
+    "e_a",
+    "u_2"
+   ],
+   "inverse": {},
+   "python": "def penman_1963(s_e, gamma_p, R_n, e_s, e_a, u_2):\n    \"\"\"Potential evaporation from a crop (Penman, 1963).\n    Gives ET_0: Reference evapotranspiration [mm d-1]\n      s_e: Slope of saturation vapor pressure with temperature [Pa K-1]\n      gamma_p: Psychrometric constant [Pa K-1]\n      R_n: Net radiation [MJ m-2 d-1]\n      e_s: Saturation vapor pressure over water [hPa]\n      e_a: Actual vapor pressure of the air [hPa]\n      u_2: Wind speed at 2 m height [km d-1]\n    Daily means. The 1 in the wind function is for the roughness of a crop; open water has 0.5. The soil heat flux\n    is ignored. Equation 2 of Ritchie (1973) has an unbalanced parenthesis that puts the term of the wind inside\n    the one of the radiation; the factor of the slope belongs to the radiation only.\n    Source: ritchie1973\n    \"\"\"\n    return (((((s_e / gamma_p) * R_n) / 2.4686) + ((0.262 * (1.0 + (0.0061 * u_2))) * (e_s - e_a))) / ((s_e / gamma_p) + 1.0))",
+   "fixed_units": {
+    "ET_0": "mm d-1",
+    "s_e": "Pa K-1",
+    "gamma_p": "Pa K-1",
+    "R_n": "MJ m-2 d-1",
+    "u_2": "km d-1",
+    "e_s": "hPa",
+    "e_a": "hPa"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Daily means. The 1 in the wind function is for the roughness of a crop; open water has 0.5. The soil heat flux is ignored. Equation 2 of Ritchie (1973) has an unbalanced parenthesis that puts the term of the wind inside the one of the radiation; the factor of the slope belongs to the radiation only.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ritchie1973"
+   ],
+   "tests": [
+    {
+     "given": {
+      "s_e": "145 Pa K-1",
+      "gamma_p": "66 Pa K-1",
+      "R_n": "15 MJ m-2 d-1",
+      "u_2": "200 km d-1",
+      "e_s": "25 hPa",
+      "e_a": "15 hPa"
+     },
+     "expect": "5.995017021 mm d-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "penman_monteith"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "makkink_et",
+     "hargreaves_et",
+     "jensen_haise"
+    ],
+    "output_used_by": [
+     "evaporation_depletion",
+     "dual_crop_evapotranspiration",
+     "initial_crop_coefficient",
+     "crop_evapotranspiration",
+     "potential_evaporation_below_canopy",
+     "ritchie_soil_evaporation_below_canopy",
+     "ritchie_potential_transpiration"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "leaf_resistance",
+   "name": "Resistance of a leaf from its two sides",
+   "layer": "definition",
+   "basis": "theory",
+   "topic": "Crop evapotranspiration (Ritchie)",
+   "domains": [
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "r_lf = 1/(1/r_lu + 1/r_ll)",
+   "where": {},
+   "latex": "r_{l} = \\frac{1}{\\frac{1}{r_{ad}} + \\frac{1}{r_{ab}}}",
+   "variables": [
+    "r_lf",
+    "r_lu",
+    "r_ll"
+   ],
+   "gives": [
+    "r_lf"
+   ],
+   "inputs": [
+    "r_lu",
+    "r_ll"
+   ],
+   "inverse": {},
+   "python": "def leaf_resistance(r_lu, r_ll):\n    \"\"\"Resistance of a leaf from its two sides.\n    Gives r_lf: Resistance of a leaf to vapor diffusion (both sides) [s m-1]\n      r_lu: Resistance of the upper (adaxial) side of a leaf [s m-1]\n      r_ll: Resistance of the lower (abaxial) side of a leaf [s m-1]\n    The two sides conduct in parallel, per area of one side of the leaf. In corn, daytime values of up to 3 s/cm\n    did not reduce evapotranspiration.\n    Source: ritchie1973\n    \"\"\"\n    return (1.0 / ((1.0 / r_lu) + (1.0 / r_ll)))",
+   "fixed_units": {},
+   "requires": [
+    "r_lu > 0",
+    "r_ll > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The two sides conduct in parallel, per area of one side of the leaf. In corn, daytime values of up to 3 s/cm did not reduce evapotranspiration.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ritchie1973"
+   ],
+   "tests": [
+    {
+     "given": {
+      "r_lu": "6 s cm-1",
+      "r_ll": "3 s cm-1"
+     },
+     "expect": "2 s cm-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "layer_drainage",
+   "name": "Drainage of a soil layer above field capacity (Ritchie)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Drainage",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "q_d = k_dr*max(0, theta - theta_fc)*L_z",
+   "where": {},
+   "latex": "q_{d} = k_{d} \\, \\max \\left( 0 ,\\, \\theta - \\theta_{fc} \\right) \\, L",
+   "variables": [
+    "q_d",
+    "L_z",
+    "k_dr",
+    "theta",
+    "theta_fc"
+   ],
+   "gives": [
+    "q_d"
+   ],
+   "inputs": [
+    "L_z",
+    "k_dr",
+    "theta",
+    "theta_fc"
+   ],
+   "inverse": {},
+   "python": "def layer_drainage(L_z, k_dr, theta, theta_fc):\n    \"\"\"Drainage of a soil layer above field capacity (Ritchie).\n    Gives q_d: Drainage rate (positive downward) [m s-1]\n      L_z: Thickness of a soil layer [m]\n      k_dr: Fraction of the drainable water that leaves a soil profile per time [s-1]\n      theta: Volumetric water content [m3 m-3]\n      theta_fc: Water content at field capacity [m3 m-3]\n    Only for: The same coefficient for the whole profile, in steps of one day.\n    The water goes to the layer below, whose content increases before its own drainage is calculated. Water beyond\n    saturation passes down at once. Drainage stops at field capacity, which real soils pass slowly.\n    Source: ritchie1998\n    \"\"\"\n    return ((k_dr * max(0.0, (theta - theta_fc))) * L_z)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "The same coefficient for the whole profile, in steps of one day.",
+   "note": "The water goes to the layer below, whose content increases before its own drainage is calculated. Water beyond saturation passes down at once. Drainage stops at field capacity, which real soils pass slowly.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ritchie1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "k_dr": "0.5 d-1",
+      "theta": 0.35,
+      "theta_fc": 0.25,
+      "L_z": "20 cm"
+     },
+     "expect": "10 mm d-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "unit_gradient_drainage"
+    ],
+    "output_used_by": [
+     "drainage_from_rate"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "layer_upward_flow",
+   "name": "Flow between two dry soil layers (Ritchie)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Evaporation in two stages",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "q = min(100, 0.88*exp(35.4*(theta_x1 + theta_x2)/2))*(theta_x2 - theta_x1)/((L_1 + L_2)/2)",
+   "where": {},
+   "latex": "q = \\frac{\\min \\left( 100 ,\\, 0.88 \\, \\exp \\left( \\frac{35.4 \\, \\left( \\theta'_{1} + \\theta'_{2} \\right)}{2} \\right) \\right) \\, \\left( \\theta'_{2} - \\theta'_{1} \\right)}{\\frac{L_{1} + L_{2}}{2}}",
+   "variables": [
+    "q",
+    "theta_x2",
+    "theta_x1",
+    "L_1",
+    "L_2"
+   ],
+   "gives": [
+    "q"
+   ],
+   "inputs": [
+    "theta_x2",
+    "theta_x1",
+    "L_1",
+    "L_2"
+   ],
+   "inverse": {},
+   "python": "def layer_upward_flow(theta_x2, theta_x1, L_1, L_2):\n    \"\"\"Flow between two dry soil layers (Ritchie).\n    Gives q: Water flux density (positive upward) [cm d-1]\n      theta_x2: Water content above the lower limit in the lower layer [m3 m-3]\n      theta_x1: Water content above the lower limit in the upper layer [m3 m-3]\n      L_1: Thickness of layer 1 [cm]\n      L_2: Thickness of layer 2 [cm]\n    Only for: Layer 1 lies above layer 2; only the top layers, as the surface dries.\n    The same diffusivity for all soils, in terms of the water content above the lower limit of uptake (at least\n    0). Between soils with different lower limits, water moves by potential and not by this difference. The\n    diffusivity has units of cm2/d; the chapter prints cm/d for its limit of 100.\n    Source: ritchie1998\n    \"\"\"\n    return ((min(100.0, (0.88 * exp(((35.4 * (theta_x1 + theta_x2)) / 2.0)))) * (theta_x2 - theta_x1)) / ((L_1 + L_2) / 2.0))",
+   "fixed_units": {
+    "q": "cm d-1",
+    "theta_x1": "m3 m-3",
+    "theta_x2": "m3 m-3",
+    "L_1": "cm",
+    "L_2": "cm"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "Layer 1 lies above layer 2; only the top layers, as the surface dries.",
+   "note": "The same diffusivity for all soils, in terms of the water content above the lower limit of uptake (at least 0). Between soils with different lower limits, water moves by potential and not by this difference. The diffusivity has units of cm2/d; the chapter prints cm/d for its limit of 100.",
+   "fitted_to": "Data of Rose (1968)",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ritchie1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_x1": 0.05,
+      "theta_x2": 0.1,
+      "L_1": "5 cm",
+      "L_2": "15 cm"
+     },
+     "expect": "0.0625899387 cm d-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "diffusivity"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "pore_water_velocity",
+     "continuity",
+     "steady_profile",
+     "gardner_steady_profile",
+     "continuity_3d",
+     "dispersive_thermal_conductivity",
+     "total_heat_flux",
+     "conduction_convection",
+     "coupled_heat",
+     "heat_equation_freezing",
+     "heat_equation_3d",
+     "line_heat_source_flow",
+     "point_heat_source_flow",
+     "stallman",
+     "tracer_amplitude",
+     "tracer_lag",
+     "bredehoeft_papadopulos",
+     "solute_flux",
+     "solute_transport",
+     "mobile_immobile",
+     "pore_volumes",
+     "solute_travel_time"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "ritchie_root_uptake",
+   "name": "Largest water uptake per length of root (Ritchie)",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Root water uptake",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "u_rl = min(0.03, 0.00267*exp(62*(theta - theta_1500))/(6.68 - log(L_rv)))",
+   "where": {},
+   "latex": "q_{r} = \\min \\left( 0.03 ,\\, \\frac{0.00267 \\, \\exp \\left( 62 \\, \\left( \\theta - \\theta_{1500} \\right) \\right)}{6.68 - \\ln \\left( L_{rv} \\right)} \\right)",
+   "variables": [
+    "u_rl",
+    "L_rv",
+    "theta",
+    "theta_1500"
+   ],
+   "gives": [
+    "u_rl"
+   ],
+   "inputs": [
+    "L_rv",
+    "theta",
+    "theta_1500"
+   ],
+   "inverse": {},
+   "python": "def ritchie_root_uptake(L_rv, theta, theta_1500):\n    \"\"\"Largest water uptake per length of root (Ritchie).\n    Gives u_rl: Largest water uptake per length of root [cm2 d-1]\n      L_rv: Root length per volume of soil [cm cm-3]\n      theta: Volumetric water content [m3 m-3]\n      theta_1500: Water content at 1500 kPa suction [m3 m-3]\n    theta_1500 stands for the lower limit of uptake, best measured in the field. From radial flow to a root, with\n    the same conductivity for all soils at the same water content above the lower limit, and a constant difference\n    of potential between soil and root. The limit of 0.03 cm3 per cm of root and day was found by trial and error.\n    Later versions of the model have other constants, with an exponent that depends on the soil.\n    Source: ritchie1998\n    \"\"\"\n    return min(0.03, ((0.00267 * exp((62.0 * (theta - theta_1500)))) / (6.68 - log(L_rv))))",
+   "fixed_units": {
+    "u_rl": "cm2 d-1",
+    "theta": "m3 m-3",
+    "theta_1500": "m3 m-3",
+    "L_rv": "cm cm-3"
+   },
+   "requires": [
+    "theta >= theta_1500",
+    "L_rv > 0"
+   ],
+   "valid": {
+    "L_rv": [
+     "0.01 cm cm-3",
+     "10 cm cm-3"
+    ]
+   },
+   "assumptions": [],
+   "conditions": "",
+   "note": "theta_1500 stands for the lower limit of uptake, best measured in the field. From radial flow to a root, with the same conductivity for all soils at the same water content above the lower limit, and a constant difference of potential between soil and root. The limit of 0.03 cm3 per cm of root and day was found by trial and error. Later versions of the model have other constants, with an exponent that depends on the soil.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ritchie1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta": 0.1,
+      "theta_1500": 0.1,
+      "L_rv": "1 cm cm-3"
+     },
+     "expect": "0.0004 cm2 d-1",
+     "rtol": 0.01,
+     "kind": "published",
+     "why": "Fig. 3"
+    },
+    {
+     "given": {
+      "theta": 0.13,
+      "theta_1500": 0.1,
+      "L_rv": "2 cm cm-3"
+     },
+     "expect": "0.0028648403 cm2 d-1",
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "theta": 0.25,
+      "theta_1500": 0.1,
+      "L_rv": "1 cm cm-3"
+     },
+     "expect": "0.03 cm2 d-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "root_flux_potential_profile"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "root_uptake_per_volume"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "root_uptake_per_volume",
+   "name": "Root water uptake from the uptake per length of root",
+   "layer": "definition",
+   "basis": "definition",
+   "topic": "Root water uptake",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "S_r = u_rl*L_rv",
+   "where": {},
+   "latex": "S_{r} = q_{r} \\, L_{rv}",
+   "variables": [
+    "S_r",
+    "u_rl",
+    "L_rv"
+   ],
+   "gives": [
+    "S_r",
+    "u_rl"
+   ],
+   "inputs": [
+    "u_rl",
+    "L_rv"
+   ],
+   "inverse": {
+    "u_rl": "S_r/L_rv"
+   },
+   "python": "def root_uptake_per_volume(u_rl, L_rv):\n    \"\"\"Root water uptake from the uptake per length of root.\n    Gives S_r: Root water uptake (sink) per soil volume [s-1]\n      u_rl: Largest water uptake per length of root [m2 s-1]\n      L_rv: Root length per volume of soil [m m-3]\n    Only for: The soil limits the uptake.\n    The largest uptake of the layer. If the sum of all layers is more than the potential transpiration, multiply\n    the uptake of every layer by T_p/T_su. The chapter prints the opposite condition (multiply if this ratio is\n    more than 1).\n    Source: ritchie1998\n    \"\"\"\n    return (u_rl * L_rv)",
+   "fixed_units": {},
+   "requires": [
+    "L_rv > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "The soil limits the uptake.",
+   "note": "The largest uptake of the layer. If the sum of all layers is more than the potential transpiration, multiply the uptake of every layer by T_p/T_su. The chapter prints the opposite condition (multiply if this ratio is more than 1).",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ritchie1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "u_rl": "0.003 cm2 d-1",
+      "L_rv": "2 cm cm-3"
+     },
+     "expect": "0.006 d-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "root_uptake",
+     "root_uptake_flux_potential"
+    ],
+    "output_used_by": [
+     "continuity",
+     "richards_mixed",
+     "richards_head",
+     "richards_theta",
+     "richards_storage",
+     "richards_axisymmetric",
+     "continuity_3d",
+     "richards_3d",
+     "root_flux_potential_profile",
+     "actual_transpiration",
+     "philip_de_vries",
+     "solute_transport"
+    ],
+    "same_form": [
+     "organic_matter_from_carbon",
+     "water_storage_layer",
+     "potential_per_mass",
+     "miller_head",
+     "drainage_from_rate",
+     "vapor_density",
+     "partial_pressure",
+     "henry_law",
+     "gas_diffusivity_soil",
+     "gas_surface_flux_production",
+     "mass_concentration",
+     "linear_isotherm",
+     "kd_from_koc"
+    ]
+   }
+  },
+  {
+   "id": "transpiration_supply_factor",
+   "name": "Water stress factor of transpiration from supply and demand (Ritchie)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Root water uptake",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "K_st = min(1, T_su/T_p)",
+   "where": {},
+   "latex": "K_{st} = \\min \\left( 1 ,\\, \\frac{T_{r}}{T_{p}} \\right)",
+   "variables": [
+    "K_st",
+    "T_su",
+    "T_p"
+   ],
+   "gives": [
+    "K_st"
+   ],
+   "inputs": [
+    "T_su",
+    "T_p"
+   ],
+   "inverse": {},
+   "python": "def transpiration_supply_factor(T_su, T_p):\n    \"\"\"Water stress factor of transpiration from supply and demand (Ritchie).\n    Gives K_st: Water stress coefficient of transpiration [1]\n      T_su: Largest water uptake of the whole root zone [m s-1]\n      T_p: Potential transpiration rate [m s-1]\n    Also multiplies the growth of biomass. T_su is the sum of the largest uptake of all layers.\n    Source: ritchie1998\n    \"\"\"\n    return min(1.0, (T_su / T_p))",
+   "fixed_units": {},
+   "requires": [
+    "T_p > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Also multiplies the growth of biomass. T_su is the sum of the largest uptake of all layers.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ritchie1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "T_su": "3 mm d-1",
+      "T_p": "5 mm d-1"
+     },
+     "expect": 0.6,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "dual_crop_evapotranspiration",
+     "crop_evapotranspiration"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "expansion_supply_factor",
+   "name": "Water stress factor of expansion growth from supply and demand (Ritchie)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Root water uptake",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "f_gr = min(1, T_su/(1.5*T_p))",
+   "where": {},
+   "latex": "f_{g} = \\min \\left( 1 ,\\, \\frac{T_{r}}{1.5 \\, T_{p}} \\right)",
+   "variables": [
+    "f_gr",
+    "T_su",
+    "T_p"
+   ],
+   "gives": [
+    "f_gr"
+   ],
+   "inputs": [
+    "T_su",
+    "T_p"
+   ],
+   "inverse": {},
+   "python": "def expansion_supply_factor(T_su, T_p):\n    \"\"\"Water stress factor of expansion growth from supply and demand (Ritchie).\n    Gives f_gr: Water stress factor of expansion growth [1]\n      T_su: Largest water uptake of the whole root zone [m s-1]\n      T_p: Potential transpiration rate [m s-1]\n    Leaves grow more slowly before the stomata close. An assumption that is hard to test, according to the author.\n    Source: ritchie1998\n    \"\"\"\n    return min(1.0, (T_su / (1.5 * T_p)))",
+   "fixed_units": {},
+   "requires": [
+    "T_p > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Leaves grow more slowly before the stomata close. An assumption that is hard to test, according to the author.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ritchie1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "T_su": "6 mm d-1",
+      "T_p": "5 mm d-1"
+     },
+     "expect": 0.8,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
     "same_form": []
    }
   }
@@ -58617,6 +61265,34 @@
    "title": "Estimating evapotranspiration from solar radiation",
    "where": "Journal of the Irrigation and Drainage Division 89:15-41",
    "doi": "10.1061/JRCEA4.0000287"
+  },
+  "ritchie1973": {
+   "authors": "Ritchie, J.T.",
+   "year": 1973,
+   "title": "Influence of soil water status and meteorological conditions on evaporation from a corn canopy",
+   "where": "Agronomy Journal 65:893-897",
+   "doi": "10.2134/agronj1973.00021962006500060014x"
+  },
+  "ritchie1998": {
+   "authors": "Ritchie, J.T.",
+   "year": 1998,
+   "title": "Soil water balance and plant water stress",
+   "where": "In: Tsuji, G.Y., et al. (eds.) Understanding Options for Agricultural Production, 41-54. Kluwer",
+   "doi": "10.1007/978-94-017-3624-4_3"
+  },
+  "suleiman2003": {
+   "authors": "Suleiman, A.A., Ritchie, J.T.",
+   "year": 2003,
+   "title": "Modeling soil water redistribution during second-stage evaporation",
+   "where": "Soil Science Society of America Journal 67:377-386",
+   "doi": "10.2136/sssaj2003.3770"
+  },
+  "savabi1995": {
+   "authors": "Savabi, M.R., Williams, J.R.",
+   "year": 1995,
+   "title": "Water balance and percolation",
+   "where": "In: Flanagan, D.C., Nearing, M.A. (eds.) USDA Water Erosion Prediction Project: Hillslope Profile and Watershed Model Documentation, chapter 5. NSERL Report 10, West Lafayette, Indiana",
+   "url": "https://www.ars.usda.gov/ARSUserFiles/50201000/WEPP/chap5.pdf"
   }
  },
  "soils": {

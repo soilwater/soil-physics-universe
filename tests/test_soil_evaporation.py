@@ -149,3 +149,54 @@ def test_leakage_empties_the_excess_at_a_decreasing_rate(universe):
     known = dict(L_C=0.3, theta_c0=0.30, theta_cr=0.20, K_cp0=1e-2/86400)
     assert value(universe, "capacitor_leakage", t=1.0, **known) == pytest.approx(1e-2/86400, rel=1e-4)
     assert value(universe, "capacitor_leakage", t=1e9, **known) == pytest.approx(0.03)
+
+
+def test_daily_steps_follow_the_two_stages(universe):
+    """Ritchie's daily account, with a constant demand, stays near the continuous curve."""
+    day, demand, limit, c = 86400.0, 5e-3/86400, 9e-3, 4.04e-3/np.sqrt(86400)
+    first = second = total = 0.0
+    for n in range(1, 31):
+        loss = value(universe, "ritchie_daily_evaporation", E_0=demand, E_s1=first, E_s2=second, REW=limit, C_E=c)
+        assert 0 < loss <= demand*day*(1 + 1e-12)
+        if first + demand*day <= limit:
+            first += loss
+        elif first < limit:
+            first, second = limit, 0.6*(first + demand*day - limit)
+            assert first + second == pytest.approx(total + loss)
+        else:
+            second += loss
+        total += loss
+        assert total == pytest.approx(value(universe, "two_stage_evaporation", E_0=demand, REW=limit, C_E=c, t=n*day), abs=2.5e-3)
+
+
+@pytest.mark.parametrize("wet, dry, factor, power", [(0.202, 0.031, 0.0951, 27.205), (0.389, 0.058, 0.0684, 15.062)])
+def test_mean_diffusivity_gives_the_desorptivity(universe, wet, dry, factor, power):
+    """Solve the similarity form of nonlinear diffusion for two soils of Suleiman and Ritchie (2003)."""
+    from scipy.integrate import quad, solve_ivp
+
+    def d(theta):
+        return factor*np.exp(power*theta)                  # cm2/d
+
+    def far(flux):                                         # phi = x/sqrt(t), y = [theta, D dtheta/dphi]
+        run = solve_ivp(lambda phi, y: [y[1]/d(y[0]), -phi/2*y[1]/d(y[0])], (0, 60), [dry, flux], rtol=1e-9, atol=1e-12, method="LSODA")
+        return run.y[0, -1] - wet
+
+    flux = brentq(far, 1e-4, 0.35)
+    mean = 1.85/(wet - dry)**1.85*quad(lambda x: d(x)*(wet - x)**0.85, dry, wet)[0]
+    got = value(universe, "desorptivity_mean_diffusivity", theta_i=wet, theta_dd=dry, D_wb=mean*1e-4/86400)
+    assert got*100*np.sqrt(86400) == pytest.approx(2*flux, rel=0.02)
+    assert value(universe, "stage2_coefficient_field_capacity", theta_fc=wet) == pytest.approx(got, rel=0.05)
+
+
+def test_layers_dry_with_the_square_root_of_time(universe):
+    """The capacity model of Suleiman and Ritchie returns its own coefficient after some weeks, and less on the first day."""
+    wet, depth = 0.263, np.arange(1, 101)/100
+    a, b = (value(universe, i, theta_fc=wet) for i in ("stage2_layer_factor", "stage2_layer_exponent"))
+    c = value(universe, "stage2_coefficient_field_capacity", theta_fc=wet)
+    share, theta, lost = universe.evaluate("stage2_layer_fraction", a_sc=a, b_sc=b, z_lm=depth).value, np.full(100, wet), []
+    for _ in range(36):
+        change = universe.evaluate("stage2_layer_drying", C_sc=share, theta_i=theta, theta_dd=0.0).value
+        theta = theta - change
+        lost.append(0.01*change.sum())
+    assert sum(lost) == pytest.approx(c*np.sqrt(36*86400), rel=0.05)
+    assert 0.7 < lost[0]/(c*np.sqrt(86400)) < 0.85

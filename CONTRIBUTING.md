@@ -45,6 +45,7 @@ paper:
 | `evaporation_efficiency_cosine` with the values of Lee and Pielke, `surface_humidity_moisture`, `evaporation_efficiency_thin_layer`, `thin_layer_moisture_scale`, `evaporation_efficiency_weather` | The published forms (Lee and Pielke, 1992; Noilhan and Planton, 1989; Komatsu, 2003; Fisher et al., 2008), read in Merlin et al. (2011, 2016) and Wang et al. (2019) |
 | `evaporation_efficiency_logistic`, `evaporation_reduction_moisture` | Derived here. The logistic curve stays within 0.05 of the full model of Merlin et al. (2016) in one test; whether it works in the field |
 | `capillary_limited_evaporation`, `evaporation_effective_conductivity`, `capacitor_leakage`, `jensen_haise` | The published forms and coefficients (Lehmann et al., 2018; Assouline and Or, 2014; Jensen and Haise, 1963), read in Or and Lehmann (2019) |
+| `ritchie_daily_evaporation`, `two_stage_evaporation`, `stage2_coefficient_conductivity` | The equations of Ritchie (1972), read in Ritchie (1998), the source code of DSSAT, and the manual of REMM, which reprints the table of soils |
 
 Also unconfirmed: the conductivity of soil constituents in `soils.yaml` and the default specific heats, which are common handbook values;
 the recommended temperature ranges in `water_density`, `latent_heat_vaporization`, and
