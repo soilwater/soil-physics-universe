@@ -641,6 +641,33 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - gash_interception: Interception of a storm (Gash) [water]. `I_cn = Piecewise((f_cv*P_r, P_r <= P_cs), (f_cv*(P_cs + E_cs/r_r*(P_r - P_cs)), True))` Only for: One storm a day that starts and ends with a dry canopy. (gash1979, gash1995)
 - crop_interception: Daily interception of crops (von Hoyningen-Huene and Braden) [water]. `I_cn = a_hb*LAI*(1 - 1/(1 + f_cv*P_r/(a_hb*LAI)))` Only for: Rain of one day. (hoyningen1983, braden1985)
 - turfgrass_interception: Daily interception of turfgrass (Dyer) [water]. `I_cn = Piecewise((P_r, P_r <= P_tg), (P_tg + 0.16*(P_r - P_tg), True))` Fixed units: I_cn mm, P_r mm, P_tg mm. (dyer2022)
+### Soil evaporation efficiency
+- soil_evaporation_efficiency: Soil evaporation efficiency [water]. `SEE = E_r/E_0` (merlin2016)
+- evaporation_efficiency_linear: Soil evaporation efficiency with a linear decrease (bucket model) [water, soil]. `SEE = max(0, min(1, (theta - theta_mn)/(theta_cb - theta_mn)))` (merlin2016, wang2019)
+- evaporation_reduction_moisture: Reduction of soil evaporation from the water content of the surface layer (FAO-56) [water, soil]. `K_re = max(0, min(1, (theta - theta_fc + TEW/Z_e)/((TEW - REW)/Z_e)))` (allen1998)
+- evaporation_efficiency_cosine: Soil evaporation efficiency with a cosine curve (Lee-Pielke, Merlin) [water, soil]. `SEE = Piecewise(((0.5 - 0.5*cos(pi*theta/theta_mx))**P_se, theta < theta_mx), (1, True))` (lee1992, merlin2011)
+- evaporation_efficiency_exponent: Exponent of soil evaporation efficiency from layer thickness and evaporative demand (Merlin) [water, soil]. `P_se = (0.5 + a_se*(L_se - L_se1)/L_se1)*LE_p/B_se` (merlin2011)
+- surface_humidity_moisture: Effective humidity of the soil surface from water content (Noilhan-Planton) [water, gas, soil]. `h_rsf = Piecewise((0.5 - 0.5*cos(pi*theta/theta_fc), theta < theta_fc), (1, True))` (noilhan1989, merlin2016)
+- evaporation_efficiency_thin_layer: Evaporation efficiency of the upper millimeters of soil (Komatsu) [water, soil]. `SEE = 1 - exp(-theta_mm/theta_k)` (komatsu2003, merlin2011)
+- thin_layer_moisture_scale: Effect of wind on the evaporation of the upper millimeters of soil (Komatsu) [water, gas, soil]. `theta_k = theta_k0*(1 + r_ref/r_a)` (komatsu2003, merlin2011)
+- evaporation_efficiency_resistance: Soil evaporation efficiency from resistances [water, gas]. `SEE = r_a/(r_a + r_s)` Only for: The dry surface and the wet surface have the same temperature and aerodynamic resistance. (monteith1981, merlin2011)
+- evaporation_efficiency_vapor: Soil evaporation efficiency from resistances and surface temperature [water, heat, gas]. `SEE = (e_ss - e_a)/(e_wt - e_a)*r_awt/(r_s + r_a)` (merlin2016)
+- soil_resistance_exponential: Surface resistance of a drying soil (exponential) [water, gas, soil]. `r_s = r_0ss*exp(-theta/theta_ef)` (merlin2016)
+- soil_resistance_saturation: Surface resistance of a drying soil from relative saturation (Sellers) [water, gas, soil]. `r_s = exp(8.206 - 4.255*theta/theta_s)` Fixed units: r_s s m-1, theta 1, theta_s 1. (sellers1992, merlin2011)
+- soil_resistance_field_capacity: Surface resistance of a drying soil from field capacity (H-TESSEL) [water, gas, soil]. `r_s = r_smn/min(1, (theta - theta_r)/(theta_fc - theta_r))` (albergel2012, merlin2016)
+- half_evaporation_moisture: Water content at half of the potential soil evaporation, from sand and clay (Merlin) [water, soil]. `theta_50 = 0.20 + 0.28*f_clay - 0.16*f_sand` (merlin2016)
+- half_evaporation_moisture_clay: Water content at half of the potential soil evaporation, from clay (Merlin) [water, soil]. `theta_50 = 0.10 + 0.43*f_clay` (merlin2016)
+- half_evaporation_moisture_sand: Water content at half of the potential soil evaporation, from sand (Merlin) [water, soil]. `theta_50 = 0.29 - 0.27*f_sand` (merlin2016)
+- evaporation_efficiency_logistic: Soil evaporation efficiency with a logistic curve [water, soil]. `SEE = 1/(1 + exp(4*m_50*(theta_50 - theta)))` Only for: The temperature of the surface and the aerodynamic resistance do not change as the soil dries. (merlin2016)
+- soil_resistance_half: Surface resistance at half of the potential soil evaporation [water, heat, gas]. `r_s50 = 2*(e_50 - e_a)/(e_wt - e_a)*r_awt - r_a50` (merlin2016)
+- soil_resistance_dry: Surface resistance extrapolated to dry soil [water, gas, soil]. `r_0ss = r_s50*exp(theta_50/theta_ef)` (merlin2016)
+- soil_resistance_efolding: Water content scale of the surface resistance from the slope of evaporation efficiency [water, heat, gas, soil]. `theta_ef = r_awt*(r_s50*(e_50 - e_a)/(r_s50 + r_a50) + f_T50*s_e50)/((r_s50 + r_a50)*(e_wt - e_a)*m_50)` (merlin2016)
+- surface_cooling_by_wetting: Change of surface temperature with the surface resistance at half of the potential evaporation [water, heat, gas]. `f_T50 = -r_s50*r_a50*(e_50 - e_a)/(r_s50 + r_a50)**2/(gamma_p + r_a50*s_e50/(r_s50 + r_a50) + 4*gamma_p/(rho_a*c_p)*eps_sf*sigma_SB*(1 - C_Gr)*T_50**3*r_a50)` Only for: Steady energy balance in which the soil heat flux is a constant fraction of net radiation and the aerodynamic resistance does not change with temperature. (merlin2016)
+- film_saturation: Saturation of the water films in drying soil [water, soil]. `S_fw = max(0, min(1, 1 - log(h/h_s2)/log(h_oz/h_s2)))` (wang2019)
+- evaporation_efficiency_film: Evaporation efficiency of soil during stage 2, from flow in water films (Wang) [water, soil]. `SEE = max(0, min(1, S_fw*max(1, h/h_s2)**(1/3)*(S_fw - S_fa)/(1 - S_fa)))` Only for: Film flow supplies the surface, the water content is linear in the upper millimeters, and neither capillary flow in stage 1 nor vapor diffusion limits evaporation. (wang2019)
+- evaporation_efficiency_humidity: Evaporation efficiency of soil during stage 2, from relative humidity (Wang) [water, gas, soil]. `SEE = (log(h_r)/log(h_rs2))**(1/3)*log(log(h_roz)/log(h_r))/log(log(h_roz)/log(h_rs2))*log(log(h_rad)/log(h_r))/log(log(h_rad)/log(h_rs2))` (wang2019)
+- evaporation_film_and_vapor: Evaporation from drying soil with films and vapor diffusion (Wang) [water, gas, soil]. `E_r = SEE*(E_0 - E_vsf) + E_vsf` (wang2019)
+- evaporation_efficiency_weather: Soil evaporation efficiency from the humidity of the air (Fisher) [water, gas]. `SEE = RH_a**(VPD_a/k_vpd)` (fisher2008, wang2019)
 
 ## Soil data
 
@@ -1438,6 +1465,47 @@ Format: id [SI unit]: name
 - P_cs [m]: Rain needed to saturate the canopy
 - a_hb [m]: Interception at saturation per unit of leaf area index, default 0.00025
 - P_tg [m]: Rain at which throughfall begins below turfgrass, default 0.0044
+- SEE [1]: Soil evaporation efficiency (actual over potential soil evaporation)
+- LE_p [W m-2]: Potential evaporation from soil as a flux of energy
+- theta_cb [m3 m-3]: Water content below which soil evaporation decreases
+- theta_mn [m3 m-3]: Water content at which soil evaporation stops, default 0
+- theta_mx [m3 m-3]: Water content at which soil evaporation becomes potential
+- P_se [1]: Exponent of soil evaporation efficiency
+- a_se [1]: Effect of layer thickness on the exponent of soil evaporation efficiency, default 0.01
+- B_se [W m-2]: Potential evaporation that scales the exponent of soil evaporation efficiency, default 56
+- L_se [m]: Thickness of the soil layer of the mean water content
+- L_se1 [m]: Thickness of the thinnest soil layer, default 0.05
+- theta_mm [m3 m-3]: Water content of the upper 1 to 3 mm of soil
+- theta_k [m3 m-3]: Water content scale of evaporation from a thin layer
+- theta_k0 [m3 m-3]: Water content scale of evaporation from a thin layer without wind
+- r_ref [s m-1]: Reference aerodynamic resistance, default 100
+- r_0ss [s m-1]: Surface resistance of dry soil (extrapolated to no water)
+- theta_ef [m3 m-3]: Increase in water content that divides the surface resistance by e
+- r_smn [s m-1]: Surface resistance of wet soil, default 50
+- theta_50 [m3 m-3]: Water content at which soil evaporates at half of the potential rate
+- m_50 [1]: Slope of soil evaporation efficiency with water content at half of the potential rate, default 8
+- e_ss [Pa]: Saturation vapor pressure at the temperature of the soil surface
+- e_wt [Pa]: Saturation vapor pressure at the temperature of the surface if it were wet
+- e_50 [Pa]: Saturation vapor pressure at the surface temperature at half of the potential evaporation
+- s_e50 [Pa K-1]: Slope of saturation vapor pressure at the surface temperature at half of the potential evaporation
+- r_awt [s m-1]: Aerodynamic resistance if the soil surface were wet
+- r_a50 [s m-1]: Aerodynamic resistance at half of the potential evaporation
+- r_s50 [s m-1]: Surface resistance at half of the potential evaporation
+- T_50 [K]: Surface temperature at half of the potential evaporation
+- f_T50 [K]: Change of surface temperature as the soil gets wetter by theta_ef
+- C_Gr [1]: Soil heat flux as a fraction of net radiation, default 0.315
+- S_fw [1]: Saturation of the water films
+- S_fa [1]: Saturation of the water films of air-dry soil
+- h_s2 [m]: Pressure head of the soil surface at the start of stage-2 evaporation, default -1000
+- h_oz [m]: Pressure head at which no film water remains, default -63000
+- h_rs2 [Pa Pa-1]: Relative humidity at the soil surface at the start of stage-2 evaporation, default 0.93
+- h_rad [Pa Pa-1]: Relative humidity at the surface of air-dry soil
+- h_roz [Pa Pa-1]: Relative humidity at which no film water remains, default 0.0104
+- E_vsf [m s-1]: Evaporation supplied by vapor diffusion through the dry surface layer, default 1.736e-08
+- h_rsf [Pa Pa-1]: Effective relative humidity of the soil surface
+- RH_a [1]: Relative humidity of the air
+- VPD_a [Pa]: Vapor pressure deficit of the air
+- k_vpd [Pa]: Vapor pressure deficit that scales the dryness of the soil surface, default 1000
 
 ## References
 
@@ -1675,5 +1743,15 @@ Format: id [SI unit]: name
 - hoyningen1983: von Hoyningen-Huene, J. 1983. Die Interzeption des Niederschlags in landwirtschaftlichen Pflanzenbeständen. Schriftenreihe des DVWK 57:1-53.
 - braden1985: Braden, H. 1985. Ein Energiehaushalts- und Verdunstungsmodell für Wasser- und Stoffhaushaltsuntersuchungen landwirtschaftlich genutzter Einzugsgebiete. Mitteilungen der Deutschen Bodenkundlichen Gesellschaft 42:294-299.
 - dyer2022: Dyer, D.W., Patrignani, A., Bremer, D. 2022. Measuring turfgrass canopy interception and throughfall using co-located pluviometers. PLOS ONE 17:e0271236. doi:10.1371/journal.pone.0271236
+- merlin2016: Merlin, O., et al. 2016. Modeling soil evaporation efficiency in a range of soil and atmospheric conditions using a meta-analysis approach. Water Resour. Res. 52:3663-3684. doi:10.1002/2015WR018233
+- merlin2011: Merlin, O., et al. 2011. An analytical model of evaporation efficiency for unsaturated soil surfaces with an arbitrary thickness. Journal of Applied Meteorology and Climatology 50:457-471. doi:10.1175/2010JAMC2418.1
+- wang2019: Wang, Y., et al. 2019. A physically based method for soil evaporation estimation by revisiting the soil drying process. Water Resour. Res. 55:9092-9110. doi:10.1029/2019WR025003
+- komatsu2003: Komatsu, T.S. 2003. Toward a robust phenomenological expression of evaporation efficiency for unsaturated soil surfaces. Journal of Applied Meteorology 42:1330-1334. doi:10.1175/1520-0450(2003)042<1330:tarpeo>2.0.co;2
+- lee1992: Lee, T.J., Pielke, R.A. 1992. Estimating the soil surface specific humidity. Journal of Applied Meteorology 31:480-484. doi:10.1175/1520-0450(1992)031<0480:etsssh>2.0.co;2
+- noilhan1989: Noilhan, J., Planton, S. 1989. A simple parameterization of land surface processes for meteorological models. Monthly Weather Review 117:536-549. doi:10.1175/1520-0493(1989)117<0536:aspols>2.0.co;2
+- sellers1992: Sellers, P.J., Heiser, M.D., Hall, F.G. 1992. Relations between surface conductance and spectral vegetation indices at intermediate (100 m2 to 15 km2) length scales. Journal of Geophysical Research: Atmospheres 97:19033-19059. doi:10.1029/92JD01096
+- albergel2012: Albergel, C., et al. 2012. A bare ground evaporation revision in the ECMWF land-surface scheme: evaluation of its impact using ground soil moisture and satellite microwave data. Hydrology and Earth System Sciences 16:3607-3620. doi:10.5194/hess-16-3607-2012
+- monteith1981: Monteith, J.L. 1981. Evaporation and surface temperature. Quarterly Journal of the Royal Meteorological Society 107:1-27. doi:10.1002/qj.49710745102
+- fisher2008: Fisher, J.B., Tu, K.P., Baldocchi, D.D. 2008. Global estimates of the land-atmosphere water flux based on monthly AVHRR and ISLSCP-II data, validated at 16 FLUXNET sites. Remote Sensing of Environment 112:901-919. doi:10.1016/j.rse.2007.06.025
 
 End of file

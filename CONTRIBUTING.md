@@ -42,6 +42,8 @@ paper:
 | `drainage_characteristic` | The attribution to Sisson et al. (1980) |
 | `leaf_drip_energy_height`, `rain_kinetic_energy`, `splash_parameter`, `ventilation_factor` | The coefficients and limits (Brandt, 1990; van Dijk et al., 2002; Mundo et al., 1995; Ranz and Marshall, 1952), read in later papers |
 | `crop_interception`, `canopy_saturation_rain`, `gash_interception` | The published forms, read in later papers and in the manual of SWAP. The equations of Gash were also derived again from the water balance of the canopy |
+| `evaporation_efficiency_cosine` with the values of Lee and Pielke, `surface_humidity_moisture`, `evaporation_efficiency_thin_layer`, `thin_layer_moisture_scale`, `evaporation_efficiency_weather` | The published forms (Lee and Pielke, 1992; Noilhan and Planton, 1989; Komatsu, 2003; Fisher et al., 2008), read in Merlin et al. (2011, 2016) and Wang et al. (2019) |
+| `evaporation_efficiency_logistic`, `evaporation_reduction_moisture` | Derived here. The logistic curve stays within 0.05 of the full model of Merlin et al. (2016) in one test; whether it works in the field |
 
 Also unconfirmed: the conductivity of soil constituents in `soils.yaml` and the default specific heats, which are common handbook values;
 the recommended temperature ranges in `water_density`, `latent_heat_vaporization`, and

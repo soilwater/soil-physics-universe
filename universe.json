@@ -8863,6 +8863,525 @@
    "unless": [],
    "difference": false,
    "show": "mm"
+  },
+  "SEE": {
+   "name": "Soil evaporation efficiency (actual over potential soil evaporation)",
+   "latex": "\\mathrm{SEE}",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "LE_p": {
+   "name": "Potential evaporation from soil as a flux of energy",
+   "latex": "\\lambda E_{p}",
+   "unit": "W m-2",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "theta_cb": {
+   "name": "Water content below which soil evaporation decreases",
+   "latex": "\\theta_{c}",
+   "unit": "m3 m-3",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false,
+   "note": "Often 0.75 of the water content at field capacity."
+  },
+  "theta_mn": {
+   "name": "Water content at which soil evaporation stops",
+   "latex": "\\theta_{m}",
+   "unit": "m3 m-3",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "default": 0.0,
+   "unless": [],
+   "difference": false
+  },
+  "theta_mx": {
+   "name": "Water content at which soil evaporation becomes potential",
+   "latex": "\\theta_{max}",
+   "unit": "m3 m-3",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "P_se": {
+   "name": "Exponent of soil evaporation efficiency",
+   "latex": "P",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "a_se": {
+   "name": "Effect of layer thickness on the exponent of soil evaporation efficiency",
+   "latex": "A",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 0.01,
+   "unless": [],
+   "difference": false,
+   "note": "0.0088 in a clay loam and 0.011 in a clay (Merlin et al., 2011)."
+  },
+  "B_se": {
+   "name": "Potential evaporation that scales the exponent of soil evaporation efficiency",
+   "latex": "B",
+   "unit": "W m-2",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 56.0,
+   "unless": [],
+   "difference": false,
+   "note": "60 W m-2 in a clay loam and 53 W m-2 in a clay (Merlin et al., 2011)."
+  },
+  "L_se": {
+   "name": "Thickness of the soil layer of the mean water content",
+   "latex": "L",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "cm"
+  },
+  "L_se1": {
+   "name": "Thickness of the thinnest soil layer",
+   "latex": "L_{1}",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 0.05,
+   "unless": [],
+   "difference": false,
+   "show": "cm"
+  },
+  "theta_mm": {
+   "name": "Water content of the upper 1 to 3 mm of soil",
+   "latex": "\\theta_{mm}",
+   "unit": "m3 m-3",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false,
+   "state_of": "theta"
+  },
+  "theta_k": {
+   "name": "Water content scale of evaporation from a thin layer",
+   "latex": "\\theta_{k}",
+   "unit": "m3 m-3",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "theta_k0": {
+   "name": "Water content scale of evaporation from a thin layer without wind",
+   "latex": "\\theta_{k0}",
+   "unit": "m3 m-3",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false,
+   "note": "From 0.01 for sand to 0.04 for clay (Komatsu, 2003)."
+  },
+  "r_ref": {
+   "name": "Reference aerodynamic resistance",
+   "latex": "r_{ref}",
+   "unit": "s m-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 100.0,
+   "unless": [],
+   "difference": false
+  },
+  "r_0ss": {
+   "name": "Surface resistance of dry soil (extrapolated to no water)",
+   "latex": "r_{s,ref}",
+   "unit": "s m-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "theta_ef": {
+   "name": "Increase in water content that divides the surface resistance by e",
+   "latex": "\\theta_{ef}",
+   "unit": "m3 m-3",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "r_smn": {
+   "name": "Surface resistance of wet soil",
+   "latex": "r_{s,min}",
+   "unit": "s m-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 50.0,
+   "unless": [],
+   "difference": false
+  },
+  "theta_50": {
+   "name": "Water content at which soil evaporates at half of the potential rate",
+   "latex": "\\theta_{1/2}",
+   "unit": "m3 m-3",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "m_50": {
+   "name": "Slope of soil evaporation efficiency with water content at half of the potential rate",
+   "latex": "m_{1/2}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 8.0,
+   "unless": [],
+   "difference": false,
+   "note": "Mean of 19 sites; the standard deviation is 4 (Merlin et al., 2016)."
+  },
+  "e_ss": {
+   "name": "Saturation vapor pressure at the temperature of the soil surface",
+   "latex": "e_{s}(T)",
+   "unit": "Pa",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "kPa"
+  },
+  "e_wt": {
+   "name": "Saturation vapor pressure at the temperature of the surface if it were wet",
+   "latex": "e_{s}(T_{wet})",
+   "unit": "Pa",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "kPa"
+  },
+  "e_50": {
+   "name": "Saturation vapor pressure at the surface temperature at half of the potential evaporation",
+   "latex": "e_{s}(T_{1/2})",
+   "unit": "Pa",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "kPa"
+  },
+  "s_e50": {
+   "name": "Slope of saturation vapor pressure at the surface temperature at half of the potential evaporation",
+   "latex": "\\Delta_{1/2}",
+   "unit": "Pa K-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "r_awt": {
+   "name": "Aerodynamic resistance if the soil surface were wet",
+   "latex": "r_{a,wet}",
+   "unit": "s m-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "r_a50": {
+   "name": "Aerodynamic resistance at half of the potential evaporation",
+   "latex": "r_{a,1/2}",
+   "unit": "s m-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "r_s50": {
+   "name": "Surface resistance at half of the potential evaporation",
+   "latex": "r_{s,1/2}",
+   "unit": "s m-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "T_50": {
+   "name": "Surface temperature at half of the potential evaporation",
+   "latex": "T_{1/2}",
+   "unit": "K",
+   "kind": "state",
+   "range": [
+    173.15,
+    373.15
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "degC"
+  },
+  "f_T50": {
+   "name": "Change of surface temperature as the soil gets wetter by theta_ef",
+   "latex": "f_{1/2}",
+   "unit": "K",
+   "kind": "state",
+   "unless": [],
+   "difference": false
+  },
+  "C_Gr": {
+   "name": "Soil heat flux as a fraction of net radiation",
+   "latex": "C_{G}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "default": 0.315,
+   "unless": [],
+   "difference": false
+  },
+  "S_fw": {
+   "name": "Saturation of the water films",
+   "latex": "S_{f}",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "S_fa": {
+   "name": "Saturation of the water films of air-dry soil",
+   "latex": "S_{m}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "h_s2": {
+   "name": "Pressure head of the soil surface at the start of stage-2 evaporation",
+   "latex": "h_{c}",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    null,
+    0
+   ],
+   "default": -1000.0,
+   "unless": [],
+   "difference": false
+  },
+  "h_oz": {
+   "name": "Pressure head at which no film water remains",
+   "latex": "h_{0}",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    null,
+    0
+   ],
+   "default": -63000.0,
+   "unless": [],
+   "difference": false
+  },
+  "h_rs2": {
+   "name": "Relative humidity at the soil surface at the start of stage-2 evaporation",
+   "latex": "h_{r,c}",
+   "unit": "Pa Pa-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "default": 0.93,
+   "unless": [],
+   "difference": false,
+   "note": "Outdoors, with the humidity at 2 m, at most 0.85 (Wang et al., 2019)."
+  },
+  "h_rad": {
+   "name": "Relative humidity at the surface of air-dry soil",
+   "latex": "h_{r,m}",
+   "unit": "Pa Pa-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "h_roz": {
+   "name": "Relative humidity at which no film water remains",
+   "latex": "h_{r,0}",
+   "unit": "Pa Pa-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "default": 0.0104,
+   "unless": [],
+   "difference": false
+  },
+  "E_vsf": {
+   "name": "Evaporation supplied by vapor diffusion through the dry surface layer",
+   "latex": "E_{v}",
+   "unit": "m s-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 1.736e-08,
+   "unless": [],
+   "difference": false,
+   "show": "mm d-1",
+   "note": "The default is 1.5 mm/d, the mean of several soils in the laboratory."
+  },
+  "h_rsf": {
+   "name": "Effective relative humidity of the soil surface",
+   "latex": "\\alpha",
+   "unit": "Pa Pa-1",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "RH_a": {
+   "name": "Relative humidity of the air",
+   "latex": "\\mathrm{RH}",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "VPD_a": {
+   "name": "Vapor pressure deficit of the air",
+   "latex": "\\mathrm{VPD}",
+   "unit": "Pa",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "kPa"
+  },
+  "k_vpd": {
+   "name": "Vapor pressure deficit that scales the dryness of the soil surface",
+   "latex": "\\beta",
+   "unit": "Pa",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 1000.0,
+   "unless": [],
+   "difference": false,
+   "show": "kPa"
   }
  },
  "equations": [
@@ -8971,7 +9490,8 @@
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
-     "degree_of_compactness"
+     "degree_of_compactness",
+     "soil_evaporation_efficiency"
     ]
    }
   },
@@ -9057,7 +9577,8 @@
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
-     "degree_of_compactness"
+     "degree_of_compactness",
+     "soil_evaporation_efficiency"
     ]
    }
   },
@@ -10129,7 +10650,8 @@
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
-     "degree_of_compactness"
+     "degree_of_compactness",
+     "soil_evaporation_efficiency"
     ]
    }
   },
@@ -10262,7 +10784,15 @@
      "pore_volumes",
      "solute_travel_time",
      "penetration_resistance",
-     "dasilva_kay_resistance"
+     "dasilva_kay_resistance",
+     "evaporation_efficiency_linear",
+     "evaporation_reduction_moisture",
+     "evaporation_efficiency_cosine",
+     "surface_humidity_moisture",
+     "soil_resistance_exponential",
+     "soil_resistance_saturation",
+     "soil_resistance_field_capacity",
+     "evaporation_efficiency_logistic"
     ],
     "same_form": [
      "bulk_density",
@@ -10275,7 +10805,8 @@
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
-     "degree_of_compactness"
+     "degree_of_compactness",
+     "soil_evaporation_efficiency"
     ]
    }
   },
@@ -10414,7 +10945,15 @@
      "pore_volumes",
      "solute_travel_time",
      "penetration_resistance",
-     "dasilva_kay_resistance"
+     "dasilva_kay_resistance",
+     "evaporation_efficiency_linear",
+     "evaporation_reduction_moisture",
+     "evaporation_efficiency_cosine",
+     "surface_humidity_moisture",
+     "soil_resistance_exponential",
+     "soil_resistance_saturation",
+     "soil_resistance_field_capacity",
+     "evaporation_efficiency_logistic"
     ],
     "same_form": [
      "vapor_water_content",
@@ -10502,7 +11041,8 @@
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
-     "degree_of_compactness"
+     "degree_of_compactness",
+     "soil_evaporation_efficiency"
     ]
    }
   },
@@ -10884,7 +11424,15 @@
      "pore_volumes",
      "solute_travel_time",
      "penetration_resistance",
-     "dasilva_kay_resistance"
+     "dasilva_kay_resistance",
+     "evaporation_efficiency_linear",
+     "evaporation_reduction_moisture",
+     "evaporation_efficiency_cosine",
+     "surface_humidity_moisture",
+     "soil_resistance_exponential",
+     "soil_resistance_saturation",
+     "soil_resistance_field_capacity",
+     "evaporation_efficiency_logistic"
     ],
     "same_form": []
    }
@@ -11970,14 +12518,16 @@
    "connections": {
     "derived_from": [],
     "leads_to": [
-     "isothermal_vapor_conductivity"
+     "isothermal_vapor_conductivity",
+     "evaporation_efficiency_humidity"
     ],
     "alternatives": [],
     "output_used_by": [
      "vapor_density",
      "isothermal_vapor_conductivity",
      "thermal_vapor_conductivity",
-     "moist_air_thermal_conductivity"
+     "moist_air_thermal_conductivity",
+     "evaporation_efficiency_humidity"
     ],
     "same_form": []
    }
@@ -12160,7 +12710,9 @@
      "thermal_liquid_conductivity",
      "vapor_flux",
      "liquid_flux_nonisothermal",
-     "philip_de_vries"
+     "philip_de_vries",
+     "film_saturation",
+     "evaporation_efficiency_film"
     ],
     "same_form": []
    }
@@ -12276,7 +12828,9 @@
      "thermal_liquid_conductivity",
      "vapor_flux",
      "liquid_flux_nonisothermal",
-     "philip_de_vries"
+     "philip_de_vries",
+     "film_saturation",
+     "evaporation_efficiency_film"
     ],
     "same_form": []
    }
@@ -13091,7 +13645,15 @@
      "pore_volumes",
      "solute_travel_time",
      "penetration_resistance",
-     "dasilva_kay_resistance"
+     "dasilva_kay_resistance",
+     "evaporation_efficiency_linear",
+     "evaporation_reduction_moisture",
+     "evaporation_efficiency_cosine",
+     "surface_humidity_moisture",
+     "soil_resistance_exponential",
+     "soil_resistance_saturation",
+     "soil_resistance_field_capacity",
+     "evaporation_efficiency_logistic"
     ],
     "same_form": []
    }
@@ -13452,7 +14014,15 @@
      "pore_volumes",
      "solute_travel_time",
      "penetration_resistance",
-     "dasilva_kay_resistance"
+     "dasilva_kay_resistance",
+     "evaporation_efficiency_linear",
+     "evaporation_reduction_moisture",
+     "evaporation_efficiency_cosine",
+     "surface_humidity_moisture",
+     "soil_resistance_exponential",
+     "soil_resistance_saturation",
+     "soil_resistance_field_capacity",
+     "evaporation_efficiency_logistic"
     ],
     "same_form": []
    }
@@ -13726,7 +14296,15 @@
      "pore_volumes",
      "solute_travel_time",
      "penetration_resistance",
-     "dasilva_kay_resistance"
+     "dasilva_kay_resistance",
+     "evaporation_efficiency_linear",
+     "evaporation_reduction_moisture",
+     "evaporation_efficiency_cosine",
+     "surface_humidity_moisture",
+     "soil_resistance_exponential",
+     "soil_resistance_saturation",
+     "soil_resistance_field_capacity",
+     "evaporation_efficiency_logistic"
     ],
     "same_form": []
    }
@@ -14041,7 +14619,15 @@
      "pore_volumes",
      "solute_travel_time",
      "penetration_resistance",
-     "dasilva_kay_resistance"
+     "dasilva_kay_resistance",
+     "evaporation_efficiency_linear",
+     "evaporation_reduction_moisture",
+     "evaporation_efficiency_cosine",
+     "surface_humidity_moisture",
+     "soil_resistance_exponential",
+     "soil_resistance_saturation",
+     "soil_resistance_field_capacity",
+     "evaporation_efficiency_logistic"
     ],
     "same_form": []
    }
@@ -17491,7 +18077,8 @@
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
-     "degree_of_compactness"
+     "degree_of_compactness",
+     "soil_evaporation_efficiency"
     ]
    }
   },
@@ -18097,7 +18684,8 @@
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
-     "degree_of_compactness"
+     "degree_of_compactness",
+     "soil_evaporation_efficiency"
     ]
    }
   },
@@ -19066,7 +19654,8 @@
     "output_used_by": [
      "evaporation_reduction",
      "evaporation_depletion",
-     "initial_crop_coefficient"
+     "initial_crop_coefficient",
+     "evaporation_reduction_moisture"
     ],
     "same_form": []
    }
@@ -19150,7 +19739,8 @@
     "alternatives": [],
     "output_used_by": [
      "evaporation_reduction",
-     "initial_crop_coefficient"
+     "initial_crop_coefficient",
+     "evaporation_reduction_moisture"
     ],
     "same_form": []
    }
@@ -19234,13 +19824,16 @@
    "connections": {
     "derived_from": [],
     "leads_to": [
-     "initial_crop_coefficient"
+     "initial_crop_coefficient",
+     "evaporation_reduction_moisture"
     ],
     "alternatives": [],
     "output_used_by": [
      "soil_evaporation_coefficient"
     ],
-    "same_form": []
+    "same_form": [
+     "evaporation_efficiency_linear"
+    ]
    }
   },
   {
@@ -20172,7 +20765,15 @@
      "pore_volumes",
      "solute_travel_time",
      "penetration_resistance",
-     "dasilva_kay_resistance"
+     "dasilva_kay_resistance",
+     "evaporation_efficiency_linear",
+     "evaporation_reduction_moisture",
+     "evaporation_efficiency_cosine",
+     "surface_humidity_moisture",
+     "soil_resistance_exponential",
+     "soil_resistance_saturation",
+     "soil_resistance_field_capacity",
+     "evaporation_efficiency_logistic"
     ],
     "same_form": []
    }
@@ -20867,7 +21468,9 @@
      "thermal_liquid_conductivity",
      "vapor_flux",
      "liquid_flux_nonisothermal",
-     "philip_de_vries"
+     "philip_de_vries",
+     "film_saturation",
+     "evaporation_efficiency_film"
     ],
     "same_form": []
    }
@@ -21353,7 +21956,9 @@
      "thermal_liquid_conductivity",
      "vapor_flux",
      "liquid_flux_nonisothermal",
-     "philip_de_vries"
+     "philip_de_vries",
+     "film_saturation",
+     "evaporation_efficiency_film"
     ],
     "same_form": []
    }
@@ -21493,7 +22098,9 @@
      "thermal_liquid_conductivity",
      "vapor_flux",
      "liquid_flux_nonisothermal",
-     "philip_de_vries"
+     "philip_de_vries",
+     "film_saturation",
+     "evaporation_efficiency_film"
     ],
     "same_form": []
    }
@@ -21642,7 +22249,9 @@
      "thermal_liquid_conductivity",
      "vapor_flux",
      "liquid_flux_nonisothermal",
-     "philip_de_vries"
+     "philip_de_vries",
+     "film_saturation",
+     "evaporation_efficiency_film"
     ],
     "same_form": []
    }
@@ -22152,7 +22761,8 @@
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
-     "degree_of_compactness"
+     "degree_of_compactness",
+     "soil_evaporation_efficiency"
     ]
    }
   },
@@ -25051,7 +25661,15 @@
      "pore_volumes",
      "solute_travel_time",
      "penetration_resistance",
-     "dasilva_kay_resistance"
+     "dasilva_kay_resistance",
+     "evaporation_efficiency_linear",
+     "evaporation_reduction_moisture",
+     "evaporation_efficiency_cosine",
+     "surface_humidity_moisture",
+     "soil_resistance_exponential",
+     "soil_resistance_saturation",
+     "soil_resistance_field_capacity",
+     "evaporation_efficiency_logistic"
     ],
     "same_form": []
    }
@@ -25151,7 +25769,10 @@
      "fraction_available_water",
      "integral_energy",
      "total_evaporable_water",
-     "least_limiting_water_range"
+     "least_limiting_water_range",
+     "evaporation_reduction_moisture",
+     "surface_humidity_moisture",
+     "soil_resistance_field_capacity"
     ],
     "same_form": []
    }
@@ -25242,7 +25863,10 @@
      "fraction_available_water",
      "integral_energy",
      "total_evaporable_water",
-     "least_limiting_water_range"
+     "least_limiting_water_range",
+     "evaporation_reduction_moisture",
+     "surface_humidity_moisture",
+     "soil_resistance_field_capacity"
     ],
     "same_form": []
    }
@@ -26672,7 +27296,11 @@
      "fao56_reference_et",
      "net_longwave_fao56",
      "clear_sky_emissivity",
-     "droplet_evaporation"
+     "droplet_evaporation",
+     "evaporation_efficiency_vapor",
+     "soil_resistance_half",
+     "soil_resistance_efolding",
+     "surface_cooling_by_wetting"
     ],
     "same_form": []
    }
@@ -27289,7 +27917,9 @@
     "alternatives": [
      "surface_vapor_flux"
     ],
-    "output_used_by": [],
+    "output_used_by": [
+     "soil_evaporation_efficiency"
+    ],
     "same_form": [
      "gas_concentration"
     ]
@@ -27362,7 +27992,8 @@
      "priestley_taylor",
      "makkink_et",
      "fao56_reference_et",
-     "droplet_evaporation"
+     "droplet_evaporation",
+     "surface_cooling_by_wetting"
     ],
     "same_form": []
    }
@@ -28411,7 +29042,9 @@
      "thermal_liquid_conductivity",
      "vapor_flux",
      "liquid_flux_nonisothermal",
-     "philip_de_vries"
+     "philip_de_vries",
+     "film_saturation",
+     "evaporation_efficiency_film"
     ],
     "same_form": [
      "water_content_conversion",
@@ -29341,7 +29974,9 @@
      "thermal_liquid_conductivity",
      "vapor_flux",
      "liquid_flux_nonisothermal",
-     "philip_de_vries"
+     "philip_de_vries",
+     "film_saturation",
+     "evaporation_efficiency_film"
     ],
     "same_form": []
    }
@@ -29794,7 +30429,15 @@
      "pore_volumes",
      "solute_travel_time",
      "penetration_resistance",
-     "dasilva_kay_resistance"
+     "dasilva_kay_resistance",
+     "evaporation_efficiency_linear",
+     "evaporation_reduction_moisture",
+     "evaporation_efficiency_cosine",
+     "surface_humidity_moisture",
+     "soil_resistance_exponential",
+     "soil_resistance_saturation",
+     "soil_resistance_field_capacity",
+     "evaporation_efficiency_logistic"
     ],
     "same_form": []
    }
@@ -29999,7 +30642,15 @@
      "pore_volumes",
      "solute_travel_time",
      "penetration_resistance",
-     "dasilva_kay_resistance"
+     "dasilva_kay_resistance",
+     "evaporation_efficiency_linear",
+     "evaporation_reduction_moisture",
+     "evaporation_efficiency_cosine",
+     "surface_humidity_moisture",
+     "soil_resistance_exponential",
+     "soil_resistance_saturation",
+     "soil_resistance_field_capacity",
+     "evaporation_efficiency_logistic"
     ],
     "same_form": []
    }
@@ -30139,7 +30790,15 @@
      "pore_volumes",
      "solute_travel_time",
      "penetration_resistance",
-     "dasilva_kay_resistance"
+     "dasilva_kay_resistance",
+     "evaporation_efficiency_linear",
+     "evaporation_reduction_moisture",
+     "evaporation_efficiency_cosine",
+     "surface_humidity_moisture",
+     "soil_resistance_exponential",
+     "soil_resistance_saturation",
+     "soil_resistance_field_capacity",
+     "evaporation_efficiency_logistic"
     ],
     "same_form": []
    }
@@ -30410,7 +31069,15 @@
      "pore_volumes",
      "solute_travel_time",
      "penetration_resistance",
-     "dasilva_kay_resistance"
+     "dasilva_kay_resistance",
+     "evaporation_efficiency_linear",
+     "evaporation_reduction_moisture",
+     "evaporation_efficiency_cosine",
+     "surface_humidity_moisture",
+     "soil_resistance_exponential",
+     "soil_resistance_saturation",
+     "soil_resistance_field_capacity",
+     "evaporation_efficiency_logistic"
     ],
     "same_form": []
    }
@@ -30554,7 +31221,15 @@
      "pore_volumes",
      "solute_travel_time",
      "penetration_resistance",
-     "dasilva_kay_resistance"
+     "dasilva_kay_resistance",
+     "evaporation_efficiency_linear",
+     "evaporation_reduction_moisture",
+     "evaporation_efficiency_cosine",
+     "surface_humidity_moisture",
+     "soil_resistance_exponential",
+     "soil_resistance_saturation",
+     "soil_resistance_field_capacity",
+     "evaporation_efficiency_logistic"
     ],
     "same_form": []
    }
@@ -30705,7 +31380,15 @@
      "pore_volumes",
      "solute_travel_time",
      "penetration_resistance",
-     "dasilva_kay_resistance"
+     "dasilva_kay_resistance",
+     "evaporation_efficiency_linear",
+     "evaporation_reduction_moisture",
+     "evaporation_efficiency_cosine",
+     "surface_humidity_moisture",
+     "soil_resistance_exponential",
+     "soil_resistance_saturation",
+     "soil_resistance_field_capacity",
+     "evaporation_efficiency_logistic"
     ],
     "same_form": []
    }
@@ -31067,7 +31750,15 @@
      "pore_volumes",
      "solute_travel_time",
      "penetration_resistance",
-     "dasilva_kay_resistance"
+     "dasilva_kay_resistance",
+     "evaporation_efficiency_linear",
+     "evaporation_reduction_moisture",
+     "evaporation_efficiency_cosine",
+     "surface_humidity_moisture",
+     "soil_resistance_exponential",
+     "soil_resistance_saturation",
+     "soil_resistance_field_capacity",
+     "evaporation_efficiency_logistic"
     ],
     "same_form": [
      "wet_bulk_density",
@@ -31389,7 +32080,8 @@
      "percolation_conductivity",
      "liquid_tortuosity",
      "inflection_water_content",
-     "tillage_wet_limit"
+     "tillage_wet_limit",
+     "soil_resistance_saturation"
     ],
     "same_form": []
    }
@@ -31757,7 +32449,8 @@
      "percolation_conductivity",
      "liquid_tortuosity",
      "inflection_water_content",
-     "tillage_wet_limit"
+     "tillage_wet_limit",
+     "soil_resistance_saturation"
     ],
     "same_form": []
    }
@@ -32200,7 +32893,8 @@
      "percolation_conductivity",
      "liquid_tortuosity",
      "inflection_water_content",
-     "tillage_wet_limit"
+     "tillage_wet_limit",
+     "soil_resistance_saturation"
     ],
     "same_form": []
    }
@@ -35255,7 +35949,8 @@
      "log_conductivity_slope",
      "wien_displacement",
      "leaching_fraction",
-     "degree_of_compactness"
+     "degree_of_compactness",
+     "soil_evaporation_efficiency"
     ]
    }
   },
@@ -39333,7 +40028,8 @@
      "log_conductivity_slope",
      "thermal_diffusivity",
      "leaching_fraction",
-     "degree_of_compactness"
+     "degree_of_compactness",
+     "soil_evaporation_efficiency"
     ]
    }
   },
@@ -39690,7 +40386,9 @@
     "alternatives": [
      "evaporation_from_latent_heat"
     ],
-    "output_used_by": [],
+    "output_used_by": [
+     "soil_evaporation_efficiency"
+    ],
     "same_form": []
    }
   },
@@ -39777,7 +40475,10 @@
     "output_used_by": [
      "penman_monteith",
      "sensible_heat_flux",
-     "surface_vapor_flux"
+     "surface_vapor_flux",
+     "thin_layer_moisture_scale",
+     "evaporation_efficiency_resistance",
+     "evaporation_efficiency_vapor"
     ],
     "same_form": []
    }
@@ -39848,7 +40549,9 @@
     "alternatives": [],
     "output_used_by": [
      "penman_monteith",
-     "surface_vapor_flux"
+     "surface_vapor_flux",
+     "evaporation_efficiency_resistance",
+     "evaporation_efficiency_vapor"
     ],
     "same_form": []
    }
@@ -42506,7 +43209,9 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [],
-    "same_form": []
+    "same_form": [
+     "evaporation_efficiency_resistance"
+    ]
    }
   },
   {
@@ -47378,7 +48083,8 @@
      "log_conductivity_slope",
      "thermal_diffusivity",
      "wien_displacement",
-     "degree_of_compactness"
+     "degree_of_compactness",
+     "soil_evaporation_efficiency"
     ]
    }
   },
@@ -48955,7 +49661,8 @@
      "log_conductivity_slope",
      "thermal_diffusivity",
      "wien_displacement",
-     "leaching_fraction"
+     "leaching_fraction",
+     "soil_evaporation_efficiency"
     ]
    }
   },
@@ -49282,7 +49989,15 @@
      "pore_volumes",
      "solute_travel_time",
      "penetration_resistance",
-     "dasilva_kay_resistance"
+     "dasilva_kay_resistance",
+     "evaporation_efficiency_linear",
+     "evaporation_reduction_moisture",
+     "evaporation_efficiency_cosine",
+     "surface_humidity_moisture",
+     "soil_resistance_exponential",
+     "soil_resistance_saturation",
+     "soil_resistance_field_capacity",
+     "evaporation_efficiency_logistic"
     ],
     "same_form": []
    }
@@ -52818,6 +53533,2227 @@
     "output_used_by": [],
     "same_form": []
    }
+  },
+  {
+   "id": "soil_evaporation_efficiency",
+   "name": "Soil evaporation efficiency",
+   "layer": "definition",
+   "basis": "definition",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "SEE = E_r/E_0",
+   "where": {},
+   "latex": "\\mathrm{SEE} = \\frac{E_{r}}{E_{0}}",
+   "variables": [
+    "SEE",
+    "E_r",
+    "E_0"
+   ],
+   "gives": [
+    "SEE",
+    "E_r",
+    "E_0"
+   ],
+   "inputs": [
+    "E_r",
+    "E_0"
+   ],
+   "inverse": {
+    "E_r": "SEE*E_0",
+    "E_0": "E_r/SEE"
+   },
+   "python": "def soil_evaporation_efficiency(E_r, E_0):\n    \"\"\"Soil evaporation efficiency.\n    Gives SEE: Soil evaporation efficiency (actual over potential soil evaporation) [1]\n      E_r: Evaporation rate [m s-1]\n      E_0: Evaporation rate imposed by the atmosphere [m s-1]\n    The part of the evaporative demand that the soil can supply. The reduction factor of FAO-56\n    (evaporation_reduction) plays the same role, but it depends on the water lost from the surface layer, and the\n    curves here depend on its water content. E_0 is the evaporation of the same soil if its surface were wet, not\n    the reference evapotranspiration.\n    Source: merlin2016\n    \"\"\"\n    return (E_r / E_0)",
+   "fixed_units": {},
+   "requires": [
+    "E_0 > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The part of the evaporative demand that the soil can supply. The reduction factor of FAO-56 (evaporation_reduction) plays the same role, but it depends on the water lost from the surface layer, and the curves here depend on its water content. E_0 is the evaporation of the same soil if its surface were wet, not the reference evapotranspiration.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "merlin2016"
+   ],
+   "tests": [
+    {
+     "given": {
+      "E_r": "1.5 mm d-1",
+      "E_0": "6 mm d-1"
+     },
+     "expect": 0.25,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "evaporation_efficiency_linear",
+     "evaporation_efficiency_cosine",
+     "evaporation_efficiency_thin_layer",
+     "evaporation_efficiency_resistance",
+     "evaporation_efficiency_vapor",
+     "evaporation_efficiency_logistic",
+     "evaporation_efficiency_film",
+     "evaporation_efficiency_humidity",
+     "evaporation_efficiency_weather"
+    ],
+    "output_used_by": [
+     "evaporation_film_and_vapor"
+    ],
+    "same_form": [
+     "bulk_density",
+     "particle_density",
+     "gravimetric_water_content",
+     "volumetric_water_content",
+     "degree_of_saturation",
+     "diffusivity",
+     "pore_water_velocity",
+     "log_conductivity_slope",
+     "thermal_diffusivity",
+     "wien_displacement",
+     "leaching_fraction",
+     "degree_of_compactness"
+    ]
+   }
+  },
+  {
+   "id": "evaporation_efficiency_linear",
+   "name": "Soil evaporation efficiency with a linear decrease (bucket model)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "SEE = max(0, min(1, (theta - theta_mn)/(theta_cb - theta_mn)))",
+   "where": {},
+   "latex": "\\mathrm{SEE} = \\max \\left( 0 ,\\, \\min \\left( 1 ,\\, \\frac{\\theta - \\theta_{m}}{\\theta_{c} - \\theta_{m}} \\right) \\right)",
+   "variables": [
+    "SEE",
+    "theta",
+    "theta_mn",
+    "theta_cb"
+   ],
+   "gives": [
+    "SEE"
+   ],
+   "inputs": [
+    "theta",
+    "theta_mn",
+    "theta_cb"
+   ],
+   "inverse": {},
+   "python": "def evaporation_efficiency_linear(theta, theta_cb, theta_mn=0.0):\n    \"\"\"Soil evaporation efficiency with a linear decrease (bucket model).\n    Gives SEE: Soil evaporation efficiency (actual over potential soil evaporation) [1]\n      theta: Volumetric water content [m3 m-3]\n      theta_cb: Water content below which soil evaporation decreases [m3 m-3]\n      theta_mn: Water content at which soil evaporation stops [m3 m-3]\n    A plateau and a straight line. The original bucket model has theta_mn = 0 and theta_cb at 0.75 of field\n    capacity. Wang et al. (2019) obtain the same line from flow in water films with a constant surface area; there\n    theta is the water content of the upper millimeters, theta_mn that of air-dry soil, and theta_cb that at the\n    start of stage 2.\n    Source: merlin2016, wang2019\n    \"\"\"\n    return max(0.0, min(1.0, ((theta - theta_mn) / (theta_cb - theta_mn))))",
+   "fixed_units": {},
+   "requires": [
+    "theta_cb > theta_mn"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "A plateau and a straight line. The original bucket model has theta_mn = 0 and theta_cb at 0.75 of field capacity. Wang et al. (2019) obtain the same line from flow in water films with a constant surface area; there theta is the water content of the upper millimeters, theta_mn that of air-dry soil, and theta_cb that at the start of stage 2.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "merlin2016",
+    "wang2019"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta": 0.1,
+      "theta_mn": 0.03,
+      "theta_cb": 0.24
+     },
+     "expect": 0.3333333333,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "theta": 0.3,
+      "theta_mn": 0,
+      "theta_cb": 0.24
+     },
+     "expect": 1,
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "theta": 0.02,
+      "theta_mn": 0.03,
+      "theta_cb": 0.24
+     },
+     "expect": 0,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "soil_evaporation_efficiency",
+     "evaporation_efficiency_cosine",
+     "evaporation_efficiency_thin_layer",
+     "evaporation_efficiency_resistance",
+     "evaporation_efficiency_vapor",
+     "evaporation_efficiency_logistic",
+     "evaporation_efficiency_film",
+     "evaporation_efficiency_humidity",
+     "evaporation_efficiency_weather"
+    ],
+    "output_used_by": [
+     "evaporation_film_and_vapor"
+    ],
+    "same_form": [
+     "evaporation_reduction"
+    ]
+   }
+  },
+  {
+   "id": "evaporation_reduction_moisture",
+   "name": "Reduction of soil evaporation from the water content of the surface layer (FAO-56)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "K_re = max(0, min(1, (theta - theta_fc + TEW/Z_e)/((TEW - REW)/Z_e)))",
+   "where": {},
+   "latex": "K_{r} = \\max \\left( 0 ,\\, \\min \\left( 1 ,\\, \\frac{\\theta - \\theta_{fc} + \\frac{\\mathrm{TEW}}{Z_{e}}}{\\frac{\\mathrm{TEW} - \\mathrm{REW}}{Z_{e}}} \\right) \\right)",
+   "variables": [
+    "K_re",
+    "Z_e",
+    "theta",
+    "theta_fc",
+    "TEW",
+    "REW"
+   ],
+   "gives": [
+    "K_re"
+   ],
+   "inputs": [
+    "Z_e",
+    "theta",
+    "theta_fc",
+    "TEW",
+    "REW"
+   ],
+   "inverse": {},
+   "python": "def evaporation_reduction_moisture(Z_e, theta, theta_fc, TEW, REW):\n    \"\"\"Reduction of soil evaporation from the water content of the surface layer (FAO-56).\n    Gives K_re: Reduction factor of soil evaporation [1]\n      Z_e: Depth of the surface layer that dries by evaporation [m]\n      theta: Volumetric water content [m3 m-3]\n      theta_fc: Water content at field capacity [m3 m-3]\n      TEW: Total evaporable water of the surface layer [m]\n      REW: Readily evaporable water of the surface layer [m]\n    evaporation_reduction with D_ev = (theta_fc - theta)*Z_e, to compare FAO-56 with the curves that use the water\n    content. This form was written here. theta is the mean of the whole surface layer, 10 to 15 cm, and not the\n    reading of a sensor at 5 cm. The slope is Z_e/(TEW - REW), and evaporation begins to decrease at theta_fc -\n    REW/Z_e.\n    Source: allen1998\n    \"\"\"\n    return max(0.0, min(1.0, (((theta - theta_fc) + (TEW / Z_e)) / ((TEW - REW) / Z_e))))",
+   "fixed_units": {},
+   "requires": [
+    "TEW > REW",
+    "Z_e > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "evaporation_reduction with D_ev = (theta_fc - theta)*Z_e, to compare FAO-56 with the curves that use the water content. This form was written here. theta is the mean of the whole surface layer, 10 to 15 cm, and not the reading of a sensor at 5 cm. The slope is Z_e/(TEW - REW), and evaporation begins to decrease at theta_fc - REW/Z_e.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta": 0.2,
+      "theta_fc": 0.32,
+      "TEW": "26 mm",
+      "REW": "9 mm",
+      "Z_e": "10 cm"
+     },
+     "expect": 0.8235294118,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "theta": 0.23,
+      "theta_fc": 0.32,
+      "TEW": "26 mm",
+      "REW": "9 mm",
+      "Z_e": "10 cm"
+     },
+     "expect": 1,
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "theta": 0.06,
+      "theta_fc": 0.32,
+      "TEW": "26 mm",
+      "REW": "9 mm",
+      "Z_e": "10 cm"
+     },
+     "expect": 0,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "evaporation_reduction"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "soil_evaporation_coefficient"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "evaporation_efficiency_cosine",
+   "name": "Soil evaporation efficiency with a cosine curve (Lee-Pielke, Merlin)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "SEE = Piecewise(((0.5 - 0.5*cos(pi*theta/theta_mx))**P_se, theta < theta_mx), (1, True))",
+   "where": {},
+   "latex": "\\mathrm{SEE} = \\begin{cases} {\\left( 0.5 - 0.5 \\, \\cos \\left( \\frac{\\pi \\, \\theta}{\\theta_{max}} \\right) \\right)}^{P} & \\theta < \\theta_{max} \\\\ 1 & \\text{otherwise} \\end{cases}",
+   "variables": [
+    "SEE",
+    "P_se",
+    "theta",
+    "theta_mx",
+    "pi"
+   ],
+   "gives": [
+    "SEE",
+    "P_se"
+   ],
+   "inputs": [
+    "P_se",
+    "theta",
+    "theta_mx",
+    "pi"
+   ],
+   "inverse": {
+    "P_se": "log(SEE)/log(0.5 - 0.5*cos(pi*theta/theta_mx))"
+   },
+   "python": "def evaporation_efficiency_cosine(P_se, theta, theta_mx, pi=3.141592653589793):\n    \"\"\"Soil evaporation efficiency with a cosine curve (Lee-Pielke, Merlin).\n    Gives SEE: Soil evaporation efficiency (actual over potential soil evaporation) [1]\n      P_se: Exponent of soil evaporation efficiency [1]\n      theta: Volumetric water content [m3 m-3]\n      theta_mx: Water content at which soil evaporation becomes potential [m3 m-3]\n      pi: Ratio of circumference to diameter [1]\n    A smooth curve in place of the plateau and the line of FAO-56. Lee and Pielke use P_se = 2 and theta_mx at\n    field capacity; Merlin et al. (2011) use theta_mx at saturation and P_se from evaporation_efficiency_exponent.\n    Do not mix the two choices. With P_se above 0.5 the curve has the shape of an S; below 0.5 evaporation stays\n    near potential until the soil is almost dry.\n    Source: lee1992, merlin2011\n    \"\"\"\n    return where(((theta < theta_mx)), ((0.5 - (0.5 * cos(((pi * theta) / theta_mx)))) ** P_se), 1.0)",
+   "fixed_units": {},
+   "requires": [
+    "theta_mx > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "A smooth curve in place of the plateau and the line of FAO-56. Lee and Pielke use P_se = 2 and theta_mx at field capacity; Merlin et al. (2011) use theta_mx at saturation and P_se from evaporation_efficiency_exponent. Do not mix the two choices. With P_se above 0.5 the curve has the shape of an S; below 0.5 evaporation stays near potential until the soil is almost dry.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "lee1992",
+    "merlin2011"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta": 0.2,
+      "theta_mx": 0.4,
+      "P_se": 1
+     },
+     "expect": 0.5,
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "theta": 0.15,
+      "theta_mx": 0.3,
+      "P_se": 2
+     },
+     "expect": 0.25,
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "theta": 0.3,
+      "theta_mx": 0.45,
+      "P_se": 4
+     },
+     "expect": 0.31640625,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "theta": 0.35,
+      "theta_mx": 0.3,
+      "P_se": 2
+     },
+     "expect": 1,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "soil_evaporation_efficiency",
+     "evaporation_efficiency_linear",
+     "evaporation_efficiency_thin_layer",
+     "evaporation_efficiency_resistance",
+     "evaporation_efficiency_vapor",
+     "evaporation_efficiency_logistic",
+     "evaporation_efficiency_film",
+     "evaporation_efficiency_humidity",
+     "evaporation_efficiency_weather"
+    ],
+    "output_used_by": [
+     "evaporation_film_and_vapor"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "evaporation_efficiency_exponent",
+   "name": "Exponent of soil evaporation efficiency from layer thickness and evaporative demand (Merlin)",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "P_se = (0.5 + a_se*(L_se - L_se1)/L_se1)*LE_p/B_se",
+   "where": {},
+   "latex": "P = \\frac{\\left( 0.5 + \\frac{A \\, \\left( L - L_{1} \\right)}{L_{1}} \\right) \\, \\lambda E_{p}}{B}",
+   "variables": [
+    "P_se",
+    "B_se",
+    "LE_p",
+    "L_se1",
+    "a_se",
+    "L_se"
+   ],
+   "gives": [
+    "P_se"
+   ],
+   "inputs": [
+    "B_se",
+    "LE_p",
+    "L_se1",
+    "a_se",
+    "L_se"
+   ],
+   "inverse": {},
+   "python": "def evaporation_efficiency_exponent(LE_p, L_se, B_se=56.0, L_se1=0.05, a_se=0.01):\n    \"\"\"Exponent of soil evaporation efficiency from layer thickness and evaporative demand (Merlin).\n    Gives P_se: Exponent of soil evaporation efficiency [1]\n      LE_p: Potential evaporation from soil as a flux of energy [W m-2]\n      L_se: Thickness of the soil layer of the mean water content [m]\n      B_se: Potential evaporation that scales the exponent of soil evaporation efficiency [W m-2]\n      L_se1: Thickness of the thinnest soil layer [m]\n      a_se: Effect of layer thickness on the exponent of soil evaporation efficiency [1]\n    For the exponent of evaporation_efficiency_cosine with theta_mx at saturation. Under a high demand or in a\n    thick layer, evaporation decreases at a higher water content. LE_p is the mean of the middle of the day, not\n    of 24 hours, which would give an exponent that is too small. Fit a_se and B_se again for other soils.\n    Source: merlin2011\n    \"\"\"\n    return (((0.5 + ((a_se * (L_se - L_se1)) / L_se1)) * LE_p) / B_se)",
+   "fixed_units": {},
+   "requires": [
+    "L_se >= L_se1",
+    "L_se1 > 0",
+    "B_se > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "For the exponent of evaporation_efficiency_cosine with theta_mx at saturation. Under a high demand or in a thick layer, evaporation decreases at a higher water content. LE_p is the mean of the middle of the day, not of 24 hours, which would give an exponent that is too small. Fit a_se and B_se again for other soils.",
+   "fitted_to": "A clay loam and a clay in southwestern France, bare in summer, with layers from 5 to 100 cm and means from 10 am to 4 pm",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "merlin2011"
+   ],
+   "tests": [
+    {
+     "given": {
+      "a_se": 0.0088,
+      "L_se": "5 cm",
+      "L_se1": "5 cm",
+      "LE_p": "300 W m-2",
+      "B_se": "60 W m-2"
+     },
+     "expect": 2.5,
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "a_se": 0.0088,
+      "L_se": "30 cm",
+      "L_se1": "5 cm",
+      "LE_p": "300 W m-2",
+      "B_se": "60 W m-2"
+     },
+     "expect": 2.72,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "evaporation_efficiency_cosine"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "surface_humidity_moisture",
+   "name": "Effective humidity of the soil surface from water content (Noilhan-Planton)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "gas",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "h_rsf = Piecewise((0.5 - 0.5*cos(pi*theta/theta_fc), theta < theta_fc), (1, True))",
+   "where": {},
+   "latex": "\\alpha = \\begin{cases} 0.5 - 0.5 \\, \\cos \\left( \\frac{\\pi \\, \\theta}{\\theta_{fc}} \\right) & \\theta < \\theta_{fc} \\\\ 1 & \\text{otherwise} \\end{cases}",
+   "variables": [
+    "h_rsf",
+    "theta",
+    "theta_fc",
+    "pi"
+   ],
+   "gives": [
+    "h_rsf"
+   ],
+   "inputs": [
+    "theta",
+    "theta_fc",
+    "pi"
+   ],
+   "inverse": {},
+   "python": "def surface_humidity_moisture(theta, theta_fc, pi=3.141592653589793):\n    \"\"\"Effective humidity of the soil surface from water content (Noilhan-Planton).\n    Gives h_rsf: Effective relative humidity of the soil surface [Pa Pa-1]\n      theta: Volumetric water content [m3 m-3]\n      theta_fc: Water content at field capacity [m3 m-3]\n      pi: Ratio of circumference to diameter [1]\n    Multiplies the saturation vapor pressure of the surface, and not the evaporation. It is an effective humidity\n    of a surface layer of about 1 cm, much lower than the humidity in equilibrium with the water in the soil\n    (kelvin), which stays near 1 until the wilting point. If the product is less than the vapor pressure of the\n    air, the equation gives dew on dry soil; set the flux to zero instead.\n    Source: noilhan1989, merlin2016\n    \"\"\"\n    return where(((theta < theta_fc)), (0.5 - (0.5 * cos(((pi * theta) / theta_fc)))), 1.0)",
+   "fixed_units": {},
+   "requires": [
+    "theta_fc > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Multiplies the saturation vapor pressure of the surface, and not the evaporation. It is an effective humidity of a surface layer of about 1 cm, much lower than the humidity in equilibrium with the water in the soil (kelvin), which stays near 1 until the wilting point. If the product is less than the vapor pressure of the air, the equation gives dew on dry soil; set the flux to zero instead.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "noilhan1989",
+    "merlin2016"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta": 0.1,
+      "theta_fc": 0.3
+     },
+     "expect": 0.25,
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "theta": 0.35,
+      "theta_fc": 0.3
+     },
+     "expect": 1,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "evaporation_efficiency_thin_layer",
+   "name": "Evaporation efficiency of the upper millimeters of soil (Komatsu)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "SEE = 1 - exp(-theta_mm/theta_k)",
+   "where": {},
+   "latex": "\\mathrm{SEE} = 1 - \\exp \\left( - \\frac{\\theta_{mm}}{\\theta_{k}} \\right)",
+   "variables": [
+    "SEE",
+    "theta_k",
+    "theta_mm"
+   ],
+   "gives": [
+    "SEE",
+    "theta_mm"
+   ],
+   "inputs": [
+    "theta_k",
+    "theta_mm"
+   ],
+   "inverse": {
+    "theta_mm": "-theta_k*log(1 - SEE)"
+   },
+   "python": "def evaporation_efficiency_thin_layer(theta_k, theta_mm):\n    \"\"\"Evaporation efficiency of the upper millimeters of soil (Komatsu).\n    Gives SEE: Soil evaporation efficiency (actual over potential soil evaporation) [1]\n      theta_k: Water content scale of evaporation from a thin layer [m3 m-3]\n      theta_mm: Water content of the upper 1 to 3 mm of soil [m3 m-3]\n    A thin layer has no dry surface above wet soil, so the curve has no S shape. With the water content at 5 cm it\n    gives nearly potential evaporation from dry soil.\n    Source: komatsu2003, merlin2011\n    \"\"\"\n    return (1.0 - exp(((-theta_mm) / theta_k)))",
+   "fixed_units": {},
+   "requires": [
+    "theta_k > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "A thin layer has no dry surface above wet soil, so the curve has no S shape. With the water content at 5 cm it gives nearly potential evaporation from dry soil.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "komatsu2003",
+    "merlin2011"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_mm": 0.05,
+      "theta_k": 0.12
+     },
+     "expect": 0.3407593698,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "soil_evaporation_efficiency",
+     "evaporation_efficiency_linear",
+     "evaporation_efficiency_cosine",
+     "evaporation_efficiency_resistance",
+     "evaporation_efficiency_vapor",
+     "evaporation_efficiency_logistic",
+     "evaporation_efficiency_film",
+     "evaporation_efficiency_humidity",
+     "evaporation_efficiency_weather"
+    ],
+    "output_used_by": [
+     "evaporation_film_and_vapor"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "thin_layer_moisture_scale",
+   "name": "Effect of wind on the evaporation of the upper millimeters of soil (Komatsu)",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "gas",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "theta_k = theta_k0*(1 + r_ref/r_a)",
+   "where": {},
+   "latex": "\\theta_{k} = \\theta_{k0} \\, \\left( 1 + \\frac{r_{ref}}{r_{a}} \\right)",
+   "variables": [
+    "theta_k",
+    "theta_k0",
+    "r_ref",
+    "r_a"
+   ],
+   "gives": [
+    "theta_k"
+   ],
+   "inputs": [
+    "theta_k0",
+    "r_ref",
+    "r_a"
+   ],
+   "inverse": {},
+   "python": "def thin_layer_moisture_scale(theta_k0, r_a, r_ref=100.0):\n    \"\"\"Effect of wind on the evaporation of the upper millimeters of soil (Komatsu).\n    Gives theta_k: Water content scale of evaporation from a thin layer [m3 m-3]\n      theta_k0: Water content scale of evaporation from a thin layer without wind [m3 m-3]\n      r_a: Aerodynamic resistance [s m-1]\n      r_ref: Reference aerodynamic resistance [s m-1]\n    With more wind the demand is higher and the soil supplies a smaller fraction of it.\n    Source: komatsu2003, merlin2011\n    \"\"\"\n    return (theta_k0 * (1.0 + (r_ref / r_a)))",
+   "fixed_units": {},
+   "requires": [
+    "r_a > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "With more wind the demand is higher and the soil supplies a smaller fraction of it.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "komatsu2003",
+    "merlin2011"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_k0": 0.04,
+      "r_ref": "100 s m-1",
+      "r_a": "50 s m-1"
+     },
+     "expect": 0.12,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "evaporation_efficiency_thin_layer"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "evaporation_efficiency_resistance",
+   "name": "Soil evaporation efficiency from resistances",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "SEE = r_a/(r_a + r_s)",
+   "where": {},
+   "latex": "\\mathrm{SEE} = \\frac{r_{a}}{r_{a} + r_{s}}",
+   "variables": [
+    "SEE",
+    "r_a",
+    "r_s"
+   ],
+   "gives": [
+    "SEE",
+    "r_s"
+   ],
+   "inputs": [
+    "r_a",
+    "r_s"
+   ],
+   "inverse": {
+    "r_s": "r_a*(1 - SEE)/SEE"
+   },
+   "python": "def evaporation_efficiency_resistance(r_a, r_s):\n    \"\"\"Soil evaporation efficiency from resistances.\n    Gives SEE: Soil evaporation efficiency (actual over potential soil evaporation) [1]\n      r_a: Aerodynamic resistance [s m-1]\n      r_s: Surface resistance [s m-1]\n    Only for: The dry surface and the wet surface have the same temperature and aerodynamic resistance.\n    Dry soil is warmer than wet soil, so the true efficiency is higher than this one. See\n    evaporation_efficiency_vapor. A resistance obtained from the inverse contains this error and must be used with\n    the same equation.\n    Source: monteith1981, merlin2011\n    \"\"\"\n    return (r_a / (r_a + r_s))",
+   "fixed_units": {},
+   "requires": [
+    "r_a + r_s > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "The dry surface and the wet surface have the same temperature and aerodynamic resistance.",
+   "note": "Dry soil is warmer than wet soil, so the true efficiency is higher than this one. See evaporation_efficiency_vapor. A resistance obtained from the inverse contains this error and must be used with the same equation.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "monteith1981",
+    "merlin2011"
+   ],
+   "tests": [
+    {
+     "given": {
+      "r_a": "50 s m-1",
+      "r_s": "150 s m-1"
+     },
+     "expect": 0.25,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "evaporation_efficiency_logistic"
+    ],
+    "alternatives": [
+     "soil_evaporation_efficiency",
+     "evaporation_efficiency_linear",
+     "evaporation_efficiency_cosine",
+     "evaporation_efficiency_thin_layer",
+     "evaporation_efficiency_vapor",
+     "evaporation_efficiency_logistic",
+     "evaporation_efficiency_film",
+     "evaporation_efficiency_humidity",
+     "evaporation_efficiency_weather"
+    ],
+    "output_used_by": [
+     "evaporation_film_and_vapor"
+    ],
+    "same_form": [
+     "michaelis_menten_factor"
+    ]
+   }
+  },
+  {
+   "id": "evaporation_efficiency_vapor",
+   "name": "Soil evaporation efficiency from resistances and surface temperature",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "heat",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "SEE = (e_ss - e_a)/(e_wt - e_a)*r_awt/(r_s + r_a)",
+   "where": {},
+   "latex": "\\mathrm{SEE} = \\frac{\\frac{e_{s}(T) - e_{a}}{e_{s}(T_{wet}) - e_{a}} \\, r_{a,wet}}{r_{s} + r_{a}}",
+   "variables": [
+    "SEE",
+    "r_awt",
+    "r_s",
+    "r_a",
+    "e_ss",
+    "e_a",
+    "e_wt"
+   ],
+   "gives": [
+    "SEE",
+    "r_s"
+   ],
+   "inputs": [
+    "r_awt",
+    "r_s",
+    "r_a",
+    "e_ss",
+    "e_a",
+    "e_wt"
+   ],
+   "inverse": {
+    "r_s": "(e_ss - e_a)/(e_wt - e_a)*r_awt/SEE - r_a"
+   },
+   "python": "def evaporation_efficiency_vapor(r_awt, r_s, r_a, e_ss, e_a, e_wt):\n    \"\"\"Soil evaporation efficiency from resistances and surface temperature.\n    Gives SEE: Soil evaporation efficiency (actual over potential soil evaporation) [1]\n      r_awt: Aerodynamic resistance if the soil surface were wet [s m-1]\n      r_s: Surface resistance [s m-1]\n      r_a: Aerodynamic resistance [s m-1]\n      e_ss: Saturation vapor pressure at the temperature of the soil surface [Pa]\n      e_a: Actual vapor pressure of the air [Pa]\n      e_wt: Saturation vapor pressure at the temperature of the surface if it were wet [Pa]\n    The actual evaporation over that of the same soil with a wet surface. The temperature of the wet surface is\n    not measured; it comes from the energy balance with r_s = 0. The result approaches 1 if r_s approaches 0.\n    Source: merlin2016\n    \"\"\"\n    return ((((e_ss - e_a) / (e_wt - e_a)) * r_awt) / (r_s + r_a))",
+   "fixed_units": {},
+   "requires": [
+    "e_wt > e_a",
+    "r_s + r_a > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The actual evaporation over that of the same soil with a wet surface. The temperature of the wet surface is not measured; it comes from the energy balance with r_s = 0. The result approaches 1 if r_s approaches 0.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "merlin2016"
+   ],
+   "tests": [
+    {
+     "given": {
+      "e_ss": "3.6 kPa",
+      "e_a": "1.2 kPa",
+      "e_wt": "2.6 kPa",
+      "r_awt": "60 s m-1",
+      "r_s": "155.7 s m-1",
+      "r_a": "50 s m-1"
+     },
+     "expect": 0.5000347246,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "soil_resistance_half",
+     "soil_resistance_efolding"
+    ],
+    "alternatives": [
+     "soil_evaporation_efficiency",
+     "evaporation_efficiency_linear",
+     "evaporation_efficiency_cosine",
+     "evaporation_efficiency_thin_layer",
+     "evaporation_efficiency_resistance",
+     "evaporation_efficiency_logistic",
+     "evaporation_efficiency_film",
+     "evaporation_efficiency_humidity",
+     "evaporation_efficiency_weather"
+    ],
+    "output_used_by": [
+     "evaporation_film_and_vapor"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "soil_resistance_exponential",
+   "name": "Surface resistance of a drying soil (exponential)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "gas",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "r_s = r_0ss*exp(-theta/theta_ef)",
+   "where": {},
+   "latex": "r_{s} = r_{s,ref} \\, \\exp \\left( - \\frac{\\theta}{\\theta_{ef}} \\right)",
+   "variables": [
+    "r_s",
+    "r_0ss",
+    "theta_ef",
+    "theta"
+   ],
+   "gives": [
+    "r_s",
+    "theta"
+   ],
+   "inputs": [
+    "r_0ss",
+    "theta_ef",
+    "theta"
+   ],
+   "inverse": {
+    "theta": "theta_ef*log(r_0ss/r_s)"
+   },
+   "python": "def soil_resistance_exponential(r_0ss, theta_ef, theta):\n    \"\"\"Surface resistance of a drying soil (exponential).\n    Gives r_s: Surface resistance [s m-1]\n      r_0ss: Surface resistance of dry soil (extrapolated to no water) [s m-1]\n      theta_ef: Increase in water content that divides the surface resistance by e [m3 m-3]\n      theta: Volumetric water content [m3 m-3]\n    The model of Merlin et al. (2016), for the water content of the upper 5 cm. Get r_0ss from soil_resistance_dry\n    and theta_ef from soil_resistance_efolding. Both depend on the weather as well as on the soil, so calculate\n    them for each time step and do not use r_0ss as a property of dry soil.\n    Source: merlin2016\n    \"\"\"\n    return (r_0ss * exp(((-theta) / theta_ef)))",
+   "fixed_units": {},
+   "requires": [
+    "theta_ef > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The model of Merlin et al. (2016), for the water content of the upper 5 cm. Get r_0ss from soil_resistance_dry and theta_ef from soil_resistance_efolding. Both depend on the weather as well as on the soil, so calculate them for each time step and do not use r_0ss as a property of dry soil.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "merlin2016"
+   ],
+   "tests": [
+    {
+     "given": {
+      "r_0ss": "3000 s m-1",
+      "theta": 0.1,
+      "theta_ef": 0.05
+     },
+     "expect": "406.0058497 s m-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "evaporation_efficiency_logistic",
+     "soil_resistance_dry",
+     "soil_resistance_efolding"
+    ],
+    "alternatives": [
+     "soil_resistance_saturation",
+     "soil_resistance_field_capacity"
+    ],
+    "output_used_by": [
+     "penman_monteith",
+     "surface_vapor_flux",
+     "evaporation_efficiency_resistance",
+     "evaporation_efficiency_vapor"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "soil_resistance_saturation",
+   "name": "Surface resistance of a drying soil from relative saturation (Sellers)",
+   "layer": "constitutive",
+   "basis": "regression",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "gas",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "r_s = exp(8.206 - 4.255*theta/theta_s)",
+   "where": {},
+   "latex": "r_{s} = \\exp \\left( 8.206 - \\frac{4.255 \\, \\theta}{\\theta_{s}} \\right)",
+   "variables": [
+    "r_s",
+    "theta_s",
+    "theta"
+   ],
+   "gives": [
+    "r_s",
+    "theta"
+   ],
+   "inputs": [
+    "theta_s",
+    "theta"
+   ],
+   "inverse": {
+    "theta": "theta_s*(8.206 - log(r_s))/4.255"
+   },
+   "python": "def soil_resistance_saturation(theta_s, theta):\n    \"\"\"Surface resistance of a drying soil from relative saturation (Sellers).\n    Gives r_s: Surface resistance [s m-1]\n      theta_s: Saturated water content (fitted) [1]\n      theta: Volumetric water content [1]\n    theta_s is the porosity or the water content at saturation. Merlin et al. (2016) print field capacity in its\n    place, which gives a lower resistance with the same coefficients. The limit of 52 s/m is reached only at\n    saturation. The equation is used in many land surface models and overestimates evaporation from soils with\n    more than 20% clay.\n    Source: sellers1992, merlin2011\n    \"\"\"\n    return exp((8.206 - ((4.255 * theta) / theta_s)))",
+   "fixed_units": {
+    "r_s": "s m-1",
+    "theta": "1",
+    "theta_s": "1"
+   },
+   "requires": [
+    "theta_s > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "theta_s is the porosity or the water content at saturation. Merlin et al. (2016) print field capacity in its place, which gives a lower resistance with the same coefficients. The limit of 52 s/m is reached only at saturation. The equation is used in many land surface models and overestimates evaporation from soils with more than 20% clay.",
+   "fitted_to": "Grassland of the Konza Prairie in Kansas (FIFE, 1987), upper 5 cm",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "sellers1992",
+    "merlin2011"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta": 0,
+      "theta_s": 0.45
+     },
+     "expect": "3662.861678 s m-1",
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "theta": 0.225,
+      "theta_s": 0.45
+     },
+     "expect": "436.3741423 s m-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "soil_resistance_exponential",
+     "soil_resistance_field_capacity"
+    ],
+    "output_used_by": [
+     "penman_monteith",
+     "surface_vapor_flux",
+     "evaporation_efficiency_resistance",
+     "evaporation_efficiency_vapor"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "soil_resistance_field_capacity",
+   "name": "Surface resistance of a drying soil from field capacity (H-TESSEL)",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "gas",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "r_s = r_smn/min(1, (theta - theta_r)/(theta_fc - theta_r))",
+   "where": {},
+   "latex": "r_{s} = \\frac{r_{s,min}}{\\min \\left( 1 ,\\, \\frac{\\theta - \\theta_{r}}{\\theta_{fc} - \\theta_{r}} \\right)}",
+   "variables": [
+    "r_s",
+    "r_smn",
+    "theta",
+    "theta_r",
+    "theta_fc"
+   ],
+   "gives": [
+    "r_s"
+   ],
+   "inputs": [
+    "r_smn",
+    "theta",
+    "theta_r",
+    "theta_fc"
+   ],
+   "inverse": {},
+   "python": "def soil_resistance_field_capacity(theta, theta_r, theta_fc, r_smn=50.0):\n    \"\"\"Surface resistance of a drying soil from field capacity (H-TESSEL).\n    Gives r_s: Surface resistance [s m-1]\n      theta: Volumetric water content [m3 m-3]\n      theta_r: Residual water content (fitted) [m3 m-3]\n      theta_fc: Water content at field capacity [m3 m-3]\n      r_smn: Surface resistance of wet soil [s m-1]\n    For the first soil layer of the model, 7 cm. Without plants the lower limit is the residual water content;\n    with the wilting point instead, evaporation from dry soil stops too early. The resistance has no limit as\n    theta approaches theta_r.\n    Source: albergel2012, merlin2016\n    \"\"\"\n    return (r_smn / min(1.0, ((theta - theta_r) / (theta_fc - theta_r))))",
+   "fixed_units": {},
+   "requires": [
+    "theta > theta_r",
+    "theta_fc > theta_r"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "For the first soil layer of the model, 7 cm. Without plants the lower limit is the residual water content; with the wilting point instead, evaporation from dry soil stops too early. The resistance has no limit as theta approaches theta_r.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "albergel2012",
+    "merlin2016"
+   ],
+   "tests": [
+    {
+     "given": {
+      "r_smn": "50 s m-1",
+      "theta": 0.1,
+      "theta_r": 0.05,
+      "theta_fc": 0.3
+     },
+     "expect": "250 s m-1",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "r_smn": "50 s m-1",
+      "theta": 0.35,
+      "theta_r": 0.05,
+      "theta_fc": 0.3
+     },
+     "expect": "50 s m-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "soil_resistance_exponential",
+     "soil_resistance_saturation"
+    ],
+    "output_used_by": [
+     "penman_monteith",
+     "surface_vapor_flux",
+     "evaporation_efficiency_resistance",
+     "evaporation_efficiency_vapor"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "half_evaporation_moisture",
+   "name": "Water content at half of the potential soil evaporation, from sand and clay (Merlin)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "theta_50 = 0.20 + 0.28*f_clay - 0.16*f_sand",
+   "where": {},
+   "latex": "\\theta_{1/2} = 0.2 + 0.28 \\, f_{clay} - 0.16 \\, f_{sand}",
+   "variables": [
+    "theta_50",
+    "f_sand",
+    "f_clay"
+   ],
+   "gives": [
+    "theta_50"
+   ],
+   "inputs": [
+    "f_sand",
+    "f_clay"
+   ],
+   "inverse": {},
+   "python": "def half_evaporation_moisture(f_sand, f_clay):\n    \"\"\"Water content at half of the potential soil evaporation, from sand and clay (Merlin).\n    Gives theta_50: Water content at which soil evaporates at half of the potential rate [m3 m-3]\n      f_sand: Mass fraction of sand [kg kg-1]\n      f_clay: Mass fraction of clay [kg kg-1]\n    For the middle of the day, with a potential evaporation above 100 W/m2. The error of 0.058 is large for a\n    curve that rises within about 0.12. Use a value fitted to measurements at the site if there are any.\n    Source: merlin2016\n    \"\"\"\n    return ((0.2 + (0.28 * f_clay)) - (0.16 * f_sand))",
+   "fixed_units": {},
+   "requires": [
+    "f_clay + f_sand <= 1"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "For the middle of the day, with a potential evaporation above 100 W/m2. The error of 0.058 is large for a curve that rises within about 0.12. Use a value fitted to measurements at the site if there are any.",
+   "fitted_to": "19 sites with bare soil, clay from 0.02 to 0.56 and sand from 0.05 to 0.92, water content of the upper 5 cm or so (R = 0.81, error 0.058)",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "merlin2016"
+   ],
+   "tests": [
+    {
+     "given": {
+      "f_clay": 0.54,
+      "f_sand": 0.12
+     },
+     "expect": 0.332,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "half_evaporation_moisture_clay",
+     "half_evaporation_moisture_sand"
+    ],
+    "output_used_by": [
+     "evaporation_efficiency_logistic",
+     "soil_resistance_dry"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "half_evaporation_moisture_clay",
+   "name": "Water content at half of the potential soil evaporation, from clay (Merlin)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "theta_50 = 0.10 + 0.43*f_clay",
+   "where": {},
+   "latex": "\\theta_{1/2} = 0.1 + 0.43 \\, f_{clay}",
+   "variables": [
+    "theta_50",
+    "f_clay"
+   ],
+   "gives": [
+    "theta_50"
+   ],
+   "inputs": [
+    "f_clay"
+   ],
+   "inverse": {},
+   "python": "def half_evaporation_moisture_clay(f_clay):\n    \"\"\"Water content at half of the potential soil evaporation, from clay (Merlin).\n    Gives theta_50: Water content at which soil evaporates at half of the potential rate [m3 m-3]\n      f_clay: Mass fraction of clay [kg kg-1]\n    Use half_evaporation_moisture if the sand content is known.\n    Source: merlin2016\n    \"\"\"\n    return (0.1 + (0.43 * f_clay))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Use half_evaporation_moisture if the sand content is known.",
+   "fitted_to": "19 sites with bare soil, clay from 0.02 to 0.56 (R = 0.76, error 0.065)",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "merlin2016"
+   ],
+   "tests": [
+    {
+     "given": {
+      "f_clay": 0.3
+     },
+     "expect": 0.229,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "half_evaporation_moisture",
+     "half_evaporation_moisture_sand"
+    ],
+    "output_used_by": [
+     "evaporation_efficiency_logistic",
+     "soil_resistance_dry"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "half_evaporation_moisture_sand",
+   "name": "Water content at half of the potential soil evaporation, from sand (Merlin)",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "theta_50 = 0.29 - 0.27*f_sand",
+   "where": {},
+   "latex": "\\theta_{1/2} = 0.29 - 0.27 \\, f_{sand}",
+   "variables": [
+    "theta_50",
+    "f_sand"
+   ],
+   "gives": [
+    "theta_50"
+   ],
+   "inputs": [
+    "f_sand"
+   ],
+   "inverse": {},
+   "python": "def half_evaporation_moisture_sand(f_sand):\n    \"\"\"Water content at half of the potential soil evaporation, from sand (Merlin).\n    Gives theta_50: Water content at which soil evaporates at half of the potential rate [m3 m-3]\n      f_sand: Mass fraction of sand [kg kg-1]\n    Use half_evaporation_moisture if the clay content is known.\n    Source: merlin2016\n    \"\"\"\n    return (0.29 - (0.27 * f_sand))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Use half_evaporation_moisture if the clay content is known.",
+   "fitted_to": "19 sites with bare soil, sand from 0.05 to 0.92 (R = 0.76, error 0.068)",
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "merlin2016"
+   ],
+   "tests": [
+    {
+     "given": {
+      "f_sand": 0.5
+     },
+     "expect": 0.155,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "half_evaporation_moisture",
+     "half_evaporation_moisture_clay"
+    ],
+    "output_used_by": [
+     "evaporation_efficiency_logistic",
+     "soil_resistance_dry"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "evaporation_efficiency_logistic",
+   "name": "Soil evaporation efficiency with a logistic curve",
+   "layer": "solution",
+   "basis": "semi_empirical",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "SEE = 1/(1 + exp(4*m_50*(theta_50 - theta)))",
+   "where": {},
+   "latex": "\\mathrm{SEE} = \\frac{1}{1 + \\exp \\left( 4 \\, m_{1/2} \\, \\left( \\theta_{1/2} - \\theta \\right) \\right)}",
+   "variables": [
+    "SEE",
+    "m_50",
+    "theta_50",
+    "theta"
+   ],
+   "gives": [
+    "SEE",
+    "theta"
+   ],
+   "inputs": [
+    "m_50",
+    "theta_50",
+    "theta"
+   ],
+   "inverse": {
+    "theta": "theta_50 - log(1/SEE - 1)/(4*m_50)"
+   },
+   "python": "def evaporation_efficiency_logistic(theta_50, theta, m_50=8.0):\n    \"\"\"Soil evaporation efficiency with a logistic curve.\n    Gives SEE: Soil evaporation efficiency (actual over potential soil evaporation) [1]\n      theta_50: Water content at which soil evaporates at half of the potential rate [m3 m-3]\n      theta: Volumetric water content [m3 m-3]\n      m_50: Slope of soil evaporation efficiency with water content at half of the potential rate [1]\n    Only for: The temperature of the surface and the aerodynamic resistance do not change as the soil dries.\n    The model of Merlin et al. (2016) without its energy balance, derived here and not printed in the paper: a\n    resistance that decreases exponentially gives a logistic curve with theta_ef = 1/(4*m_50). It needs only the\n    texture (half_evaporation_moisture) and the mean slope of 8, and can replace the linear plateau of FAO-56. It\n    leaves out the warming of dry soil, and it never reaches 1 in wet soil: 0.83 at 0.05 above theta_50.\n    Source: merlin2016\n    \"\"\"\n    return (1.0 / (1.0 + exp(((4.0 * m_50) * (theta_50 - theta)))))",
+   "fixed_units": {},
+   "requires": [
+    "m_50 > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "The temperature of the surface and the aerodynamic resistance do not change as the soil dries.",
+   "note": "The model of Merlin et al. (2016) without its energy balance, derived here and not printed in the paper: a resistance that decreases exponentially gives a logistic curve with theta_ef = 1/(4*m_50). It needs only the texture (half_evaporation_moisture) and the mean slope of 8, and can replace the linear plateau of FAO-56. It leaves out the warming of dry soil, and it never reaches 1 in wet soil: 0.83 at 0.05 above theta_50.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "merlin2016"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta": 0.2,
+      "theta_50": 0.2,
+      "m_50": 8
+     },
+     "expect": 0.5,
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "theta": 0.15,
+      "theta_50": 0.2,
+      "m_50": 8
+     },
+     "expect": 0.1679816149,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "evaporation_efficiency_resistance",
+     "soil_resistance_exponential"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "soil_evaporation_efficiency",
+     "evaporation_efficiency_linear",
+     "evaporation_efficiency_cosine",
+     "evaporation_efficiency_thin_layer",
+     "evaporation_efficiency_resistance",
+     "evaporation_efficiency_vapor",
+     "evaporation_efficiency_film",
+     "evaporation_efficiency_humidity",
+     "evaporation_efficiency_weather"
+    ],
+    "output_used_by": [
+     "evaporation_film_and_vapor"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "soil_resistance_half",
+   "name": "Surface resistance at half of the potential soil evaporation",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "heat",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "r_s50 = 2*(e_50 - e_a)/(e_wt - e_a)*r_awt - r_a50",
+   "where": {},
+   "latex": "r_{s,1/2} = \\frac{2 \\, \\left( e_{s}(T_{1/2}) - e_{a} \\right)}{e_{s}(T_{wet}) - e_{a}} \\, r_{a,wet} - r_{a,1/2}",
+   "variables": [
+    "r_s50",
+    "r_a50",
+    "r_awt",
+    "e_wt",
+    "e_a",
+    "e_50"
+   ],
+   "gives": [
+    "r_s50"
+   ],
+   "inputs": [
+    "r_a50",
+    "r_awt",
+    "e_wt",
+    "e_a",
+    "e_50"
+   ],
+   "inverse": {},
+   "python": "def soil_resistance_half(r_a50, r_awt, e_wt, e_a, e_50):\n    \"\"\"Surface resistance at half of the potential soil evaporation.\n    Gives r_s50: Surface resistance at half of the potential evaporation [s m-1]\n      r_a50: Aerodynamic resistance at half of the potential evaporation [s m-1]\n      r_awt: Aerodynamic resistance if the soil surface were wet [s m-1]\n      e_wt: Saturation vapor pressure at the temperature of the surface if it were wet [Pa]\n      e_a: Actual vapor pressure of the air [Pa]\n      e_50: Saturation vapor pressure at the surface temperature at half of the potential evaporation [Pa]\n    The temperature for e_50 is about the mean of the temperatures of the wet and the dry surface, both from the\n    energy balance (r_s = 0 and no evaporation).\n    Source: merlin2016\n    \"\"\"\n    return ((((2.0 * (e_50 - e_a)) / (e_wt - e_a)) * r_awt) - r_a50)",
+   "fixed_units": {},
+   "requires": [
+    "e_wt > e_a"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The temperature for e_50 is about the mean of the temperatures of the wet and the dry surface, both from the energy balance (r_s = 0 and no evaporation).",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "merlin2016"
+   ],
+   "tests": [
+    {
+     "given": {
+      "e_50": "3.6 kPa",
+      "e_a": "1.2 kPa",
+      "e_wt": "2.6 kPa",
+      "r_awt": "60 s m-1",
+      "r_a50": "50 s m-1"
+     },
+     "expect": "155.7142857 s m-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "evaporation_efficiency_vapor"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "soil_resistance_dry",
+     "soil_resistance_efolding",
+     "surface_cooling_by_wetting"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "soil_resistance_dry",
+   "name": "Surface resistance extrapolated to dry soil",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "gas",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "r_0ss = r_s50*exp(theta_50/theta_ef)",
+   "where": {},
+   "latex": "r_{s,ref} = r_{s,1/2} \\, \\exp \\left( \\frac{\\theta_{1/2}}{\\theta_{ef}} \\right)",
+   "variables": [
+    "r_0ss",
+    "r_s50",
+    "theta_50",
+    "theta_ef"
+   ],
+   "gives": [
+    "r_0ss",
+    "r_s50"
+   ],
+   "inputs": [
+    "r_s50",
+    "theta_50",
+    "theta_ef"
+   ],
+   "inverse": {
+    "r_s50": "r_0ss*exp(-theta_50/theta_ef)"
+   },
+   "python": "def soil_resistance_dry(r_s50, theta_50, theta_ef):\n    \"\"\"Surface resistance extrapolated to dry soil.\n    Gives r_0ss: Surface resistance of dry soil (extrapolated to no water) [s m-1]\n      r_s50: Surface resistance at half of the potential evaporation [s m-1]\n      theta_50: Water content at which soil evaporates at half of the potential rate [m3 m-3]\n      theta_ef: Increase in water content that divides the surface resistance by e [m3 m-3]\n    Very sensitive to theta_ef, so use both from the same calculation.\n    Source: merlin2016\n    \"\"\"\n    return (r_s50 * exp((theta_50 / theta_ef)))",
+   "fixed_units": {},
+   "requires": [
+    "theta_ef > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Very sensitive to theta_ef, so use both from the same calculation.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "merlin2016"
+   ],
+   "tests": [
+    {
+     "given": {
+      "r_s50": "155.7142857 s m-1",
+      "theta_50": 0.2,
+      "theta_ef": 0.1
+     },
+     "expect": "1150.581592 s m-1",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "soil_resistance_exponential"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "soil_resistance_exponential"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "soil_resistance_efolding",
+   "name": "Water content scale of the surface resistance from the slope of evaporation efficiency",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "heat",
+    "gas",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "theta_ef = r_awt*(r_s50*(e_50 - e_a)/(r_s50 + r_a50) + f_T50*s_e50)/((r_s50 + r_a50)*(e_wt - e_a)*m_50)",
+   "where": {},
+   "latex": "\\theta_{ef} = \\frac{r_{a,wet} \\, \\left( \\frac{r_{s,1/2} \\, \\left( e_{s}(T_{1/2}) - e_{a} \\right)}{r_{s,1/2} + r_{a,1/2}} + f_{1/2} \\, \\Delta_{1/2} \\right)}{\\left( r_{s,1/2} + r_{a,1/2} \\right) \\, \\left( e_{s}(T_{wet}) - e_{a} \\right) \\, m_{1/2}}",
+   "variables": [
+    "theta_ef",
+    "r_awt",
+    "m_50",
+    "f_T50",
+    "s_e50",
+    "r_s50",
+    "r_a50",
+    "e_wt",
+    "e_a",
+    "e_50"
+   ],
+   "gives": [
+    "theta_ef"
+   ],
+   "inputs": [
+    "r_awt",
+    "m_50",
+    "f_T50",
+    "s_e50",
+    "r_s50",
+    "r_a50",
+    "e_wt",
+    "e_a",
+    "e_50"
+   ],
+   "inverse": {},
+   "python": "def soil_resistance_efolding(r_awt, f_T50, s_e50, r_s50, r_a50, e_wt, e_a, e_50, m_50=8.0):\n    \"\"\"Water content scale of the surface resistance from the slope of evaporation efficiency.\n    Gives theta_ef: Increase in water content that divides the surface resistance by e [m3 m-3]\n      r_awt: Aerodynamic resistance if the soil surface were wet [s m-1]\n      f_T50: Change of surface temperature as the soil gets wetter by theta_ef [K]\n      s_e50: Slope of saturation vapor pressure at the surface temperature at half of the potential evaporation\n        [Pa K-1]\n      r_s50: Surface resistance at half of the potential evaporation [s m-1]\n      r_a50: Aerodynamic resistance at half of the potential evaporation [s m-1]\n      e_wt: Saturation vapor pressure at the temperature of the surface if it were wet [Pa]\n      e_a: Actual vapor pressure of the air [Pa]\n      e_50: Saturation vapor pressure at the surface temperature at half of the potential evaporation [Pa]\n      m_50: Slope of soil evaporation efficiency with water content at half of the potential rate [1]\n    m_50 is the slope of the efficiency measured in the field, 8 on average for 19 sites. The term with f_T50 is\n    negative: wetting the soil cools it, which makes the efficiency rise less. Without that term and with equal\n    resistances and temperatures the result is 1/(4*m_50).\n    Source: merlin2016\n    \"\"\"\n    return ((r_awt * (((r_s50 * (e_50 - e_a)) / (r_s50 + r_a50)) + (f_T50 * s_e50))) / (((r_s50 + r_a50) * (e_wt - e_a)) * m_50))",
+   "fixed_units": {},
+   "requires": [
+    "e_wt > e_a",
+    "m_50 > 0",
+    "r_s50 + r_a50 > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "m_50 is the slope of the efficiency measured in the field, 8 on average for 19 sites. The term with f_T50 is negative: wetting the soil cools it, which makes the efficiency rise less. Without that term and with equal resistances and temperatures the result is 1/(4*m_50).",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "merlin2016"
+   ],
+   "tests": [
+    {
+     "given": {
+      "r_awt": "60 s m-1",
+      "r_s50": "155.7142857 s m-1",
+      "r_a50": "50 s m-1",
+      "e_50": "3.6 kPa",
+      "e_a": "1.2 kPa",
+      "e_wt": "2.6 kPa",
+      "f_T50": "-3.418926675 K",
+      "s_e50": "213 Pa K-1",
+      "m_50": 8
+     },
+     "expect": 0.02834466888,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "r_awt": "50 s m-1",
+      "r_s50": "50 s m-1",
+      "r_a50": "50 s m-1",
+      "e_50": "3 kPa",
+      "e_a": "1 kPa",
+      "e_wt": "3 kPa",
+      "f_T50": "0 K",
+      "s_e50": "180 Pa K-1",
+      "m_50": 8
+     },
+     "expect": 0.03125,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "evaporation_efficiency_vapor",
+     "soil_resistance_exponential"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "soil_resistance_exponential",
+     "soil_resistance_dry"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "surface_cooling_by_wetting",
+   "name": "Change of surface temperature with the surface resistance at half of the potential evaporation",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "heat",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "f_T50 = -r_s50*r_a50*(e_50 - e_a)/(r_s50 + r_a50)**2/(gamma_p + r_a50*s_e50/(r_s50 + r_a50) + 4*gamma_p/(rho_a*c_p)*eps_sf*sigma_SB*(1 - C_Gr)*T_50**3*r_a50)",
+   "where": {},
+   "latex": "f_{1/2} = \\frac{\\frac{- r_{s,1/2} \\, r_{a,1/2} \\, \\left( e_{s}(T_{1/2}) - e_{a} \\right)}{{\\left( r_{s,1/2} + r_{a,1/2} \\right)}^{2}}}{\\gamma + \\frac{r_{a,1/2} \\, \\Delta_{1/2}}{r_{s,1/2} + r_{a,1/2}} + \\frac{4 \\, \\gamma}{\\rho_{a} \\, c_{p}} \\, \\varepsilon_{0} \\, \\sigma \\, \\left( 1 - C_{G} \\right) \\, {T_{1/2}}^{3} \\, r_{a,1/2}}",
+   "variables": [
+    "f_T50",
+    "gamma_p",
+    "r_a50",
+    "e_50",
+    "e_a",
+    "r_s50",
+    "s_e50",
+    "T_50",
+    "sigma_SB",
+    "C_Gr",
+    "eps_sf",
+    "rho_a",
+    "c_p"
+   ],
+   "gives": [
+    "f_T50"
+   ],
+   "inputs": [
+    "gamma_p",
+    "r_a50",
+    "e_50",
+    "e_a",
+    "r_s50",
+    "s_e50",
+    "T_50",
+    "sigma_SB",
+    "C_Gr",
+    "eps_sf",
+    "rho_a",
+    "c_p"
+   ],
+   "inverse": {},
+   "python": "def surface_cooling_by_wetting(gamma_p, r_a50, e_50, e_a, r_s50, s_e50, T_50, eps_sf, rho_a, C_Gr=0.315, c_p=1005.0, sigma_SB=5.670374419e-08):\n    \"\"\"Change of surface temperature with the surface resistance at half of the potential evaporation.\n    Gives f_T50: Change of surface temperature as the soil gets wetter by theta_ef [K]\n      gamma_p: Psychrometric constant [Pa K-1]\n      r_a50: Aerodynamic resistance at half of the potential evaporation [s m-1]\n      e_50: Saturation vapor pressure at the surface temperature at half of the potential evaporation [Pa]\n      e_a: Actual vapor pressure of the air [Pa]\n      r_s50: Surface resistance at half of the potential evaporation [s m-1]\n      s_e50: Slope of saturation vapor pressure at the surface temperature at half of the potential evaporation\n        [Pa K-1]\n      T_50: Surface temperature at half of the potential evaporation [K]\n      eps_sf: Emissivity of the soil surface [1]\n      rho_a: Density of air [kg m-3]\n      C_Gr: Soil heat flux as a fraction of net radiation [1]\n      c_p: Specific heat of air at constant pressure [J kg-1 K-1]\n      sigma_SB: Stefan-Boltzmann constant [W m-2 K-4]\n    Only for: Steady energy balance in which the soil heat flux is a constant fraction of net radiation and the\n    aerodynamic resistance does not change with temperature.\n    The change in temperature as the water content increases by theta_ef, from the energy balance of the surface.\n    Merlin et al. (2016) take C_Gr as measured, but not above 0.315 or below 0.05.\n    Source: merlin2016\n    \"\"\"\n    return (((((-r_s50) * r_a50) * (e_50 - e_a)) / ((r_s50 + r_a50) ** 2.0)) / ((gamma_p + ((r_a50 * s_e50) / (r_s50 + r_a50))) + (((((((4.0 * gamma_p) / (rho_a * c_p)) * eps_sf) * sigma_SB) * (1.0 - C_Gr)) * (T_50 ** 3.0)) * r_a50)))",
+   "fixed_units": {},
+   "requires": [
+    "r_s50 + r_a50 > 0",
+    "rho_a > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "Steady energy balance in which the soil heat flux is a constant fraction of net radiation and the aerodynamic resistance does not change with temperature.",
+   "note": "The change in temperature as the water content increases by theta_ef, from the energy balance of the surface. Merlin et al. (2016) take C_Gr as measured, but not above 0.315 or below 0.05.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "merlin2016"
+   ],
+   "tests": [
+    {
+     "given": {
+      "r_s50": "155.7142857 s m-1",
+      "r_a50": "50 s m-1",
+      "e_50": "3.6 kPa",
+      "e_a": "1.2 kPa",
+      "gamma_p": "66 Pa K-1",
+      "s_e50": "213 Pa K-1",
+      "rho_a": "1.2 kg m-3",
+      "c_p": "1005 J kg-1 K-1",
+      "eps_sf": 0.97,
+      "C_Gr": 0.3,
+      "T_50": "300 K"
+     },
+     "expect": "-3.418926675 K",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "soil_resistance_efolding"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "film_saturation",
+   "name": "Saturation of the water films in drying soil",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "S_fw = max(0, min(1, 1 - log(h/h_s2)/log(h_oz/h_s2)))",
+   "where": {},
+   "latex": "S_{f} = \\max \\left( 0 ,\\, \\min \\left( 1 ,\\, 1 - \\frac{\\ln \\left( \\frac{h}{h_{c}} \\right)}{\\ln \\left( \\frac{h_{0}}{h_{c}} \\right)} \\right) \\right)",
+   "variables": [
+    "S_fw",
+    "h",
+    "h_s2",
+    "h_oz"
+   ],
+   "gives": [
+    "S_fw"
+   ],
+   "inputs": [
+    "h",
+    "h_s2",
+    "h_oz"
+   ],
+   "inverse": {},
+   "python": "def film_saturation(h, h_s2=-1000.0, h_oz=-63000.0):\n    \"\"\"Saturation of the water films in drying soil.\n    Gives S_fw: Saturation of the water films [1]\n      h: Pressure head (negative when unsaturated) [m]\n      h_s2: Pressure head of the soil surface at the start of stage-2 evaporation [m]\n      h_oz: Pressure head at which no film water remains [m]\n    Relative to the water held at h_s2, where capillary flow to the surface ends. In dry soil the water content\n    decreases in a straight line with the logarithm of suction. h is that of the upper millimeters, far drier than\n    the soil below.\n    Source: wang2019\n    \"\"\"\n    return max(0.0, min(1.0, (1.0 - (log((h / h_s2)) / log((h_oz / h_s2))))))",
+   "fixed_units": {},
+   "requires": [
+    "h < 0",
+    "h_s2 < 0",
+    "h_oz < h_s2"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Relative to the water held at h_s2, where capillary flow to the surface ends. In dry soil the water content decreases in a straight line with the logarithm of suction. h is that of the upper millimeters, far drier than the soil below.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "wang2019"
+   ],
+   "tests": [
+    {
+     "given": {
+      "h": "-3000 m",
+      "h_s2": "-1000 m",
+      "h_oz": "-63000 m"
+     },
+     "expect": 0.7348354902,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "h": "-100 m",
+      "h_s2": "-1000 m",
+      "h_oz": "-63000 m"
+     },
+     "expect": 1,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "evaporation_efficiency_humidity"
+    ],
+    "alternatives": [],
+    "output_used_by": [
+     "evaporation_efficiency_film"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "evaporation_efficiency_film",
+   "name": "Evaporation efficiency of soil during stage 2, from flow in water films (Wang)",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "SEE = max(0, min(1, S_fw*max(1, h/h_s2)**(1/3)*(S_fw - S_fa)/(1 - S_fa)))",
+   "where": {},
+   "latex": "\\mathrm{SEE} = \\max \\left( 0 ,\\, \\min \\left( 1 ,\\, \\frac{S_{f} \\, {\\left( \\max \\left( 1 ,\\, \\frac{h}{h_{c}} \\right) \\right)}^{1 / 3} \\, \\left( S_{f} - S_{m} \\right)}{1 - S_{m}} \\right) \\right)",
+   "variables": [
+    "SEE",
+    "S_fa",
+    "S_fw",
+    "h",
+    "h_s2"
+   ],
+   "gives": [
+    "SEE"
+   ],
+   "inputs": [
+    "S_fa",
+    "S_fw",
+    "h",
+    "h_s2"
+   ],
+   "inverse": {},
+   "python": "def evaporation_efficiency_film(S_fa, S_fw, h, h_s2=-1000.0):\n    \"\"\"Evaporation efficiency of soil during stage 2, from flow in water films (Wang).\n    Gives SEE: Soil evaporation efficiency (actual over potential soil evaporation) [1]\n      S_fa: Saturation of the water films of air-dry soil [1]\n      S_fw: Saturation of the water films [1]\n      h: Pressure head (negative when unsaturated) [m]\n      h_s2: Pressure head of the soil surface at the start of stage-2 evaporation [m]\n    Only for: Film flow supplies the surface, the water content is linear in the upper millimeters, and neither\n    capillary flow in stage 1 nor vapor diffusion limits evaporation.\n    It has no parameter fitted to evaporation, but the result depends on h_s2, which is hard to know in the field.\n    S_fa is film_saturation at the pressure head of air-dry soil. If h_s2 is wetter than about -160 m and S_fa is\n    near 0, the published equation first rises above 1 as the soil dries; here it is limited to 1, and\n    evaporation_efficiency_linear is the better choice, as the authors advise.\n    Source: wang2019\n    \"\"\"\n    return max(0.0, min(1.0, (((S_fw * (max(1.0, (h / h_s2)) ** (1.0 / 3.0))) * (S_fw - S_fa)) / (1.0 - S_fa))))",
+   "fixed_units": {},
+   "requires": [
+    "h < 0",
+    "h_s2 < 0",
+    "S_fa < 1"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "Film flow supplies the surface, the water content is linear in the upper millimeters, and neither capillary flow in stage 1 nor vapor diffusion limits evaporation.",
+   "note": "It has no parameter fitted to evaporation, but the result depends on h_s2, which is hard to know in the field. S_fa is film_saturation at the pressure head of air-dry soil. If h_s2 is wetter than about -160 m and S_fa is near 0, the published equation first rises above 1 as the soil dries; here it is limited to 1, and evaporation_efficiency_linear is the better choice, as the authors advise.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "wang2019"
+   ],
+   "tests": [
+    {
+     "given": {
+      "h": "-3000 m",
+      "h_s2": "-1000 m",
+      "S_fw": 0.7348354902,
+      "S_fa": 0.2
+     },
+     "expect": 0.708534126,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "h": "-100 m",
+      "h_s2": "-1000 m",
+      "S_fw": 1,
+      "S_fa": 0.2
+     },
+     "expect": 1,
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "h": "-20000 m",
+      "h_s2": "-1000 m",
+      "S_fw": 0.2,
+      "S_fa": 0.2
+     },
+     "expect": 0,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "evaporation_efficiency_humidity"
+    ],
+    "alternatives": [
+     "soil_evaporation_efficiency",
+     "evaporation_efficiency_linear",
+     "evaporation_efficiency_cosine",
+     "evaporation_efficiency_thin_layer",
+     "evaporation_efficiency_resistance",
+     "evaporation_efficiency_vapor",
+     "evaporation_efficiency_logistic",
+     "evaporation_efficiency_humidity",
+     "evaporation_efficiency_weather"
+    ],
+    "output_used_by": [
+     "evaporation_film_and_vapor"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "evaporation_efficiency_humidity",
+   "name": "Evaporation efficiency of soil during stage 2, from relative humidity (Wang)",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "gas",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "SEE = (log(h_r)/log(h_rs2))**(1/3)*log(log(h_roz)/log(h_r))/log(log(h_roz)/log(h_rs2))*log(log(h_rad)/log(h_r))/log(log(h_rad)/log(h_rs2))",
+   "where": {},
+   "latex": "\\mathrm{SEE} = \\frac{\\frac{{\\left( \\frac{\\ln \\left( h_{r} \\right)}{\\ln \\left( h_{r,c} \\right)} \\right)}^{1 / 3} \\, \\ln \\left( \\frac{\\ln \\left( h_{r,0} \\right)}{\\ln \\left( h_{r} \\right)} \\right)}{\\ln \\left( \\frac{\\ln \\left( h_{r,0} \\right)}{\\ln \\left( h_{r,c} \\right)} \\right)} \\, \\ln \\left( \\frac{\\ln \\left( h_{r,m} \\right)}{\\ln \\left( h_{r} \\right)} \\right)}{\\ln \\left( \\frac{\\ln \\left( h_{r,m} \\right)}{\\ln \\left( h_{r,c} \\right)} \\right)}",
+   "variables": [
+    "SEE",
+    "h_rad",
+    "h_rs2",
+    "h_r",
+    "h_roz"
+   ],
+   "gives": [
+    "SEE"
+   ],
+   "inputs": [
+    "h_rad",
+    "h_rs2",
+    "h_r",
+    "h_roz"
+   ],
+   "inverse": {},
+   "python": "def evaporation_efficiency_humidity(h_rad, h_r, h_rs2=0.93, h_roz=0.0104):\n    \"\"\"Evaporation efficiency of soil during stage 2, from relative humidity (Wang).\n    Gives SEE: Soil evaporation efficiency (actual over potential soil evaporation) [1]\n      h_rad: Relative humidity at the surface of air-dry soil [Pa Pa-1]\n      h_r: Relative humidity of soil air [Pa Pa-1]\n      h_rs2: Relative humidity at the soil surface at the start of stage-2 evaporation [Pa Pa-1]\n      h_roz: Relative humidity at which no film water remains [Pa Pa-1]\n    The humidity in equilibrium with the soil surface replaces the pressure head. Wetter than h_rs2 the efficiency\n    is 1. Outdoors the authors use the daily humidity at 2 m, with h_rs2 the highest value but not above 0.85, and\n    h_rad the lowest of a period that includes a full drying. The humidity of the air also changes with the\n    weather, so it can show a dry soil after rain.\n    Source: wang2019\n    \"\"\"\n    return ((((((log(h_r) / log(h_rs2)) ** (1.0 / 3.0)) * log((log(h_roz) / log(h_r)))) / log((log(h_roz) / log(h_rs2)))) * log((log(h_rad) / log(h_r)))) / log((log(h_rad) / log(h_rs2))))",
+   "fixed_units": {},
+   "requires": [
+    "h_r <= h_rs2",
+    "h_r >= h_rad",
+    "h_rad > h_roz",
+    "h_rs2 < 1",
+    "h_rs2 > h_rad",
+    "h_roz > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The humidity in equilibrium with the soil surface replaces the pressure head. Wetter than h_rs2 the efficiency is 1. Outdoors the authors use the daily humidity at 2 m, with h_rs2 the highest value but not above 0.85, and h_rad the lowest of a period that includes a full drying. The humidity of the air also changes with the weather, so it can show a dry soil after rain.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "wang2019"
+   ],
+   "tests": [
+    {
+     "given": {
+      "h_r": 0.8,
+      "h_rs2": 0.93,
+      "h_rad": 0.3,
+      "h_roz": 0.0104
+     },
+     "expect": 0.6359735591,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "h_r": 0.6,
+      "h_rs2": 0.93,
+      "h_rad": 0.3,
+      "h_roz": 0.0104
+     },
+     "expect": 0.309358983,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "h_r": 0.93,
+      "h_rs2": 0.93,
+      "h_rad": 0.3,
+      "h_roz": 0.0104
+     },
+     "expect": 1,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "evaporation_efficiency_film",
+     "film_saturation",
+     "kelvin"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "soil_evaporation_efficiency",
+     "evaporation_efficiency_linear",
+     "evaporation_efficiency_cosine",
+     "evaporation_efficiency_thin_layer",
+     "evaporation_efficiency_resistance",
+     "evaporation_efficiency_vapor",
+     "evaporation_efficiency_logistic",
+     "evaporation_efficiency_film",
+     "evaporation_efficiency_weather"
+    ],
+    "output_used_by": [
+     "evaporation_film_and_vapor"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "evaporation_film_and_vapor",
+   "name": "Evaporation from drying soil with films and vapor diffusion (Wang)",
+   "layer": "flux",
+   "basis": "semi_empirical",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "gas",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "E_r = SEE*(E_0 - E_vsf) + E_vsf",
+   "where": {},
+   "latex": "E_{r} = \\mathrm{SEE} \\, \\left( E_{0} - E_{v} \\right) + E_{v}",
+   "variables": [
+    "E_r",
+    "E_vsf",
+    "SEE",
+    "E_0"
+   ],
+   "gives": [
+    "E_r",
+    "SEE"
+   ],
+   "inputs": [
+    "E_vsf",
+    "SEE",
+    "E_0"
+   ],
+   "inverse": {
+    "SEE": "(E_r - E_vsf)/(E_0 - E_vsf)"
+   },
+   "python": "def evaporation_film_and_vapor(SEE, E_0, E_vsf=1.736e-08):\n    \"\"\"Evaporation from drying soil with films and vapor diffusion (Wang).\n    Gives E_r: Evaporation rate [m s-1]\n      SEE: Soil evaporation efficiency (actual over potential soil evaporation) [1]\n      E_0: Evaporation rate imposed by the atmosphere [m s-1]\n      E_vsf: Evaporation supplied by vapor diffusion through the dry surface layer [m s-1]\n    For the last stage in a deep soil, where vapor still reaches the surface through the dry layer. Vapor supplied\n    0.5 to 2.5 mm/d at the start of that stage in the laboratory. The amount decreases as the dry layer gets\n    thicker, so do not keep it constant for weeks.\n    Source: wang2019\n    \"\"\"\n    return ((SEE * (E_0 - E_vsf)) + E_vsf)",
+   "fixed_units": {},
+   "requires": [
+    "E_0 > E_vsf"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "For the last stage in a deep soil, where vapor still reaches the surface through the dry layer. Vapor supplied 0.5 to 2.5 mm/d at the start of that stage in the laboratory. The amount decreases as the dry layer gets thicker, so do not keep it constant for weeks.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "wang2019"
+   ],
+   "tests": [
+    {
+     "given": {
+      "SEE": 0.4,
+      "E_0": "6 mm d-1",
+      "E_vsf": "1.5 mm d-1"
+     },
+     "expect": "3.3 mm d-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "soil_evaporation_efficiency"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "evaporation_efficiency_weather",
+   "name": "Soil evaporation efficiency from the humidity of the air (Fisher)",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Soil evaporation efficiency",
+   "domains": [
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "SEE = RH_a**(VPD_a/k_vpd)",
+   "where": {},
+   "latex": "\\mathrm{SEE} = {\\mathrm{RH}}^{\\mathrm{VPD} / \\beta}",
+   "variables": [
+    "SEE",
+    "RH_a",
+    "VPD_a",
+    "k_vpd"
+   ],
+   "gives": [
+    "SEE"
+   ],
+   "inputs": [
+    "RH_a",
+    "VPD_a",
+    "k_vpd"
+   ],
+   "inverse": {},
+   "python": "def evaporation_efficiency_weather(RH_a, VPD_a, k_vpd=1000.0):\n    \"\"\"Soil evaporation efficiency from the humidity of the air (Fisher).\n    Gives SEE: Soil evaporation efficiency (actual over potential soil evaporation) [1]\n      RH_a: Relative humidity of the air [1]\n      VPD_a: Vapor pressure deficit of the air [Pa]\n      k_vpd: Vapor pressure deficit that scales the dryness of the soil surface [Pa]\n    From the PT-JPL model for satellites, which needs no soil water content. It assumes that the air is in\n    equilibrium with the land below it, which fails where dry air comes from elsewhere or for single days after\n    rain. Too high in dry regions.\n    Source: fisher2008, wang2019\n    \"\"\"\n    return (RH_a ** (VPD_a / k_vpd))",
+   "fixed_units": {},
+   "requires": [
+    "RH_a > 0",
+    "k_vpd > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "From the PT-JPL model for satellites, which needs no soil water content. It assumes that the air is in equilibrium with the land below it, which fails where dry air comes from elsewhere or for single days after rain. Too high in dry regions.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "fisher2008",
+    "wang2019"
+   ],
+   "tests": [
+    {
+     "given": {
+      "RH_a": 0.5,
+      "VPD_a": "1.5 kPa",
+      "k_vpd": "1 kPa"
+     },
+     "expect": 0.3535533906,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "soil_evaporation_efficiency",
+     "evaporation_efficiency_linear",
+     "evaporation_efficiency_cosine",
+     "evaporation_efficiency_thin_layer",
+     "evaporation_efficiency_resistance",
+     "evaporation_efficiency_vapor",
+     "evaporation_efficiency_logistic",
+     "evaporation_efficiency_film",
+     "evaporation_efficiency_humidity"
+    ],
+    "output_used_by": [
+     "evaporation_film_and_vapor"
+    ],
+    "same_form": []
+   }
   }
  ],
  "assumptions": {
@@ -54525,6 +57461,76 @@
    "title": "Measuring turfgrass canopy interception and throughfall using co-located pluviometers",
    "where": "PLOS ONE 17:e0271236",
    "doi": "10.1371/journal.pone.0271236"
+  },
+  "merlin2016": {
+   "authors": "Merlin, O., Stefan, V.G., Amazirh, A., Chanzy, A., Ceschia, E., Er-Raki, S., Gentine, P., Tallec, T., Ezzahar, J., Bircher, S., Beringer, J., Khabba, S.",
+   "year": 2016,
+   "title": "Modeling soil evaporation efficiency in a range of soil and atmospheric conditions using a meta-analysis approach",
+   "where": "Water Resources Research 52:3663-3684",
+   "doi": "10.1002/2015WR018233"
+  },
+  "merlin2011": {
+   "authors": "Merlin, O., Al Bitar, A., Rivalland, V., Béziat, P., Ceschia, E., Dedieu, G.",
+   "year": 2011,
+   "title": "An analytical model of evaporation efficiency for unsaturated soil surfaces with an arbitrary thickness",
+   "where": "Journal of Applied Meteorology and Climatology 50:457-471",
+   "doi": "10.1175/2010JAMC2418.1"
+  },
+  "wang2019": {
+   "authors": "Wang, Y., Merlin, O., Zhu, G., Zhang, K.",
+   "year": 2019,
+   "title": "A physically based method for soil evaporation estimation by revisiting the soil drying process",
+   "where": "Water Resources Research 55:9092-9110",
+   "doi": "10.1029/2019WR025003"
+  },
+  "komatsu2003": {
+   "authors": "Komatsu, T.S.",
+   "year": 2003,
+   "title": "Toward a robust phenomenological expression of evaporation efficiency for unsaturated soil surfaces",
+   "where": "Journal of Applied Meteorology 42:1330-1334",
+   "doi": "10.1175/1520-0450(2003)042<1330:tarpeo>2.0.co;2"
+  },
+  "lee1992": {
+   "authors": "Lee, T.J., Pielke, R.A.",
+   "year": 1992,
+   "title": "Estimating the soil surface specific humidity",
+   "where": "Journal of Applied Meteorology 31:480-484",
+   "doi": "10.1175/1520-0450(1992)031<0480:etsssh>2.0.co;2"
+  },
+  "noilhan1989": {
+   "authors": "Noilhan, J., Planton, S.",
+   "year": 1989,
+   "title": "A simple parameterization of land surface processes for meteorological models",
+   "where": "Monthly Weather Review 117:536-549",
+   "doi": "10.1175/1520-0493(1989)117<0536:aspols>2.0.co;2"
+  },
+  "sellers1992": {
+   "authors": "Sellers, P.J., Heiser, M.D., Hall, F.G.",
+   "year": 1992,
+   "title": "Relations between surface conductance and spectral vegetation indices at intermediate (100 m2 to 15 km2) length scales",
+   "where": "Journal of Geophysical Research: Atmospheres 97:19033-19059",
+   "doi": "10.1029/92JD01096"
+  },
+  "albergel2012": {
+   "authors": "Albergel, C., Balsamo, G., de Rosnay, P., Muñoz-Sabater, J., Boussetta, S.",
+   "year": 2012,
+   "title": "A bare ground evaporation revision in the ECMWF land-surface scheme: evaluation of its impact using ground soil moisture and satellite microwave data",
+   "where": "Hydrology and Earth System Sciences 16:3607-3620",
+   "doi": "10.5194/hess-16-3607-2012"
+  },
+  "monteith1981": {
+   "authors": "Monteith, J.L.",
+   "year": 1981,
+   "title": "Evaporation and surface temperature",
+   "where": "Quarterly Journal of the Royal Meteorological Society 107:1-27",
+   "doi": "10.1002/qj.49710745102"
+  },
+  "fisher2008": {
+   "authors": "Fisher, J.B., Tu, K.P., Baldocchi, D.D.",
+   "year": 2008,
+   "title": "Global estimates of the land-atmosphere water flux based on monthly AVHRR and ISLSCP-II data, validated at 16 FLUXNET sites",
+   "where": "Remote Sensing of Environment 112:901-919",
+   "doi": "10.1016/j.rse.2007.06.025"
   }
  },
  "soils": {

@@ -777,3 +777,46 @@ b_cn:     {name: Drainage coefficient of the canopy, latex: 'b', unit: m-1, kind
 P_cs:     {name: Rain needed to saturate the canopy, latex: "P'", unit: m, kind: state, range: [0, null], show: mm}
 a_hb:     {name: Interception at saturation per unit of leaf area index, latex: 'a', unit: m, kind: parameter, range: [0, null], default: 0.00025, show: mm, note: 'Per day. The default is for ordinary crops.'}
 P_tg:     {name: Rain at which throughfall begins below turfgrass, latex: 'P_{t}', unit: m, kind: parameter, range: [0, null], default: 0.0044, show: mm}
+
+# Soil evaporation efficiency
+SEE:      {name: Soil evaporation efficiency (actual over potential soil evaporation), latex: '\mathrm{SEE}', unit: '1', kind: state, range: [0, 1]}
+LE_p:     {name: Potential evaporation from soil as a flux of energy, latex: '\lambda E_{p}', unit: W m-2, kind: state, range: [0, null]}
+theta_cb: {name: Water content below which soil evaporation decreases, latex: '\theta_{c}', unit: m3 m-3, kind: parameter, range: [0, 1], note: 'Often 0.75 of the water content at field capacity.'}
+theta_mn: {name: Water content at which soil evaporation stops, latex: '\theta_{m}', unit: m3 m-3, kind: parameter, range: [0, 1], default: 0.0}
+theta_mx: {name: Water content at which soil evaporation becomes potential, latex: '\theta_{max}', unit: m3 m-3, kind: parameter, range: [0, 1]}
+P_se:     {name: Exponent of soil evaporation efficiency, latex: 'P', unit: '1', kind: parameter, range: [0, null]}
+a_se:     {name: Effect of layer thickness on the exponent of soil evaporation efficiency, latex: 'A', unit: '1', kind: parameter, range: [0, null], default: 0.01, note: '0.0088 in a clay loam and 0.011 in a clay (Merlin et al., 2011).'}
+B_se:     {name: Potential evaporation that scales the exponent of soil evaporation efficiency, latex: 'B', unit: W m-2, kind: parameter, range: [0, null], default: 56.0, note: '60 W m-2 in a clay loam and 53 W m-2 in a clay (Merlin et al., 2011).'}
+L_se:     {name: Thickness of the soil layer of the mean water content, latex: 'L', unit: m, kind: parameter, range: [0, null], show: cm}
+L_se1:    {name: Thickness of the thinnest soil layer, latex: 'L_{1}', unit: m, kind: parameter, range: [0, null], default: 0.05, show: cm}
+theta_mm: {name: Water content of the upper 1 to 3 mm of soil, latex: '\theta_{mm}', unit: m3 m-3, kind: state, state_of: theta, range: [0, 1]}
+theta_k:  {name: Water content scale of evaporation from a thin layer, latex: '\theta_{k}', unit: m3 m-3, kind: parameter, range: [0, 1]}
+theta_k0: {name: Water content scale of evaporation from a thin layer without wind, latex: '\theta_{k0}', unit: m3 m-3, kind: parameter, range: [0, 1], note: 'From 0.01 for sand to 0.04 for clay (Komatsu, 2003).'}
+r_ref:    {name: Reference aerodynamic resistance, latex: 'r_{ref}', unit: s m-1, kind: parameter, range: [0, null], default: 100.0}
+r_0ss:    {name: Surface resistance of dry soil (extrapolated to no water), latex: 'r_{s,ref}', unit: s m-1, kind: parameter, range: [0, null]}
+theta_ef: {name: Increase in water content that divides the surface resistance by e, latex: '\theta_{ef}', unit: m3 m-3, kind: parameter, range: [0, 1]}
+r_smn:    {name: Surface resistance of wet soil, latex: 'r_{s,min}', unit: s m-1, kind: parameter, range: [0, null], default: 50.0}
+theta_50: {name: Water content at which soil evaporates at half of the potential rate, latex: '\theta_{1/2}', unit: m3 m-3, kind: parameter, range: [0, 1]}
+m_50:     {name: Slope of soil evaporation efficiency with water content at half of the potential rate, latex: 'm_{1/2}', unit: '1', kind: parameter, range: [0, null], default: 8.0, note: 'Mean of 19 sites; the standard deviation is 4 (Merlin et al., 2016).'}
+e_ss:     {name: Saturation vapor pressure at the temperature of the soil surface, latex: 'e_{s}(T)', unit: Pa, kind: state, range: [0, null], show: kPa}
+e_wt:     {name: Saturation vapor pressure at the temperature of the surface if it were wet, latex: 'e_{s}(T_{wet})', unit: Pa, kind: state, range: [0, null], show: kPa}
+e_50:     {name: Saturation vapor pressure at the surface temperature at half of the potential evaporation, latex: 'e_{s}(T_{1/2})', unit: Pa, kind: state, range: [0, null], show: kPa}
+s_e50:    {name: Slope of saturation vapor pressure at the surface temperature at half of the potential evaporation, latex: '\Delta_{1/2}', unit: Pa K-1, kind: state, range: [0, null]}
+r_awt:    {name: Aerodynamic resistance if the soil surface were wet, latex: 'r_{a,wet}', unit: s m-1, kind: parameter, range: [0, null]}
+r_a50:    {name: Aerodynamic resistance at half of the potential evaporation, latex: 'r_{a,1/2}', unit: s m-1, kind: parameter, range: [0, null]}
+r_s50:    {name: Surface resistance at half of the potential evaporation, latex: 'r_{s,1/2}', unit: s m-1, kind: parameter, range: [0, null]}
+T_50:     {name: Surface temperature at half of the potential evaporation, latex: 'T_{1/2}', unit: K, kind: state, range: [173.15, 373.15], show: degC}
+f_T50:    {name: Change of surface temperature as the soil gets wetter by theta_ef, latex: 'f_{1/2}', unit: K, kind: state}
+C_Gr:     {name: Soil heat flux as a fraction of net radiation, latex: 'C_{G}', unit: '1', kind: parameter, range: [0, 1], default: 0.315}
+S_fw:     {name: Saturation of the water films, latex: 'S_{f}', unit: '1', kind: state, range: [0, 1]}
+S_fa:     {name: Saturation of the water films of air-dry soil, latex: 'S_{m}', unit: '1', kind: parameter, range: [0, 1]}
+h_s2:     {name: Pressure head of the soil surface at the start of stage-2 evaporation, latex: 'h_{c}', unit: m, kind: parameter, range: [null, 0], default: -1000.0}
+h_oz:     {name: Pressure head at which no film water remains, latex: 'h_{0}', unit: m, kind: parameter, range: [null, 0], default: -63000.0}
+h_rs2:    {name: Relative humidity at the soil surface at the start of stage-2 evaporation, latex: 'h_{r,c}', unit: Pa Pa-1, kind: parameter, range: [0, 1], default: 0.93, note: 'Outdoors, with the humidity at 2 m, at most 0.85 (Wang et al., 2019).'}
+h_rad:    {name: Relative humidity at the surface of air-dry soil, latex: 'h_{r,m}', unit: Pa Pa-1, kind: parameter, range: [0, 1]}
+h_roz:    {name: Relative humidity at which no film water remains, latex: 'h_{r,0}', unit: Pa Pa-1, kind: parameter, range: [0, 1], default: 0.0104}
+E_vsf:    {name: Evaporation supplied by vapor diffusion through the dry surface layer, latex: 'E_{v}', unit: m s-1, kind: parameter, range: [0, null], default: 1.736e-8, show: mm d-1, note: 'The default is 1.5 mm/d, the mean of several soils in the laboratory.'}
+h_rsf:    {name: Effective relative humidity of the soil surface, latex: '\alpha', unit: Pa Pa-1, kind: state, range: [0, 1]}
+RH_a:     {name: Relative humidity of the air, latex: '\mathrm{RH}', unit: '1', kind: state, range: [0, 1]}
+VPD_a:    {name: Vapor pressure deficit of the air, latex: '\mathrm{VPD}', unit: Pa, kind: state, range: [0, null], show: kPa}
+k_vpd:    {name: Vapor pressure deficit that scales the dryness of the soil surface, latex: '\beta', unit: Pa, kind: parameter, range: [0, null], default: 1000.0, show: kPa}
