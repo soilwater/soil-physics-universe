@@ -28,7 +28,7 @@ LAYERS = ("definition", "balance", "flux", "constitutive", "governing", "solutio
 BASES = ("definition", "law", "theory", "semi_empirical", "regression")
 DOMAINS = ("soil", "water", "heat", "gas", "solute")
 REQUIRED = ("id", "name", "layer", "basis", "topic", "domains", "expr", "source")
-OPTIONAL = ("model", "where", "inverse", "solve_for", "units", "requires", "valid", "assumptions",
+OPTIONAL = ("known_as", "model", "where", "inverse", "solve_for", "units", "requires", "valid", "assumptions",
             "conditions", "derived_from", "solver", "solutions", "fitted_to", "note", "tests", "reviewed_by")
 
 
@@ -198,6 +198,7 @@ class Equation:
         self.name, self.layer, self.basis = record["name"], record["layer"], record["basis"]
         self.topic, self.domains = record["topic"], record["domains"]
         self.model, self.note = record.get("model"), record.get("note", "")
+        self.known_as = record.get("known_as", "")   # the name the field uses for this method, e.g. Green-Ampt
         self.assumptions = record.get("assumptions", [])
         self.derived_from = record.get("derived_from", [])
         self.source, self.tests = record["source"], record.get("tests", [])
@@ -515,11 +516,11 @@ class Universe:
             if (domain and domain not in eq.domains) or (layer and eq.layer != layer) \
                     or (variable and variable not in eq.variables) or (model and eq.model != model):
                 continue
-            body = " ".join([eq.id, eq.name, eq.topic, eq.note, eq.record.get("fitted_to", ""), *eq.source,
+            body = " ".join([eq.id, eq.name, eq.known_as, eq.topic, eq.note, eq.record.get("fitted_to", ""), *eq.source,
                              *(self.variables[v].name for v in eq.variables)]).lower().replace("_", " ")
             found = sum(bool(w.search(body)) for w in words)
             if found or not words:
-                hits.append((found, sum(bool(w.search(f"{eq.id} {eq.name}".lower().replace("_", " "))) for w in words), eq))
+                hits.append((found, sum(bool(w.search(f"{eq.id} {eq.name} {eq.known_as}".lower().replace("_", " "))) for w in words), eq))
         best = max((h[0] for h in hits), default=0)
         return [h[2] for h in sorted(hits, key=lambda h: -h[1]) if h[0] == best]
 

@@ -15,7 +15,7 @@ const math = (rows, display) => {
   return box;
 };
 const symbol = id => math(V[id].mathml);
-const nameOf = e => [e.name, ...(e.fitted_to ? [" ", element("small", {}, e.fitted_to)] : [])];       // the dataset behind a regression, in small type
+const nameOf = e => [e.name, ...[e.known_as, e.fitted_to].filter(Boolean).flatMap(s => [" ", element("small", {}, s)])];       // the name the field uses, and the dataset behind a regression, in small type
 const link = id => element("a", { href: `#/eq/${id}` }, nameOf(EQUATIONS[id]));
 const EQUATIONS = Object.fromEntries(UNIVERSE.equations.map(e => [e.id, e]));
 
@@ -32,7 +32,7 @@ function options(select, all, entries) {
   select.replaceChildren(element("option", { value: "" }, all), ...entries.map(([value, text]) => element("option", { value }, text)));
 }
 
-const haystack = Object.fromEntries(UNIVERSE.equations.map(e => [e.id, [e.id, e.name, e.topic, e.note, e.model || "",
+const haystack = Object.fromEntries(UNIVERSE.equations.map(e => [e.id, [e.id, e.name, e.known_as || "", e.topic, e.note, e.model || "",
   ...[...e.inputs, ...e.gives].map(v => V[v]?.name || ""), ...e.source.map(s => UNIVERSE.references[s].authors + UNIVERSE.references[s].year)]
   .join(" ").toLowerCase()]));
 

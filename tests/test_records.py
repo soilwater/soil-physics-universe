@@ -1,10 +1,14 @@
 """Every record must be complete, consistent, dimensionally right, and numerically right."""
+import re
+from collections import Counter
+
 import numpy as np
+import yaml
 import pytest
 
 import soiluniverse
 from soiluniverse import units
-from soiluniverse.core import BASES, DOMAINS, LAYERS
+from soiluniverse.core import BASES, DATA, DOMAINS, LAYERS
 from soiluniverse.expression import RESERVED, symbol_mathml
 
 U = soiluniverse.load()
@@ -26,6 +30,35 @@ def test_variable(var):
         assert units.same_dimension(var.show, var.unit)
     if var.state_of:
         assert var.state_of in U.variables
+
+
+MODELS = yaml.safe_load((DATA / "models.yaml").read_text(encoding="utf-8"))
+SIMULATORS = ("DSSAT", "CropSyst", "APSIM", "WEPP", "SWAT", "EPIC", "HYDRUS")      # programs that use equations, not names of methods
+
+
+def mentions(text, name):
+    return re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text)
+
+
+@pytest.mark.parametrize("var", U.variables.values(), ids=lambda v: v.id)
+def test_variable_name(var):
+    """The name says the quantity: not the source, and not how the value was obtained."""
+    assert not re.search(r"\b(fitted|measured|calibrated|model of|et al)\b", var.name, re.I), var.name
+    assert not any(mentions(var.name, s) for s in (*SIMULATORS, "FAO-56")), var.name
+    if var.model:
+        assert var.model in MODELS, f"add {var.model} to universe/models.yaml"
+        assert var.name.startswith(MODELS[var.model]), f"a parameter of one model starts with its name: {MODELS[var.model]}"
+    else:
+        assert not any(mentions(var.name, m) for m in MODELS.values()), f"{var.name}: give it `model:` or drop the name of the model"
+
+
+def test_equation_names():
+    """Names say what an equation gives; the name the field uses is in known_as, and the source in source."""
+    for eq in EQUATIONS:
+        assert "(" not in eq.name and "(" not in eq.topic and "(" not in eq.known_as, eq.id
+        assert not any(mentions(f"{eq.name} {eq.known_as} {eq.topic}", s) for s in SIMULATORS), eq.id
+    same = Counter((eq.name, eq.known_as) for eq in EQUATIONS)
+    assert not [k for k, n in same.items() if n > 1], "equations with the same name need known_as to tell them apart"
 
 
 def test_no_orphans():

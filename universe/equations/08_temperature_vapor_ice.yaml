@@ -201,7 +201,8 @@
     - {given: {T: 30 degC}, expect: 2.611250862e-05 m2 s-1, kind: hand}
 
 - id: millington_quirk_vapor
-  name: Effective vapor diffusivity in soil (Millington-Quirk)
+  name: Effective vapor diffusivity in soil
+  known_as: Millington-Quirk
   layer: constitutive
   basis: semi_empirical
   topic: Vapor flow
@@ -213,7 +214,8 @@
     - {given: {D_va: 1 cm2 s-1, eps_a: 0.125, phi: 0.5}, expect: 3.90625e-3 cm2 s-1, kind: exact, why: "0.125^(10/3) = 2^-10"}
 
 - id: vapor_diffusion
-  name: Vapor diffusion in soil (Fick)
+  name: Vapor diffusion in soil
+  known_as: Fick's law
   layer: flux
   basis: law
   topic: Vapor flow
@@ -289,7 +291,8 @@
   source: [philip1957devries, saito2006]
 
 - id: philip_de_vries
-  name: Coupled liquid and vapor flow (Philip-de Vries)
+  name: Coupled liquid and vapor flow
+  known_as: Philip-de Vries
   layer: governing
   basis: theory
   topic: Vapor flow
@@ -303,7 +306,8 @@
 # ---- freezing --------------------------------------------------------------------------------------
 
 - id: freezing_head
-  name: Pressure head of unfrozen water, with solutes (Clapeyron, freezing point depression)
+  name: Pressure head of unfrozen water, with solutes
+  known_as: Clapeyron equation with freezing point depression
   layer: definition
   basis: law
   topic: Freezing
@@ -355,7 +359,7 @@
     - {given: {theta_tot: 0.3, theta: 0.1, rho_w: 917 kg m-3}, expect: 0.2, kind: exact}
 
 - id: frozen_conductivity
-  name: Hydraulic conductivity of frozen soil (ice impedance)
+  name: Hydraulic conductivity of frozen soil, reduced by ice
   layer: constitutive
   basis: semi_empirical
   topic: Freezing

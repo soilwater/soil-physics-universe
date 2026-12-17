@@ -3,7 +3,8 @@
 # ---- Cosby et al. (1984): Campbell parameters from texture --------------------------------------
 
 - id: cosby_b
-  name: Campbell b from texture (Cosby)
+  name: Campbell b from texture
+  known_as: Cosby
   layer: estimation
   basis: regression
   topic: Pedotransfer functions
@@ -16,7 +17,8 @@
     - {given: {f_clay: 0.2, f_sand: 0.4}, expect: 6.12, kind: hand}
 
 - id: cosby_air_entry
-  name: Campbell air-entry suction from texture (Cosby)
+  name: Campbell air-entry suction from texture
+  known_as: Cosby
   layer: estimation
   basis: regression
   topic: Pedotransfer functions
@@ -29,7 +31,8 @@
     - {given: {f_sand: 0.4, f_silt: 0.4}, expect: 25.8226 cm, kind: hand}
 
 - id: cosby_theta_s
-  name: Saturated water content from texture (Cosby)
+  name: Saturated water content from texture
+  known_as: Cosby
   layer: estimation
   basis: regression
   topic: Pedotransfer functions
@@ -42,7 +45,8 @@
     - {given: {f_sand: 0.4, f_clay: 0.2}, expect: 0.4408, kind: hand}
 
 - id: cosby_ks
-  name: Saturated conductivity from texture (Cosby)
+  name: Saturated conductivity from texture
+  known_as: Cosby
   layer: estimation
   basis: regression
   topic: Pedotransfer functions
@@ -58,7 +62,8 @@
 # ---- Saxton and Rawls (2006) ------------------------------------------------------------------------
 
 - id: saxton_rawls_1500
-  name: Water content at 1500 kPa (Saxton-Rawls)
+  name: Water content at 1500 kPa
+  known_as: Saxton-Rawls
   layer: estimation
   basis: regression
   topic: Pedotransfer functions
@@ -74,7 +79,8 @@
     - {given: {f_sand: 0.4, f_clay: 0.2, f_om: 0.025}, expect: 0.14, rtol: 0.04, kind: published, why: Table of the paper for loam}
 
 - id: saxton_rawls_33
-  name: Water content at 33 kPa (Saxton-Rawls)
+  name: Water content at 33 kPa
+  known_as: Saxton-Rawls
   layer: estimation
   basis: regression
   topic: Pedotransfer functions
@@ -89,7 +95,8 @@
     - {given: {f_sand: 0.4, f_clay: 0.2, f_om: 0.025}, expect: 0.28, rtol: 0.02, kind: published, why: Table of the paper for loam}
 
 - id: saxton_rawls_theta_s
-  name: Saturated water content (Saxton-Rawls)
+  name: Saturated water content
+  known_as: Saxton-Rawls
   layer: estimation
   basis: regression
   topic: Pedotransfer functions
@@ -104,7 +111,8 @@
     - {given: {theta_33: 0.2796102, f_sand: 0.4, f_clay: 0.2, f_om: 0.025}, expect: 0.46, rtol: 0.01, kind: published, why: Table of the paper for loam}
 
 - id: saxton_rawls_b
-  name: Slope of the log-log retention curve (Saxton-Rawls)
+  name: Slope of the log-log retention curve
+  known_as: Saxton-Rawls
   layer: estimation
   basis: theory
   topic: Pedotransfer functions
@@ -136,7 +144,8 @@
     - {given: {theta_33: 0.28, theta_s: 0.46, b_c: 5.35}, expect: 0.236338423 m, kind: hand}
 
 - id: saxton_rawls_ks
-  name: Saturated conductivity (Saxton-Rawls)
+  name: Saturated conductivity
+  known_as: Saxton-Rawls
   layer: estimation
   basis: regression
   topic: Pedotransfer functions
@@ -150,7 +159,8 @@
     - {given: {theta_s: 0.4594783, theta_33: 0.2796102, b_c: 5.350838}, expect: 15.5 mm h-1, rtol: 0.005, kind: published, why: Table of the paper for loam}
 
 - id: saxton_rawls_33_density
-  name: Water content at 33 kPa for a known bulk density (Saxton-Rawls)
+  name: Water content at 33 kPa for a known bulk density
+  known_as: Saxton-Rawls
   layer: estimation
   basis: regression
   topic: Pedotransfer functions
@@ -166,7 +176,8 @@
 # ---- Wösten et al. (1999), HYPRES: van Genuchten parameters -------------------------------------------
 
 - id: wosten_theta_s
-  name: Saturated water content from texture and bulk density (Wösten et al., 1999)
+  name: Saturated water content from texture and bulk density
+  known_as: Wösten 1999
   layer: estimation
   basis: regression
   topic: Pedotransfer functions
@@ -185,7 +196,8 @@
     - {given: {f_clay: 0.2, f_silt: 0.4, f_om: 0.02, rho_b: 1.4 g cm-3, topsoil: 1}, expect: 0.434556, kind: hand}
 
 - id: wosten_alpha
-  name: van Genuchten α from texture and bulk density (Wösten et al., 1999)
+  name: van Genuchten α from texture and bulk density
+  known_as: Wösten 1999
   layer: estimation
   basis: regression
   topic: Pedotransfer functions
@@ -204,7 +216,8 @@
     - {given: {f_clay: 0.2, f_silt: 0.4, f_om: 0.02, rho_b: 1.4 g cm-3, topsoil: 1}, expect: 0.0362247 cm-1, kind: hand}
 
 - id: wosten_n
-  name: van Genuchten n from texture and bulk density (Wösten et al., 1999)
+  name: van Genuchten n from texture and bulk density
+  known_as: Wösten 1999
   layer: estimation
   basis: regression
   topic: Pedotransfer functions
@@ -223,7 +236,8 @@
     - {given: {f_clay: 0.2, f_silt: 0.4, f_om: 0.02, rho_b: 1.4 g cm-3, topsoil: 1}, expect: 1.199228, kind: hand}
 
 - id: wosten_ks
-  name: Saturated conductivity from texture and bulk density (Wösten et al., 1999)
+  name: Saturated conductivity from texture and bulk density
+  known_as: Wösten 1999
   layer: estimation
   basis: regression
   topic: Pedotransfer functions
@@ -243,7 +257,8 @@
     - {given: {f_clay: 0.1, f_silt: 0.6, f_om: 0.03, rho_b: 1.5 g cm-3, topsoil: 0}, expect: 17.52309596 cm d-1, kind: hand, why: "Subsoil"}
 
 - id: wosten_l
-  name: Pore-connectivity parameter from texture and bulk density (Wösten et al., 1999)
+  name: Pore-connectivity parameter from texture and bulk density
+  known_as: Wösten 1999
   layer: estimation
   basis: regression
   topic: Pedotransfer functions

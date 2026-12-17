@@ -5,7 +5,8 @@
 # ---- heat capacity -----------------------------------------------------------------------------------
 
 - id: heat_capacity
-  name: Volumetric heat capacity of soil (de Vries)
+  name: Volumetric heat capacity of soil
+  known_as: de Vries
   layer: definition
   basis: law
   topic: Thermal properties
@@ -56,7 +57,8 @@
 # ---- thermal conductivity ----------------------------------------------------------------------------
 
 - id: solids_thermal_conductivity
-  name: Thermal conductivity of soil solids (Johansen)
+  name: Thermal conductivity of soil solids
+  known_as: Johansen
   layer: constitutive
   basis: semi_empirical
   topic: Thermal conductivity
@@ -71,7 +73,7 @@
     - {given: {f_q: 0.4}, expect: 3.42936955 W m-1 K-1, kind: hand}
 
 - id: saturated_thermal_conductivity
-  name: Thermal conductivity of saturated soil (geometric mean)
+  name: Thermal conductivity of saturated soil as a geometric mean
   layer: constitutive
   basis: semi_empirical
   topic: Thermal conductivity
@@ -84,7 +86,8 @@
     - {given: {lambda_so: 4 W m-1 K-1, lambda_wa: 0.594 W m-1 K-1, phi: 0.4}, expect: 1.86530809 W m-1 K-1, kind: hand}
 
 - id: johansen_conductivity
-  name: Thermal conductivity of soil (Johansen)
+  name: Thermal conductivity of soil
+  known_as: Johansen
   layer: constitutive
   basis: semi_empirical
   topic: Thermal conductivity
@@ -103,7 +106,7 @@
     - {given: {lambda_sat: 2 W m-1 K-1, rho_b: 1300 kg m-3, S: 0.5, f_clay: 0.02}, expect: 1.613015888 W m-1 K-1, kind: hand, why: "Coarse soil"}
 
 - id: frozen_saturated_conductivity
-  name: Conductivity of soil with pores full of water and ice (geometric mean)
+  name: Thermal conductivity of soil with pores full of water and ice as a geometric mean
   layer: constitutive
   basis: semi_empirical
   topic: Freezing
@@ -117,7 +120,8 @@
     - {given: {lambda_so: 4 W m-1 K-1, lambda_ic: 2.29 W m-1 K-1, lambda_wa: 0.594 W m-1 K-1, phi: 0.4, theta: 0.1}, expect: 2.79618102 W m-1 K-1, kind: hand}
 
 - id: johansen_frozen_conductivity
-  name: Thermal conductivity of frozen or partly frozen soil (Johansen)
+  name: Thermal conductivity of frozen or partly frozen soil
+  known_as: Johansen
   layer: constitutive
   basis: semi_empirical
   topic: Freezing
@@ -133,7 +137,8 @@
     - {given: {lambda_satf: 2.2 W m-1 K-1, rho_b: 1300 kg m-3, theta: 0.05, theta_ice: 0.2, phi: 0.5}, expect: 1.18176186 W m-1 K-1, kind: hand}
 
 - id: cote_konrad_conductivity
-  name: Thermal conductivity of soil (Côté-Konrad)
+  name: Thermal conductivity of soil
+  known_as: Côté-Konrad
   layer: constitutive
   basis: semi_empirical
   topic: Thermal conductivity
@@ -146,7 +151,8 @@
     - {given: {lambda_sat: 2 W m-1 K-1, kappa_ck: 1.9, S: 0.5, chi_ck: 0.75 W m-1 K-1, eta_ck: 1.2, phi: 0.5}, expect: 1.37530741 W m-1 K-1, kind: hand}
 
 - id: lu2007_conductivity
-  name: Thermal conductivity of soil (Lu et al., 2007)
+  name: Thermal conductivity of soil
+  known_as: Lu et al. 2007
   layer: constitutive
   basis: semi_empirical
   topic: Thermal conductivity
@@ -163,7 +169,8 @@
     - {given: {lambda_sat: 2 W m-1 K-1, alpha_lu: 0.27, S: 1, phi: 0.5}, expect: 2 W m-1 K-1, kind: exact, why: Saturated soil}
 
 - id: lu2014_conductivity
-  name: Thermal conductivity from texture and bulk density (Lu et al., 2014)
+  name: Thermal conductivity from texture and bulk density
+  known_as: Lu et al. 2014
   layer: estimation
   basis: regression
   topic: Thermal conductivity
@@ -232,7 +239,8 @@
     - {given: {f_clay: 0.2}, expect: 0.292, kind: published, why: "Samples 12 to 14 of Patrignani et al. (2023)"}
 
 - id: campbell_thermal_conductivity
-  name: Thermal conductivity from clay and bulk density (Campbell)
+  name: Thermal conductivity from clay and bulk density
+  known_as: Campbell
   layer: estimation
   basis: regression
   topic: Thermal conductivity
@@ -248,7 +256,8 @@
     - {given: {theta: 0.08, rho_b: 1.5 g cm-3, f_clay: 0.2}, expect: 0.43079018 W m-1 K-1, kind: hand}
 
 - id: chung_horton_conductivity
-  name: Thermal conductivity as a function of water content (Chung-Horton)
+  name: Thermal conductivity as a function of water content
+  known_as: Chung-Horton
   layer: constitutive
   basis: regression
   topic: Thermal conductivity
@@ -272,7 +281,8 @@
     - {given: {K_sg: 1.073 W m-1 K-1, A_sg: 5.91, B_sg: 15.97, theta: 0.25}, expect: 0.967485701 W m-1 K-1, kind: hand}
 
 - id: devries_conductivity
-  name: Thermal conductivity of soil with water as the continuous phase (de Vries)
+  name: Thermal conductivity of soil with water as the continuous phase
+  known_as: de Vries
   layer: constitutive
   basis: theory
   topic: Thermal conductivity
@@ -292,7 +302,8 @@
     - {given: {theta: 0.3, phi: 0.5, lambda_wa: 0.6 W m-1 K-1, lambda_so: 0.6 W m-1 K-1, lambda_ai: 0.6 W m-1 K-1, g_so: 0.125, g_ai: 0.2}, expect: 0.6 W m-1 K-1, kind: exact, why: One material}
 
 - id: devries_four_phase_conductivity
-  name: Thermal conductivity of moist, dry, or frozen soil (de Vries)
+  name: Thermal conductivity of moist, dry, or frozen soil
+  known_as: de Vries
   layer: constitutive
   basis: semi_empirical
   topic: Thermal conductivity
@@ -321,7 +332,8 @@
     - {given: {theta: 0.2, phi: 0.5, lambda_wa: 0.6 W m-1 K-1, lambda_ic: 0.6 W m-1 K-1, lambda_so: 0.6 W m-1 K-1, lambda_ga: 0.6 W m-1 K-1, g_so: 0.125, x_w0: 0.12, theta_ice: 0.1}, expect: 0.6 W m-1 K-1, kind: exact, why: One material}
 
 - id: campbell1994_conductivity
-  name: Thermal conductivity of soil with a gradual change of the continuous phase (Campbell et al., 1994)
+  name: Thermal conductivity of soil with a gradual change of the continuous phase
+  known_as: Campbell et al. 1994
   layer: constitutive
   basis: semi_empirical
   topic: Thermal conductivity
@@ -343,7 +355,8 @@
     - {given: {theta: 0.3, phi: 0.5, lambda_wa: 0.6 W m-1 K-1, lambda_so: 0.6 W m-1 K-1, lambda_ga: 0.6 W m-1 K-1, f_wr: 0.5, g_so: 0.1}, expect: 0.6 W m-1 K-1, kind: exact, why: One material}
 
 - id: liquid_recirculation
-  name: Share of liquid water in the continuous phase (Campbell et al., 1994)
+  name: Share of liquid water in the continuous phase
+  known_as: Campbell et al. 1994
   layer: constitutive
   basis: regression
   topic: Thermal conductivity
@@ -359,7 +372,8 @@
     - {given: {theta: 0.15, x_w0: 0.1, q_0r: 4, T: 293.15 K}, expect: 0.8202624621, kind: hand}
 
 - id: recirculation_water_content
-  name: Water content where liquid recirculation begins (Campbell et al., 1994)
+  name: Water content where liquid recirculation begins
+  known_as: Campbell et al. 1994
   layer: estimation
   basis: regression
   topic: Thermal conductivity
@@ -452,7 +466,8 @@
 # ---- fluxes and balances -------------------------------------------------------------------------------
 
 - id: fourier
-  name: Heat conduction (Fourier)
+  name: Heat conduction
+  known_as: Fourier's law
   layer: flux
   basis: law
   topic: Heat flow
@@ -596,7 +611,7 @@
   note: For heat pulse probes, buried pipes, and ground heat exchangers. Without water flow.
 
 - id: line_heat_source_flow
-  name: Temperature rise from an instantaneous line source in flowing water (two dimensions)
+  name: Temperature rise from an instantaneous line source in flowing water in two dimensions
   layer: solution
   basis: theory
   topic: Heat flow in two and three dimensions
@@ -613,7 +628,7 @@
     - {given: {Q_l: 600 J m-1, x: 2 cm, z: 3 cm, lambda_T: 1.2 W m-1 K-1, C_T: 2.4e6 J m-3 K-1, rho_w: 1000 kg m-3, c_w: 4182 J kg-1 K-1, q: 2.0e-6 m s-1, t: 600 s}, expect: 0.0248282613 K, kind: hand}
 
 - id: point_heat_source_flow
-  name: Temperature rise from an instantaneous point source in flowing water (three dimensions)
+  name: Temperature rise from an instantaneous point source in flowing water in three dimensions
   layer: solution
   basis: theory
   topic: Heat flow in two and three dimensions
@@ -723,7 +738,8 @@
     - {given: {lambda_T: 1.5 W m-1 K-1, T_sf: 20 degC, T_i: 10 degC, D_T: 5.0e-7 m2 s-1, t: 1 h}, expect: 199.47114 W m-2, kind: hand}
 
 - id: stallman
-  name: Periodic soil temperature with steady water flow (Stallman)
+  name: Periodic soil temperature with steady water flow
+  known_as: Stallman
   layer: solution
   basis: theory
   topic: Heat as a tracer of water flow
@@ -820,7 +836,8 @@
     - {given: {A_T1: 10 K, A_T2: 4 K, t_lag: 2.5 h, dz_T: 0.2 m, omega_T: 7.2722e-5 s-1}, expect: 3.21178509e-06 m2 s-1, kind: hand}
 
 - id: bredehoeft_papadopulos
-  name: Steady temperature profile with vertical water flow (Bredehoeft-Papadopulos)
+  name: Steady temperature profile with vertical water flow
+  known_as: Bredehoeft-Papadopulos
   layer: solution
   basis: theory
   topic: Heat as a tracer of water flow
@@ -839,7 +856,8 @@
     - {given: {T_1: 10 degC, T_2: 20 degC, z_b: 0.5 m, L_z: 1 m, rho_w: 1000 kg m-3, c_w: 4000 J kg-1 K-1, q: 5.0e-7 m s-1, lambda_T: 2 W m-1 K-1}, expect: 13.7754067 degC, rtol: 1.0e-7, kind: hand}
 
 - id: stefan
-  name: Depth of freezing or thawing (Stefan)
+  name: Depth of freezing or thawing
+  known_as: Stefan
   layer: solution
   basis: theory
   topic: Freezing
@@ -892,7 +910,7 @@
     - {given: {omega_T: 7.2722e-5 s-1, dz_T: 10 cm, t_lag: 3 h}, expect: 5.89463175e-07 m2 s-1, kind: hand}
 
 - id: heat_pulse_temperature
-  name: Temperature rise after an instantaneous heat pulse (infinite line source)
+  name: Temperature rise after an instantaneous heat pulse from an infinite line source
   layer: solution
   basis: theory
   topic: Measuring thermal properties
@@ -907,7 +925,8 @@
     - {given: {Q_l: 600 J m-1, lambda_T: 1.2 W m-1 K-1, t: 30 s, r: 6 mm, D_T: 5.0e-7 m2 s-1}, expect: 0.727884039 K, kind: hand}
 
 - id: heat_pulse_capacity
-  name: Heat capacity from the maximum temperature rise of an instantaneous heat pulse (Campbell)
+  name: Heat capacity from the maximum temperature rise of an instantaneous heat pulse
+  known_as: Campbell
   layer: solution
   basis: theory
   topic: Measuring thermal properties
@@ -925,7 +944,8 @@
     - {given: {Q_l: 600 J m-1, r: 6 mm, dT_max: 1 K}, expect: 1951661.05 J m-3 K-1, kind: hand}
 
 - id: heat_pulse_diffusivity
-  name: Thermal diffusivity from the time of the maximum of an instantaneous heat pulse (Campbell)
+  name: Thermal diffusivity from the time of the maximum of an instantaneous heat pulse
+  known_as: Campbell
   layer: solution
   basis: theory
   topic: Measuring thermal properties
@@ -942,7 +962,7 @@
     - {given: {r: 6 mm, t_max: 20 s}, expect: 4.5e-07 m2 s-1, kind: hand}
 
 - id: heat_pulse_rise
-  name: Temperature rise during and after a heat pulse (infinite line source)
+  name: Temperature rise during and after a heat pulse from an infinite line source
   layer: solution
   basis: theory
   topic: Measuring thermal properties
@@ -961,7 +981,8 @@
     - {given: {P_l: 40 W m-1, lambda_T: 1.2 W m-1 K-1, D_T: 5.0e-7 m2 s-1, r: 6 mm, t: 5 s, t_h: 8 s}, expect: 0.0163410065 K, kind: hand, why: During heating}
 
 - id: single_point_diffusivity
-  name: Thermal diffusivity from the time of the maximum of a heat pulse (single point method, Bristow)
+  name: Thermal diffusivity from the time of the maximum of a heat pulse
+  known_as: Bristow single point method
   layer: solution
   basis: theory
   topic: Measuring thermal properties
@@ -979,7 +1000,8 @@
     - {given: {r: 6 mm, t_max: 20 s, t_h: 8 s}, expect: 5.87284557e-07 m2 s-1, kind: hand}
 
 - id: single_point_capacity
-  name: Heat capacity from the maximum temperature rise of a heat pulse (single point method, Bristow)
+  name: Heat capacity from the maximum temperature rise of a heat pulse
+  known_as: Bristow single point method
   layer: solution
   basis: theory
   topic: Measuring thermal properties
@@ -995,7 +1017,7 @@
     - {given: {P_l: 40 W m-1, D_T: 5.0e-7 m2 s-1, dT_max: 0.8 K, r: 6 mm, t_max: 20 s, t_h: 8 s}, expect: 1274547.46 J m-3 K-1, kind: hand}
 
 - id: heat_pulse_finite_heater
-  name: Temperature rise after a heat pulse from a heater of finite length (finite line source)
+  name: Temperature rise after a heat pulse from a heater of finite length
   layer: solution
   basis: theory
   topic: Measuring thermal properties
@@ -1013,7 +1035,8 @@
     - {given: {Q_l: 600 J m-1, lambda_T: 1.2 W m-1 K-1, D_T: 5.0e-7 m2 s-1, r: 6 mm, t: 60 s, L_h: 34 mm, z_h: 19 mm}, expect: 0.474817967 K, kind: hand}
 
 - id: heat_pulse_icpc
-  name: Heat pulse between needles with a radius and a heat capacity (semi-analytical solution of Knight)
+  name: Heat pulse between needles with a radius and a heat capacity
+  known_as: Knight semi-analytical solution
   layer: solution
   basis: theory
   topic: Measuring thermal properties
@@ -1160,7 +1183,8 @@
     - {given: {H_s: 100 W m-2, LE: 250 W m-2, G_0: 50 W m-2}, expect: 400 W m-2, kind: exact}
 
 - id: wien_displacement
-  name: Wavelength of maximum emission (Wien)
+  name: Wavelength of maximum emission
+  known_as: Wien
   layer: constitutive
   basis: theory
   topic: Surface energy balance
@@ -1199,7 +1223,8 @@
     - {given: {eps_at: 0.8, T_air: 300 K}, expect: 367.440262 W m-2, kind: hand}
 
 - id: clear_sky_emissivity
-  name: Emissivity of a clear sky (Brutsaert)
+  name: Emissivity of a clear sky
+  known_as: Brutsaert
   layer: constitutive
   basis: theory
   topic: Surface energy balance
@@ -1259,7 +1284,8 @@
     - {given: {z_u: 2.1 m, z_a: 1.6 m, d_0: 0.1 m, z_0m: 1 cm, z_0h: 1 mm, u_a: 3 m s-1}, expect: 76.83474635 s m-1, kind: hand}
 
 - id: soil_surface_resistance
-  name: Resistance of a drying soil surface to evaporation (van de Griend-Owe)
+  name: Resistance of a drying soil surface to evaporation
+  known_as: van de Griend-Owe
   layer: constitutive
   basis: regression
   topic: Surface energy balance

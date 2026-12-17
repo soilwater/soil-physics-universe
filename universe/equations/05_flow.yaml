@@ -97,7 +97,7 @@
     - {given: {P_r: 50 mm, I_r: 20 mm, R_o: 5 mm}, expect: 65 mm, kind: exact}
 
 - id: water_stress_coefficient
-  name: Water stress coefficient of a crop (FAO-56)
+  name: Water stress coefficient of a crop from the depletion of the root zone
   layer: estimation
   basis: semi_empirical
   topic: Water balance
@@ -117,7 +117,7 @@
     - {given: {f_aw: 0.3, p_d: 0.4}, expect: 0.5, kind: exact}
 
 - id: depletion_fraction
-  name: Fraction of available water that a crop can use without stress, adjusted to the demand (FAO-56)
+  name: Fraction of available water that a crop can use without stress, adjusted to the demand
   layer: estimation
   basis: regression
   topic: Water balance
@@ -145,7 +145,7 @@
     - {given: {D_rz: 67 mm, W_p: 160 mm}, expect: 0.58125, kind: hand, why: "FAO-56, example 37, day 3"}
 
 - id: root_zone_depletion
-  name: Depletion of the root zone after one day (FAO-56)
+  name: Depletion of the root zone after one day
   layer: balance
   basis: theory
   topic: Water balance
@@ -161,7 +161,7 @@
     - {given: {D_rz0: 5 mm, P_r: 30 mm, R_o: 0 mm, I_r: 0 mm, W_up: 0 mm, ET: 6 mm}, expect: 0 mm, kind: exact}
 
 - id: basal_coefficient_climate
-  name: Basal crop coefficient adjusted to the climate (FAO-56)
+  name: Basal crop coefficient adjusted to the climate
   layer: estimation
   basis: regression
   topic: Dual crop coefficient
@@ -177,7 +177,7 @@
     - {given: {K_cbt: 1.15, u_2: 3 m s-1, RH_min: 20 %, h_cr: 2 m}, expect: 1.273965449, kind: hand}
 
 - id: maximum_crop_coefficient
-  name: Largest crop coefficient after wetting (FAO-56)
+  name: Largest crop coefficient after wetting
   layer: estimation
   basis: regression
   topic: Dual crop coefficient
@@ -193,7 +193,7 @@
     - {given: {u_2: 2 m s-1, RH_min: 45 %, h_cr: 1 m, K_cb: 1.2}, expect: 1.25, kind: exact}
 
 - id: cover_from_basal_coefficient
-  name: Ground cover from the basal crop coefficient (FAO-56)
+  name: Ground cover from the basal crop coefficient
   layer: estimation
   basis: regression
   topic: Dual crop coefficient
@@ -208,7 +208,7 @@
     - {given: {K_cb: 0.1, K_cmin: 0.15, K_cmax: 1.2, h_cr: 1 m}, expect: 0, kind: exact}
 
 - id: exposed_wetted_fraction
-  name: Fraction of the soil surface that is exposed and wet (FAO-56)
+  name: Fraction of the soil surface that is exposed and wet
   layer: estimation
   basis: theory
   topic: Dual crop coefficient
@@ -222,7 +222,7 @@
     - {given: {f_cv: 0.53, f_wt: 0.3}, expect: 0.3, kind: published, why: "FAO-56, example 33"}
 
 - id: total_evaporable_water
-  name: Water that can evaporate from the surface layer (FAO-56)
+  name: Water that can evaporate from the surface layer
   layer: estimation
   basis: semi_empirical
   topic: Dual crop coefficient
@@ -250,7 +250,7 @@
     - {given: {f_sand: 40 %, f_clay: 20 %}, expect: 9.6 mm, kind: hand}
 
 - id: evaporation_reduction
-  name: Reduction of soil evaporation as the surface dries (FAO-56)
+  name: Reduction of soil evaporation as the surface dries
   layer: constitutive
   basis: semi_empirical
   topic: Dual crop coefficient
@@ -265,7 +265,7 @@
     - {given: {TEW: 18 mm, REW: 8 mm, D_ev: 13 mm}, expect: 0.5, kind: exact}
 
 - id: soil_evaporation_coefficient
-  name: Soil evaporation coefficient (FAO-56)
+  name: Soil evaporation coefficient
   layer: constitutive
   basis: semi_empirical
   topic: Dual crop coefficient
@@ -281,7 +281,7 @@
     - {given: {K_re: 0.5, K_cmax: 1.2, K_cb: 0.4, f_ew: 0.6, f_rm: 0.5}, expect: 0.3, kind: exact}
 
 - id: evaporation_depletion
-  name: Depletion of the surface layer after one day (FAO-56)
+  name: Depletion of the surface layer after one day
   layer: balance
   basis: theory
   topic: Dual crop coefficient
@@ -299,7 +299,8 @@
     - {given: {TEW: 18 mm, D_ev0: 16 mm, P_r: 2 mm, R_o: 0.5 mm, I_r: 2 mm, f_wt: 0.5, K_ev: 0.3, ET_0: 4 mm d-1, t: 1 d, f_ew: 0.5}, expect: 12.9 mm, kind: exact}
 
 - id: dual_crop_evapotranspiration
-  name: Evapotranspiration of a crop with the dual crop coefficient (FAO-56)
+  name: Evapotranspiration of a crop with the dual crop coefficient
+  known_as: FAO-56 dual crop coefficient
   layer: estimation
   basis: semi_empirical
   topic: Dual crop coefficient
@@ -314,7 +315,7 @@
     - {given: {K_st: 0.6, K_cb: 1.1, K_ev: 0.05, ET_0: 6 mm d-1, t: 2 d}, expect: 8.52 mm, kind: hand}
 
 - id: initial_crop_coefficient
-  name: Crop coefficient of the initial period, mostly bare soil (FAO-56)
+  name: Crop coefficient of the initial period, mostly bare soil
   layer: solution
   basis: semi_empirical
   topic: Water balance
@@ -347,7 +348,8 @@
     - {given: {K_y: 1.25, ET_rel: 0.8}, expect: 0.75, kind: exact}
 
 - id: crop_evapotranspiration
-  name: Evapotranspiration of a crop from the reference rate (FAO-56)
+  name: Evapotranspiration of a crop from the reference rate
+  known_as: FAO-56 single crop coefficient
   layer: estimation
   basis: semi_empirical
   topic: Water balance
@@ -377,7 +379,8 @@
     - {given: {q_d: 2.5 mm d-1, t: 4 d}, expect: 10 mm, kind: exact}
 
 - id: curve_number_runoff
-  name: Runoff from a storm (curve number method)
+  name: Runoff from a storm
+  known_as: SCS curve number
   layer: estimation
   basis: regression
   topic: Water balance
@@ -509,7 +512,7 @@
   source: [bruce1956]
 
 - id: kinematic_wave
-  name: Kinematic wave (gravity flow)
+  name: Gravity flow as a kinematic wave
   layer: governing
   basis: theory
   topic: Richards' equation
@@ -620,7 +623,7 @@
     Retention and conductivity are the same records as in one dimension. Test your solver with the problems in u.benchmarks.
 
 - id: buried_line_source
-  name: Steady flow from a buried line source (two dimensions)
+  name: Steady flow from a buried line source in two dimensions
   layer: solution
   basis: theory
   topic: Flow in two and three dimensions
@@ -641,7 +644,7 @@
     - {given: {x: 0.2 m, z: -0.15 m, Q_ls: 2.0e-7 m2 s-1, alpha_G: 5 m-1, K_s: 1.0e-5 m s-1, h_i: -1 m}, expect: -0.745861325 m, kind: hand}
 
 - id: buried_point_source
-  name: Steady flow from a buried point source (three dimensions)
+  name: Steady flow from a buried point source in three dimensions
   layer: solution
   basis: theory
   topic: Flow in two and three dimensions
@@ -662,7 +665,7 @@
     - {given: {x: 0.2 m, y: 0.1 m, z: -0.15 m, Q_ps: 1.0e-7 m3 s-1, alpha_G: 5 m-1, K_s: 1.0e-5 m s-1, h_i: -1 m}, expect: -0.806776445 m, kind: hand}
 
 - id: buried_point_source_transient
-  name: Transient flow from a buried point source (three dimensions, linear soil)
+  name: Transient flow from a buried point source in three dimensions, in a linear soil
   layer: solution
   basis: theory
   topic: Flow in two and three dimensions
@@ -686,7 +689,8 @@
 # ---- moisture waves -----------------------------------------------------------------------------
 
 - id: richards_linearized
-  name: Small changes of water content around steady drainage (linearized Richards' equation)
+  name: Small changes of water content around steady drainage
+  known_as: linearized Richards' equation
   layer: governing
   basis: theory
   topic: Moisture waves

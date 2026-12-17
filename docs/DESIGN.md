@@ -110,6 +110,7 @@ Fields used only where needed:
 
 | Field | Use |
 |---|---|
+| `known_as` | The name the field uses for the method, such as Green-Ampt or Millington-Quirk 1961, shown in small type beside the name and searched by people and AI models. Not for a crop model or manual that only uses the equation |
 | `valid` | Recommended range; outside it the result carries a warning |
 | `where` | Named intermediate terms |
 | `units` | Regressions whose coefficients hold only in fixed units |

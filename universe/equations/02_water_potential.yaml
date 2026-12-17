@@ -77,7 +77,8 @@
     - {given: {h: -1000 cm}, expect: 3, kind: exact}
 
 - id: osmotic_potential
-  name: Osmotic potential (van 't Hoff)
+  name: Osmotic potential
+  known_as: van 't Hoff
   layer: definition
   basis: law
   topic: Water potential
@@ -105,7 +106,8 @@
     - {given: {EC_w: 4 dS m-1}, expect: -144 kPa, kind: exact}
 
 - id: capillary_rise
-  name: Capillary rise (Jurin)
+  name: Capillary rise
+  known_as: Jurin
   layer: definition
   basis: law
   topic: Water potential
@@ -122,7 +124,8 @@
     - {given: {sigma_w: 0.072 N m-1, gamma_c: 0.5, rho_w: 1000 kg m-3, r_p: 10 um}, expect: 1.28863464 m, kind: hand}
 
 - id: kelvin
-  name: Relative humidity of soil air (Kelvin)
+  name: Relative humidity of soil air
+  known_as: Kelvin
   layer: definition
   basis: law
   topic: Water potential
@@ -180,7 +183,8 @@
     - {given: {P_g: -20 kPa, rho_w: 1000 kg m-3, dz_g: 50 cm}, expect: -153.943 cm, kind: hand}
 
 - id: heat_dissipation_matric
-  name: Matric potential from a heat dissipation sensor (Oklahoma Mesonet)
+  name: Matric potential from a heat dissipation sensor
+  known_as: Oklahoma Mesonet calibration
   layer: estimation
   basis: regression
   topic: Heat dissipation sensing
@@ -199,7 +203,8 @@
     - {given: {dT_ref: 2.5 K}, expect: -199.6033513 kPa, kind: hand}
 
 - id: heat_dissipation_matric_2008
-  name: Matric potential from a heat dissipation sensor (Oklahoma Mesonet, calibration of 2008)
+  name: Matric potential from a heat dissipation sensor
+  known_as: Oklahoma Mesonet calibration of 2008
   layer: estimation
   basis: regression
   topic: Heat dissipation sensing

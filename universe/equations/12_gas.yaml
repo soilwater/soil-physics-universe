@@ -18,7 +18,8 @@
     - {given: {x_g: 4.0e-4, P_a: 100 kPa}, expect: 40 Pa, kind: exact}
 
 - id: gas_concentration
-  name: Concentration of a gas from its partial pressure (ideal gas)
+  name: Concentration of a gas from its partial pressure
+  known_as: ideal gas law
   layer: definition
   basis: law
   topic: Gas composition and solubility
@@ -46,7 +47,8 @@
     - {given: {H_cp25: 3.4e-4 mol m-3 Pa-1, B_H: 2300 K, T: 10 degC}, expect: 0.000511634689 mol m-3 Pa-1, kind: hand}
 
 - id: henry_partition
-  name: Air-water partition coefficient (dimensionless Henry constant)
+  name: Air-water partition coefficient
+  known_as: dimensionless Henry constant
   layer: definition
   basis: law
   topic: Gas composition and solubility
@@ -63,7 +65,8 @@
     - {given: {H_cp: 3.4e-4 mol m-3 Pa-1, T: 25 degC}, expect: 1.18645722, kind: hand}
 
 - id: henry_law
-  name: Equilibrium between soil air and soil solution (Henry)
+  name: Equilibrium between soil air and soil solution
+  known_as: Henry's law
   layer: constitutive
   basis: law
   topic: Gas composition and solubility
@@ -136,7 +139,8 @@
     - {given: {D_gr: 0.1381 cm2 s-1, T: 25 degC, P_a: 101325 Pa, n_D: 1.81}, expect: 0.161820862 cm2 s-1, kind: hand}
 
 - id: buckingham_gas
-  name: Relative gas diffusivity (Buckingham)
+  name: Relative gas diffusivity
+  known_as: Buckingham
   layer: constitutive
   basis: regression
   topic: Gas diffusion
@@ -148,7 +152,8 @@
     - {given: {eps_a: 0.2}, expect: 0.04, kind: exact}
 
 - id: penman_gas
-  name: Relative gas diffusivity (Penman)
+  name: Relative gas diffusivity
+  known_as: Penman
   layer: constitutive
   basis: regression
   topic: Gas diffusion
@@ -161,7 +166,8 @@
     - {given: {eps_a: 0.2}, expect: 0.132, kind: exact}
 
 - id: marshall_gas
-  name: Relative gas diffusivity (Marshall)
+  name: Relative gas diffusivity
+  known_as: Marshall
   layer: constitutive
   basis: theory
   topic: Gas diffusion
@@ -174,7 +180,8 @@
     - {given: {eps_a: 0.25}, expect: 0.125, kind: exact}
 
 - id: millington_quirk_1960_gas
-  name: Relative gas diffusivity (Millington-Quirk, 1960)
+  name: Relative gas diffusivity
+  known_as: Millington-Quirk 1960
   layer: constitutive
   basis: theory
   topic: Gas diffusion
@@ -188,7 +195,8 @@
     - {given: {eps_a: 0.2, phi: 0.45}, expect: 0.068116394, kind: hand}
 
 - id: millington_quirk_gas
-  name: Relative gas diffusivity (Millington-Quirk, 1961)
+  name: Relative gas diffusivity
+  known_as: Millington-Quirk 1961
   layer: constitutive
   basis: theory
   topic: Gas diffusion
@@ -202,7 +210,8 @@
     - {given: {eps_a: 0.2, phi: 0.45}, expect: 0.02310335, kind: hand}
 
 - id: wlr_marshall_gas
-  name: Relative gas diffusivity of repacked soil (Moldrup et al., 2000)
+  name: Relative gas diffusivity of repacked soil
+  known_as: WLR-Marshall
   layer: constitutive
   basis: semi_empirical
   topic: Gas diffusion
@@ -217,7 +226,8 @@
     - {given: {eps_a: 0.36, phi: 0.36}, expect: 0.216, kind: exact, why: "Marshall's model in dry soil"}
 
 - id: swlr_gas
-  name: Relative gas diffusivity of intact or repacked soil (Moldrup et al., 2013)
+  name: Relative gas diffusivity of intact or repacked soil
+  known_as: SWLR
   layer: constitutive
   basis: semi_empirical
   topic: Gas diffusion
@@ -231,7 +241,8 @@
     - {given: {eps_a: 0.2, phi: 0.45, C_m: 2.1}, expect: 0.0194232018, kind: hand}
 
 - id: moldrup_campbell_gas
-  name: Relative gas diffusivity from the retention curve (Moldrup et al., 2000)
+  name: Relative gas diffusivity from the retention curve
+  known_as: Moldrup et al. 2000
   layer: constitutive
   basis: semi_empirical
   topic: Gas diffusion
@@ -262,7 +273,8 @@
     - {given: {D_rel: 0.05, D_g0: 0.16 cm2 s-1}, expect: 0.008 cm2 s-1, kind: exact}
 
 - id: fick_gas
-  name: Diffusion of a gas in soil (Fick)
+  name: Diffusion of a gas in soil
+  known_as: Fick's law
   layer: flux
   basis: law
   topic: Gas diffusion
@@ -277,7 +289,8 @@
     landfills) use the Stefan-Maxwell equations instead, which are not in this collection.
 
 - id: flux_gradient
-  name: Gas flux from concentrations at two depths (gradient method)
+  name: Gas flux from concentrations at two depths
+  known_as: gradient method
   layer: flux
   basis: law
   topic: Gas diffusion
@@ -296,7 +309,8 @@
     - {given: {D_g: 1.0e-6 m2 s-1, c_g2: 0.2 mol m-3, c_g1: 0.1 mol m-3, dz_T: 0.1 m}, expect: 1.0e-6 mol m-2 s-1, kind: exact}
 
 - id: flux_gradient_fraction
-  name: Gas flux from mole fractions at two depths (gradient method, any temperature)
+  name: Gas flux from mole fractions at two depths, at any temperature
+  known_as: gradient method
   layer: flux
   basis: law
   topic: Gas diffusion
@@ -400,7 +414,8 @@
     - {given: {S_gr: 1.0e-6 mol m-3 s-1, f_T: 2, f_w: 0.5}, expect: 1.0e-6 mol m-3 s-1, kind: exact}
 
 - id: q10_factor
-  name: Temperature factor of a rate (Q10)
+  name: Temperature factor of a rate
+  known_as: Q10
   layer: constitutive
   basis: semi_empirical
   topic: Gas production and consumption
@@ -415,7 +430,8 @@
     - {given: {Q_10: 2, T: 30 degC, T_rr: 10 degC}, expect: 4, kind: exact}
 
 - id: arrhenius_factor
-  name: Temperature factor of a rate (Arrhenius)
+  name: Temperature factor of a rate
+  known_as: Arrhenius
   layer: constitutive
   basis: theory
   topic: Gas production and consumption
@@ -427,7 +443,8 @@
     - {given: {E_a: 60000 J mol-1, T: 30 degC, T_rr: 20 degC}, expect: 2.25246543, kind: hand}
 
 - id: lloyd_taylor_factor
-  name: Temperature factor of soil respiration (Lloyd-Taylor)
+  name: Temperature factor of soil respiration
+  known_as: Lloyd-Taylor
   layer: estimation
   basis: regression
   topic: Gas production and consumption
@@ -443,7 +460,8 @@
     - {given: {T: 20 degC}, expect: 2.30319575, kind: hand}
 
 - id: walker_moisture_factor
-  name: Water content factor of a rate (Walker)
+  name: Water content factor of a rate
+  known_as: Walker
   layer: constitutive
   basis: semi_empirical
   topic: Gas production and consumption
@@ -457,7 +475,8 @@
     - {given: {theta: 0.3, theta_rr: 0.25, b_wc: 0.7}, expect: 1, kind: exact}
 
 - id: yan_moisture_factor
-  name: Water content factor of soil respiration (Yan et al., 2018)
+  name: Water content factor of soil respiration
+  known_as: Yan et al. 2018
   layer: constitutive
   basis: theory
   topic: Gas production and consumption
@@ -491,7 +510,8 @@
     - {given: {f_clay: 0.5}, expect: 1, kind: exact}
 
 - id: michaelis_menten_factor
-  name: Substrate factor of a rate (Michaelis-Menten)
+  name: Substrate factor of a rate
+  known_as: Michaelis-Menten
   layer: constitutive
   basis: theory
   topic: Gas production and consumption
@@ -668,7 +688,8 @@
     - {given: {H_c: 0.1 m, xdot_c: 0.5e-6, P_a: 101.3 kPa, T: 22 degC}, expect: 2.063965707e-06 mol m-2 s-1, kind: hand}
 
 - id: chamber_flux_hutchinson_mosier
-  name: Gas flux from a closed chamber at the time of closing (Hutchinson-Mosier)
+  name: Gas flux from a closed chamber at the time of closing
+  known_as: Hutchinson-Mosier
   layer: solution
   basis: theory
   topic: Soil-atmosphere gas exchange
@@ -685,7 +706,8 @@
 # ---- air flow -----------------------------------------------------------------------------------
 
 - id: air_viscosity
-  name: Dynamic viscosity of air (Sutherland)
+  name: Dynamic viscosity of air
+  known_as: Sutherland
   layer: constitutive
   basis: semi_empirical
   topic: Air flow
@@ -698,7 +720,8 @@
     - {given: {T: 300 K}, expect: 1.846e-5 Pa s, kind: published, rtol: 0.002}
 
 - id: air_relative_permeability_vg
-  name: Relative permeability to air (van Genuchten-Mualem)
+  name: Relative permeability to air
+  known_as: van Genuchten-Mualem
   layer: constitutive
   basis: theory
   topic: Air flow
@@ -714,7 +737,8 @@
     - {given: {Se: 0.5, m_vg: 0.5}, expect: 0.530330086, kind: hand}
 
 - id: air_relative_permeability_bc
-  name: Relative permeability to air (Brooks-Corey-Burdine)
+  name: Relative permeability to air
+  known_as: Brooks-Corey-Burdine
   layer: constitutive
   basis: theory
   topic: Air flow
@@ -728,7 +752,8 @@
     - {given: {Se: 0.5, lambda_bc: 2}, expect: 0.1875, kind: exact}
 
 - id: air_flux
-  name: Flow of soil air (Darcy)
+  name: Flow of soil air
+  known_as: Darcy's law
   layer: flux
   basis: law
   topic: Air flow

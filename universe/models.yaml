@@ -1,0 +1,20 @@
+# Models whose parameters have IDs of their own. A variable with `model: key` starts its name with the name given here.
+van_genuchten: van Genuchten
+van_genuchten_air_entry: Ippisch-Vogel-Bastian
+brooks_corey: Brooks-Corey
+campbell: Campbell
+haverkamp: Haverkamp
+gardner: Gardner
+gardner_power: Gardner
+kosugi: Kosugi
+fredlund_xing: Fredlund-Xing
+pdi: Peters-Durner-Iden
+durner: Durner
+horton: Horton
+kostiakov: Kostiakov
+swartzendruber: Swartzendruber
+feddes: Feddes
+philip: Philip
+chung_horton: Chung-Horton
+priestley_taylor: Priestley-Taylor
+lu2007: Lu

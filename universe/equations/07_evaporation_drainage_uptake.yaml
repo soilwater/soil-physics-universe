@@ -1,7 +1,8 @@
 # Evaporation, drainage, root water uptake, and the surface energy balance
 
 - id: gardner_evaporation
-  name: Limiting evaporation from a water table (Gardner)
+  name: Limiting evaporation from a water table
+  known_as: Gardner
   layer: solution
   basis: theory
   topic: Evaporation
@@ -21,7 +22,7 @@
     - {given: {K_s: 1 m d-1, h_G: 20 cm, n_G: 2, D_wt: 100 cm}, expect: 0.098696044 m d-1, kind: exact}
 
 - id: stage2_evaporation
-  name: Soil-limited (stage 2) evaporation
+  name: Soil-limited evaporation of stage 2
   layer: solution
   basis: semi_empirical
   topic: Evaporation
@@ -87,7 +88,8 @@
     - {given: {K: 0.1 cm d-1}, expect: 1 mm d-1, kind: exact}
 
 - id: drainage_characteristic
-  name: Redistribution of a draining profile (Sisson)
+  name: Redistribution of a draining profile
+  known_as: Sisson
   layer: solution
   basis: theory
   topic: Drainage
@@ -119,7 +121,8 @@
     - {given: {z: -1 m, t: 1 min, theta_s: 0.4, b_c: 4, K_s: 4 cm h-1}, expect: 0.4, kind: exact, why: The drainage front has not arrived}
 
 - id: field_capacity_nachabe
-  name: Field capacity from a drainage rate (Nachabe)
+  name: Field capacity from a drainage rate
+  known_as: Nachabe
   layer: solution
   basis: theory
   topic: Drainage
@@ -138,7 +141,8 @@
     - {given: {theta_r: 0.02, theta_s: 0.437, K_s: 504 mm d-1, lambda_bc: 0.69444444, q_fc: 0.05 mm d-1}, expect: 0.107, rtol: 0.004, kind: published, why: "Nachabe (1998), Table 1, sand"}
 
 - id: field_capacity_flux
-  name: Flux-based field capacity (Twarakavi)
+  name: Flux-based field capacity
+  known_as: Twarakavi
   layer: estimation
   basis: regression
   topic: Drainage
@@ -170,7 +174,8 @@
     - {given: {c_dr: 0.3, p_CO2: 40 Pa, e_l: 4 kPa, e_a: 1.5 kPa}, expect: 0.003, kind: hand}
 
 - id: feddes
-  name: Root water uptake reduction (Feddes)
+  name: Root water uptake reduction
+  known_as: Feddes
   layer: constitutive
   basis: semi_empirical
   topic: Root water uptake
@@ -187,7 +192,8 @@
     - {given: {h: -15 cm, h_1: -10 cm, h_2: -25 cm, h_3: -400 cm, h_4: -8000 cm}, expect: 0.3333333333, kind: hand}
 
 - id: s_shaped_stress
-  name: Root water uptake reduction (S-shaped)
+  name: Root water uptake reduction
+  known_as: van Genuchten S-shaped function
   layer: constitutive
   basis: semi_empirical
   topic: Root water uptake
@@ -295,7 +301,8 @@
   source: [feddes1978]
 
 - id: penman_monteith
-  name: Evaporation from a surface (Penman-Monteith)
+  name: Evaporation from a surface
+  known_as: Penman-Monteith
   layer: solution
   basis: theory
   topic: Surface energy balance
@@ -310,7 +317,8 @@
     - {given: {s_e: 145 Pa K-1, R_n: 400 W m-2, G_0: 40 W m-2, rho_a: 1.2 kg m-3, c_p: 1005 J kg-1 K-1, e_s: 2339 Pa, e_a: 1339 Pa, r_a: 100 s m-1, gamma_p: 66 Pa K-1, r_s: 70 s m-1}, expect: 249.844479 W m-2, kind: hand}
 
 - id: priestley_taylor
-  name: Evaporation from a wet surface (Priestley-Taylor)
+  name: Evaporation from a wet surface
+  known_as: Priestley-Taylor
   layer: estimation
   basis: semi_empirical
   topic: Surface energy balance
@@ -324,7 +332,8 @@
     - {given: {alpha_PT: 1.26, s_e: 145 Pa K-1, gamma_p: 66 Pa K-1, R_n: 150 W m-2, G_0: 10 W m-2}, expect: 121.2227488 W m-2, kind: hand}
 
 - id: makkink_et
-  name: Reference evapotranspiration from solar radiation (Makkink)
+  name: Reference evapotranspiration from solar radiation
+  known_as: Makkink
   layer: estimation
   basis: regression
   topic: Weather data
@@ -338,7 +347,8 @@
     - {given: {s_e: 0.122 kPa K-1, gamma_p: 0.0666 kPa K-1, R_s: 22.07 MJ m-2 d-1}, expect: 3.434546714 mm d-1, kind: hand}
 
 - id: fao56_reference_et
-  name: Daily reference evapotranspiration (FAO-56)
+  name: Daily reference evapotranspiration
+  known_as: FAO-56 Penman-Monteith
   layer: solution
   basis: semi_empirical
   topic: Surface energy balance
@@ -354,7 +364,7 @@
     - {given: {s_e: 122 Pa K-1, R_n: 13.28 MJ m-2 d-1, G_0: 1.5 MJ m-2 d-1, gamma_p: 66.6 Pa K-1, T: 16.9 degC, u_2: 2.078 m s-1, e_s: 1.997 kPa, e_a: 1.409 kPa}, expect: 3.560279978 mm d-1, kind: hand}
 
 - id: air_pressure_elevation
-  name: Air pressure at an elevation (FAO-56)
+  name: Air pressure at an elevation
   layer: estimation
   basis: semi_empirical
   topic: Weather data
@@ -368,7 +378,7 @@
     - {given: {z_el: 1800 m}, expect: 81.8 kPa, rtol: 0.001, kind: published, why: "FAO-56, example 2"}
 
 - id: wind_speed_2m
-  name: Wind speed at 2 m from another height (FAO-56)
+  name: Wind speed at 2 m from another height
   layer: estimation
   basis: semi_empirical
   topic: Weather data
@@ -383,7 +393,7 @@
     - {given: {u_a: 3.2 m s-1, z_u: 10 m}, expect: 2.4 m s-1, rtol: 0.005, kind: published, why: "FAO-56, example 14"}
 
 - id: mean_saturation_vapor_pressure
-  name: Mean saturation vapor pressure of a day (FAO-56)
+  name: Mean saturation vapor pressure of a day
   layer: estimation
   basis: semi_empirical
   topic: Weather data
@@ -398,7 +408,7 @@
     - {given: {T_max: 21.5 degC, T_min: 12.3 degC}, expect: 1.997 kPa, rtol: 0.0005, kind: published, why: "FAO-56, example 18"}
 
 - id: vapor_pressure_from_humidity
-  name: Vapor pressure from daily relative humidity (FAO-56)
+  name: Vapor pressure from daily relative humidity
   layer: estimation
   basis: semi_empirical
   topic: Weather data
@@ -413,7 +423,7 @@
     - {given: {T_max: 21.5 degC, T_min: 12.3 degC, RH_max: 84 %, RH_min: 63 %}, expect: 1.409 kPa, rtol: 0.0005, kind: published, why: "FAO-56, example 18"}
 
 - id: solar_declination
-  name: Solar declination (FAO-56)
+  name: Solar declination
   layer: estimation
   basis: theory
   topic: Weather data
@@ -438,7 +448,7 @@
     - {given: {phi_L: 80 deg, delta_s: 0.409}, expect: 3.141592653589793, kind: exact, why: "Midnight sun"}
 
 - id: extraterrestrial_radiation
-  name: Daily mean solar radiation above the atmosphere (FAO-56)
+  name: Daily mean solar radiation above the atmosphere
   layer: estimation
   basis: theory
   topic: Weather data
@@ -451,7 +461,7 @@
     - {given: {J_d: 187, phi_L: 50.8 deg, delta_s: 0.3954358299, omega_ss: 2.1080887393}, expect: 41.088375564 MJ m-2 d-1, rtol: 1.0e-6, kind: hand, why: "FAO-56, example 18, prints 41.09"}
 
 - id: clear_sky_solar_radiation
-  name: Daily mean solar radiation below a clear sky (FAO-56)
+  name: Daily mean solar radiation below a clear sky
   layer: estimation
   basis: semi_empirical
   topic: Weather data
@@ -464,7 +474,7 @@
     - {given: {z_el: 100 m, R_a: 41.09 MJ m-2 d-1}, expect: 30.90 MJ m-2 d-1, rtol: 0.0005, kind: published, why: "FAO-56, example 18"}
 
 - id: net_longwave_fao56
-  name: Daily mean net outgoing longwave radiation (FAO-56)
+  name: Daily mean net outgoing longwave radiation
   layer: estimation
   basis: semi_empirical
   topic: Weather data
@@ -480,7 +490,7 @@
     - {given: {T_max: 21.5 degC, T_min: 12.3 degC, e_a: 1.409 kPa, R_s: 32 MJ m-2 d-1, R_so: 30.90 MJ m-2 d-1}, expect: 6.036247912 MJ m-2 d-1, kind: hand, why: "The ratio is limited to 1"}
 
 - id: net_radiation_fao56
-  name: Daily mean net radiation (FAO-56)
+  name: Daily mean net radiation
   layer: balance
   basis: semi_empirical
   topic: Weather data
@@ -494,7 +504,8 @@
     - {given: {a_sf: 0.23, R_s: 22.07 MJ m-2 d-1, R_nl: 3.71 MJ m-2 d-1}, expect: 13.28 MJ m-2 d-1, rtol: 0.001, kind: published, why: "FAO-56, example 18"}
 
 - id: hargreaves_et
-  name: Reference evapotranspiration from temperature (Hargreaves)
+  name: Reference evapotranspiration from temperature
+  known_as: Hargreaves
   layer: estimation
   basis: regression
   topic: Weather data
@@ -533,7 +544,8 @@
     - {given: {c_p: 1013 J kg-1 K-1, P_a: 101.3 kPa, L_v: 2.45 MJ kg-1}, expect: 67.3 Pa K-1, rtol: 0.002, kind: published, why: FAO-56 gives 0.067 kPa per °C at sea level}
 
 - id: profile_drainage_curve
-  name: Water in a draining profile against time (Richards-Gardner-Ogata)
+  name: Water in a draining profile against time
+  known_as: Richards-Gardner-Ogata
   layer: solution
   basis: semi_empirical
   topic: Drainage
@@ -552,7 +564,8 @@
     - {given: {a_Wd: 715 mm, b_Wd: -0.045035, t: 5.8 d}, expect: 660 mm, rtol: 0.002, kind: published, why: "Keith silt loam, 1.83 m, drained upper limit after 5.8 days (Stone et al., 2011)"}
 
 - id: wilcox_drainage
-  name: Drainage rate of a profile from its water content (Wilcox)
+  name: Drainage rate of a profile from its water content
+  known_as: Wilcox
   layer: solution
   basis: semi_empirical
   topic: Drainage

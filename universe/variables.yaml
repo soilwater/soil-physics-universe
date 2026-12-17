@@ -74,8 +74,8 @@ t_s:    {name: Settling time, latex: 't_{s}', unit: s, kind: state, range: [0, n
 # ---- water content ----------------------------------------------------------------------------
 theta:  {name: Volumetric water content, latex: '\theta', unit: m3 m-3, kind: state, range: [0, 1]}
 theta_g: {name: Gravimetric water content, latex: '\theta_{g}', unit: kg kg-1, kind: state, range: [0, null]}
-theta_s: {name: Saturated water content (fitted), latex: '\theta_{s}', unit: m3 m-3, kind: parameter, range: [0, 1], note: 'A fitted parameter, usually below porosity because of entrapped air.'}
-theta_r: {name: Residual water content (fitted), latex: '\theta_{r}', unit: m3 m-3, kind: parameter, range: [0, 1]}
+theta_s: {name: Saturated water content, latex: '\theta_{s}', unit: m3 m-3, kind: parameter, range: [0, 1], note: 'Its meaning depends on the equation. In a retention curve (van Genuchten, Brooks-Corey) it is fitted, usually below porosity because of entrapped air; pedotransfer functions such as Saxton-Rawls estimate it near porosity; in Green-Ampt it is the water content behind the wetting front.'}
+theta_r: {name: Residual water content, latex: '\theta_{r}', unit: m3 m-3, kind: parameter, range: [0, 1], note: 'A fitted parameter of a retention curve, not the water content of air-dry soil. Values fitted for one model do not suit another.'}
 theta_gs: {name: Gravimetric water content at saturation, latex: '\theta_{g,s}', unit: kg kg-1, kind: parameter, range: [0, null]}
 theta_gr: {name: Residual gravimetric water content, latex: '\theta_{g,r}', unit: kg kg-1, kind: parameter, range: [0, null]}
 theta_tot: {name: Total water content (liquid plus ice as liquid water), latex: '\theta_{tot}', unit: m3 m-3, kind: state, state_of: theta, range: [0, 1]}
@@ -141,7 +141,7 @@ h_r:    {name: Relative humidity of soil air, latex: 'h_{r}', unit: Pa Pa-1, kin
 alpha_vg: {name: van Genuchten α, latex: '\alpha', unit: m-1, kind: parameter, model: van_genuchten, range: [0, null], show: cm-1}
 n_vg:   {name: van Genuchten n, latex: 'n', unit: '1', kind: parameter, model: van_genuchten, range: [1, null]}
 m_vg:   {name: van Genuchten m, latex: 'm', unit: '1', kind: parameter, model: van_genuchten, range: [0, null]}
-h_s:    {name: Air-entry suction of the modified van Genuchten model, latex: 'h_{s}', unit: m, kind: parameter, model: van_genuchten_air_entry, range: [0, null], show: cm}
+h_s:    {name: Ippisch-Vogel-Bastian air-entry suction, latex: 'h_{s}', unit: m, kind: parameter, model: van_genuchten_air_entry, range: [0, null], show: cm}
 h_b:    {name: Brooks-Corey air-entry suction, latex: 'h_{b}', unit: m, kind: parameter, model: brooks_corey, range: [0, null], show: cm}
 lambda_bc: {name: Brooks-Corey pore-size distribution index, latex: '\lambda', unit: '1', kind: parameter, model: brooks_corey, range: [0, null]}
 h_e:    {name: Campbell air-entry suction, latex: 'h_{e}', unit: m, kind: parameter, model: campbell, range: [0, null], show: cm}
@@ -153,23 +153,23 @@ gamma_h: {name: Haverkamp conductivity exponent, latex: '\gamma', unit: '1', kin
 alpha_G: {name: Gardner sorptive number, latex: '\alpha_{G}', unit: m-1, kind: parameter, model: gardner, range: [0, null], show: cm-1}
 h_G:    {name: Gardner suction at which K = Ks/2, latex: 'h_{G}', unit: m, kind: parameter, model: gardner_power, range: [0, null], show: cm}
 n_G:    {name: Gardner conductivity exponent, latex: 'n_{G}', unit: '1', kind: parameter, model: gardner_power, range: [0, null]}
-h_med:  {name: Suction at the median pore radius, latex: 'h_{m}', unit: m, kind: parameter, model: kosugi, range: [0, null], show: cm}
-sigma_k: {name: Standard deviation of the log pore radius, latex: '\sigma', unit: '1', kind: parameter, model: kosugi, range: [0, null]}
+h_med:  {name: Kosugi suction at the median pore radius, latex: 'h_{m}', unit: m, kind: parameter, model: kosugi, range: [0, null], show: cm}
+sigma_k: {name: Kosugi standard deviation of the log pore radius, latex: '\sigma', unit: '1', kind: parameter, model: kosugi, range: [0, null]}
 a_fx:   {name: Fredlund-Xing a (as suction), latex: 'a', unit: m, kind: parameter, model: fredlund_xing, range: [0, null], show: cm}
 n_fx:   {name: Fredlund-Xing n, latex: 'n', unit: '1', kind: parameter, model: fredlund_xing, range: [0, null]}
 m_fx:   {name: Fredlund-Xing m, latex: 'm', unit: '1', kind: parameter, model: fredlund_xing, range: [0, null]}
 h_rfx:  {name: Fredlund-Xing residual suction, latex: 'h_{r}', unit: m, kind: parameter, model: fredlund_xing, range: [0, null], show: cm}
 h_dry:  {name: Suction at zero water content, latex: 'h_{dry}', unit: m, kind: parameter, range: [0, null], default: 101971.6, show: cm, note: '1e6 kPa.'}
-h_od:   {name: Suction at oven dryness (Peters-Durner-Iden), latex: 'h_{0}', unit: m, kind: parameter, model: pdi, range: [0, null], default: 63095.734, show: cm, note: '10^6.8 cm.'}
-w_1:    {name: Weight of the first pore system, latex: 'w_{1}', unit: '1', kind: parameter, model: durner, range: [0, 1]}
-alpha_1: {name: α of the first pore system, latex: '\alpha_{1}', unit: m-1, kind: parameter, model: durner, range: [0, null], show: cm-1}
-n_1:    {name: n of the first pore system, latex: 'n_{1}', unit: '1', kind: parameter, model: durner, range: [1, null]}
-alpha_2: {name: α of the second pore system, latex: '\alpha_{2}', unit: m-1, kind: parameter, model: durner, range: [0, null], show: cm-1}
-n_2:    {name: n of the second pore system, latex: 'n_{2}', unit: '1', kind: parameter, model: durner, range: [1, null]}
-alpha_pdi: {name: α of the capillary function (Peters-Durner-Iden), latex: '\alpha', unit: m-1, kind: parameter, model: pdi, range: [0, null], show: cm-1}
-n_pdi:  {name: n of the capillary function (Peters-Durner-Iden), latex: 'n', unit: '1', kind: parameter, model: pdi, range: [1, null]}
-theta_ad: {name: Maximum adsorbed water content (Peters-Durner-Iden), latex: '\theta_{r}', unit: m3 m-3, kind: parameter, model: pdi, range: [0, 1], note: 'Written as the residual water content in the papers, but it is the capacity for adsorbed water.'}
-omega_f: {name: Weight of film conductivity, latex: '\omega', unit: '1', kind: parameter, model: pdi, range: [0, 1]}
+h_od:   {name: Peters-Durner-Iden suction at oven dryness, latex: 'h_{0}', unit: m, kind: parameter, model: pdi, range: [0, null], default: 63095.734, show: cm, note: '10^6.8 cm.'}
+w_1:    {name: Durner weight of the first pore system, latex: 'w_{1}', unit: '1', kind: parameter, model: durner, range: [0, 1]}
+alpha_1: {name: Durner α of the first pore system, latex: '\alpha_{1}', unit: m-1, kind: parameter, model: durner, range: [0, null], show: cm-1}
+n_1:    {name: Durner n of the first pore system, latex: 'n_{1}', unit: '1', kind: parameter, model: durner, range: [1, null]}
+alpha_2: {name: Durner α of the second pore system, latex: '\alpha_{2}', unit: m-1, kind: parameter, model: durner, range: [0, null], show: cm-1}
+n_2:    {name: Durner n of the second pore system, latex: 'n_{2}', unit: '1', kind: parameter, model: durner, range: [1, null]}
+alpha_pdi: {name: Peters-Durner-Iden α of the capillary function, latex: '\alpha', unit: m-1, kind: parameter, model: pdi, range: [0, null], show: cm-1}
+n_pdi:  {name: Peters-Durner-Iden n of the capillary function, latex: 'n', unit: '1', kind: parameter, model: pdi, range: [1, null]}
+theta_ad: {name: Peters-Durner-Iden maximum adsorbed water content, latex: '\theta_{r}', unit: m3 m-3, kind: parameter, model: pdi, range: [0, 1], note: 'Written as the residual water content in the papers, but it is the capacity for adsorbed water.'}
+omega_f: {name: Peters-Durner-Iden weight of film conductivity, latex: '\omega', unit: '1', kind: parameter, model: pdi, range: [0, 1]}
 C_h:    {name: Water capacity, latex: 'C', unit: m-1, kind: state, range: [0, null], show: cm-1}
 S_i:    {name: Dexter S index, latex: 'S_{i}', unit: '1', kind: parameter, range: [0, null]}
 lambda_M: {name: Miller length scale relative to the reference soil, latex: '\lambda_{M}', unit: '1', kind: parameter, range: [0, null]}
@@ -249,7 +249,7 @@ p_t:    {name: Table value of the fraction of available water used without stres
 t_wet:  {name: Mean time between wettings, latex: 't_{w}', unit: s, kind: parameter, range: [0, null], show: d}
 K_y:    {name: Yield response factor, latex: 'K_{y}', unit: '1', kind: parameter, range: [0, null]}
 ET_rel: {name: Evapotranspiration of the season relative to that without stress, latex: '\mathrm{ET}_{r}', unit: '1', kind: state, range: [0, 1]}
-alpha_PT: {name: Priestley-Taylor coefficient, latex: '\alpha_{PT}', unit: '1', kind: parameter, range: [0, 3], default: 1.26}
+alpha_PT: {name: Priestley-Taylor coefficient, latex: '\alpha_{PT}', unit: '1', kind: parameter, model: priestley_taylor, range: [0, 3], default: 1.26}
 d_wf:   {name: Distance of the wetting front per square root of time, latex: 'd', unit: m s-0.5, kind: parameter, range: [0, null], show: cm h-0.5}
 E_x:    {name: Evaporation from the water of the permeameter, latex: 'E_{x}', unit: m s-1, kind: parameter, range: [0, null], default: 0.0, show: mm d-1}
 K_st:   {name: Water stress coefficient of transpiration, latex: 'K_{st}', unit: '1', kind: state, range: [0, 1], default: 1.0, unless: [theta_1500, f_aw, D_rz]}
@@ -280,7 +280,7 @@ I_c:    {name: Cumulative infiltration, latex: 'I', unit: m, kind: state, range:
 I_p0:   {name: Water that had infiltrated when ponding began, latex: 'I_{p}', unit: m, kind: state, state_of: I_c, range: [0, null], default: 0.0, show: cm}
 I_h:    {name: Cumulative horizontal absorption, latex: 'I_{h}', unit: m, kind: state, range: [0, null], show: cm}
 S_p:    {name: Sorptivity, latex: 'S_{p}', unit: m s-0.5, kind: parameter, range: [0, null], show: cm h-0.5}
-A_p:    {name: Philip A, latex: 'A', unit: m s-1, kind: parameter, show: cm h-1}
+A_p:    {name: Philip A, latex: 'A', unit: m s-1, kind: parameter, model: philip, show: cm h-1}
 h_f:    {name: Suction at the wetting front, latex: 'h_{f}', unit: m, kind: parameter, range: [0, null], show: cm, note: 'Give a positive suction. Many texts write a negative head.'}
 t_p:    {name: Time to ponding, latex: 't_{p}', unit: s, kind: state, range: [0, null], show: min}
 r_r:    {name: Rainfall rate, latex: 'r', unit: m s-1, kind: parameter, range: [0, null], show: cm h-1}
@@ -293,11 +293,11 @@ d_r:    {name: Insertion depth of a ring, latex: 'd_{r}', unit: m, kind: paramet
 f_0:    {name: Horton initial infiltration capacity, latex: 'f_{0}', unit: m s-1, kind: parameter, model: horton, range: [0, null], show: cm h-1}
 f_c:    {name: Final infiltration capacity, latex: 'f_{c}', unit: m s-1, kind: parameter, range: [0, null], show: cm h-1}
 k_H:    {name: Horton decay constant, latex: 'k_{H}', unit: s-1, kind: parameter, model: horton, range: [0, null], show: h-1}
-I_1:    {name: Infiltration after the reference time, latex: 'I_{1}', unit: m, kind: parameter, model: kostiakov, range: [0, null], show: cm}
+I_1:    {name: Kostiakov infiltration after the reference time, latex: 'I_{1}', unit: m, kind: parameter, model: kostiakov, range: [0, null], show: cm}
 a_K:    {name: Kostiakov exponent, latex: 'a', unit: '1', kind: parameter, model: kostiakov, range: [0, 1]}
 t_1:    {name: Reference time, latex: 't_{1}', unit: s, kind: parameter, range: [0, null], default: 3600.0, show: h}
 A_s:    {name: Swartzendruber fitting parameter, latex: 'A_{0}', unit: s-0.5, kind: parameter, model: swartzendruber, range: [0, null], show: h-0.5}
-beta_i: {name: Haverkamp infiltration shape parameter, latex: '\beta', unit: '1', kind: parameter, range: [0, 1], default: 0.6}
+beta_i: {name: Haverkamp infiltration shape parameter, latex: '\beta', unit: '1', kind: parameter, model: haverkamp, range: [0, 1], default: 0.6}
 
 # ---- evaporation, drainage, uptake ----------------------------------------------------------------
 E_m:    {name: Limiting evaporation rate from a water table, latex: 'E_{max}', unit: m s-1, kind: state, range: [0, null], show: mm d-1}
@@ -328,14 +328,14 @@ q_d:    {name: Drainage rate (positive downward), latex: 'q_{d}', unit: m s-1, k
 q_fc:   {name: Drainage rate that defines field capacity, latex: 'q_{fc}', unit: m s-1, kind: parameter, range: [0, null], default: 1.1574074e-9, show: cm d-1}
 
 # ---- surface energy balance ------------------------------------------------------------------------
-ET_0:   {name: Reference evapotranspiration, latex: '\mathrm{ET}_{0}', unit: m s-1, kind: state, show: mm d-1}
+ET_0:   {name: Reference evapotranspiration, latex: '\mathrm{ET}_{0}', unit: m s-1, kind: state, show: mm d-1, note: 'Of a hypothetical grass, 0.12 m tall and well watered, with a surface resistance of 70 s m-1 and an albedo of 0.23 (FAO-56). The potential evapotranspiration of another crop is ET_cr.'}
 u_2:    {name: Wind speed at 2 m height, latex: 'u_{2}', unit: m s-1, kind: state, range: [0, null]}
 z_el:   {name: Elevation above sea level, latex: 'z_{e}', unit: m, kind: parameter}
 J_d:    {name: Day of the year, latex: 'J', unit: '1', kind: coordinate, range: [1, 366]}
 phi_L:  {name: Latitude (north positive), latex: '\varphi_{L}', unit: '1', kind: parameter, range: [-1.5707963268, 1.5707963268], note: 'In radians, or with a unit: "39.2 deg".'}
 delta_s: {name: Solar declination, latex: '\delta', unit: '1', kind: state, range: [-0.41, 0.41], note: 'In radians.'}
 omega_ss: {name: Sunset hour angle, latex: '\omega_{s}', unit: '1', kind: state, range: [0, 3.1415926536], note: 'In radians.'}
-G_sc:   {name: Solar constant (value of FAO-56), latex: 'G_{sc}', unit: W m-2, kind: constant, value: 1366.6666667}
+G_sc:   {name: Solar constant, latex: 'G_{sc}', unit: W m-2, kind: parameter, range: [1300, 1400], default: 1366.6666667, note: 'The default is the value of FAO-56, 0.0820 MJ m-2 min-1. Measurements from satellites give about 1361 W m-2.'}
 R_a:    {name: Extraterrestrial solar radiation (daily mean), latex: 'R_{a}', unit: W m-2, kind: state, range: [0, null]}
 R_so:   {name: Solar radiation below a clear sky (daily mean), latex: 'R_{so}', unit: W m-2, kind: state, range: [0, null]}
 R_nl:   {name: Net outgoing longwave radiation (daily mean), latex: 'R_{nl}', unit: W m-2, kind: state}
@@ -420,10 +420,10 @@ f_q:    {name: Mass fraction of quartz in the solids, latex: 'f_{q}', unit: kg k
 kappa_ck: {name: Côté-Konrad effect of saturation, latex: '\kappa', unit: '1', kind: parameter, range: [0, null]}
 chi_ck: {name: Côté-Konrad dry conductivity at zero porosity, latex: '\chi', unit: W m-1 K-1, kind: parameter, range: [0, null]}
 eta_ck: {name: Côté-Konrad effect of porosity on dry conductivity, latex: '\eta', unit: '1', kind: parameter, range: [0, null]}
-alpha_lu: {name: Texture parameter of the model of Lu et al. (2007), latex: '\alpha', unit: '1', kind: parameter, range: [0, null]}
-b_1:    {name: Chung-Horton coefficient 1, latex: 'b_{1}', unit: W m-1 K-1, kind: parameter}
-b_2:    {name: Chung-Horton coefficient 2, latex: 'b_{2}', unit: W m-1 K-1, kind: parameter}
-b_3:    {name: Chung-Horton coefficient 3, latex: 'b_{3}', unit: W m-1 K-1, kind: parameter}
+alpha_lu: {name: Lu texture parameter, latex: '\alpha', unit: '1', kind: parameter, model: lu2007, range: [0, null]}
+b_1:    {name: Chung-Horton coefficient 1, latex: 'b_{1}', unit: W m-1 K-1, kind: parameter, model: chung_horton}
+b_2:    {name: Chung-Horton coefficient 2, latex: 'b_{2}', unit: W m-1 K-1, kind: parameter, model: chung_horton}
+b_3:    {name: Chung-Horton coefficient 3, latex: 'b_{3}', unit: W m-1 K-1, kind: parameter, model: chung_horton}
 K_sg:   {name: Upper plateau of the sigmoidal conductivity, latex: 'K', unit: W m-1 K-1, kind: parameter, range: [0, null]}
 A_sg:   {name: Sigmoidal conductivity parameter A, latex: 'A', unit: '1', kind: parameter, range: [0, null]}
 B_sg:   {name: Sigmoidal conductivity parameter B, latex: 'B', unit: '1', kind: parameter, range: [0, null]}
@@ -471,7 +471,7 @@ C_wa:   {name: Volumetric heat capacity of the needle wall, latex: 'C_{ss}', uni
 p_L:    {name: Laplace transform variable, latex: 'p', unit: s-1, kind: coordinate, range: [0, null]}
 dT_L:   {name: Laplace transform of the temperature rise for continuous heating, latex: 'T_{c}', unit: K s, kind: state, range: [0, null]}
 r_app:  {name: Apparent needle spacing, latex: 'r_{app}', unit: m, kind: parameter, range: [0, null], show: mm}
-C_fit:  {name: Heat capacity fitted with the nominal needle spacing, latex: 'C_{fit}', unit: J m-3 K-1, kind: parameter, range: [0, null]}
+C_fit:  {name: Apparent heat capacity with the nominal needle spacing, latex: 'C_{fit}', unit: J m-3 K-1, kind: parameter, range: [0, null]}
 C_ref:  {name: Known heat capacity of a calibration medium, latex: 'C_{ref}', unit: J m-3 K-1, kind: parameter, range: [0, null]}
 dT_up:  {name: Temperature rise above the heater, latex: '\Delta T_{u}', unit: K, kind: state, range: [0, null], difference: true}
 dT_lo:  {name: Temperature rise below the heater, latex: '\Delta T_{l}', unit: K, kind: state, range: [0, null], difference: true}
@@ -532,7 +532,7 @@ a_n:    {name: Intercept of the neutron probe calibration, latex: 'a', unit: m3 
 b_n:    {name: Slope of the neutron probe calibration, latex: 'b', unit: m3 m-3, kind: parameter}
 CR:     {name: Count ratio of a neutron probe (soil count over standard count), latex: '\mathrm{CR}', unit: '1', kind: state, range: [0, null]}
 N_c:    {name: Corrected cosmic-ray neutron intensity, latex: 'N', unit: s-1, kind: state, range: [0, null], show: h-1}
-N_0:    {name: Neutron intensity over dry soil (calibrated), latex: 'N_{0}', unit: s-1, kind: parameter, range: [0, null], show: h-1}
+N_0:    {name: Neutron intensity over dry soil, latex: 'N_{0}', unit: s-1, kind: parameter, range: [0, null], show: h-1}
 w_lat:  {name: Lattice water, latex: 'w_{lat}', unit: kg kg-1, kind: parameter, range: [0, 1], default: 0.0}
 w_org:  {name: Water equivalent of soil organic matter, latex: 'w_{org}', unit: kg kg-1, kind: parameter, range: [0, 1], default: 0.0}
 
@@ -822,8 +822,8 @@ VPD_a:    {name: Vapor pressure deficit of the air, latex: '\mathrm{VPD}', unit:
 k_vpd:    {name: Vapor pressure deficit that scales the dryness of the soil surface, latex: '\beta', unit: Pa, kind: parameter, range: [0, null], default: 1000.0, show: kPa}
 
 # Surface evaporation capacitor
-h_crt:    {name: Pressure head at which capillary flow to the surface is interrupted, latex: 'h_{crit}', unit: m, kind: state, model: van_genuchten, range: [null, 0], show: cm}
-h_tan:    {name: Pressure head of air entry from the tangent of the retention curve, latex: 'h_{air}', unit: m, kind: state, model: van_genuchten, range: [null, 0], show: cm}
+h_crt:    {name: Pressure head at which capillary flow to the surface is interrupted, latex: 'h_{crit}', unit: m, kind: state, range: [null, 0], show: cm, note: 'Calculated with the van Genuchten model.'}
+h_tan:    {name: Pressure head of air entry from the tangent of the retention curve, latex: 'h_{air}', unit: m, kind: state, range: [null, 0], show: cm, note: 'Calculated with the van Genuchten model.'}
 theta_cr: {name: Water content at which capillary flow to the surface is interrupted, latex: '\theta_{crit}', unit: m3 m-3, kind: state, range: [0, 1]}
 theta_cp: {name: Mean water content of the surface evaporation capacitor, latex: '\theta_{cap}', unit: m3 m-3, kind: state, range: [0, 1]}
 theta_c0: {name: Mean water content of the surface evaporation capacitor at the start, latex: '\theta_{cap,0}', unit: m3 m-3, kind: state, range: [0, 1]}
@@ -865,7 +865,7 @@ theta_x2: {name: Water content above the lower limit in the lower layer, latex: 
 # Crop growth and transpiration (Tanner-Sinclair, CropSyst)
 G_b:      {name: Growth rate of crop biomass (dry mass per area of ground), latex: 'G', unit: kg m-2 s-1, kind: state, range: [0, null], show: g m-2 d-1}
 G_p:      {name: Growth rate of crop biomass without water or nitrogen stress, latex: 'G_{p}', unit: kg m-2 s-1, kind: state, range: [0, null], show: g m-2 d-1}
-k_wd:     {name: Transpiration efficiency coefficient of a crop (Tanner-Sinclair), latex: 'k_{d}', unit: Pa, kind: parameter, range: [0, null], note: 'About 9 Pa for C4 crops (maize, sorghum, sugarcane), 6 Pa for C3 cereals, and 5 Pa for C3 legumes (Sinclair and Ghanem, 2020).'}
+k_wd:     {name: Transpiration efficiency coefficient of a crop, latex: 'k_{d}', unit: Pa, kind: parameter, range: [0, null], note: 'About 9 Pa for C4 crops (maize, sorghum, sugarcane), 6 Pa for C3 cereals, and 5 Pa for C3 legumes (Sinclair and Ghanem, 2020).'}
 D_vd:     {name: Vapor pressure deficit weighted over the hours of transpiration, latex: '\mathrm{VPD}', unit: Pa, kind: state, range: [0, null], show: kPa}
 e_ru:     {name: Radiation use efficiency (biomass per intercepted photosynthetically active radiation), latex: '\mathrm{RUE}', unit: kg J-1, kind: parameter, range: [0, null], show: g MJ-1, note: 'Upper limits without stress of about 3.6 g/MJ for maize and sugarcane, 3.0 for wheat and rice, and 2.4 for soybean (Sinclair and Ghanem, 2020).'}
 I_par:    {name: Incident photosynthetically active radiation (daily mean), latex: 'I_{0}', unit: W m-2, kind: state, range: [0, null], show: MJ m-2 d-1}
@@ -879,7 +879,7 @@ N_cr:     {name: Critical nitrogen concentration of a crop (below it growth slow
 N_mn:     {name: Minimum nitrogen concentration of a crop (growth stops), latex: 'N_{min}', unit: kg kg-1, kind: parameter, range: [0, 1], show: '%'}
 f_Nst:    {name: Nitrogen stress factor of crop growth, latex: 'f_{N}', unit: '1', kind: state, range: [0, 1]}
 r_sn:     {name: Canopy resistance of a crop short of nitrogen, latex: 'r_{c,N}', unit: s m-1, kind: state, range: [0, null]}
-T_pn:     {name: Potential transpiration limited by nitrogen, latex: 'T_{N}', unit: m s-1, kind: state, range: [0, null], show: mm d-1}
+T_pn:     {name: Potential transpiration limited by nitrogen, latex: 'T_{N}', unit: m s-1, kind: state, state_of: T_p, range: [0, null], show: mm d-1}
 B_ag:     {name: Aboveground biomass of a crop (dry mass per area of ground), latex: 'B', unit: kg m-2, kind: state, range: [0, null], show: Mg ha-1}
 s_la:     {name: Specific leaf area, latex: '\mathrm{SLA}', unit: m2 kg-1, kind: parameter, range: [0, null]}
 p_lb:     {name: Partition coefficient of biomass between stems and leaves (0 puts it all in leaves), latex: 'p', unit: m2 kg-1, kind: parameter, range: [0, null]}

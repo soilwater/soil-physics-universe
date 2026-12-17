@@ -76,6 +76,16 @@ Rules that keep the universe consistent:
 - If a regression holds only in fixed units, declare them in `units`.
 - `requires` is for limits outside which the equation is meaningless. `valid` is for the recommended range.
 - Write descriptions and notes in your own words.
+- Name a variable by the quantity alone: no source, no model that uses it, and not how it was obtained (fitted,
+  measured). A parameter that belongs to one model has `model:` and starts with the name of that model in
+  `universe/models.yaml`, as in "van Genuchten n".
+- Name an equation by what it gives, and if needed what from, as in "Reference evapotranspiration from temperature".
+  No parentheses. The name the field uses for the method, such as Green-Ampt or FAO-56 Penman-Monteith, goes in
+  `known_as`; the source goes in `source`. Two equations may share a name only if `known_as` tells them apart.
+- Reuse a variable only for the same quantity: the same meaning and surface (reference grass, crop, bare soil),
+  per the same thing (area of ground, area of leaf), the same kind (rate, total, amount in one step), and the
+  same sign. Only the method may differ. A modified form of a quantity, such as transpiration limited by nitrogen,
+  is a new variable with `state_of`. A constant that differs between models is a parameter with a default.
 - Never change the ID of a published record.
 
 Records are worth adding when they help to solve a research problem. What stays out is listed in

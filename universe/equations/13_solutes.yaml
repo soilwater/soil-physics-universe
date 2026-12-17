@@ -88,7 +88,8 @@
     - {given: {K_oc: 100 L kg-1, f_oc: 0.01}, expect: 1 L kg-1, kind: exact}
 
 - id: koc_from_kow
-  name: Organic carbon partition coefficient from octanol-water partition (Karickhoff)
+  name: Organic carbon partition coefficient from octanol-water partition
+  known_as: Karickhoff
   layer: estimation
   basis: regression
   topic: Solute storage and sorption
@@ -164,7 +165,8 @@
     - {given: {rho_b: 1500 kg m-3, s_max: 0.01 mol kg-1, k_La: 0.5 m3 mol-1, theta: 0.3, c_s: 2 mol m-3}, expect: 7.25, kind: exact}
 
 - id: kinetic_sorption
-  name: Sorption on slow sites (two-site model)
+  name: Sorption on slow sites
+  known_as: two-site model
   layer: constitutive
   basis: semi_empirical
   topic: Solute storage and sorption
@@ -195,7 +197,8 @@
 # ---- transport ----------------------------------------------------------------------------------
 
 - id: liquid_tortuosity
-  name: Tortuosity factor for diffusion in soil water (Millington-Quirk)
+  name: Tortuosity factor for diffusion in soil water
+  known_as: Millington-Quirk
   layer: constitutive
   basis: theory
   topic: Solute transport
@@ -304,7 +307,8 @@
   note: For flow along z. Other directions need the full dispersion tensor, whose entries are (alpha_L - alpha_T)*v_i*v_j/abs(v) plus alpha_T*abs(v) + tau_w*D_0s on the diagonal.
 
 - id: solute_step_first_type
-  name: Solute front, constant concentration at the surface (Ogata-Banks, with sorption and decay)
+  name: Solute front from a constant concentration at the surface, with sorption and decay
+  known_as: Ogata-Banks
   layer: solution
   basis: theory
   topic: Solute transport
@@ -396,7 +400,7 @@
     - {given: {z: -0.2 m, t: 300000 s, v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, R_f: 1.5, mu_s: 1.0e-6 s-1, theta: 0.3, M_as: 0.1 mol m-2}, expect: 0.5618201516 mol m-3, kind: hand}
 
 - id: solute_line_pulse
-  name: Spread of solute released along a horizontal line (two dimensions)
+  name: Spread of solute released along a horizontal line in two dimensions
   layer: solution
   basis: theory
   topic: Solute transport
@@ -412,7 +416,7 @@
     - {given: {x: 0.05 m, z: -0.2 m, t: 300000 s, v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, R_f: 1.5, mu_s: 1.0e-6 s-1, D_hT: 5.0e-9 m2 s-1, theta: 0.3, N_ls: 0.1 mol m-1}, expect: 2.450669099 mol m-3, kind: hand}
 
 - id: solute_point_pulse
-  name: Spread of solute released at a point (three dimensions)
+  name: Spread of solute released at a point in three dimensions
   layer: solution
   basis: theory
   topic: Solute transport
@@ -429,7 +433,8 @@
     - {given: {x: 0.03 m, y: 0.04 m, z: -0.2 m, t: 300000 s, v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, R_f: 1.5, mu_s: 1.0e-6 s-1, D_hT: 5.0e-9 m2 s-1, theta: 0.3, N_s: 0.1 mol}, expect: 21.8614892 mol m-3, kind: hand}
 
 - id: flux_concentration
-  name: Concentration of the solute in the moving water (flux concentration)
+  name: Concentration of the solute in the moving water
+  known_as: flux concentration
   layer: definition
   basis: definition
   topic: Solute transport
@@ -461,7 +466,8 @@
   note: omega_s depends on the velocity and the size of the aggregates; values fitted at one flux do not carry over to another.
 
 - id: convective_lognormal
-  name: Solute front with lognormal travel times (convective lognormal transfer function)
+  name: Solute front with lognormal travel times
+  known_as: convective lognormal transfer function
   layer: solution
   basis: theory
   topic: Solute transport
@@ -524,7 +530,8 @@
     - {given: {L_z: 1 m, theta: 0.3, R_f: 2, q: -1 mm d-1}, expect: 600 d, kind: exact}
 
 - id: leached_fraction
-  name: Fraction of a solute that survives its travel (attenuation factor)
+  name: Fraction of a solute that survives its travel
+  known_as: attenuation factor
   layer: solution
   basis: theory
   topic: Solute leaching
@@ -559,7 +566,8 @@
     - {given: {v: -1.0e-6 m s-1, D_h: 5.0e-8 m2 s-1, mu_s: 1.0e-6 s-1, L_z: 0.5 m}, expect: 0.620502544, kind: hand}
 
 - id: gus_index
-  name: Groundwater ubiquity score of a pesticide (GUS)
+  name: Groundwater ubiquity score of a pesticide
+  known_as: GUS
   layer: estimation
   basis: regression
   topic: Solute leaching
@@ -590,7 +598,8 @@
     - {given: {EC_iw: 1 dS m-1, EC_dw: 5 dS m-1}, expect: 0.2, kind: exact}
 
 - id: leaching_requirement
-  name: Leaching requirement (Rhoades)
+  name: Leaching requirement
+  known_as: Rhoades
   layer: estimation
   basis: regression
   topic: Salinity and sodicity
@@ -604,7 +613,8 @@
     - {given: {EC_iw: 1 dS m-1, EC_e: 2.2 dS m-1}, expect: 0.1, kind: exact}
 
 - id: salinity_yield
-  name: Relative yield of a crop in saline soil (Maas-Hoffman)
+  name: Relative yield of a crop in saline soil
+  known_as: Maas-Hoffman
   layer: constitutive
   basis: semi_empirical
   topic: Salinity and sodicity

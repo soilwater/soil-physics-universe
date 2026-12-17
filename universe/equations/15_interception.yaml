@@ -4,7 +4,8 @@
 # ---- raindrops ----------------------------------------------------------------------------------
 
 - id: raindrop_size_distribution
-  name: Size distribution of raindrops (Marshall-Palmer)
+  name: Size distribution of raindrops
+  known_as: Marshall-Palmer
   layer: constitutive
   basis: semi_empirical
   topic: Raindrops
@@ -59,7 +60,8 @@
     - {given: {D_dp: 3 mm}, expect: 14.13716694 mm3, kind: hand}
 
 - id: raindrop_terminal_velocity
-  name: Terminal velocity of raindrops (Atlas)
+  name: Terminal velocity of raindrops
+  known_as: Atlas
   layer: constitutive
   basis: regression
   topic: Raindrops
@@ -140,7 +142,8 @@
     - {given: {rho_w: 1000 kg m-3, v_dp: 4 m s-1}, expect: 8 J m-2 mm-1, kind: exact}
 
 - id: rain_kinetic_energy
-  name: Kinetic energy of rain from the rainfall rate (van Dijk)
+  name: Kinetic energy of rain from the rainfall rate
+  known_as: van Dijk
   layer: estimation
   basis: regression
   topic: Energy of rain and drip
@@ -156,7 +159,8 @@
     - {given: {r_r: 25 mm h-1}, expect: 23.15036768 J m-2 mm-1, kind: hand}
 
 - id: leaf_drip_energy_height
-  name: Kinetic energy of leaf drip from the height of the canopy (Brandt)
+  name: Kinetic energy of leaf drip from the height of the canopy
+  known_as: Brandt
   layer: estimation
   basis: regression
   topic: Energy of rain and drip
@@ -173,7 +177,8 @@
 # ---- wind in canopies ---------------------------------------------------------------------------
 
 - id: wind_profile_log
-  name: Wind speed above a surface (logarithmic profile)
+  name: Wind speed above a surface
+  known_as: logarithmic profile
   layer: solution
   basis: semi_empirical
   topic: Wind in canopies
@@ -190,7 +195,8 @@
     - {given: {u_a: 3 m s-1, z_u: 2 m, z: 1 m, d_0: 0.67 m, z_0m: 0.1 m}, expect: 1.384116696 m s-1, kind: hand}
 
 - id: canopy_wind_profile
-  name: Wind speed within a canopy (Inoue-Cionco)
+  name: Wind speed within a canopy
+  known_as: Inoue-Cionco
   layer: solution
   basis: semi_empirical
   topic: Wind in canopies
@@ -233,7 +239,8 @@
     - {given: {rho_w: 1000 kg m-3, v_n: 2 m s-1, D_dp: 2 mm, mu_w: 0.001 Pa s}, expect: 4000, kind: exact}
 
 - id: splash_parameter
-  name: Splash parameter (Mundo)
+  name: Splash parameter
+  known_as: Mundo
   layer: constitutive
   basis: semi_empirical
   topic: Impact of drops
@@ -321,7 +328,8 @@
     - {given: {l_ca: 2.7 mm, gamma_d: 60 deg}, expect: 2.7 mm, kind: exact}
 
 - id: droplet_retention_force
-  name: Force that holds a droplet on a leaf (Furmidge)
+  name: Force that holds a droplet on a leaf
+  known_as: Furmidge
   layer: constitutive
   basis: semi_empirical
   topic: Droplets on leaves
@@ -401,7 +409,8 @@
     - {given: {mu_w: 0.001 Pa s, v_sl: 0.07 m s-1, sigma_w: 0.07 N m-1}, expect: 0.001, kind: exact}
 
 - id: landau_levich_film
-  name: Film left behind by moving water (Landau-Levich)
+  name: Film left behind by moving water
+  known_as: Landau-Levich
   layer: solution
   basis: theory
   topic: Droplets on leaves
@@ -416,7 +425,8 @@
     - {given: {l_ca: 2.7 mm, Ca_dp: 0.001}, expect: 25.38 um, kind: exact}
 
 - id: drip_volume
-  name: Volume of a drop that falls from a leaf (Tate)
+  name: Volume of a drop that falls from a leaf
+  known_as: Tate
   layer: constitutive
   basis: semi_empirical
   topic: Droplets on leaves
@@ -432,7 +442,8 @@
 # ---- evaporation of droplets --------------------------------------------------------------------
 
 - id: droplet_capacitance
-  name: Effect of the contact angle on the evaporation of a droplet (Picknett-Bexon)
+  name: Effect of the contact angle on the evaporation of a droplet
+  known_as: Picknett-Bexon
   layer: solution
   basis: theory
   topic: Evaporation of droplets
@@ -447,7 +458,8 @@
     - {given: {gamma_d: 180 deg}, expect: 1.386294361, rtol: 0.002, kind: exact, why: 'Two spheres that touch, 2*ln(2)'}
 
 - id: ventilation_factor
-  name: Effect of wind on the evaporation of a drop (Ranz-Marshall)
+  name: Effect of wind on the evaporation of a drop
+  known_as: Ranz-Marshall
   layer: constitutive
   basis: semi_empirical
   topic: Evaporation of droplets
@@ -506,7 +518,8 @@
     - {given: {G_dp: 100 mm3 s-1, rho_vs: 20 g m-3, rho_va: 10 g m-3, rho_w: 1000 kg m-3}, expect: 3.6 mm3 h-1, kind: exact}
 
 - id: droplet_evaporation
-  name: Evaporation of a droplet from its energy balance (Penman)
+  name: Evaporation of a droplet from its energy balance
+  known_as: Penman
   layer: solution
   basis: theory
   topic: Evaporation of droplets
@@ -539,7 +552,8 @@
     - {given: {P_r: 20 mm, P_tf: 15 mm, P_sf: 2 mm}, expect: 3 mm, kind: exact}
 
 - id: canopy_water_balance
-  name: Water balance of a canopy (Rutter)
+  name: Water balance of a canopy
+  known_as: Rutter
   layer: balance
   basis: law
   topic: Canopy interception
@@ -550,7 +564,8 @@
   note: Rain on the covered fraction fills the canopy, and evaporation and drainage empty it. Solve it in steps of minutes with canopy_drainage and wet_canopy_evaporation.
 
 - id: canopy_drainage
-  name: Drainage of a canopy (Rutter)
+  name: Drainage of a canopy
+  known_as: Rutter
   layer: constitutive
   basis: semi_empirical
   topic: Canopy interception
@@ -564,7 +579,8 @@
     - {given: {D_sn: 0.12 mm h-1, b_cn: 3.7 mm-1, W_cn: 1.5 mm, S_cg: 1 mm}, expect: 0.7631783027 mm h-1, kind: hand}
 
 - id: wet_canopy_evaporation
-  name: Evaporation from a partly wet canopy (Rutter)
+  name: Evaporation from a partly wet canopy
+  known_as: Rutter
   layer: constitutive
   basis: semi_empirical
   topic: Canopy interception
@@ -578,7 +594,8 @@
     - {given: {E_ws: 0.2 mm h-1, W_cn: 2 mm, S_cg: 1 mm}, expect: 0.2 mm h-1, kind: exact}
 
 - id: canopy_saturation_rain
-  name: Rain needed to saturate a canopy (Gash)
+  name: Rain needed to saturate a canopy
+  known_as: Gash
   layer: solution
   basis: theory
   topic: Canopy interception
@@ -595,7 +612,8 @@
     - {given: {r_r: 2 mm h-1, E_cs: 1 mm h-1, S_cv: 1 mm}, expect: 1.386294361 mm, kind: exact, why: 2*ln(2)}
 
 - id: gash_interception
-  name: Interception of a storm (Gash)
+  name: Interception of a storm
+  known_as: Gash
   layer: solution
   basis: theory
   topic: Canopy interception
@@ -612,7 +630,8 @@
     - {given: {f_cv: 0.8, P_r: 11.5 mm, P_cs: 1.5 mm, E_cs: 0.2 mm h-1, r_r: 2 mm h-1}, expect: 2 mm, kind: exact}
 
 - id: crop_interception
-  name: Daily interception of crops (von Hoyningen-Huene and Braden)
+  name: Daily interception of crops
+  known_as: von Hoyningen-Huene and Braden
   layer: estimation
   basis: semi_empirical
   topic: Canopy interception
@@ -628,7 +647,8 @@
     - {given: {LAI: 3, f_cv: 0.8, P_r: 10 mm}, expect: 0.6857142857 mm, kind: hand}
 
 - id: turfgrass_interception
-  name: Daily interception of turfgrass (Dyer)
+  name: Daily interception of turfgrass
+  known_as: Dyer
   layer: estimation
   basis: regression
   topic: Canopy interception

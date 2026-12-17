@@ -17,7 +17,8 @@
     - {given: {k: 1 um2, rho_w: 998.2 kg m-3, mu_w: 1.002e-3 Pa s}, expect: 9.76946e-6 m s-1, kind: hand}
 
 - id: poiseuille
-  name: Flow in a cylindrical tube (Hagen-Poiseuille)
+  name: Flow in a cylindrical tube
+  known_as: Hagen-Poiseuille
   layer: flux
   basis: theory
   topic: Saturated conductivity
@@ -31,7 +32,7 @@
     - {given: {r_p: 0.1 mm, rho_w: 998.2 kg m-3, dH: 1 m, mu_w: 1.002e-3 Pa s, L_c: 1 m}, expect: 3.836456e-4 cm3 s-1, kind: hand}
 
 - id: tube_velocity
-  name: Velocity of water across a cylindrical tube (parabolic profile)
+  name: Velocity of water across a cylindrical tube, with a parabolic profile
   layer: solution
   basis: theory
   topic: Saturated conductivity
@@ -155,7 +156,8 @@
     - {given: {rho_w: 998.2 kg m-3, mu_w: 1.002e-3 Pa s, tau_cb: 0.5, dtheta_cl: [0.1, 0.15, 0.05], r_cl: [[30, 10, 3], um]}, expect: 6.438684146e-05 m s-1, kind: hand}
 
 - id: marshall_conductivity
-  name: Conductivity from the pore size distribution (Marshall)
+  name: Conductivity from the pore size distribution
+  known_as: Marshall
   layer: constitutive
   basis: theory
   topic: Capillary bundle
@@ -175,7 +177,8 @@
     - {given: {theta: 0.416, rho_w: 998.2 kg m-3, mu_w: 1.002e-3 Pa s, r_cl: [[117.188, 62.5, 54.1516, 48.7013, 45.4545, 43.4783, 41.6667, 39.7878, 37.594, 35.2941, 32.4675, 28.8462, 0, 0], um]}, expect: 0.0002494916841 m s-1, kind: hand}
 
 - id: millington_quirk_conductivity
-  name: Conductivity from the pore size distribution (Millington-Quirk)
+  name: Conductivity from the pore size distribution
+  known_as: Millington-Quirk
   layer: constitutive
   basis: theory
   topic: Capillary bundle
@@ -251,7 +254,8 @@
     - {given: {K_s: 10 cm d-1, Se: 0.70710678, m_vg: 0.5}, expect: 1.464466 cm d-1, rtol: 1.0e-5, kind: hand}
 
 - id: vg_air_entry_mualem
-  name: van Genuchten-Mualem conductivity with air entry (Ippisch)
+  name: van Genuchten-Mualem conductivity with air entry
+  known_as: Ippisch-Vogel-Bastian
   layer: constitutive
   basis: theory
   topic: Unsaturated conductivity

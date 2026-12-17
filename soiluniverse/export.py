@@ -22,7 +22,7 @@ def universe_json(universe) -> dict:
     for eq in universe.equations.values():
         r = eq.record
         equations.append({
-            "id": eq.id, "name": eq.name, "layer": eq.layer, "basis": eq.basis, "topic": eq.topic,
+            "id": eq.id, "name": eq.name, "known_as": eq.known_as, "layer": eq.layer, "basis": eq.basis, "topic": eq.topic,
             "domains": eq.domains, "model": eq.model, "evaluable": not eq.is_field,
             "expression": r["expr"], "where": r.get("where", {}), "latex": eq.latex(),
             "variables": list(eq.variables), "gives": eq.directions(), "inputs": eq.inputs, "inverse": r.get("inverse", {}),
@@ -154,7 +154,7 @@ Values are numbers in SI, strings with units ("-100 cm"), or arrays in SI. A res
 
 ## Equations
 
-Format: id: name [domains; model]. `expression`. The variables are in SI, except where the line ends with fixed units: the coefficients
+Format: id: name, known as the name the field uses for the method [domains; model]. `expression`. The variables are in SI, except where the line ends with fixed units: the coefficients
 hold only in those. "Only for" gives the situation to which the equation is limited, and the source is in parentheses; see References. evaluate, compute, and function() convert for you; convert yourself if you copy the expression.
 
 Notation: log is the natural logarithm. one_minus_pow(x, m) = 1 - (1 - x)**m, computed without loss of digits for small x. D(y, x) is a partial and
@@ -172,7 +172,7 @@ def llms_txt(universe) -> str:
             lines.append(f"### {topic}")
         where = "; ".join(f"{k} = {v}" for k, v in eq.record.get("where", {}).items())
         tags = ", ".join(eq.domains) + (f"; {eq.model}" if eq.model else "")
-        lines.append(f"- {eq.id}: {eq.name} [{tags}]. `{eq.record['expr']}`" + (f" where `{where}`" if where else "")
+        lines.append(f"- {eq.id}: {eq.name}" + (f", known as {eq.known_as}" if eq.known_as else "") + f" [{tags}]. `{eq.record['expr']}`" + (f" where `{where}`" if where else "")
                      + (f" Fixed units: {', '.join(f'{k} {v}' for k, v in eq.units.items())}." if eq.units else "")
                      + (f" Only for: {' '.join(eq.record['conditions'].split()).rstrip('.')}." if eq.record.get("conditions") else "")
                      + f" ({', '.join(eq.record['source'])})")

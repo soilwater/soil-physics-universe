@@ -57,7 +57,8 @@
     - {given: {K_s: 2 cm h-1, h_0: 5 cm, h_f: 10 cm, theta_s: 0.5, theta_i: 0.1}, expect: 4.898979486 cm h-0.5, kind: hand}
 
 - id: ponding_time
-  name: Time to ponding (Mein-Larson)
+  name: Time to ponding
+  known_as: Mein-Larson
   layer: solution
   basis: theory
   topic: Infiltration
@@ -73,7 +74,8 @@
     - {given: {K_s: 1 cm h-1, h_f: 10 cm, theta_s: 0.4, theta_i: 0.1, r_r: 2 cm h-1}, expect: 1.5 h, kind: exact}
 
 - id: ponding_infiltration
-  name: Infiltration until ponding (Mein-Larson)
+  name: Infiltration until ponding
+  known_as: Mein-Larson
   layer: solution
   basis: theory
   topic: Infiltration
@@ -90,7 +92,8 @@
     - {given: {K_s: 1 cm h-1, h_f: 10 cm, theta_s: 0.4, theta_i: 0.1, r_r: 2 cm h-1}, expect: 3 cm, kind: exact}
 
 - id: philip_absorption
-  name: Horizontal absorption (Philip)
+  name: Horizontal absorption
+  known_as: Philip
   layer: solution
   basis: theory
   topic: Infiltration
@@ -153,7 +156,8 @@
     - {given: {S_p: 2 cm h-0.5, K_0: 1 cm h-1, K_i: 0.2 cm h-1}, expect: 6.25 h, kind: hand}
 
 - id: sorptivity_parlange
-  name: Sorptivity from diffusivity (Parlange)
+  name: Sorptivity from diffusivity
+  known_as: Parlange
   layer: solution
   basis: theory
   topic: Infiltration
@@ -181,7 +185,8 @@
     - {given: {x: 10 cm, t: 4 h}, expect: 5 cm h-0.5, kind: exact}
 
 - id: shao_horton_n
-  name: van Genuchten n from horizontal infiltration (Shao-Horton)
+  name: van Genuchten n from horizontal infiltration
+  known_as: Shao-Horton
   layer: solution
   basis: semi_empirical
   topic: Infiltration
@@ -198,7 +203,8 @@
     - {given: {S_p: 0.1 cm h-0.5, d_wf: 0.5 cm h-0.5, theta_s: 0.45, theta_i: 0.10}, expect: 1.333333333, kind: hand}
 
 - id: shao_horton_alpha
-  name: van Genuchten α from horizontal infiltration (Shao-Horton)
+  name: van Genuchten α from horizontal infiltration
+  known_as: Shao-Horton
   layer: solution
   basis: semi_empirical
   topic: Infiltration
@@ -214,7 +220,8 @@
     - {given: {K_s: 1 cm h-1, S_p: 0.1 cm h-0.5, d_wf: 0.5 cm h-0.5, theta_s: 0.45, theta_i: 0.10, theta_r: 0.05, n_vg: 1.3333333333, m_vg: 0.2500000000}, expect: 102.3554624 cm-1, kind: hand}
 
 - id: bruce_klute
-  name: Diffusivity from a horizontal infiltration profile (Bruce-Klute)
+  name: Diffusivity from a horizontal infiltration profile
+  known_as: Bruce-Klute
   layer: solution
   basis: theory
   topic: Infiltration
@@ -226,7 +233,8 @@
   source: [bruce1956]
 
 - id: capillary_length_sorptivity
-  name: Capillary length from sorptivity (White-Sully)
+  name: Capillary length from sorptivity
+  known_as: White-Sully
   layer: solution
   basis: theory
   topic: Infiltration
@@ -243,7 +251,8 @@
     - {given: {b_w: 0.55, S_p: 2 cm h-0.5, theta_0: 0.45, theta_i: 0.05, K_0: 1 cm h-1, K_i: 0.2 cm h-1}, expect: 6.875 cm, kind: hand}
 
 - id: wooding
-  name: Steady infiltration from a disc (Wooding)
+  name: Steady infiltration from a disc
+  known_as: Wooding
   layer: solution
   basis: theory
   topic: Infiltration
@@ -260,7 +269,8 @@
     - {given: {K_0: 1 cm h-1, Phi_m: 3.1415927 cm2 h-1, r_d: 4 cm}, expect: 2 cm h-1, kind: exact}
 
 - id: single_ring
-  name: Steady infiltration from a single ring (Reynolds-Elrick)
+  name: Steady infiltration from a single ring
+  known_as: Reynolds-Elrick
   layer: solution
   basis: semi_empirical
   topic: Infiltration

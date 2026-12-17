@@ -4,7 +4,8 @@
 # ---- stress and strength ------------------------------------------------------------------------
 
 - id: effective_stress
-  name: Effective stress in unsaturated soil (Bishop)
+  name: Effective stress in unsaturated soil
+  known_as: Bishop
   layer: constitutive
   basis: semi_empirical
   topic: Stress and strength
@@ -18,7 +19,8 @@
     - {given: {sigma_t: 50 kPa, chi_B: 0.6, psi_p: -30 kPa}, expect: 68 kPa, kind: exact}
 
 - id: mohr_coulomb
-  name: Shear strength (Mohr-Coulomb)
+  name: Shear strength
+  known_as: Mohr-Coulomb
   layer: constitutive
   basis: semi_empirical
   topic: Stress and strength
@@ -48,7 +50,8 @@
 # ---- stress below wheels ------------------------------------------------------------------------
 
 - id: point_load_stress
-  name: Vertical stress below a point load (Boussinesq-Fröhlich)
+  name: Vertical stress below a point load
+  known_as: Boussinesq-Fröhlich
   layer: solution
   basis: semi_empirical
   topic: Stress below wheels
@@ -104,7 +107,8 @@
     - {given: {sigma_0: 100 kPa, A_wh: 0.3 m2, z: -0.3 m}, expect: 36779.68462 Pa, kind: hand}
 
 - id: tire_contact_area
-  name: Contact area of a tire (Keller, 2005)
+  name: Contact area of a tire
+  known_as: Keller 2005
   layer: estimation
   basis: regression
   topic: Stress below wheels
@@ -123,7 +127,8 @@
     - {given: {w_tr: 0.001 m, d_tr: 1 m, l_wh: 0.4 m}, expect: 0.0003141592654 m2, rtol: 1.0e-5, kind: hand, why: An ellipse when the tire is small}
 
 - id: tire_contact_length
-  name: Length of the contact area of a tire (Keller, 2005)
+  name: Length of the contact area of a tire
+  known_as: Keller 2005
   layer: estimation
   basis: regression
   topic: Stress below wheels
@@ -140,7 +145,8 @@
     - {given: {d_tr: 1.9252 m, P_tr: 220 kPa, P_rec: 200 kPa}, expect: 0.8624538256 m, kind: hand}
 
 - id: tire_contact_area_diserens
-  name: Contact area of a tire from its size, pressure, and load (Diserens, 2002)
+  name: Contact area of a tire from its size, pressure, and load
+  known_as: Diserens 2002
   layer: estimation
   basis: regression
   topic: Stress below wheels
@@ -153,7 +159,8 @@
     - {given: {w_tr: 0.8 m, d_tr: 1.9252 m, P_tr: 220 kPa, F_wh: 81.6 kN}, expect: 0.7064448 m2, kind: hand}
 
 - id: tire_maximum_stress
-  name: Highest vertical stress below a tire (Keller, 2005)
+  name: Highest vertical stress below a tire
+  known_as: Keller 2005
   layer: estimation
   basis: regression
   topic: Stress below wheels
@@ -170,7 +177,8 @@
     - {given: {P_tr: 90 kPa, F_wh: 81.6 kN, P_rec: 200 kPa}, expect: 221.5 kPa, rtol: 2.0e-4, kind: published, why: Example in the paper}
 
 - id: tire_stress_distribution
-  name: Vertical stress at any point below a tire (Keller, 2005)
+  name: Vertical stress at any point below a tire
+  known_as: Keller 2005
   layer: estimation
   basis: regression
   topic: Stress below wheels
@@ -197,7 +205,8 @@
 # ---- compaction ---------------------------------------------------------------------------------
 
 - id: compression_curve
-  name: Bulk density under increasing stress (Larson et al., 1980)
+  name: Bulk density under increasing stress
+  known_as: Larson et al. 1980
   layer: constitutive
   basis: semi_empirical
   topic: Compaction
@@ -211,7 +220,8 @@
     - {given: {rho_k: 1.3 g cm-3, C_rho: 0.4 g cm-3, sigma_z: 200 kPa}, expect: 1420.411998 kg m-3, kind: hand}
 
 - id: critical_state_compaction
-  name: Bulk density after the passage of a load (O'Sullivan-Robertson)
+  name: Bulk density after the passage of a load
+  known_as: O'Sullivan-Robertson
   layer: constitutive
   basis: semi_empirical
   topic: Compaction
@@ -232,7 +242,8 @@
     - {given: {sigma_m: 300 kPa, rho_s: 2.67 g cm-3, rho_b0: 1.55 g cm-3, N_cl: 1.9392, lambda_cl: 0.06037, kappa_cl: 0.00608, kappa_y: 0.01916, m_y: 1.3}, expect: 1.63849755 g cm-3, kind: hand, why: On the virgin compression line}
 
 - id: zero_air_voids
-  name: Greatest bulk density at a given water content (zero air voids line)
+  name: Greatest bulk density at a given water content
+  known_as: zero air voids line
   layer: definition
   basis: theory
   topic: Compaction
@@ -262,7 +273,8 @@
 # ---- limits for roots ---------------------------------------------------------------------------
 
 - id: penetration_resistance
-  name: Penetration resistance from water content and bulk density (Busscher)
+  name: Penetration resistance from water content and bulk density
+  known_as: Busscher
   layer: constitutive
   basis: regression
   topic: Limits for roots
@@ -277,7 +289,8 @@
     - {given: {c_pr: 0.02 MPa, theta: 0.25, d_pr: -2, rho_b: 1.5 g cm-3, e_pr: 4}, expect: 1.62 MPa, kind: hand}
 
 - id: dasilva_kay_resistance
-  name: Penetration resistance from clay and organic carbon (da Silva and Kay, 1997)
+  name: Penetration resistance from clay and organic carbon
+  known_as: da Silva and Kay 1997
   layer: estimation
   basis: regression
   topic: Limits for roots
@@ -294,7 +307,8 @@
     - {given: {f_clay: 0.25, f_oc: 0.02, theta: 0.25, rho_b: 1.3 g cm-3}, expect: 1.304158649 MPa, kind: hand}
 
 - id: dasilva_kay_retention
-  name: Water retention from clay, organic carbon, and bulk density (da Silva and Kay, 1997)
+  name: Water retention from clay, organic carbon, and bulk density
+  known_as: da Silva and Kay 1997
   layer: estimation
   basis: regression
   topic: Limits for roots
@@ -343,7 +357,7 @@
     - {given: {alpha_vg: 0.02 cm-1, n_vg: 2, m_vg: 0.5}, expect: -70.71067812 cm, kind: hand}
 
 - id: inflection_water_content
-  name: Water content at the inflection point (optimum for tillage)
+  name: Water content at the inflection point, the optimum for tillage
   layer: constitutive
   basis: theory
   topic: Limits for tillage

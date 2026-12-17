@@ -52,7 +52,8 @@
     - {given: {n_vg: 4}, expect: 0.5, kind: exact}
 
 - id: vg_air_entry_retention
-  name: van Genuchten retention with air entry (Ippisch)
+  name: van Genuchten retention with air entry
+  known_as: Ippisch-Vogel-Bastian
   layer: constitutive
   basis: semi_empirical
   topic: Water retention
@@ -120,7 +121,8 @@
     - {given: {h: -20.7 cm, h_A: 36.936 cm, beta_h: 3.96}, expect: 0.9057, rtol: 0.005, kind: published, why: "Celia et al. (1990) give theta = 0.267 at h = -20.7 cm"}
 
 - id: gardner_retention
-  name: Exponential retention (linear soil)
+  name: Exponential retention of a linear soil
+  known_as: Gardner
   layer: constitutive
   basis: semi_empirical
   topic: Water retention

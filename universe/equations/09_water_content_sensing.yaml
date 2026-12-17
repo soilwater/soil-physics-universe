@@ -85,7 +85,8 @@
     - {given: {eps_r: 4, eps_l: 3, EC_b: 0, f_em: 100 MHz}, expect: 4.5, kind: exact, why: Loss by relaxation alone}
 
 - id: conductivity_corrected_calibration
-  name: Water content from permittivity and electrical conductivity (Evett, Kargas-Soulis)
+  name: Water content from permittivity and electrical conductivity
+  known_as: Evett and Kargas-Soulis
   layer: estimation
   basis: semi_empirical
   topic: Electromagnetic sensing
@@ -102,7 +103,8 @@
     - {given: {a_t: -0.101, b_t: 0.0994, c_ec: -0.0767, n_ec: 0.5, eps_b: 16, EC_b: 0.5 dS m-1}, expect: 0.2423649099, kind: hand, why: Evett et al.}
 
 - id: power_calibration
-  name: Power calibration of permittivity (Schaap)
+  name: Power calibration of permittivity
+  known_as: Schaap
   layer: estimation
   basis: regression
   topic: Electromagnetic sensing
@@ -164,7 +166,7 @@
     - {given: {b_se: 0.6, c_se: 0.8 cm-1, p_se: 0.5}, expect: 0.227901946 cm, kind: hand}
 
 - id: sensing_volume
-  name: Sensing volume of a soil moisture sensor (elliptical cylinder)
+  name: Sensing volume of a soil moisture sensor as an elliptical cylinder
   layer: definition
   basis: definition
   topic: Sensing volume
@@ -190,7 +192,8 @@
     - {given: {a_n: -0.02, b_n: 0.2, CR: 1.5}, expect: 0.28, kind: exact}
 
 - id: cosmic_ray_neutrons
-  name: Cosmic-ray neutron calibration (Desilets)
+  name: Cosmic-ray neutron calibration
+  known_as: Desilets
   layer: estimation
   basis: regression
   topic: Neutron sensing
