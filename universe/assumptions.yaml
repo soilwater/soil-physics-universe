@@ -28,3 +28,6 @@ ice_at_atmospheric_pressure: {text: "Ice in the pores is at atmospheric pressure
 no_preferential_flow: {text: "Water does not bypass the matrix through macropores or fingers."}
 no_lateral_flow: {text: "Water enters and leaves only through the top and the bottom."}
 unit_gradient: {text: "The hydraulic gradient equals one; gravity alone drives flow."}
+at_soil_surface: {text: "The flux is the one through the soil surface.", conflicts_with: [at_profile_bottom, at_plate_depth]}
+at_profile_bottom: {text: "The flux is the one through the bottom of the profile or root zone.", conflicts_with: [at_soil_surface, at_plate_depth]}
+at_plate_depth: {text: "The flux is the one at the depth of the heat flux plate.", conflicts_with: [at_soil_surface, at_profile_bottom]}

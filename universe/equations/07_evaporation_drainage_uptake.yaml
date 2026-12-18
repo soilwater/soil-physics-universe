@@ -151,10 +151,50 @@
   expr: 'theta_fc = theta_r + (theta_s - theta_r)*n_vg**(0.6*log10(q_fc/K_s))'
   requires: ['n_vg > 1', 'theta_s > theta_r', 'q_fc <= K_s']
   source: [twarakavi2009]
-  note: Fitted to simulated drainage. The default drainage rate considered negligible is 0.01 cm/d.
+  note: >-
+    Fitted to simulated drainage. The default drainage rate considered negligible is 0.01 cm/d. With the Rosetta class parameters this gives less water than
+    the retention curve at 33 kPa in most classes, while field records place field capacity near -7.4 kPa (Krueger and Ochsner, 2024). To define field
+    capacity by a matric potential instead, give psi_fc (vg_field_capacity_matric).
   tests:
     - {given: {theta_r: 0.05, theta_s: 0.45, n_vg: 2, q_fc: 0.01 cm d-1, K_s: 0.1 cm d-1}, expect: 0.3139016, kind: hand}
     - {given: {theta_r: 0.05, theta_s: 0.45, n_vg: 1.5, q_fc: 0.01 cm d-1, K_s: 25 cm d-1}, expect: 0.2250054085, kind: hand}
+
+- id: vg_field_capacity_matric
+  name: Field capacity at a chosen matric potential
+  known_as: van Genuchten
+  layer: constitutive
+  basis: semi_empirical
+  topic: Drainage
+  domains: [water]
+  model: van_genuchten
+  expr: 'theta_fc = theta_r + (theta_s - theta_r)*(1 + (-alpha_vg*psi_fc/(rho_w*g))**n_vg)**(-m_vg)'
+  requires: ['n_vg > 1', 'psi_fc < 0']
+  derived_from: [vg_retention, effective_saturation]
+  source: [vangenuchten1980, krueger2024]
+  note: >-
+    The retention curve at the matric potential chosen to define field capacity. In Oklahoma -33 kPa and -10 kPa underestimated the water content
+    at field capacity, by 16 to 22 % and by 3 to 4 %, and about -7.4 kPa fitted best (Krueger and Ochsner, 2024). No single threshold suits all soils.
+  tests:
+    - {given: {theta_r: 0.061, theta_s: 0.399, alpha_vg: 1.112 m-1, n_vg: 1.472, m_vg: 0.320652174, psi_fc: -10 kPa}, expect: 0.32336987, kind: hand, why: Rosetta loam}
+    - {given: {theta_r: 0.1, theta_s: 0.5, alpha_vg: 0.980665 m-1, n_vg: 2, m_vg: 0.5, psi_fc: -10 kPa}, expect: 0.382842712, rtol: 1.0e-7, kind: exact, why: alpha times the suction head is one, so S_e = 2^-m}
+
+- id: campbell_field_capacity_matric
+  name: Field capacity at a chosen matric potential
+  known_as: Campbell
+  layer: constitutive
+  basis: semi_empirical
+  topic: Drainage
+  domains: [water]
+  model: campbell
+  expr: 'theta_fc = theta_s*min(1, (-h_e*rho_w*g/psi_fc)**(1/b_c))'
+  requires: ['psi_fc < 0']
+  derived_from: [campbell_retention]
+  source: [campbell1974, krueger2024]
+  note: >-
+    The retention curve at the matric potential chosen to define field capacity. In Oklahoma about -7.4 kPa fitted best (Krueger and Ochsner, 2024).
+  tests:
+    - {given: {theta_s: 0.451, h_e: 47.8 cm, b_c: 5.39, psi_fc: -10 kPa}, expect: 0.391857388, kind: hand, why: Clapp and Hornberger loam}
+    - {given: {theta_s: 0.4, h_e: 0.254929053 m, b_c: 2, psi_fc: -10 kPa}, expect: 0.2, rtol: 1.0e-7, kind: exact, why: The suction is four times the air entry, so the water content is half}
 
 - id: leaf_water_use_efficiency
   name: Water use efficiency of a leaf
@@ -531,6 +571,20 @@
   source: [allen1998]
   tests:
     - {given: {LE: 245 W m-2, rho_w: 1000 kg m-3, L_v: 2.45 MJ kg-1}, expect: 8.64 mm d-1, kind: exact}
+
+- id: evaporation_from_rate
+  name: Cumulative evaporation at a constant rate
+  layer: balance
+  basis: definition
+  topic: Water balance
+  domains: [water]
+  expr: 'E_c = E_r*t'
+  inverse: {E_r: 'E_c/t', t: 'E_c/E_r'}
+  requires: ['t > 0']
+  source: [hillel1998]
+  note: For a constant or mean rate, as in stage 1. When the soil dries the rate falls; use a stage-2 equation then.
+  tests:
+    - {given: {E_r: 4 mm d-1, t: 3 d}, expect: 12 mm, kind: exact}
 
 - id: psychrometric_constant
   name: Psychrometric constant

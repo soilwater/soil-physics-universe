@@ -101,6 +101,98 @@
   tests:
     - {given: {h: -80 cm, h_e: 10 cm, b_c: 3, theta_s: 0.4}, expect: 0.2, kind: exact}
 
+- id: vg_theta_33
+  name: Water content at 33 kPa suction
+  known_as: van Genuchten
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water]
+  model: van_genuchten
+  expr: 'theta_33 = theta_r + (theta_s - theta_r)*(1 + (alpha_vg*33000/(rho_w*g))**n_vg)**(-m_vg)'
+  units: {theta_33: '1', theta_r: '1', theta_s: '1', alpha_vg: m-1, n_vg: '1', m_vg: '1', rho_w: kg m-3, g: m s-2}
+  requires: ['n_vg > 1']
+  derived_from: [vg_retention, effective_saturation]
+  source: [vangenuchten1980]
+  note: >-
+    The retention curve at a suction of 33 kPa (h = -337 cm), the classical laboratory threshold for field capacity. In the field it underestimates
+    the water content at field capacity, by 16 to 22 % in Oklahoma (Krueger and Ochsner, 2024). For field capacity by any definition, ask for theta_fc.
+  tests:
+    - {given: {theta_r: 0.061, theta_s: 0.399, alpha_vg: 1.112 m-1, n_vg: 1.472, m_vg: 0.320652174}, expect: 0.234683697, kind: hand, why: Rosetta loam}
+    - {given: {theta_r: 0.1, theta_s: 0.5, alpha_vg: 0.297172 m-1, n_vg: 2, m_vg: 0.5}, expect: 0.382842712, rtol: 1.0e-5, kind: exact, why: alpha times the suction head is one, so S_e = 2^-m}
+
+- id: vg_theta_1500
+  name: Water content at 1500 kPa suction
+  known_as: van Genuchten
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water]
+  model: van_genuchten
+  expr: 'theta_1500 = theta_r + (theta_s - theta_r)*(1 + (alpha_vg*1500000/(rho_w*g))**n_vg)**(-m_vg)'
+  units: {theta_1500: '1', theta_r: '1', theta_s: '1', alpha_vg: m-1, n_vg: '1', m_vg: '1', rho_w: kg m-3, g: m s-2}
+  requires: ['n_vg > 1']
+  derived_from: [vg_retention, effective_saturation]
+  source: [vangenuchten1980]
+  note: The retention curve at a suction of 1500 kPa (h = -153 m), the usual estimate of the permanent wilting point. Curves fitted without data this dry extrapolate here.
+  tests:
+    - {given: {theta_r: 0.061, theta_s: 0.399, alpha_vg: 1.112 m-1, n_vg: 1.472, m_vg: 0.320652174}, expect: 0.0909202664, kind: hand, why: Rosetta loam}
+    - {given: {theta_r: 0.1, theta_s: 0.5, alpha_vg: 0.00653782 m-1, n_vg: 2, m_vg: 0.5}, expect: 0.382842712, rtol: 1.0e-5, kind: exact, why: alpha times the suction head is one, so S_e = 2^-m}
+
+- id: campbell_theta_33
+  name: Water content at 33 kPa suction
+  known_as: Campbell
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water]
+  model: campbell
+  expr: 'theta_33 = theta_s*min(1, (h_e*rho_w*g/33000)**(1/b_c))'
+  units: {theta_33: '1', theta_s: '1', h_e: m, b_c: '1', rho_w: kg m-3, g: m s-2}
+  derived_from: [campbell_retention]
+  source: [campbell1974]
+  note: >-
+    The retention curve at a suction of 33 kPa (h = -337 cm), the classical laboratory threshold for field capacity. In the field it underestimates
+    the water content at field capacity, by 16 to 22 % in Oklahoma (Krueger and Ochsner, 2024). For field capacity by any definition, ask for theta_fc.
+  tests:
+    - {given: {theta_s: 0.451, h_e: 47.8 cm, b_c: 5.39}, expect: 0.313999382, kind: hand, why: Clapp and Hornberger loam}
+    - {given: {theta_s: 0.4, h_e: 0.84130 m, b_c: 2}, expect: 0.2, rtol: 1.0e-4, kind: exact, why: The suction is four times the air entry, so the water content is half}
+
+- id: campbell_theta_1500
+  name: Water content at 1500 kPa suction
+  known_as: Campbell
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water]
+  model: campbell
+  expr: 'theta_1500 = theta_s*min(1, (h_e*rho_w*g/1500000)**(1/b_c))'
+  units: {theta_1500: '1', theta_s: '1', h_e: m, b_c: '1', rho_w: kg m-3, g: m s-2}
+  derived_from: [campbell_retention]
+  source: [campbell1974]
+  note: The retention curve at a suction of 1500 kPa (h = -153 m), the usual estimate of the permanent wilting point.
+  tests:
+    - {given: {theta_s: 0.451, h_e: 47.8 cm, b_c: 5.39}, expect: 0.154668023, kind: hand, why: Clapp and Hornberger loam}
+    - {given: {theta_s: 0.4, h_e: 38.2393 m, b_c: 2}, expect: 0.2, rtol: 1.0e-4, kind: exact, why: The suction is four times the air entry, so the water content is half}
+
+- id: campbell_air_porosity_100
+  name: Air-filled porosity at a pressure head of -100 cm
+  known_as: Campbell
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water, gas]
+  model: campbell
+  expr: 'eps_100 = phi - theta_s*min(1, (h_e/100)**(1/b_c))'
+  units: {eps_100: '1', phi: '1', theta_s: '1', h_e: cm, b_c: '1'}
+  requires: ['phi >= theta_s']
+  derived_from: [campbell_retention, air_filled_porosity]
+  source: [campbell1974]
+  note: The input of moldrup_campbell_gas. Clapp and Hornberger (1978) list their theta_s as the porosity; use it as phi too when the bulk density is not known.
+  tests:
+    - {given: {phi: 0.5, theta_s: 0.451, h_e: 47.8 cm, b_c: 5.39}, expect: 0.1067206006, kind: hand}
+    - {given: {phi: 0.5, theta_s: 0.4, h_e: 25 cm, b_c: 2}, expect: 0.3, kind: exact, why: The suction is four times the air entry, so the water content is half}
+
 - id: haverkamp_retention
   name: Haverkamp retention
   layer: constitutive

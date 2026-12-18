@@ -99,6 +99,7 @@ Se_im:  {name: Effective saturation of the immobile region, latex: 'S_{e,im}', u
 W:      {name: Soil water storage, latex: 'W', unit: m, kind: state, range: [0, null], show: mm}
 W_p:    {name: Plant-available water capacity, latex: 'W_{p}', unit: m, kind: parameter, range: [0, null], show: mm}
 f_aw:   {name: Fraction of available water, latex: 'f_{aw}', unit: '1', kind: state}
+W_0:    {name: Soil water storage at the start, latex: 'W_{0}', unit: m, kind: state, state_of: W, range: [0, null], show: mm}
 dW:     {name: Change in soil water storage, latex: '\Delta W', unit: m, kind: state, show: mm}
 L_z:    {name: Thickness of a soil layer, latex: 'L', unit: m, kind: parameter, range: [0, null], show: cm}
 
@@ -325,7 +326,8 @@ Phi_b:  {name: Matric flux potential of the soil at its mean water content, late
 T_p:    {name: Potential transpiration rate, latex: 'T_{p}', unit: m s-1, kind: parameter, range: [0, null], show: mm d-1}
 T_a:    {name: Actual transpiration rate, latex: 'T_{a}', unit: m s-1, kind: state, range: [0, null], show: mm d-1}
 q_d:    {name: Drainage rate (positive downward), latex: 'q_{d}', unit: m s-1, kind: state, range: [0, null], show: mm d-1}
-q_fc:   {name: Drainage rate that defines field capacity, latex: 'q_{fc}', unit: m s-1, kind: parameter, range: [0, null], default: 1.1574074e-9, show: cm d-1}
+q_fc:   {name: Drainage rate that defines field capacity, latex: 'q_{fc}', unit: m s-1, kind: parameter, range: [0, null], default: 1.1574074e-9, unless: [psi_fc], show: cm d-1}
+psi_fc: {name: Matric potential that defines field capacity, latex: '\psi_{fc}', unit: Pa, kind: parameter, range: [null, 0], show: kPa, note: 'No default. Suggestions: -33 kPa for a classical analysis, -10 kPa for a more recent one, or about -7.4 kPa, which fitted field records best in Oklahoma (Krueger and Ochsner, 2024).'}
 
 # ---- surface energy balance ------------------------------------------------------------------------
 ET_0:   {name: Reference evapotranspiration, latex: '\mathrm{ET}_{0}', unit: m s-1, kind: state, show: mm d-1, note: 'Of a hypothetical grass, 0.12 m tall and well watered, with a surface resistance of 70 s m-1 and an albedo of 0.23 (FAO-56). The potential evapotranspiration of another crop is ET_cr.'}
@@ -638,6 +640,7 @@ D_e:    {name: Effective dispersion coefficient of a volatile solute, latex: 'D_
 J_s:    {name: Solute flux (positive upward), latex: 'J_{s}', unit: mol m-2 s-1, kind: state}
 c_in:   {name: Concentration of the infiltrating water, latex: 'c_{0}', unit: mol m-3, kind: state, range: [0, null]}
 c_f:    {name: Flux concentration, latex: 'c_{f}', unit: mol m-3, kind: state, range: [0, null]}
+M_L:    {name: Solute leached per area of soil, latex: 'M_{L}', unit: mol m-2, kind: state, note: 'Positive when the solute moves down.'}
 M_as:   {name: Amount of solute applied per area, latex: 'M', unit: mol m-2, kind: parameter, range: [0, null]}
 N_ls:   {name: Amount of solute released per length of line, latex: 'N_{l}', unit: mol m-1, kind: parameter, range: [0, null]}
 N_s:    {name: Amount of solute released at a point, latex: 'N', unit: mol, kind: parameter, range: [0, null]}

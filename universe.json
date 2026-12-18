@@ -978,6 +978,20 @@
    "unless": [],
    "difference": false
   },
+  "W_0": {
+   "name": "Soil water storage at the start",
+   "latex": "W_{0}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mm",
+   "state_of": "W"
+  },
   "dW": {
    "name": "Change in soil water storage",
    "latex": "\\Delta W",
@@ -3648,9 +3662,25 @@
     null
    ],
    "default": 1.1574074e-09,
-   "unless": [],
+   "unless": [
+    "psi_fc"
+   ],
    "difference": false,
    "show": "cm d-1"
+  },
+  "psi_fc": {
+   "name": "Matric potential that defines field capacity",
+   "latex": "\\psi_{fc}",
+   "unit": "Pa",
+   "kind": "parameter",
+   "range": [
+    null,
+    0
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "kPa",
+   "note": "No default. Suggestions: -33 kPa for a classical analysis, -10 kPa for a more recent one, or about -7.4 kPa, which fitted field records best in Oklahoma (Krueger and Ochsner, 2024)."
   },
   "ET_0": {
    "name": "Reference evapotranspiration",
@@ -7181,6 +7211,15 @@
    "unless": [],
    "difference": false
   },
+  "M_L": {
+   "name": "Solute leached per area of soil",
+   "latex": "M_{L}",
+   "unit": "mol m-2",
+   "kind": "state",
+   "unless": [],
+   "difference": false,
+   "note": "Positive when the solute moves down."
+  },
   "M_as": {
    "name": "Amount of solute applied per area",
    "latex": "M",
@@ -10302,9 +10341,11 @@
      "diffusivity",
      "pore_water_velocity",
      "log_conductivity_slope",
+     "vapor_flux_as_liquid",
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
+     "leaching_fraction_water",
      "degree_of_compactness",
      "soil_evaporation_efficiency",
      "nitrogen_canopy_resistance"
@@ -10391,9 +10432,11 @@
      "diffusivity",
      "pore_water_velocity",
      "log_conductivity_slope",
+     "vapor_flux_as_liquid",
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
+     "leaching_fraction_water",
      "degree_of_compactness",
      "soil_evaporation_efficiency",
      "nitrogen_canopy_resistance"
@@ -10477,6 +10520,9 @@
      "potential_per_mass",
      "miller_head",
      "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
+     "evaporation_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -10485,6 +10531,7 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
+     "solute_flux_from_flux_concentration",
      "root_uptake_per_volume",
      "crop_growth_radiation",
      "harvest_index_yield"
@@ -10727,6 +10774,7 @@
      "void_ratio",
      "degree_of_saturation",
      "air_filled_porosity",
+     "campbell_air_porosity_100",
      "kozeny_carman",
      "millington_quirk_vapor",
      "dielectric_mixing",
@@ -10820,6 +10868,7 @@
      "void_ratio",
      "degree_of_saturation",
      "air_filled_porosity",
+     "campbell_air_porosity_100",
      "kozeny_carman",
      "millington_quirk_vapor",
      "dielectric_mixing",
@@ -10901,7 +10950,9 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [],
-    "same_form": []
+    "same_form": [
+     "irrigation_with_leaching"
+    ]
    }
   },
   {
@@ -11482,9 +11533,11 @@
      "diffusivity",
      "pore_water_velocity",
      "log_conductivity_slope",
+     "vapor_flux_as_liquid",
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
+     "leaching_fraction_water",
      "degree_of_compactness",
      "soil_evaporation_efficiency",
      "nitrogen_canopy_resistance"
@@ -11643,9 +11696,11 @@
      "diffusivity",
      "pore_water_velocity",
      "log_conductivity_slope",
+     "vapor_flux_as_liquid",
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
+     "leaching_fraction_water",
      "degree_of_compactness",
      "soil_evaporation_efficiency",
      "nitrogen_canopy_resistance"
@@ -11886,9 +11941,11 @@
      "diffusivity",
      "pore_water_velocity",
      "log_conductivity_slope",
+     "vapor_flux_as_liquid",
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
+     "leaching_fraction_water",
      "degree_of_compactness",
      "soil_evaporation_efficiency",
      "nitrogen_canopy_resistance"
@@ -11959,8 +12016,11 @@
    "connections": {
     "derived_from": [],
     "leads_to": [
+     "vg_theta_33",
+     "vg_theta_1500",
      "vg_capacity",
-     "bc_capacity"
+     "bc_capacity",
+     "vg_field_capacity_matric"
     ],
     "alternatives": [],
     "output_used_by": [
@@ -12050,7 +12110,9 @@
    "reviewed_by": [],
    "connections": {
     "derived_from": [],
-    "leads_to": [],
+    "leads_to": [
+     "campbell_air_porosity_100"
+    ],
     "alternatives": [],
     "output_used_by": [
      "vapor_water_content",
@@ -12425,6 +12487,9 @@
      "potential_per_mass",
      "miller_head",
      "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
+     "evaporation_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -12433,6 +12498,7 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
+     "solute_flux_from_flux_concentration",
      "root_uptake_per_volume",
      "crop_growth_radiation",
      "harvest_index_yield"
@@ -12725,7 +12791,9 @@
     "output_used_by": [
      "darcy"
     ],
-    "same_form": []
+    "same_form": [
+     "storage_update"
+    ]
    }
   },
   {
@@ -12935,6 +13003,9 @@
      "water_storage_layer",
      "miller_head",
      "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
+     "evaporation_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -12943,6 +13014,7 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
+     "solute_flux_from_flux_concentration",
      "root_uptake_per_volume",
      "crop_growth_radiation",
      "harvest_index_yield"
@@ -13972,6 +14044,8 @@
     "derived_from": [],
     "leads_to": [
      "vg_air_entry_retention",
+     "vg_theta_33",
+     "vg_theta_1500",
      "durner_retention",
      "pdi_retention",
      "vg_capacity",
@@ -13979,6 +14053,7 @@
      "vg_mualem",
      "vg_burdine",
      "evaporation_gravity_length",
+     "vg_field_capacity_matric",
      "inflection_head",
      "inflection_water_content",
      "critical_evaporation_head",
@@ -14081,12 +14156,15 @@
     "output_used_by": [
      "vg_retention",
      "vg_air_entry_retention",
+     "vg_theta_33",
+     "vg_theta_1500",
      "vg_capacity",
      "s_index",
      "vg_mualem",
      "vg_burdine",
      "vg_air_entry_mualem",
      "shao_horton_alpha",
+     "vg_field_capacity_matric",
      "air_relative_permeability_vg",
      "inflection_head",
      "inflection_water_content",
@@ -14163,12 +14241,15 @@
     "output_used_by": [
      "vg_retention",
      "vg_air_entry_retention",
+     "vg_theta_33",
+     "vg_theta_1500",
      "vg_capacity",
      "s_index",
      "vg_mualem",
      "vg_burdine",
      "vg_air_entry_mualem",
      "shao_horton_alpha",
+     "vg_field_capacity_matric",
      "air_relative_permeability_vg",
      "inflection_head",
      "inflection_water_content",
@@ -14471,7 +14552,11 @@
    "connections": {
     "derived_from": [],
     "leads_to": [
+     "campbell_theta_33",
+     "campbell_theta_1500",
+     "campbell_air_porosity_100",
      "campbell_conductivity",
+     "campbell_field_capacity_matric",
      "saxton_rawls_b",
      "saxton_rawls_air_entry"
     ],
@@ -14564,6 +14649,516 @@
      "exponential_diffusivity",
      "layer_drainage",
      "ritchie_root_uptake"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "vg_theta_33",
+   "name": "Water content at 33 kPa suction",
+   "known_as": "van Genuchten",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Water retention",
+   "domains": [
+    "water"
+   ],
+   "model": "van_genuchten",
+   "evaluable": true,
+   "expression": "theta_33 = theta_r + (theta_s - theta_r)*(1 + (alpha_vg*33000/(rho_w*g))**n_vg)**(-m_vg)",
+   "where": {},
+   "latex": "\\theta_{33} = \\theta_{r} + \\left( \\theta_{s} - \\theta_{r} \\right) \\, {\\left( 1 + {\\left( \\frac{\\alpha \\times  33000}{\\rho_{w} \\, g} \\right)}^{n} \\right)}^{- m}",
+   "variables": [
+    "theta_33",
+    "theta_r",
+    "theta_s",
+    "m_vg",
+    "n_vg",
+    "alpha_vg",
+    "rho_w",
+    "g"
+   ],
+   "gives": [
+    "theta_33"
+   ],
+   "inputs": [
+    "theta_r",
+    "theta_s",
+    "m_vg",
+    "n_vg",
+    "alpha_vg",
+    "rho_w",
+    "g"
+   ],
+   "inverse": {},
+   "python": "def vg_theta_33(theta_r, theta_s, m_vg, n_vg, alpha_vg, rho_w=1000.0, g=9.80665):\n    \"\"\"Water content at 33 kPa suction.\n    Gives theta_33: Water content at 33 kPa suction [1]\n      theta_r: Residual water content [1]\n      theta_s: Saturated water content [1]\n      m_vg: van Genuchten m [1]\n      n_vg: van Genuchten n [1]\n      alpha_vg: van Genuchten α [m-1]\n      rho_w: Density of liquid water [kg m-3]\n      g: Standard gravity [m s-2]\n    The retention curve at a suction of 33 kPa (h = -337 cm), the classical laboratory threshold for field\n    capacity. In the field it underestimates the water content at field capacity, by 16 to 22 % in Oklahoma\n    (Krueger and Ochsner, 2024). For field capacity by any definition, ask for theta_fc.\n    Source: vangenuchten1980\n    \"\"\"\n    return (theta_r + ((theta_s - theta_r) * ((1.0 + (((alpha_vg * 33000.0) / (rho_w * g)) ** n_vg)) ** (-m_vg))))",
+   "fixed_units": {
+    "theta_33": "1",
+    "theta_r": "1",
+    "theta_s": "1",
+    "alpha_vg": "m-1",
+    "n_vg": "1",
+    "m_vg": "1",
+    "rho_w": "kg m-3",
+    "g": "m s-2"
+   },
+   "requires": [
+    "n_vg > 1"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The retention curve at a suction of 33 kPa (h = -337 cm), the classical laboratory threshold for field capacity. In the field it underestimates the water content at field capacity, by 16 to 22 % in Oklahoma (Krueger and Ochsner, 2024). For field capacity by any definition, ask for theta_fc.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "vangenuchten1980"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_r": 0.061,
+      "theta_s": 0.399,
+      "alpha_vg": "1.112 m-1",
+      "n_vg": 1.472,
+      "m_vg": 0.320652174
+     },
+     "expect": 0.234683697,
+     "kind": "hand",
+     "why": "Rosetta loam"
+    },
+    {
+     "given": {
+      "theta_r": 0.1,
+      "theta_s": 0.5,
+      "alpha_vg": "0.297172 m-1",
+      "n_vg": 2,
+      "m_vg": 0.5
+     },
+     "expect": 0.382842712,
+     "rtol": 1e-05,
+     "kind": "exact",
+     "why": "alpha times the suction head is one",
+     "so S_e = 2^-m": null
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "vg_retention",
+     "effective_saturation"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "campbell_theta_33"
+    ],
+    "output_used_by": [
+     "saxton_rawls_theta_s",
+     "saxton_rawls_b",
+     "saxton_rawls_air_entry",
+     "saxton_rawls_ks",
+     "saxton_rawls_33_density"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "vg_theta_1500",
+   "name": "Water content at 1500 kPa suction",
+   "known_as": "van Genuchten",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Water retention",
+   "domains": [
+    "water"
+   ],
+   "model": "van_genuchten",
+   "evaluable": true,
+   "expression": "theta_1500 = theta_r + (theta_s - theta_r)*(1 + (alpha_vg*1500000/(rho_w*g))**n_vg)**(-m_vg)",
+   "where": {},
+   "latex": "\\theta_{1500} = \\theta_{r} + \\left( \\theta_{s} - \\theta_{r} \\right) \\, {\\left( 1 + {\\left( \\frac{\\alpha \\times  1.5\\times 10^{6}}{\\rho_{w} \\, g} \\right)}^{n} \\right)}^{- m}",
+   "variables": [
+    "theta_1500",
+    "theta_r",
+    "theta_s",
+    "m_vg",
+    "n_vg",
+    "alpha_vg",
+    "rho_w",
+    "g"
+   ],
+   "gives": [
+    "theta_1500"
+   ],
+   "inputs": [
+    "theta_r",
+    "theta_s",
+    "m_vg",
+    "n_vg",
+    "alpha_vg",
+    "rho_w",
+    "g"
+   ],
+   "inverse": {},
+   "python": "def vg_theta_1500(theta_r, theta_s, m_vg, n_vg, alpha_vg, rho_w=1000.0, g=9.80665):\n    \"\"\"Water content at 1500 kPa suction.\n    Gives theta_1500: Water content at 1500 kPa suction [1]\n      theta_r: Residual water content [1]\n      theta_s: Saturated water content [1]\n      m_vg: van Genuchten m [1]\n      n_vg: van Genuchten n [1]\n      alpha_vg: van Genuchten α [m-1]\n      rho_w: Density of liquid water [kg m-3]\n      g: Standard gravity [m s-2]\n    The retention curve at a suction of 1500 kPa (h = -153 m), the usual estimate of the permanent wilting point.\n    Curves fitted without data this dry extrapolate here.\n    Source: vangenuchten1980\n    \"\"\"\n    return (theta_r + ((theta_s - theta_r) * ((1.0 + (((alpha_vg * 1500000.0) / (rho_w * g)) ** n_vg)) ** (-m_vg))))",
+   "fixed_units": {
+    "theta_1500": "1",
+    "theta_r": "1",
+    "theta_s": "1",
+    "alpha_vg": "m-1",
+    "n_vg": "1",
+    "m_vg": "1",
+    "rho_w": "kg m-3",
+    "g": "m s-2"
+   },
+   "requires": [
+    "n_vg > 1"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The retention curve at a suction of 1500 kPa (h = -153 m), the usual estimate of the permanent wilting point. Curves fitted without data this dry extrapolate here.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "vangenuchten1980"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_r": 0.061,
+      "theta_s": 0.399,
+      "alpha_vg": "1.112 m-1",
+      "n_vg": 1.472,
+      "m_vg": 0.320652174
+     },
+     "expect": 0.0909202664,
+     "kind": "hand",
+     "why": "Rosetta loam"
+    },
+    {
+     "given": {
+      "theta_r": 0.1,
+      "theta_s": 0.5,
+      "alpha_vg": "0.00653782 m-1",
+      "n_vg": 2,
+      "m_vg": 0.5
+     },
+     "expect": 0.382842712,
+     "rtol": 1e-05,
+     "kind": "exact",
+     "why": "alpha times the suction head is one",
+     "so S_e = 2^-m": null
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "vg_retention",
+     "effective_saturation"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "campbell_theta_1500"
+    ],
+    "output_used_by": [
+     "available_water_capacity",
+     "fraction_available_water",
+     "integral_energy",
+     "total_evaporable_water",
+     "saxton_rawls_b",
+     "least_limiting_water_range",
+     "ritchie_root_uptake"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "campbell_theta_33",
+   "name": "Water content at 33 kPa suction",
+   "known_as": "Campbell",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Water retention",
+   "domains": [
+    "water"
+   ],
+   "model": "campbell",
+   "evaluable": true,
+   "expression": "theta_33 = theta_s*min(1, (h_e*rho_w*g/33000)**(1/b_c))",
+   "where": {},
+   "latex": "\\theta_{33} = \\theta_{s} \\, \\min \\left( 1 ,\\, {\\left( \\frac{h_{e} \\, \\rho_{w} \\, g}{33000} \\right)}^{1 / b} \\right)",
+   "variables": [
+    "theta_33",
+    "theta_s",
+    "b_c",
+    "g",
+    "h_e",
+    "rho_w"
+   ],
+   "gives": [
+    "theta_33"
+   ],
+   "inputs": [
+    "theta_s",
+    "b_c",
+    "g",
+    "h_e",
+    "rho_w"
+   ],
+   "inverse": {},
+   "python": "def campbell_theta_33(theta_s, b_c, h_e, rho_w=1000.0, g=9.80665):\n    \"\"\"Water content at 33 kPa suction.\n    Gives theta_33: Water content at 33 kPa suction [1]\n      theta_s: Saturated water content [1]\n      b_c: Campbell b [1]\n      h_e: Campbell air-entry suction [m]\n      rho_w: Density of liquid water [kg m-3]\n      g: Standard gravity [m s-2]\n    The retention curve at a suction of 33 kPa (h = -337 cm), the classical laboratory threshold for field\n    capacity. In the field it underestimates the water content at field capacity, by 16 to 22 % in Oklahoma\n    (Krueger and Ochsner, 2024). For field capacity by any definition, ask for theta_fc.\n    Source: campbell1974\n    \"\"\"\n    return (theta_s * min(1.0, ((((h_e * rho_w) * g) / 33000.0) ** (1.0 / b_c))))",
+   "fixed_units": {
+    "theta_33": "1",
+    "theta_s": "1",
+    "h_e": "m",
+    "b_c": "1",
+    "rho_w": "kg m-3",
+    "g": "m s-2"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The retention curve at a suction of 33 kPa (h = -337 cm), the classical laboratory threshold for field capacity. In the field it underestimates the water content at field capacity, by 16 to 22 % in Oklahoma (Krueger and Ochsner, 2024). For field capacity by any definition, ask for theta_fc.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "campbell1974"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_s": 0.451,
+      "h_e": "47.8 cm",
+      "b_c": 5.39
+     },
+     "expect": 0.313999382,
+     "kind": "hand",
+     "why": "Clapp and Hornberger loam"
+    },
+    {
+     "given": {
+      "theta_s": 0.4,
+      "h_e": "0.84130 m",
+      "b_c": 2
+     },
+     "expect": 0.2,
+     "rtol": 0.0001,
+     "kind": "exact",
+     "why": "The suction is four times the air entry",
+     "so the water content is half": null
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "campbell_retention"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "vg_theta_33"
+    ],
+    "output_used_by": [
+     "saxton_rawls_theta_s",
+     "saxton_rawls_b",
+     "saxton_rawls_air_entry",
+     "saxton_rawls_ks",
+     "saxton_rawls_33_density"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "campbell_theta_1500",
+   "name": "Water content at 1500 kPa suction",
+   "known_as": "Campbell",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Water retention",
+   "domains": [
+    "water"
+   ],
+   "model": "campbell",
+   "evaluable": true,
+   "expression": "theta_1500 = theta_s*min(1, (h_e*rho_w*g/1500000)**(1/b_c))",
+   "where": {},
+   "latex": "\\theta_{1500} = \\theta_{s} \\, \\min \\left( 1 ,\\, {\\left( \\frac{h_{e} \\, \\rho_{w} \\, g}{1.5\\times 10^{6}} \\right)}^{1 / b} \\right)",
+   "variables": [
+    "theta_1500",
+    "theta_s",
+    "b_c",
+    "g",
+    "h_e",
+    "rho_w"
+   ],
+   "gives": [
+    "theta_1500"
+   ],
+   "inputs": [
+    "theta_s",
+    "b_c",
+    "g",
+    "h_e",
+    "rho_w"
+   ],
+   "inverse": {},
+   "python": "def campbell_theta_1500(theta_s, b_c, h_e, rho_w=1000.0, g=9.80665):\n    \"\"\"Water content at 1500 kPa suction.\n    Gives theta_1500: Water content at 1500 kPa suction [1]\n      theta_s: Saturated water content [1]\n      b_c: Campbell b [1]\n      h_e: Campbell air-entry suction [m]\n      rho_w: Density of liquid water [kg m-3]\n      g: Standard gravity [m s-2]\n    The retention curve at a suction of 1500 kPa (h = -153 m), the usual estimate of the permanent wilting point.\n    Source: campbell1974\n    \"\"\"\n    return (theta_s * min(1.0, ((((h_e * rho_w) * g) / 1500000.0) ** (1.0 / b_c))))",
+   "fixed_units": {
+    "theta_1500": "1",
+    "theta_s": "1",
+    "h_e": "m",
+    "b_c": "1",
+    "rho_w": "kg m-3",
+    "g": "m s-2"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The retention curve at a suction of 1500 kPa (h = -153 m), the usual estimate of the permanent wilting point.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "campbell1974"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_s": 0.451,
+      "h_e": "47.8 cm",
+      "b_c": 5.39
+     },
+     "expect": 0.154668023,
+     "kind": "hand",
+     "why": "Clapp and Hornberger loam"
+    },
+    {
+     "given": {
+      "theta_s": 0.4,
+      "h_e": "38.2393 m",
+      "b_c": 2
+     },
+     "expect": 0.2,
+     "rtol": 0.0001,
+     "kind": "exact",
+     "why": "The suction is four times the air entry",
+     "so the water content is half": null
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "campbell_retention"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "vg_theta_1500"
+    ],
+    "output_used_by": [
+     "available_water_capacity",
+     "fraction_available_water",
+     "integral_energy",
+     "total_evaporable_water",
+     "saxton_rawls_b",
+     "least_limiting_water_range",
+     "ritchie_root_uptake"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "campbell_air_porosity_100",
+   "name": "Air-filled porosity at a pressure head of -100 cm",
+   "known_as": "Campbell",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Water retention",
+   "domains": [
+    "water",
+    "gas"
+   ],
+   "model": "campbell",
+   "evaluable": true,
+   "expression": "eps_100 = phi - theta_s*min(1, (h_e/100)**(1/b_c))",
+   "where": {},
+   "latex": "\\varepsilon_{100} = \\phi - \\theta_{s} \\, \\min \\left( 1 ,\\, {\\left( \\frac{h_{e}}{100} \\right)}^{1 / b} \\right)",
+   "variables": [
+    "eps_100",
+    "phi",
+    "theta_s",
+    "h_e",
+    "b_c"
+   ],
+   "gives": [
+    "eps_100"
+   ],
+   "inputs": [
+    "phi",
+    "theta_s",
+    "h_e",
+    "b_c"
+   ],
+   "inverse": {},
+   "python": "def campbell_air_porosity_100(phi, theta_s, h_e, b_c):\n    \"\"\"Air-filled porosity at a pressure head of -100 cm.\n    Gives eps_100: Air-filled porosity at a pressure head of -100 cm [1]\n      phi: Total porosity [1]\n      theta_s: Saturated water content [1]\n      h_e: Campbell air-entry suction [cm]\n      b_c: Campbell b [1]\n    The input of moldrup_campbell_gas. Clapp and Hornberger (1978) list their theta_s as the porosity; use it as\n    phi too when the bulk density is not known.\n    Source: campbell1974\n    \"\"\"\n    return (phi - (theta_s * min(1.0, ((h_e / 100.0) ** (1.0 / b_c)))))",
+   "fixed_units": {
+    "eps_100": "1",
+    "phi": "1",
+    "theta_s": "1",
+    "h_e": "cm",
+    "b_c": "1"
+   },
+   "requires": [
+    "phi >= theta_s"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The input of moldrup_campbell_gas. Clapp and Hornberger (1978) list their theta_s as the porosity; use it as phi too when the bulk density is not known.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "campbell1974"
+   ],
+   "tests": [
+    {
+     "given": {
+      "phi": 0.5,
+      "theta_s": 0.451,
+      "h_e": "47.8 cm",
+      "b_c": 5.39
+     },
+     "expect": 0.1067206006,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "phi": 0.5,
+      "theta_s": 0.4,
+      "h_e": "25 cm",
+      "b_c": 2
+     },
+     "expect": 0.3,
+     "kind": "exact",
+     "why": "The suction is four times the air entry",
+     "so the water content is half": null
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "campbell_retention",
+     "air_filled_porosity"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "moldrup_campbell_gas"
     ],
     "same_form": []
    }
@@ -15926,6 +16521,9 @@
      "water_storage_layer",
      "potential_per_mass",
      "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
+     "evaporation_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -15934,6 +16532,7 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
+     "solute_flux_from_flux_concentration",
      "root_uptake_per_volume",
      "crop_growth_radiation",
      "harvest_index_yield"
@@ -16069,8 +16668,12 @@
     "alternatives": [],
     "output_used_by": [
      "campbell_retention",
+     "campbell_theta_33",
+     "campbell_theta_1500",
+     "campbell_air_porosity_100",
      "campbell_conductivity",
      "campbell_drainage",
+     "campbell_field_capacity_matric",
      "saxton_rawls_air_entry",
      "saxton_rawls_ks",
      "moldrup_campbell_gas"
@@ -19066,9 +19669,11 @@
      "degree_of_saturation",
      "pore_water_velocity",
      "log_conductivity_slope",
+     "vapor_flux_as_liquid",
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
+     "leaching_fraction_water",
      "degree_of_compactness",
      "soil_evaporation_efficiency",
      "nitrogen_canopy_resistance"
@@ -19509,6 +20114,7 @@
      "bredehoeft_papadopulos",
      "solute_flux",
      "solute_transport",
+     "solute_flux_from_flux_concentration",
      "mobile_immobile",
      "pore_volumes",
      "solute_travel_time"
@@ -19682,9 +20288,11 @@
      "degree_of_saturation",
      "diffusivity",
      "log_conductivity_slope",
+     "vapor_flux_as_liquid",
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
+     "leaching_fraction_water",
      "degree_of_compactness",
      "soil_evaporation_efficiency",
      "nitrogen_canopy_resistance"
@@ -19838,7 +20446,9 @@
      "root_zone_depletion"
     ],
     "alternatives": [],
-    "output_used_by": [],
+    "output_used_by": [
+     "storage_update"
+    ],
     "same_form": []
    }
   },
@@ -19905,12 +20515,15 @@
    "connections": {
     "derived_from": [],
     "leads_to": [],
-    "alternatives": [],
+    "alternatives": [
+     "infiltration_from_rate"
+    ],
     "output_used_by": [
      "green_ampt_rate",
      "green_ampt_time",
      "talsma_parlange",
-     "haverkamp_infiltration"
+     "haverkamp_infiltration",
+     "leaching_fraction_water"
     ],
     "same_form": []
    }
@@ -21182,7 +21795,8 @@
     "alternatives": [],
     "output_used_by": [
      "profile_water_balance",
-     "root_zone_depletion"
+     "root_zone_depletion",
+     "irrigation_with_leaching"
     ],
     "same_form": []
    }
@@ -21404,7 +22018,8 @@
     "alternatives": [],
     "output_used_by": [
      "profile_water_balance",
-     "root_zone_depletion"
+     "root_zone_depletion",
+     "irrigation_with_leaching"
     ],
     "same_form": [
      "sensing_volume"
@@ -21471,13 +22086,17 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [
-     "profile_water_balance"
+     "profile_water_balance",
+     "leaching_fraction_water"
     ],
     "same_form": [
      "organic_matter_from_carbon",
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "infiltration_from_rate",
+     "rain_from_rate",
+     "evaporation_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -21486,9 +22105,457 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
+     "solute_flux_from_flux_concentration",
      "root_uptake_per_volume",
      "crop_growth_radiation",
      "harvest_index_yield"
+    ]
+   }
+  },
+  {
+   "id": "flux_from_drainage_rate",
+   "name": "Water flux density at the bottom of the profile from the drainage rate",
+   "known_as": "",
+   "layer": "definition",
+   "basis": "definition",
+   "topic": "Water balance",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "q = -q_d",
+   "where": {},
+   "latex": "q = - q_{d}",
+   "variables": [
+    "q",
+    "q_d"
+   ],
+   "gives": [
+    "q",
+    "q_d"
+   ],
+   "inputs": [
+    "q_d"
+   ],
+   "inverse": {
+    "q_d": "-q"
+   },
+   "python": "def flux_from_drainage_rate(q_d):\n    \"\"\"Water flux density at the bottom of the profile from the drainage rate.\n    Gives q: Water flux density (positive upward) [m s-1]\n      q_d: Drainage rate (positive downward) [m s-1]\n    The same flux with the opposite sign; q is positive upward and q_d downward. Upward flow from a water table\n    gives a negative q_d, which is refused.\n    Source: hillel1998\n    \"\"\"\n    return (-q_d)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [
+    "at_profile_bottom"
+   ],
+   "conditions": "",
+   "note": "The same flux with the opposite sign; q is positive upward and q_d downward. Upward flow from a water table gives a negative q_d, which is refused.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "hillel1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "q_d": "2 mm d-1"
+     },
+     "expect": "-2 mm d-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "flux_from_infiltration_rate"
+    ],
+    "output_used_by": [
+     "pore_water_velocity",
+     "continuity",
+     "steady_profile",
+     "gardner_steady_profile",
+     "continuity_3d",
+     "dispersive_thermal_conductivity",
+     "total_heat_flux",
+     "conduction_convection",
+     "coupled_heat",
+     "heat_equation_freezing",
+     "heat_equation_3d",
+     "line_heat_source_flow",
+     "point_heat_source_flow",
+     "stallman",
+     "tracer_amplitude",
+     "tracer_lag",
+     "bredehoeft_papadopulos",
+     "solute_flux",
+     "solute_transport",
+     "solute_flux_from_flux_concentration",
+     "mobile_immobile",
+     "pore_volumes",
+     "solute_travel_time"
+    ],
+    "same_form": [
+     "flux_from_infiltration_rate",
+     "surface_heat_flux_sign",
+     "plate_heat_flux_sign"
+    ]
+   }
+  },
+  {
+   "id": "flux_from_infiltration_rate",
+   "name": "Water flux density at the soil surface from the infiltration rate",
+   "known_as": "",
+   "layer": "definition",
+   "basis": "definition",
+   "topic": "Water balance",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "q = -i_r",
+   "where": {},
+   "latex": "q = - i",
+   "variables": [
+    "q",
+    "i_r"
+   ],
+   "gives": [
+    "q",
+    "i_r"
+   ],
+   "inputs": [
+    "i_r"
+   ],
+   "inverse": {
+    "i_r": "-q"
+   },
+   "python": "def flux_from_infiltration_rate(i_r):\n    \"\"\"Water flux density at the soil surface from the infiltration rate.\n    Gives q: Water flux density (positive upward) [m s-1]\n      i_r: Infiltration rate (positive downward) [m s-1]\n    The same flux with the opposite sign; q is positive upward and i_r downward.\n    Source: hillel1998\n    \"\"\"\n    return (-i_r)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [
+    "at_soil_surface"
+   ],
+   "conditions": "",
+   "note": "The same flux with the opposite sign; q is positive upward and i_r downward.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "hillel1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "i_r": "10 mm h-1"
+     },
+     "expect": "-10 mm h-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "flux_from_drainage_rate"
+    ],
+    "output_used_by": [
+     "pore_water_velocity",
+     "continuity",
+     "steady_profile",
+     "gardner_steady_profile",
+     "continuity_3d",
+     "dispersive_thermal_conductivity",
+     "total_heat_flux",
+     "conduction_convection",
+     "coupled_heat",
+     "heat_equation_freezing",
+     "heat_equation_3d",
+     "line_heat_source_flow",
+     "point_heat_source_flow",
+     "stallman",
+     "tracer_amplitude",
+     "tracer_lag",
+     "bredehoeft_papadopulos",
+     "solute_flux",
+     "solute_transport",
+     "solute_flux_from_flux_concentration",
+     "mobile_immobile",
+     "pore_volumes",
+     "solute_travel_time"
+    ],
+    "same_form": [
+     "flux_from_drainage_rate",
+     "surface_heat_flux_sign",
+     "plate_heat_flux_sign"
+    ]
+   }
+  },
+  {
+   "id": "infiltration_from_rate",
+   "name": "Cumulative infiltration at a constant rate",
+   "known_as": "",
+   "layer": "balance",
+   "basis": "definition",
+   "topic": "Water balance",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "I_c = i_r*t",
+   "where": {},
+   "latex": "I = i \\, t",
+   "variables": [
+    "I_c",
+    "i_r",
+    "t"
+   ],
+   "gives": [
+    "I_c",
+    "i_r",
+    "t"
+   ],
+   "inputs": [
+    "i_r",
+    "t"
+   ],
+   "inverse": {
+    "i_r": "I_c/t",
+    "t": "I_c/i_r"
+   },
+   "python": "def infiltration_from_rate(i_r, t):\n    \"\"\"Cumulative infiltration at a constant rate.\n    Gives I_c: Cumulative infiltration [m]\n      i_r: Infiltration rate (positive downward) [m s-1]\n      t: Time [s]\n    For a constant or mean rate, such as rain below the infiltration capacity. Infiltration capacity falls with\n    time, so use the cumulative equation of a model, not its rate times the time.\n    Source: hillel1998\n    \"\"\"\n    return (i_r * t)",
+   "fixed_units": {},
+   "requires": [
+    "t > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "For a constant or mean rate, such as rain below the infiltration capacity. Infiltration capacity falls with time, so use the cumulative equation of a model, not its rate times the time.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "hillel1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "i_r": "5 mm h-1",
+      "t": "3 h"
+     },
+     "expect": "15 mm",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "infiltration_from_rain"
+    ],
+    "output_used_by": [
+     "green_ampt_rate",
+     "green_ampt_time",
+     "talsma_parlange",
+     "haverkamp_infiltration",
+     "leaching_fraction_water"
+    ],
+    "same_form": [
+     "organic_matter_from_carbon",
+     "water_storage_layer",
+     "potential_per_mass",
+     "miller_head",
+     "drainage_from_rate",
+     "rain_from_rate",
+     "evaporation_from_rate",
+     "vapor_density",
+     "partial_pressure",
+     "henry_law",
+     "gas_diffusivity_soil",
+     "gas_surface_flux_production",
+     "mass_concentration",
+     "linear_isotherm",
+     "kd_from_koc",
+     "solute_flux_from_flux_concentration",
+     "root_uptake_per_volume",
+     "crop_growth_radiation",
+     "harvest_index_yield"
+    ]
+   }
+  },
+  {
+   "id": "rain_from_rate",
+   "name": "Rain from its rate",
+   "known_as": "",
+   "layer": "balance",
+   "basis": "definition",
+   "topic": "Water balance",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "P_r = r_r*t",
+   "where": {},
+   "latex": "P = r \\, t",
+   "variables": [
+    "P_r",
+    "r_r",
+    "t"
+   ],
+   "gives": [
+    "P_r",
+    "r_r",
+    "t"
+   ],
+   "inputs": [
+    "r_r",
+    "t"
+   ],
+   "inverse": {
+    "r_r": "P_r/t",
+    "t": "P_r/r_r"
+   },
+   "python": "def rain_from_rate(r_r, t):\n    \"\"\"Rain from its rate.\n    Gives P_r: Precipitation [m]\n      r_r: Rainfall rate [m s-1]\n      t: Time [s]\n    For a constant or mean rate over the time t.\n    Source: hillel1998\n    \"\"\"\n    return (r_r * t)",
+   "fixed_units": {},
+   "requires": [
+    "t > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "For a constant or mean rate over the time t.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "hillel1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "r_r": "20 mm h-1",
+      "t": "1.5 h"
+     },
+     "expect": "30 mm",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "profile_water_balance",
+     "infiltration_from_rain",
+     "root_zone_depletion",
+     "evaporation_depletion",
+     "curve_number_runoff",
+     "antecedent_precipitation_index",
+     "interception_balance",
+     "gash_interception",
+     "crop_interception",
+     "turfgrass_interception",
+     "capacitor_water_balance"
+    ],
+    "same_form": [
+     "organic_matter_from_carbon",
+     "water_storage_layer",
+     "potential_per_mass",
+     "miller_head",
+     "drainage_from_rate",
+     "infiltration_from_rate",
+     "evaporation_from_rate",
+     "vapor_density",
+     "partial_pressure",
+     "henry_law",
+     "gas_diffusivity_soil",
+     "gas_surface_flux_production",
+     "mass_concentration",
+     "linear_isotherm",
+     "kd_from_koc",
+     "solute_flux_from_flux_concentration",
+     "root_uptake_per_volume",
+     "crop_growth_radiation",
+     "harvest_index_yield"
+    ]
+   }
+  },
+  {
+   "id": "storage_update",
+   "name": "Soil water storage after a change",
+   "known_as": "",
+   "layer": "balance",
+   "basis": "law",
+   "topic": "Water balance",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "W = W_0 + dW",
+   "where": {},
+   "latex": "W = W_{0} + \\Delta W",
+   "variables": [
+    "W",
+    "W_0",
+    "dW"
+   ],
+   "gives": [
+    "W",
+    "W_0",
+    "dW"
+   ],
+   "inputs": [
+    "W_0",
+    "dW"
+   ],
+   "inverse": {
+    "W_0": "W - dW",
+    "dW": "W - W_0"
+   },
+   "python": "def storage_update(W_0, dW):\n    \"\"\"Soil water storage after a change.\n    Gives W: Soil water storage [m]\n      W_0: Soil water storage at the start [m]\n      dW: Change in soil water storage [m]\n    Carries the water balance from one time step to the next.\n    Source: hillel1998\n    \"\"\"\n    return (W_0 + dW)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Carries the water balance from one time step to the next.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "hillel1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "W_0": "120 mm",
+      "dW": "-15 mm"
+     },
+     "expect": "105 mm",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "wilcox_drainage"
+    ],
+    "same_form": [
+     "hydraulic_head"
     ]
    }
   },
@@ -23822,9 +24889,11 @@
      "degree_of_saturation",
      "diffusivity",
      "pore_water_velocity",
+     "vapor_flux_as_liquid",
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
+     "leaching_fraction_water",
      "degree_of_compactness",
      "soil_evaporation_efficiency",
      "nitrogen_canopy_resistance"
@@ -23933,7 +25002,10 @@
      "philip_rate",
      "horton_rate"
     ],
-    "output_used_by": [],
+    "output_used_by": [
+     "flux_from_infiltration_rate",
+     "infiltration_from_rate"
+    ],
     "same_form": []
    }
   },
@@ -24063,6 +25135,8 @@
      "dual_crop_evapotranspiration",
      "crop_evapotranspiration",
      "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
      "soil_moisture_drydown",
      "richards_mixed",
      "richards_head",
@@ -24088,6 +25162,7 @@
      "stage2_evaporation",
      "drainage_characteristic",
      "campbell_drainage",
+     "evaporation_from_rate",
      "profile_drainage_curve",
      "philip_de_vries",
      "heat_balance",
@@ -24128,6 +25203,7 @@
      "solute_surface_pulse",
      "solute_line_pulse",
      "solute_point_pulse",
+     "solute_leached",
      "mobile_immobile",
      "mobile_immobile_exchange",
      "convective_lognormal",
@@ -24566,7 +25642,8 @@
      "green_ampt_rate",
      "green_ampt_time",
      "talsma_parlange",
-     "haverkamp_infiltration"
+     "haverkamp_infiltration",
+     "leaching_fraction_water"
     ],
     "same_form": []
    }
@@ -24643,7 +25720,10 @@
      "green_ampt_rate",
      "horton_rate"
     ],
-    "output_used_by": [],
+    "output_used_by": [
+     "flux_from_infiltration_rate",
+     "infiltration_from_rate"
+    ],
     "same_form": []
    }
   },
@@ -24931,12 +26011,15 @@
      "vg_mualem_constraint",
      "vg_burdine_constraint",
      "vg_air_entry_retention",
+     "vg_theta_33",
+     "vg_theta_1500",
      "vg_capacity",
      "s_index",
      "vg_air_entry_mualem",
      "shao_horton_alpha",
      "evaporation_gravity_length",
      "field_capacity_flux",
+     "vg_field_capacity_matric",
      "inflection_head",
      "tillage_dry_limit"
     ],
@@ -25029,9 +26112,12 @@
     "output_used_by": [
      "vg_retention",
      "vg_air_entry_retention",
+     "vg_theta_33",
+     "vg_theta_1500",
      "vg_capacity",
      "vg_air_entry_mualem",
      "evaporation_gravity_length",
+     "vg_field_capacity_matric",
      "inflection_head",
      "critical_evaporation_head",
      "tangent_air_entry_head"
@@ -25427,7 +26513,10 @@
      "green_ampt_rate",
      "philip_rate"
     ],
-    "output_used_by": [],
+    "output_used_by": [
+     "flux_from_infiltration_rate",
+     "infiltration_from_rate"
+    ],
     "same_form": []
    }
   },
@@ -25507,7 +26596,8 @@
      "green_ampt_rate",
      "green_ampt_time",
      "talsma_parlange",
-     "haverkamp_infiltration"
+     "haverkamp_infiltration",
+     "leaching_fraction_water"
     ],
     "same_form": []
    }
@@ -25585,7 +26675,8 @@
      "green_ampt_rate",
      "green_ampt_time",
      "talsma_parlange",
-     "haverkamp_infiltration"
+     "haverkamp_infiltration",
+     "leaching_fraction_water"
     ],
     "same_form": [
      "profile_drainage_curve"
@@ -25668,7 +26759,8 @@
      "green_ampt_rate",
      "green_ampt_time",
      "talsma_parlange",
-     "haverkamp_infiltration"
+     "haverkamp_infiltration",
+     "leaching_fraction_water"
     ],
     "same_form": []
    }
@@ -25752,7 +26844,8 @@
      "green_ampt_rate",
      "green_ampt_time",
      "talsma_parlange",
-     "haverkamp_infiltration"
+     "haverkamp_infiltration",
+     "leaching_fraction_water"
     ],
     "same_form": []
    }
@@ -25838,6 +26931,8 @@
      "dual_crop_evapotranspiration",
      "crop_evapotranspiration",
      "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
      "soil_moisture_drydown",
      "richards_mixed",
      "richards_head",
@@ -25863,6 +26958,7 @@
      "stage2_evaporation",
      "drainage_characteristic",
      "campbell_drainage",
+     "evaporation_from_rate",
      "profile_drainage_curve",
      "philip_de_vries",
      "heat_balance",
@@ -25903,6 +26999,7 @@
      "solute_surface_pulse",
      "solute_line_pulse",
      "solute_point_pulse",
+     "solute_leached",
      "mobile_immobile",
      "mobile_immobile_exchange",
      "convective_lognormal",
@@ -26003,6 +27100,8 @@
      "dual_crop_evapotranspiration",
      "crop_evapotranspiration",
      "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
      "soil_moisture_drydown",
      "richards_mixed",
      "richards_head",
@@ -26028,6 +27127,7 @@
      "stage2_evaporation",
      "drainage_characteristic",
      "campbell_drainage",
+     "evaporation_from_rate",
      "profile_drainage_curve",
      "philip_de_vries",
      "heat_balance",
@@ -26068,6 +27168,7 @@
      "solute_surface_pulse",
      "solute_line_pulse",
      "solute_point_pulse",
+     "solute_leached",
      "mobile_immobile",
      "mobile_immobile_exchange",
      "convective_lognormal",
@@ -26566,7 +27667,8 @@
      "layer_drainage"
     ],
     "output_used_by": [
-     "drainage_from_rate"
+     "drainage_from_rate",
+     "flux_from_drainage_rate"
     ],
     "same_form": []
    }
@@ -26893,7 +27995,9 @@
     ],
     "leads_to": [],
     "alternatives": [
-     "field_capacity_flux"
+     "field_capacity_flux",
+     "vg_field_capacity_matric",
+     "campbell_field_capacity_matric"
     ],
     "output_used_by": [
      "available_water_capacity",
@@ -26946,7 +28050,7 @@
     "K_s"
    ],
    "inverse": {},
-   "python": "def field_capacity_flux(theta_r, theta_s, n_vg, K_s, q_fc=1.1574074e-09):\n    \"\"\"Flux-based field capacity.\n    Gives theta_fc: Water content at field capacity [m3 m-3]\n      theta_r: Residual water content [m3 m-3]\n      theta_s: Saturated water content [m3 m-3]\n      n_vg: van Genuchten n [1]\n      K_s: Saturated hydraulic conductivity [m s-1]\n      q_fc: Drainage rate that defines field capacity [m s-1]\n    Fitted to simulated drainage. The default drainage rate considered negligible is 0.01 cm/d.\n    Source: twarakavi2009\n    \"\"\"\n    return (theta_r + ((theta_s - theta_r) * (n_vg ** (0.6 * log10((q_fc / K_s))))))",
+   "python": "def field_capacity_flux(theta_r, theta_s, n_vg, K_s, q_fc=1.1574074e-09):\n    \"\"\"Flux-based field capacity.\n    Gives theta_fc: Water content at field capacity [m3 m-3]\n      theta_r: Residual water content [m3 m-3]\n      theta_s: Saturated water content [m3 m-3]\n      n_vg: van Genuchten n [1]\n      K_s: Saturated hydraulic conductivity [m s-1]\n      q_fc: Drainage rate that defines field capacity [m s-1]\n    Fitted to simulated drainage. The default drainage rate considered negligible is 0.01 cm/d. With the Rosetta\n    class parameters this gives less water than the retention curve at 33 kPa in most classes, while field records\n    place field capacity near -7.4 kPa (Krueger and Ochsner, 2024). To define field capacity by a matric potential\n    instead, give psi_fc (vg_field_capacity_matric).\n    Source: twarakavi2009\n    \"\"\"\n    return (theta_r + ((theta_s - theta_r) * (n_vg ** (0.6 * log10((q_fc / K_s))))))",
    "fixed_units": {},
    "requires": [
     "n_vg > 1",
@@ -26956,7 +28060,7 @@
    "valid": [],
    "assumptions": [],
    "conditions": "",
-   "note": "Fitted to simulated drainage. The default drainage rate considered negligible is 0.01 cm/d.",
+   "note": "Fitted to simulated drainage. The default drainage rate considered negligible is 0.01 cm/d. With the Rosetta class parameters this gives less water than the retention curve at 33 kPa in most classes, while field records place field capacity near -7.4 kPa (Krueger and Ochsner, 2024). To define field capacity by a matric potential instead, give psi_fc (vg_field_capacity_matric).",
    "fitted_to": null,
    "solver": null,
    "solutions": [],
@@ -26992,7 +28096,231 @@
     "derived_from": [],
     "leads_to": [],
     "alternatives": [
-     "field_capacity_nachabe"
+     "field_capacity_nachabe",
+     "vg_field_capacity_matric",
+     "campbell_field_capacity_matric"
+    ],
+    "output_used_by": [
+     "available_water_capacity",
+     "fraction_available_water",
+     "integral_energy",
+     "total_evaporable_water",
+     "least_limiting_water_range",
+     "evaporation_reduction_moisture",
+     "surface_humidity_moisture",
+     "soil_resistance_field_capacity",
+     "stage2_coefficient_field_capacity",
+     "stage2_layer_factor",
+     "stage2_layer_exponent",
+     "layer_drainage"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "vg_field_capacity_matric",
+   "name": "Field capacity at a chosen matric potential",
+   "known_as": "van Genuchten",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Drainage",
+   "domains": [
+    "water"
+   ],
+   "model": "van_genuchten",
+   "evaluable": true,
+   "expression": "theta_fc = theta_r + (theta_s - theta_r)*(1 + (-alpha_vg*psi_fc/(rho_w*g))**n_vg)**(-m_vg)",
+   "where": {},
+   "latex": "\\theta_{fc} = \\theta_{r} + \\left( \\theta_{s} - \\theta_{r} \\right) \\, {\\left( 1 + {\\left( \\frac{- \\alpha \\, \\psi_{fc}}{\\rho_{w} \\, g} \\right)}^{n} \\right)}^{- m}",
+   "variables": [
+    "theta_fc",
+    "theta_r",
+    "theta_s",
+    "m_vg",
+    "n_vg",
+    "psi_fc",
+    "rho_w",
+    "g",
+    "alpha_vg"
+   ],
+   "gives": [
+    "theta_fc"
+   ],
+   "inputs": [
+    "theta_r",
+    "theta_s",
+    "m_vg",
+    "n_vg",
+    "psi_fc",
+    "rho_w",
+    "g",
+    "alpha_vg"
+   ],
+   "inverse": {},
+   "python": "def vg_field_capacity_matric(theta_r, theta_s, m_vg, n_vg, psi_fc, alpha_vg, rho_w=1000.0, g=9.80665):\n    \"\"\"Field capacity at a chosen matric potential.\n    Gives theta_fc: Water content at field capacity [m3 m-3]\n      theta_r: Residual water content [m3 m-3]\n      theta_s: Saturated water content [m3 m-3]\n      m_vg: van Genuchten m [1]\n      n_vg: van Genuchten n [1]\n      psi_fc: Matric potential that defines field capacity [Pa]\n      alpha_vg: van Genuchten α [m-1]\n      rho_w: Density of liquid water [kg m-3]\n      g: Standard gravity [m s-2]\n    The retention curve at the matric potential chosen to define field capacity. In Oklahoma -33 kPa and -10 kPa\n    underestimated the water content at field capacity, by 16 to 22 % and by 3 to 4 %, and about -7.4 kPa fitted\n    best (Krueger and Ochsner, 2024). No single threshold suits all soils.\n    Source: vangenuchten1980, krueger2024\n    \"\"\"\n    return (theta_r + ((theta_s - theta_r) * ((1.0 + ((((-alpha_vg) * psi_fc) / (rho_w * g)) ** n_vg)) ** (-m_vg))))",
+   "fixed_units": {},
+   "requires": [
+    "n_vg > 1",
+    "psi_fc < 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The retention curve at the matric potential chosen to define field capacity. In Oklahoma -33 kPa and -10 kPa underestimated the water content at field capacity, by 16 to 22 % and by 3 to 4 %, and about -7.4 kPa fitted best (Krueger and Ochsner, 2024). No single threshold suits all soils.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "vangenuchten1980",
+    "krueger2024"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_r": 0.061,
+      "theta_s": 0.399,
+      "alpha_vg": "1.112 m-1",
+      "n_vg": 1.472,
+      "m_vg": 0.320652174,
+      "psi_fc": "-10 kPa"
+     },
+     "expect": 0.32336987,
+     "kind": "hand",
+     "why": "Rosetta loam"
+    },
+    {
+     "given": {
+      "theta_r": 0.1,
+      "theta_s": 0.5,
+      "alpha_vg": "0.980665 m-1",
+      "n_vg": 2,
+      "m_vg": 0.5,
+      "psi_fc": "-10 kPa"
+     },
+     "expect": 0.382842712,
+     "rtol": 1e-07,
+     "kind": "exact",
+     "why": "alpha times the suction head is one",
+     "so S_e = 2^-m": null
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "vg_retention",
+     "effective_saturation"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "field_capacity_nachabe",
+     "field_capacity_flux",
+     "campbell_field_capacity_matric"
+    ],
+    "output_used_by": [
+     "available_water_capacity",
+     "fraction_available_water",
+     "integral_energy",
+     "total_evaporable_water",
+     "least_limiting_water_range",
+     "evaporation_reduction_moisture",
+     "surface_humidity_moisture",
+     "soil_resistance_field_capacity",
+     "stage2_coefficient_field_capacity",
+     "stage2_layer_factor",
+     "stage2_layer_exponent",
+     "layer_drainage"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "campbell_field_capacity_matric",
+   "name": "Field capacity at a chosen matric potential",
+   "known_as": "Campbell",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Drainage",
+   "domains": [
+    "water"
+   ],
+   "model": "campbell",
+   "evaluable": true,
+   "expression": "theta_fc = theta_s*min(1, (-h_e*rho_w*g/psi_fc)**(1/b_c))",
+   "where": {},
+   "latex": "\\theta_{fc} = \\theta_{s} \\, \\min \\left( 1 ,\\, {\\left( \\frac{- h_{e} \\, \\rho_{w} \\, g}{\\psi_{fc}} \\right)}^{1 / b} \\right)",
+   "variables": [
+    "theta_fc",
+    "theta_s",
+    "psi_fc",
+    "b_c",
+    "g",
+    "rho_w",
+    "h_e"
+   ],
+   "gives": [
+    "theta_fc"
+   ],
+   "inputs": [
+    "theta_s",
+    "psi_fc",
+    "b_c",
+    "g",
+    "rho_w",
+    "h_e"
+   ],
+   "inverse": {},
+   "python": "def campbell_field_capacity_matric(theta_s, psi_fc, b_c, h_e, rho_w=1000.0, g=9.80665):\n    \"\"\"Field capacity at a chosen matric potential.\n    Gives theta_fc: Water content at field capacity [m3 m-3]\n      theta_s: Saturated water content [m3 m-3]\n      psi_fc: Matric potential that defines field capacity [Pa]\n      b_c: Campbell b [1]\n      h_e: Campbell air-entry suction [m]\n      rho_w: Density of liquid water [kg m-3]\n      g: Standard gravity [m s-2]\n    The retention curve at the matric potential chosen to define field capacity. In Oklahoma about -7.4 kPa fitted\n    best (Krueger and Ochsner, 2024).\n    Source: campbell1974, krueger2024\n    \"\"\"\n    return (theta_s * min(1.0, (((((-h_e) * rho_w) * g) / psi_fc) ** (1.0 / b_c))))",
+   "fixed_units": {},
+   "requires": [
+    "psi_fc < 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The retention curve at the matric potential chosen to define field capacity. In Oklahoma about -7.4 kPa fitted best (Krueger and Ochsner, 2024).",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "campbell1974",
+    "krueger2024"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_s": 0.451,
+      "h_e": "47.8 cm",
+      "b_c": 5.39,
+      "psi_fc": "-10 kPa"
+     },
+     "expect": 0.391857388,
+     "kind": "hand",
+     "why": "Clapp and Hornberger loam"
+    },
+    {
+     "given": {
+      "theta_s": 0.4,
+      "h_e": "0.254929053 m",
+      "b_c": 2,
+      "psi_fc": "-10 kPa"
+     },
+     "expect": 0.2,
+     "rtol": 1e-07,
+     "kind": "exact",
+     "why": "The suction is four times the air entry",
+     "so the water content is half": null
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "campbell_retention"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "field_capacity_nachabe",
+     "field_capacity_flux",
+     "vg_field_capacity_matric"
     ],
     "output_used_by": [
      "available_water_capacity",
@@ -29103,11 +30431,101 @@
      "surface_vapor_flux"
     ],
     "output_used_by": [
+     "evaporation_from_rate",
      "soil_evaporation_efficiency",
      "ritchie_potential_transpiration"
     ],
     "same_form": [
      "gas_concentration"
+    ]
+   }
+  },
+  {
+   "id": "evaporation_from_rate",
+   "name": "Cumulative evaporation at a constant rate",
+   "known_as": "",
+   "layer": "balance",
+   "basis": "definition",
+   "topic": "Water balance",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "E_c = E_r*t",
+   "where": {},
+   "latex": "E = E_{r} \\, t",
+   "variables": [
+    "E_c",
+    "E_r",
+    "t"
+   ],
+   "gives": [
+    "E_c",
+    "E_r",
+    "t"
+   ],
+   "inputs": [
+    "E_r",
+    "t"
+   ],
+   "inverse": {
+    "E_r": "E_c/t",
+    "t": "E_c/E_r"
+   },
+   "python": "def evaporation_from_rate(E_r, t):\n    \"\"\"Cumulative evaporation at a constant rate.\n    Gives E_c: Cumulative evaporation [m]\n      E_r: Evaporation rate [m s-1]\n      t: Time [s]\n    For a constant or mean rate, as in stage 1. When the soil dries the rate falls; use a stage-2 equation then.\n    Source: hillel1998\n    \"\"\"\n    return (E_r * t)",
+   "fixed_units": {},
+   "requires": [
+    "t > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "For a constant or mean rate, as in stage 1. When the soil dries the rate falls; use a stage-2 equation then.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "hillel1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "E_r": "4 mm d-1",
+      "t": "3 d"
+     },
+     "expect": "12 mm",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "capacitor_water_balance"
+    ],
+    "same_form": [
+     "organic_matter_from_carbon",
+     "water_storage_layer",
+     "potential_per_mass",
+     "miller_head",
+     "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
+     "vapor_density",
+     "partial_pressure",
+     "henry_law",
+     "gas_diffusivity_soil",
+     "gas_surface_flux_production",
+     "mass_concentration",
+     "linear_isotherm",
+     "kd_from_koc",
+     "solute_flux_from_flux_concentration",
+     "root_uptake_per_volume",
+     "crop_growth_radiation",
+     "harvest_index_yield"
     ]
    }
   },
@@ -29350,7 +30768,8 @@
      "layer_drainage"
     ],
     "output_used_by": [
-     "drainage_from_rate"
+     "drainage_from_rate",
+     "flux_from_drainage_rate"
     ],
     "same_form": []
    }
@@ -29434,14 +30853,21 @@
      "kelvin",
      "adsorbed_film",
      "tensiometer",
+     "vg_theta_33",
+     "vg_theta_1500",
+     "campbell_theta_33",
+     "campbell_theta_1500",
      "permeability",
      "poiseuille",
      "tube_velocity",
      "capillary_bundle_conductivity",
      "marshall_conductivity",
      "millington_quirk_conductivity",
+     "vg_field_capacity_matric",
+     "campbell_field_capacity_matric",
      "evaporation_from_latent_heat",
      "vapor_water_content",
+     "vapor_flux_as_liquid",
      "isothermal_vapor_conductivity",
      "thermal_vapor_conductivity",
      "freezing_head",
@@ -30106,6 +31532,9 @@
      "potential_per_mass",
      "miller_head",
      "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
+     "evaporation_from_rate",
      "partial_pressure",
      "henry_law",
      "gas_diffusivity_soil",
@@ -30113,6 +31542,7 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
+     "solute_flux_from_flux_concentration",
      "root_uptake_per_volume",
      "crop_growth_radiation",
      "harvest_index_yield"
@@ -30710,7 +32140,7 @@
     "ideal_gas"
    ],
    "conditions": "",
-   "note": "A mass flux. Divide by the density of liquid water to compare it with Darcy's flux.",
+   "note": "A mass flux. Divide by the density of liquid water to compare it with Darcy's flux (vapor_flux_as_liquid).",
    "fitted_to": null,
    "solver": null,
    "solutions": [
@@ -30735,6 +32165,89 @@
      "darcy",
      "fourier",
      "fick_gas"
+    ]
+   }
+  },
+  {
+   "id": "vapor_flux_as_liquid",
+   "name": "Vapor flux as a flux of liquid water",
+   "known_as": "",
+   "layer": "definition",
+   "basis": "definition",
+   "topic": "Vapor flow",
+   "domains": [
+    "water",
+    "gas"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "q_v = J_v/rho_w",
+   "where": {},
+   "latex": "q_{v} = \\frac{J_{v}}{\\rho_{w}}",
+   "variables": [
+    "q_v",
+    "J_v",
+    "rho_w"
+   ],
+   "gives": [
+    "q_v",
+    "J_v"
+   ],
+   "inputs": [
+    "J_v",
+    "rho_w"
+   ],
+   "inverse": {
+    "J_v": "q_v*rho_w"
+   },
+   "python": "def vapor_flux_as_liquid(J_v, rho_w=1000.0):\n    \"\"\"Vapor flux as a flux of liquid water.\n    Gives q_v: Vapor flux as liquid water (positive upward) [m s-1]\n      J_v: Vapor mass flux (positive upward) [kg m-2 s-1]\n      rho_w: Density of liquid water [kg m-3]\n    The volume of liquid water that the vapor would make, per area and time, to compare with Darcy's flux or add\n    to it.\n    Source: philip1957devries\n    \"\"\"\n    return (J_v / rho_w)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The volume of liquid water that the vapor would make, per area and time, to compare with Darcy's flux or add to it.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "philip1957devries"
+   ],
+   "tests": [
+    {
+     "given": {
+      "J_v": "1.0e-6 kg m-2 s-1",
+      "rho_w": "1000 kg m-3"
+     },
+     "expect": "1.0e-9 m s-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "total_heat_flux",
+     "coupled_heat"
+    ],
+    "same_form": [
+     "bulk_density",
+     "particle_density",
+     "gravimetric_water_content",
+     "volumetric_water_content",
+     "degree_of_saturation",
+     "diffusivity",
+     "pore_water_velocity",
+     "log_conductivity_slope",
+     "thermal_diffusivity",
+     "wien_displacement",
+     "leaching_fraction",
+     "leaching_fraction_water",
+     "degree_of_compactness",
+     "soil_evaporation_efficiency",
+     "nitrogen_canopy_resistance"
     ]
    }
   },
@@ -31077,7 +32590,9 @@
      "philip_de_vries",
      "total_heat_flux"
     ],
-    "alternatives": [],
+    "alternatives": [
+     "vapor_flux_as_liquid"
+    ],
     "output_used_by": [],
     "same_form": []
    }
@@ -33350,8 +34865,12 @@
     ],
     "output_used_by": [
      "campbell_retention",
+     "campbell_theta_33",
+     "campbell_theta_1500",
+     "campbell_air_porosity_100",
      "campbell_conductivity",
      "campbell_drainage",
+     "campbell_field_capacity_matric",
      "saxton_rawls_air_entry",
      "saxton_rawls_ks",
      "moldrup_campbell_gas"
@@ -33423,7 +34942,11 @@
      "saxton_rawls_air_entry"
     ],
     "output_used_by": [
-     "campbell_retention"
+     "campbell_retention",
+     "campbell_theta_33",
+     "campbell_theta_1500",
+     "campbell_air_porosity_100",
+     "campbell_field_capacity_matric"
     ],
     "same_form": []
    }
@@ -33495,6 +35018,11 @@
     "output_used_by": [
      "effective_saturation",
      "campbell_retention",
+     "vg_theta_33",
+     "vg_theta_1500",
+     "campbell_theta_33",
+     "campbell_theta_1500",
+     "campbell_air_porosity_100",
      "fredlund_xing_retention",
      "pdi_retention",
      "vg_capacity",
@@ -33513,6 +35041,8 @@
      "campbell_drainage",
      "field_capacity_nachabe",
      "field_capacity_flux",
+     "vg_field_capacity_matric",
+     "campbell_field_capacity_matric",
      "vapor_enhancement",
      "saxton_rawls_air_entry",
      "saxton_rawls_ks",
@@ -33872,6 +35402,11 @@
     "output_used_by": [
      "effective_saturation",
      "campbell_retention",
+     "vg_theta_33",
+     "vg_theta_1500",
+     "campbell_theta_33",
+     "campbell_theta_1500",
+     "campbell_air_porosity_100",
      "fredlund_xing_retention",
      "pdi_retention",
      "vg_capacity",
@@ -33890,6 +35425,8 @@
      "campbell_drainage",
      "field_capacity_nachabe",
      "field_capacity_flux",
+     "vg_field_capacity_matric",
+     "campbell_field_capacity_matric",
      "vapor_enhancement",
      "saxton_rawls_air_entry",
      "saxton_rawls_ks",
@@ -33972,8 +35509,12 @@
     ],
     "output_used_by": [
      "campbell_retention",
+     "campbell_theta_33",
+     "campbell_theta_1500",
+     "campbell_air_porosity_100",
      "campbell_conductivity",
      "campbell_drainage",
+     "campbell_field_capacity_matric",
      "saxton_rawls_air_entry",
      "saxton_rawls_ks",
      "moldrup_campbell_gas"
@@ -34060,7 +35601,11 @@
      "cosby_air_entry"
     ],
     "output_used_by": [
-     "campbell_retention"
+     "campbell_retention",
+     "campbell_theta_33",
+     "campbell_theta_1500",
+     "campbell_air_porosity_100",
+     "campbell_field_capacity_matric"
     ],
     "same_form": []
    }
@@ -34324,6 +35869,11 @@
     "output_used_by": [
      "effective_saturation",
      "campbell_retention",
+     "vg_theta_33",
+     "vg_theta_1500",
+     "campbell_theta_33",
+     "campbell_theta_1500",
+     "campbell_air_porosity_100",
      "fredlund_xing_retention",
      "pdi_retention",
      "vg_capacity",
@@ -34342,6 +35892,8 @@
      "campbell_drainage",
      "field_capacity_nachabe",
      "field_capacity_flux",
+     "vg_field_capacity_matric",
+     "campbell_field_capacity_matric",
      "vapor_enhancement",
      "saxton_rawls_air_entry",
      "saxton_rawls_ks",
@@ -34436,9 +35988,12 @@
     "output_used_by": [
      "vg_retention",
      "vg_air_entry_retention",
+     "vg_theta_33",
+     "vg_theta_1500",
      "vg_capacity",
      "vg_air_entry_mualem",
      "evaporation_gravity_length",
+     "vg_field_capacity_matric",
      "inflection_head",
      "critical_evaporation_head",
      "tangent_air_entry_head"
@@ -34526,12 +36081,15 @@
      "vg_mualem_constraint",
      "vg_burdine_constraint",
      "vg_air_entry_retention",
+     "vg_theta_33",
+     "vg_theta_1500",
      "vg_capacity",
      "s_index",
      "vg_air_entry_mualem",
      "shao_horton_alpha",
      "evaporation_gravity_length",
      "field_capacity_flux",
+     "vg_field_capacity_matric",
      "inflection_head",
      "tillage_dry_limit"
     ],
@@ -37439,8 +38997,10 @@
      "diffusivity",
      "pore_water_velocity",
      "log_conductivity_slope",
+     "vapor_flux_as_liquid",
      "wien_displacement",
      "leaching_fraction",
+     "leaching_fraction_water",
      "degree_of_compactness",
      "soil_evaporation_efficiency",
      "nitrogen_canopy_resistance"
@@ -37655,7 +39215,9 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [
-     "heat_balance"
+     "heat_balance",
+     "surface_heat_flux_sign",
+     "plate_heat_flux_sign"
     ],
     "same_form": [
      "darcy_column"
@@ -38907,7 +40469,9 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [
-     "heat_balance"
+     "heat_balance",
+     "surface_heat_flux_sign",
+     "plate_heat_flux_sign"
     ],
     "same_form": []
    }
@@ -39590,6 +41154,7 @@
      "bredehoeft_papadopulos",
      "solute_flux",
      "solute_transport",
+     "solute_flux_from_flux_concentration",
      "mobile_immobile",
      "pore_volumes",
      "solute_travel_time"
@@ -41138,6 +42703,7 @@
      "bredehoeft_papadopulos",
      "solute_flux",
      "solute_transport",
+     "solute_flux_from_flux_concentration",
      "mobile_immobile",
      "pore_volumes",
      "solute_travel_time"
@@ -41400,7 +42966,9 @@
    "connections": {
     "derived_from": [],
     "leads_to": [],
-    "alternatives": [],
+    "alternatives": [
+     "surface_heat_flux_sign"
+    ],
     "output_used_by": [
      "penman_monteith",
      "priestley_taylor",
@@ -41408,6 +42976,147 @@
      "surface_energy_balance"
     ],
     "same_form": []
+   }
+  },
+  {
+   "id": "surface_heat_flux_sign",
+   "name": "Soil heat flux at the surface from the heat flux density",
+   "known_as": "",
+   "layer": "definition",
+   "basis": "definition",
+   "topic": "Surface energy balance",
+   "domains": [
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "G_0 = -q_H",
+   "where": {},
+   "latex": "G = - q_{H}",
+   "variables": [
+    "G_0",
+    "q_H"
+   ],
+   "gives": [
+    "G_0",
+    "q_H"
+   ],
+   "inputs": [
+    "q_H"
+   ],
+   "inverse": {
+    "q_H": "-G_0"
+   },
+   "python": "def surface_heat_flux_sign(q_H):\n    \"\"\"Soil heat flux at the surface from the heat flux density.\n    Gives G_0: Soil heat flux at the surface (positive downward) [W m-2]\n      q_H: Heat flux density (positive upward) [W m-2]\n    The same flux with the opposite sign; q_H is positive upward, as z is, and G_0 downward, as in the surface\n    energy balance.\n    Source: jury2004\n    \"\"\"\n    return (-q_H)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [
+    "at_soil_surface"
+   ],
+   "conditions": "",
+   "note": "The same flux with the opposite sign; q_H is positive upward, as z is, and G_0 downward, as in the surface energy balance.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "jury2004"
+   ],
+   "tests": [
+    {
+     "given": {
+      "q_H": "-50 W m-2"
+     },
+     "expect": "50 W m-2",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "surface_heat_flux_storage"
+    ],
+    "output_used_by": [
+     "penman_monteith",
+     "priestley_taylor",
+     "fao56_reference_et",
+     "surface_energy_balance"
+    ],
+    "same_form": [
+     "flux_from_drainage_rate",
+     "flux_from_infiltration_rate",
+     "plate_heat_flux_sign"
+    ]
+   }
+  },
+  {
+   "id": "plate_heat_flux_sign",
+   "name": "Soil heat flux at the plate from the heat flux density",
+   "known_as": "",
+   "layer": "definition",
+   "basis": "definition",
+   "topic": "Surface energy balance",
+   "domains": [
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "G_z = -q_H",
+   "where": {},
+   "latex": "G_{z} = - q_{H}",
+   "variables": [
+    "G_z",
+    "q_H"
+   ],
+   "gives": [
+    "G_z",
+    "q_H"
+   ],
+   "inputs": [
+    "q_H"
+   ],
+   "inverse": {
+    "q_H": "-G_z"
+   },
+   "python": "def plate_heat_flux_sign(q_H):\n    \"\"\"Soil heat flux at the plate from the heat flux density.\n    Gives G_z: Soil heat flux at the plate (positive downward) [W m-2]\n      q_H: Heat flux density (positive upward) [W m-2]\n    The same flux with the opposite sign; q_H is positive upward and G_z downward. The flux at the plate is not\n    the flux at the surface; surface_heat_flux_storage links them.\n    Source: jury2004\n    \"\"\"\n    return (-q_H)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [
+    "at_plate_depth"
+   ],
+   "conditions": "",
+   "note": "The same flux with the opposite sign; q_H is positive upward and G_z downward. The flux at the plate is not the flux at the surface; surface_heat_flux_storage links them.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "jury2004"
+   ],
+   "tests": [
+    {
+     "given": {
+      "q_H": "20 W m-2"
+     },
+     "expect": "-20 W m-2",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "surface_heat_flux_storage"
+    ],
+    "same_form": [
+     "flux_from_drainage_rate",
+     "flux_from_infiltration_rate",
+     "surface_heat_flux_sign"
+    ]
    }
   },
   {
@@ -41566,8 +43275,10 @@
      "diffusivity",
      "pore_water_velocity",
      "log_conductivity_slope",
+     "vapor_flux_as_liquid",
      "thermal_diffusivity",
      "leaching_fraction",
+     "leaching_fraction_water",
      "degree_of_compactness",
      "soil_evaporation_efficiency",
      "nitrogen_canopy_resistance"
@@ -41934,6 +43645,7 @@
      "evaporation_from_latent_heat"
     ],
     "output_used_by": [
+     "evaporation_from_rate",
      "soil_evaporation_efficiency",
      "ritchie_potential_transpiration"
     ],
@@ -42179,6 +43891,9 @@
      "potential_per_mass",
      "miller_head",
      "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
+     "evaporation_from_rate",
      "vapor_density",
      "henry_law",
      "gas_diffusivity_soil",
@@ -42186,6 +43901,7 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
+     "solute_flux_from_flux_concentration",
      "root_uptake_per_volume",
      "crop_growth_radiation",
      "harvest_index_yield"
@@ -42512,6 +44228,9 @@
      "potential_per_mass",
      "miller_head",
      "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
+     "evaporation_from_rate",
      "vapor_density",
      "partial_pressure",
      "gas_diffusivity_soil",
@@ -42519,6 +44238,7 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
+     "solute_flux_from_flux_concentration",
      "root_uptake_per_volume",
      "crop_growth_radiation",
      "harvest_index_yield"
@@ -43465,6 +45185,9 @@
      "potential_per_mass",
      "miller_head",
      "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
+     "evaporation_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -43472,6 +45195,7 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
+     "solute_flux_from_flux_concentration",
      "root_uptake_per_volume",
      "crop_growth_radiation",
      "harvest_index_yield"
@@ -45500,6 +47224,9 @@
      "potential_per_mass",
      "miller_head",
      "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
+     "evaporation_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -45507,6 +47234,7 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
+     "solute_flux_from_flux_concentration",
      "root_uptake_per_volume",
      "crop_growth_radiation",
      "harvest_index_yield"
@@ -46338,6 +48066,9 @@
      "potential_per_mass",
      "miller_head",
      "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
+     "evaporation_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -46345,6 +48076,7 @@
      "gas_surface_flux_production",
      "linear_isotherm",
      "kd_from_koc",
+     "solute_flux_from_flux_concentration",
      "root_uptake_per_volume",
      "crop_growth_radiation",
      "harvest_index_yield"
@@ -46531,6 +48263,9 @@
      "potential_per_mass",
      "miller_head",
      "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
+     "evaporation_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -46538,6 +48273,7 @@
      "gas_surface_flux_production",
      "mass_concentration",
      "kd_from_koc",
+     "solute_flux_from_flux_concentration",
      "root_uptake_per_volume",
      "crop_growth_radiation",
      "harvest_index_yield"
@@ -46779,6 +48515,9 @@
      "potential_per_mass",
      "miller_head",
      "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
+     "evaporation_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -46786,6 +48525,7 @@
      "gas_surface_flux_production",
      "mass_concentration",
      "linear_isotherm",
+     "solute_flux_from_flux_concentration",
      "root_uptake_per_volume",
      "crop_growth_radiation",
      "harvest_index_yield"
@@ -47747,9 +49487,12 @@
     "leads_to": [
      "dispersion_volatile",
      "solute_transport",
-     "flux_concentration"
+     "flux_concentration",
+     "solute_flux_from_flux_concentration"
     ],
-    "alternatives": [],
+    "alternatives": [
+     "solute_flux_from_flux_concentration"
+    ],
     "output_used_by": [],
     "same_form": []
    }
@@ -48995,10 +50738,172 @@
     "derived_from": [
      "solute_flux"
     ],
-    "leads_to": [],
+    "leads_to": [
+     "solute_flux_from_flux_concentration"
+    ],
     "alternatives": [
      "convective_lognormal"
     ],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "solute_flux_from_flux_concentration",
+   "name": "Solute flux from the flux concentration",
+   "known_as": "",
+   "layer": "flux",
+   "basis": "definition",
+   "topic": "Solute transport",
+   "domains": [
+    "solute",
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "J_s = q*c_f",
+   "where": {},
+   "latex": "J_{s} = q \\, c_{f}",
+   "variables": [
+    "J_s",
+    "q",
+    "c_f"
+   ],
+   "gives": [
+    "J_s",
+    "c_f"
+   ],
+   "inputs": [
+    "q",
+    "c_f"
+   ],
+   "inverse": {
+    "c_f": "J_s/q"
+   },
+   "python": "def solute_flux_from_flux_concentration(q, c_f):\n    \"\"\"Solute flux from the flux concentration.\n    Gives J_s: Solute flux (positive upward) [mol m-2 s-1]\n      q: Water flux density (positive upward) [m s-1]\n      c_f: Flux concentration [mol m-3]\n    Exact by the definition of c_f, with dispersion and diffusion included. The concentration in the water of a\n    drain or a suction sampler below the root zone is close to c_f; with the resident concentration c_s it holds\n    only where c_s does not change with depth.\n    Source: vangenuchten1984, jury2004\n    \"\"\"\n    return (q * c_f)",
+   "fixed_units": {},
+   "requires": [
+    "abs(q) > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Exact by the definition of c_f, with dispersion and diffusion included. The concentration in the water of a drain or a suction sampler below the root zone is close to c_f; with the resident concentration c_s it holds only where c_s does not change with depth.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "vangenuchten1984",
+    "jury2004"
+   ],
+   "tests": [
+    {
+     "given": {
+      "q": "-1 mm d-1",
+      "c_f": "2 mol m-3"
+     },
+     "expect": "-2 mmol m-2 d-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "solute_flux",
+     "flux_concentration"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "gas_continuity",
+     "solute_leached"
+    ],
+    "same_form": [
+     "organic_matter_from_carbon",
+     "water_storage_layer",
+     "potential_per_mass",
+     "miller_head",
+     "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
+     "evaporation_from_rate",
+     "vapor_density",
+     "partial_pressure",
+     "henry_law",
+     "gas_diffusivity_soil",
+     "gas_surface_flux_production",
+     "mass_concentration",
+     "linear_isotherm",
+     "kd_from_koc",
+     "root_uptake_per_volume",
+     "crop_growth_radiation",
+     "harvest_index_yield"
+    ]
+   }
+  },
+  {
+   "id": "solute_leached",
+   "name": "Solute leached at a constant flux",
+   "known_as": "",
+   "layer": "balance",
+   "basis": "definition",
+   "topic": "Solute leaching",
+   "domains": [
+    "solute"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "M_L = -J_s*t",
+   "where": {},
+   "latex": "M_{L} = - J_{s} \\, t",
+   "variables": [
+    "M_L",
+    "t",
+    "J_s"
+   ],
+   "gives": [
+    "M_L",
+    "J_s",
+    "t"
+   ],
+   "inputs": [
+    "t",
+    "J_s"
+   ],
+   "inverse": {
+    "J_s": "-M_L/t",
+    "t": "-M_L/J_s"
+   },
+   "python": "def solute_leached(t, J_s):\n    \"\"\"Solute leached at a constant flux.\n    Gives M_L: Solute leached per area of soil [mol m-2]\n      t: Time [s]\n      J_s: Solute flux (positive upward) [mol m-2 s-1]\n    For a constant or mean flux at one depth over the time t. J_s is positive upward, so a downward flux leaches a\n    positive amount.\n    Source: jury2004\n    \"\"\"\n    return ((-J_s) * t)",
+   "fixed_units": {},
+   "requires": [
+    "t > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "For a constant or mean flux at one depth over the time t. J_s is positive upward, so a downward flux leaches a positive amount.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "jury2004"
+   ],
+   "tests": [
+    {
+     "given": {
+      "J_s": "-2 mmol m-2 d-1",
+      "t": "365 d"
+     },
+     "expect": "0.73 mol m-2",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
     "output_used_by": [],
     "same_form": []
    }
@@ -49218,7 +51123,9 @@
     "derived_from": [],
     "leads_to": [],
     "alternatives": [],
-    "output_used_by": [],
+    "output_used_by": [
+     "solute_flux_from_flux_concentration"
+    ],
     "same_form": []
    }
   },
@@ -49734,7 +51641,9 @@
    "connections": {
     "derived_from": [],
     "leads_to": [],
-    "alternatives": [],
+    "alternatives": [
+     "leaching_fraction_water"
+    ],
     "output_used_by": [],
     "same_form": [
      "bulk_density",
@@ -49745,11 +51654,187 @@
      "diffusivity",
      "pore_water_velocity",
      "log_conductivity_slope",
+     "vapor_flux_as_liquid",
      "thermal_diffusivity",
      "wien_displacement",
+     "leaching_fraction_water",
      "degree_of_compactness",
      "soil_evaporation_efficiency",
      "nitrogen_canopy_resistance"
+    ]
+   }
+  },
+  {
+   "id": "leaching_fraction_water",
+   "name": "Leaching fraction from water amounts",
+   "known_as": "",
+   "layer": "balance",
+   "basis": "definition",
+   "topic": "Salinity and sodicity",
+   "domains": [
+    "water",
+    "solute"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "F_lw = D_r/I_c",
+   "where": {},
+   "latex": "\\mathrm{LF} = \\frac{D_{r}}{I}",
+   "variables": [
+    "F_lw",
+    "D_r",
+    "I_c"
+   ],
+   "gives": [
+    "F_lw",
+    "D_r",
+    "I_c"
+   ],
+   "inputs": [
+    "D_r",
+    "I_c"
+   ],
+   "inverse": {
+    "D_r": "F_lw*I_c",
+    "I_c": "D_r/F_lw"
+   },
+   "python": "def leaching_fraction_water(D_r, I_c):\n    \"\"\"Leaching fraction from water amounts.\n    Gives F_lw: Leaching fraction [1]\n      D_r: Net drainage below the profile [m]\n      I_c: Cumulative infiltration [m]\n    The fraction of the water that enters the soil and passes below the root zone, over a season or a year. Rain\n    that enters the soil counts.\n    Source: ayers1985\n    \"\"\"\n    return (D_r / I_c)",
+   "fixed_units": {},
+   "requires": [
+    "I_c > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The fraction of the water that enters the soil and passes below the root zone, over a season or a year. Rain that enters the soil counts.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ayers1985"
+   ],
+   "tests": [
+    {
+     "given": {
+      "D_r": "90 mm",
+      "I_c": "900 mm"
+     },
+     "expect": 0.1,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "leaching_fraction"
+    ],
+    "output_used_by": [],
+    "same_form": [
+     "bulk_density",
+     "particle_density",
+     "gravimetric_water_content",
+     "volumetric_water_content",
+     "degree_of_saturation",
+     "diffusivity",
+     "pore_water_velocity",
+     "log_conductivity_slope",
+     "vapor_flux_as_liquid",
+     "thermal_diffusivity",
+     "wien_displacement",
+     "leaching_fraction",
+     "degree_of_compactness",
+     "soil_evaporation_efficiency",
+     "nitrogen_canopy_resistance"
+    ]
+   }
+  },
+  {
+   "id": "irrigation_with_leaching",
+   "name": "Irrigation that meets the crop and the leaching requirement",
+   "known_as": "",
+   "layer": "balance",
+   "basis": "law",
+   "topic": "Salinity and sodicity",
+   "domains": [
+    "water",
+    "solute"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "I_r = ET/(1 - L_R)",
+   "where": {},
+   "latex": "I_{r} = \\frac{\\mathrm{ET}}{1 - \\mathrm{LR}}",
+   "variables": [
+    "I_r",
+    "ET",
+    "L_R"
+   ],
+   "gives": [
+    "I_r",
+    "ET",
+    "L_R"
+   ],
+   "inputs": [
+    "ET",
+    "L_R"
+   ],
+   "inverse": {
+    "ET": "I_r*(1 - L_R)",
+    "L_R": "1 - ET/I_r"
+   },
+   "python": "def irrigation_with_leaching(ET, L_R):\n    \"\"\"Irrigation that meets the crop and the leaching requirement.\n    Gives I_r: Irrigation [m]\n      ET: Evapotranspiration [m]\n      L_R: Leaching requirement [1]\n    Over a season or a year without rain; rain that enters the soil meets part of ET and of the leaching. Ayers\n    and Westcot's Table 3 gives 117.6 % of ET at a leaching fraction of 0.15.\n    Source: ayers1985\n    \"\"\"\n    return (ET / (1.0 - L_R))",
+   "fixed_units": {},
+   "requires": [
+    "L_R < 1"
+   ],
+   "valid": [],
+   "assumptions": [
+    "steady_state",
+    "no_lateral_flow"
+   ],
+   "conditions": "",
+   "note": "Over a season or a year without rain; rain that enters the soil meets part of ET and of the leaching. Ayers and Westcot's Table 3 gives 117.6 % of ET at a leaching fraction of 0.15.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "ayers1985"
+   ],
+   "tests": [
+    {
+     "given": {
+      "ET": "800 mm",
+      "L_R": 0.1
+     },
+     "expect": "888.888889 mm",
+     "kind": "published",
+     "why": "Ayers and Westcot round it to 890 mm"
+    },
+    {
+     "given": {
+      "ET": "1000 mm",
+      "L_R": 0.15
+     },
+     "expect": "1176.47059 mm",
+     "kind": "published",
+     "why": "Table 3 of Ayers and Westcot gives 117.6 % of ET"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "profile_water_balance",
+     "infiltration_from_rain",
+     "root_zone_depletion",
+     "evaporation_depletion"
+    ],
+    "same_form": [
+     "void_ratio"
     ]
    }
   },
@@ -49817,7 +51902,9 @@
     "derived_from": [],
     "leads_to": [],
     "alternatives": [],
-    "output_used_by": [],
+    "output_used_by": [
+     "irrigation_with_leaching"
+    ],
     "same_form": []
    }
   },
@@ -51343,9 +53430,11 @@
      "diffusivity",
      "pore_water_velocity",
      "log_conductivity_slope",
+     "vapor_flux_as_liquid",
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
+     "leaching_fraction_water",
      "soil_evaporation_efficiency",
      "nitrogen_canopy_resistance"
     ]
@@ -55367,9 +57456,11 @@
      "diffusivity",
      "pore_water_velocity",
      "log_conductivity_slope",
+     "vapor_flux_as_liquid",
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
+     "leaching_fraction_water",
      "degree_of_compactness",
      "nitrogen_canopy_resistance"
     ]
@@ -57451,6 +59542,7 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [
+     "evaporation_from_rate",
      "soil_evaporation_efficiency",
      "ritchie_potential_transpiration"
     ],
@@ -57911,6 +60003,7 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [
+     "evaporation_from_rate",
      "soil_evaporation_efficiency",
      "ritchie_potential_transpiration"
     ],
@@ -60146,7 +62239,8 @@
      "wilcox_drainage"
     ],
     "output_used_by": [
-     "drainage_from_rate"
+     "drainage_from_rate",
+     "flux_from_drainage_rate"
     ],
     "same_form": []
    }
@@ -60241,6 +62335,7 @@
      "bredehoeft_papadopulos",
      "solute_flux",
      "solute_transport",
+     "solute_flux_from_flux_concentration",
      "mobile_immobile",
      "pore_volumes",
      "solute_travel_time"
@@ -60433,6 +62528,9 @@
      "potential_per_mass",
      "miller_head",
      "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
+     "evaporation_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -60441,6 +62539,7 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
+     "solute_flux_from_flux_concentration",
      "crop_growth_radiation",
      "harvest_index_yield"
     ]
@@ -60944,6 +63043,9 @@
      "potential_per_mass",
      "miller_head",
      "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
+     "evaporation_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -60952,6 +63054,7 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
+     "solute_flux_from_flux_concentration",
      "root_uptake_per_volume",
      "harvest_index_yield"
     ]
@@ -61259,9 +63362,11 @@
      "diffusivity",
      "pore_water_velocity",
      "log_conductivity_slope",
+     "vapor_flux_as_liquid",
      "thermal_diffusivity",
      "wien_displacement",
      "leaching_fraction",
+     "leaching_fraction_water",
      "degree_of_compactness",
      "soil_evaporation_efficiency"
     ]
@@ -61479,6 +63584,9 @@
      "potential_per_mass",
      "miller_head",
      "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
+     "evaporation_from_rate",
      "vapor_density",
      "partial_pressure",
      "henry_law",
@@ -61487,6 +63595,7 @@
      "mass_concentration",
      "linear_isotherm",
      "kd_from_koc",
+     "solute_flux_from_flux_concentration",
      "root_uptake_per_volume",
      "crop_growth_radiation"
     ]
@@ -61592,6 +63701,27 @@
   },
   "unit_gradient": {
    "text": "The hydraulic gradient equals one; gravity alone drives flow."
+  },
+  "at_soil_surface": {
+   "text": "The flux is the one through the soil surface.",
+   "conflicts_with": [
+    "at_profile_bottom",
+    "at_plate_depth"
+   ]
+  },
+  "at_profile_bottom": {
+   "text": "The flux is the one through the bottom of the profile or root zone.",
+   "conflicts_with": [
+    "at_soil_surface",
+    "at_plate_depth"
+   ]
+  },
+  "at_plate_depth": {
+   "text": "The flux is the one at the depth of the heat flux plate.",
+   "conflicts_with": [
+    "at_soil_surface",
+    "at_profile_bottom"
+   ]
   }
  },
  "references": {
@@ -63754,9 +65884,9 @@
    "source": [
     "rawls1983"
    ],
-   "note": "Taken from the Soil Physics Toolbox (Patrignani and Ochsner, 2013). K_s is the conductivity for the Green-Ampt equation, half of the saturated conductivity because air stays trapped behind the wetting front, so do not use it as a saturated conductivity elsewhere. h_f is a geometric mean with a wide spread. Silt is not listed.",
+   "note": "Taken from the Soil Physics Toolbox (Patrignani and Ochsner, 2013). K_s is the conductivity for the Green-Ampt equation, half of the saturated conductivity because air stays trapped behind the wetting front, so do not use it as a saturated conductivity elsewhere. h_f is a geometric mean with a wide spread. theta_s is the total porosity, which Rawls et al. take as the water content behind the wetting front. Silt is not listed.",
    "columns": {
-    "phi": "1",
+    "theta_s": "1",
     "theta_e": "1",
     "h_f": "cm",
     "K_s": "cm h-1"

@@ -573,7 +573,7 @@ def test_depletion_drives_the_stress_coefficient(universe):
 def test_green_ampt_storm(universe):
     """The storm of Tarboton (2003) on a sandy loam, as solved in PyNotes in Agriscience: ponding begins within the fourth interval and 0.8 cm run off."""
     soil = universe.soil("rawls_1983", "sandy loam")
-    known = {"K_s": soil["K_s"], "h_f": soil["h_f"], "theta_s": soil["phi"], "theta_i": 0.259, "h_0": 0.0}
+    known = {"K_s": soil["K_s"], "h_f": soil["h_f"], "theta_s": soil["theta_s"], "theta_i": 0.259, "h_0": 0.0}
     step, cm, total, runoff = 900.0, 0.01, 0.0, []
     for rain in (0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.4, 0.6, 0.6):
         rate = rain * cm / step
@@ -639,3 +639,70 @@ def test_phase_from_the_coldest_day(universe):
         assert np.allclose(ours - 273.15, pynotes)
         if depth == 0:
             assert t[ours.argmin()] == t_0
+
+
+def test_boundary_fluxes_join_the_chains(universe):
+    """Drainage, infiltration, and heat flux at the surface reach the equations written with q and q_H, but the two ends of a profile are never equated."""
+    v = universe.compute("v", q_d="300 mm yr-1", theta=0.25)
+    assert v.to("m yr-1").value == pytest.approx(-1.2)
+    leached = universe.compute("M_L", q_d="1 mm d-1", c_f="2 mol m-3", t="365 d")
+    assert leached.value == pytest.approx(0.73)
+    le = universe.compute("LE", R_n="400 W m-2", q_H="-50 W m-2", s_e="145 Pa K-1", gamma_p="66 Pa K-1", alpha_PT=1.26)
+    assert le.value == pytest.approx(1.26 * 145 / 211 * 350)
+    assert not universe.routes("i_r", ["q_d"]) and not universe.routes("G_0", ["G_z"]) == universe.routes("G_0", ["G_z", "q_H"])
+    assert universe.compute("q_v", J_v="1e-6 kg m-2 s-1").value == pytest.approx(1e-9)
+
+
+def test_water_content_at_named_suctions(universe):
+    """A Rosetta loam reaches the wilting point and plant-available water; the named suctions agree with the retention curve."""
+    soil = universe.soil("rosetta_2001", "loam")
+    wilting = universe.compute("theta_1500", **soil).value
+    curve = universe.compute("theta", h=-1.5e6 / (1000 * 9.80665), **soil).value
+    assert wilting == pytest.approx(curve, rel=1e-9)
+    assert universe.compute("W_p", L_z="1 m", **soil).value > 0.1
+    campbell = universe.soil("clapp_hornberger_1978", "loam")
+    assert universe.compute("theta_33", **campbell).value == pytest.approx(
+        universe.compute("theta", h=-33000 / (1000 * 9.80665), **campbell).value, rel=1e-9)
+
+
+def test_green_ampt_from_the_rawls_table(universe):
+    soil = universe.soil("rawls_1983", "loam")
+    assert universe.compute("I_c", t="1 h", theta_i=0.15, h_0="0 m", **soil).value > 0
+
+
+def test_condition_as_last_step_must_use_what_was_given(universe):
+    """Soil temperature from the air temperature must not come from the freezing equation, unless the user names it."""
+    given = dict(T_air="25 degC", theta=0.25, **universe.soil("rosetta_2001", "loam"))
+    with pytest.raises(UniverseError) as err:
+        universe.compute("T", **given)
+    assert err.value.code == "NO_ROUTE" and "freezing_head" in err.value.message and "T_air" in err.value.message
+    assert universe.compute("T", using="freezing_head", **given).value < 273.15
+
+
+def test_using_allows_a_condition_in_the_middle(universe):
+    given = dict(q="-300 mm yr-1", L_z="1 m", theta=0.25, rho_b="1400 kg m-3", K_oc="0.1 m3 kg-1", f_oc=0.01, t_half="30 d")
+    with pytest.raises(UniverseError) as err:
+        universe.compute("F_L", **given)
+    assert 'using="equation_id"' in err.value.fix and "solute_travel_time" in err.value.fix
+    steps = [s["equation"] for s in universe.compute("F_L", using="solute_travel_time", **given).steps]
+    assert steps[-2:] == ["solute_travel_time", "leached_fraction"]
+
+
+def test_disagreement_names_the_equation_that_uses_a_given_input(universe):
+    with pytest.raises(UniverseError) as err:
+        universe.compute("S_g", S_gr="5e-6 mol m-3 s-1", T="25 degC", T_rr="20 degC", Q_10=2, theta=0.2, theta_rr=0.3, b_wc=1)
+    assert err.value.code == "AMBIGUOUS" and "Q_10 is used only by q10_factor" in err.value.fix
+
+
+def test_field_capacity_by_drainage_or_by_matric_potential(universe):
+    """Negligible drainage is the default; a matric potential chosen by the user replaces it without a disagreement."""
+    soil = universe.soil("rosetta_2001", "loam")
+    default = universe.compute("theta_fc", **soil)
+    assert [s["equation"] for s in default.steps] == ["field_capacity_flux"]
+    classical = universe.compute("theta_fc", psi_fc="-33 kPa", **soil).value
+    assert classical == pytest.approx(universe.compute("theta_33", **soil).value, rel=1e-9)
+    modern = universe.compute("theta_fc", psi_fc="-10 kPa", **soil).value
+    assert modern > classical
+    assert universe.compute("W_p", L_z="1 m", psi_fc="-10 kPa", **soil).value == pytest.approx((modern - universe.compute("theta_1500", **soil).value) * 1.0)
+    campbell = universe.compute("theta_fc", psi_fc="-10 kPa", **universe.soil("clapp_hornberger_1978", "loam"))
+    assert campbell.steps[-1]["equation"] == "campbell_field_capacity_matric"

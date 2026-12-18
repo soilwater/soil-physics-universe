@@ -378,6 +378,75 @@
   tests:
     - {given: {q_d: 2.5 mm d-1, t: 4 d}, expect: 10 mm, kind: exact}
 
+- id: flux_from_drainage_rate
+  name: Water flux density at the bottom of the profile from the drainage rate
+  layer: definition
+  basis: definition
+  topic: Water balance
+  domains: [water]
+  expr: 'q = -q_d'
+  inverse: {q_d: '-q'}
+  assumptions: [at_profile_bottom]
+  source: [hillel1998]
+  note: The same flux with the opposite sign; q is positive upward and q_d downward. Upward flow from a water table gives a negative q_d, which is refused.
+  tests:
+    - {given: {q_d: 2 mm d-1}, expect: -2 mm d-1, kind: exact}
+
+- id: flux_from_infiltration_rate
+  name: Water flux density at the soil surface from the infiltration rate
+  layer: definition
+  basis: definition
+  topic: Water balance
+  domains: [water]
+  expr: 'q = -i_r'
+  inverse: {i_r: '-q'}
+  assumptions: [at_soil_surface]
+  source: [hillel1998]
+  note: The same flux with the opposite sign; q is positive upward and i_r downward.
+  tests:
+    - {given: {i_r: 10 mm h-1}, expect: -10 mm h-1, kind: exact}
+
+- id: infiltration_from_rate
+  name: Cumulative infiltration at a constant rate
+  layer: balance
+  basis: definition
+  topic: Water balance
+  domains: [water]
+  expr: 'I_c = i_r*t'
+  inverse: {i_r: 'I_c/t', t: 'I_c/i_r'}
+  requires: ['t > 0']
+  source: [hillel1998]
+  note: For a constant or mean rate, such as rain below the infiltration capacity. Infiltration capacity falls with time, so use the cumulative equation of a model, not its rate times the time.
+  tests:
+    - {given: {i_r: 5 mm h-1, t: 3 h}, expect: 15 mm, kind: exact}
+
+- id: rain_from_rate
+  name: Rain from its rate
+  layer: balance
+  basis: definition
+  topic: Water balance
+  domains: [water]
+  expr: 'P_r = r_r*t'
+  inverse: {r_r: 'P_r/t', t: 'P_r/r_r'}
+  requires: ['t > 0']
+  source: [hillel1998]
+  note: For a constant or mean rate over the time t.
+  tests:
+    - {given: {r_r: 20 mm h-1, t: 1.5 h}, expect: 30 mm, kind: exact}
+
+- id: storage_update
+  name: Soil water storage after a change
+  layer: balance
+  basis: law
+  topic: Water balance
+  domains: [water]
+  expr: 'W = W_0 + dW'
+  inverse: {W_0: 'W - dW', dW: 'W - W_0'}
+  source: [hillel1998]
+  note: Carries the water balance from one time step to the next.
+  tests:
+    - {given: {W_0: 120 mm, dW: -15 mm}, expect: 105 mm, kind: exact}
+
 - id: curve_number_runoff
   name: Runoff from a storm
   known_as: SCS curve number

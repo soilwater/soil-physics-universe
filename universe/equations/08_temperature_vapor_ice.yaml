@@ -224,7 +224,20 @@
   solutions: [vapor_flux]
   assumptions: [vertical_1d, ideal_gas]
   source: [philip1957devries]
-  note: A mass flux. Divide by the density of liquid water to compare it with Darcy's flux.
+  note: A mass flux. Divide by the density of liquid water to compare it with Darcy's flux (vapor_flux_as_liquid).
+
+- id: vapor_flux_as_liquid
+  name: Vapor flux as a flux of liquid water
+  layer: definition
+  basis: definition
+  topic: Vapor flow
+  domains: [water, gas]
+  expr: 'q_v = J_v/rho_w'
+  inverse: {J_v: 'q_v*rho_w'}
+  source: [philip1957devries]
+  note: The volume of liquid water that the vapor would make, per area and time, to compare with Darcy's flux or add to it.
+  tests:
+    - {given: {J_v: 1.0e-6 kg m-2 s-1, rho_w: 1000 kg m-3}, expect: 1.0e-9 m s-1, kind: exact}
 
 - id: isothermal_vapor_conductivity
   name: Isothermal vapor conductivity

@@ -146,12 +146,15 @@ cannot run arbitrary code.
 
 **Route finding.** Records are used in their own direction, plus inverses that the record declares.
 A route has one producer per variable, no cycles, one model family, and no conflicting assumptions.
-Rival routes are evaluated. If they disagree, the result is an error that lists them, never a
-silent choice. Field equations are never part of a route.
+Rival routes are evaluated. If they disagree, the result is an error that lists them, never a silent choice,
+even when the user gave a parameter that only one of them uses (a Q10, an air-entry suction); the error names
+the equation that uses it. Field equations are never part of a route.
 
 An equation that holds only in a particular situation (its record has `conditions`) may give the wanted
 variable, but it is never an intermediate step. Otherwise a chain that lacks a temperature could obtain one by
-assuming that the soil is frozen.
+assuming that the soil is frozen. Nor is it the last step when it ignores a state that the user gave: asked for
+soil temperature with the air temperature known, the freezing equation would return 273 K. Naming the equation
+with `using` allows it in both places.
 
 ## 6. Trust
 

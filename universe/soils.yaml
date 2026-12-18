@@ -102,8 +102,9 @@ rawls_1983:
   source: rawls1983
   note: >-
     Taken from the Soil Physics Toolbox (Patrignani and Ochsner, 2013). K_s is the conductivity for the Green-Ampt equation, half of the saturated conductivity because air stays trapped behind the wetting front, so do not use it as a
-    saturated conductivity elsewhere. h_f is a geometric mean with a wide spread. Silt is not listed.
-  columns: {phi: '1', theta_e: '1', h_f: cm, K_s: cm h-1}
+    saturated conductivity elsewhere. h_f is a geometric mean with a wide spread. theta_s is the total porosity, which Rawls et al. take as the
+    water content behind the wetting front. Silt is not listed.
+  columns: {theta_s: '1', theta_e: '1', h_f: cm, K_s: cm h-1}
   soils:
     sand: [0.437, 0.417, 4.95, 11.78]
     loamy sand: [0.437, 0.401, 6.13, 2.99]

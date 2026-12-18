@@ -1167,6 +1167,34 @@
   tests:
     - {given: {G_z: 30 W m-2, C_T: 2.0e6 J m-3 K-1, L_z: 9 cm, dT_s: 1 K, t: 1 h}, expect: 80 W m-2, kind: exact}
 
+- id: surface_heat_flux_sign
+  name: Soil heat flux at the surface from the heat flux density
+  layer: definition
+  basis: definition
+  topic: Surface energy balance
+  domains: [heat]
+  expr: 'G_0 = -q_H'
+  inverse: {q_H: '-G_0'}
+  assumptions: [at_soil_surface]
+  source: [jury2004]
+  note: The same flux with the opposite sign; q_H is positive upward, as z is, and G_0 downward, as in the surface energy balance.
+  tests:
+    - {given: {q_H: -50 W m-2}, expect: 50 W m-2, kind: exact}
+
+- id: plate_heat_flux_sign
+  name: Soil heat flux at the plate from the heat flux density
+  layer: definition
+  basis: definition
+  topic: Surface energy balance
+  domains: [heat]
+  expr: 'G_z = -q_H'
+  inverse: {q_H: '-G_z'}
+  assumptions: [at_plate_depth]
+  source: [jury2004]
+  note: The same flux with the opposite sign; q_H is positive upward and G_z downward. The flux at the plate is not the flux at the surface; surface_heat_flux_storage links them.
+  tests:
+    - {given: {q_H: 20 W m-2}, expect: -20 W m-2, kind: exact}
+
 # ---- surface energy balance --------------------------------------------------------------------------------
 
 - id: surface_energy_balance

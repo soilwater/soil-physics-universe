@@ -134,12 +134,16 @@ Values are numbers in SI, strings with units ("-100 cm"), or arrays in SI. A res
   table you used, then add one sentence: other tables and measured soils of the same class give different values, and you can compare them.
 - Calculate with several tables, or over measured soils or the sd, only when the user asks for a range or a comparison. Parameters averaged
   over a texture class are not those of any one soil, and results are rarely linear in them, so such a comparison often shows a wide range.
+- Field capacity (theta_fc) is by default the water content at which drainage falls to q_fc. To define it by a matric potential on the
+  retention curve, pass psi_fc; it has no default. Suggestions: -33 kPa for a classical analysis, -10 kPa for a more recent one, or
+  about -7.4 kPa, which fitted field records best in Oklahoma (Krueger and Ochsner, 2024). Say which definition you used.
 - A dataset is not a random sample of the world. Report how many soils you used and where they come from.
 - Read the note of a record before relying on it, if you can reach the full records. Report conditions, assumptions, and warnings with every answer.
 - Do not mix parameters of different models. If compute raises AMBIGUOUS, rival equations disagree: choose one with a
   reason, or report the spread.
 - compute never uses an equation with `conditions` as an intermediate step, because it would assume a situation that you
-  did not state. If NO_ROUTE names one that applies, evaluate it first and pass its result in. Example, frozen soil:
+  did not state. If NO_ROUTE names one that applies, name it with using="equation_id", or evaluate it first and pass its
+  result in. Example, frozen soil:
   h = u.evaluate("freezing_head", T="-2 degC", psi_o=...).value, then u.compute("theta", h=h, **soil).
   If that theta exceeds the total water theta_tot, there is no ice yet and theta = theta_tot.
 - Coupled equations, such as solutes that concentrate while water freezes, need a root finder around these calls.

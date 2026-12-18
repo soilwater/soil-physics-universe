@@ -444,6 +444,37 @@
   source: [vangenuchten1984]
   note: What a drain or a column outlet delivers, while cores and sensors see c_s. Mixing the two is a common error when fitting breakthrough curves.
 
+- id: solute_flux_from_flux_concentration
+  name: Solute flux from the flux concentration
+  layer: flux
+  basis: definition
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'J_s = q*c_f'
+  inverse: {c_f: 'J_s/q'}
+  requires: ['abs(q) > 0']
+  derived_from: [solute_flux, flux_concentration]
+  source: [vangenuchten1984, jury2004]
+  note: >-
+    Exact by the definition of c_f, with dispersion and diffusion included. The concentration in the water of a drain or a suction
+    sampler below the root zone is close to c_f; with the resident concentration c_s it holds only where c_s does not change with depth.
+  tests:
+    - {given: {q: -1 mm d-1, c_f: 2 mol m-3}, expect: -2 mmol m-2 d-1, kind: exact}
+
+- id: solute_leached
+  name: Solute leached at a constant flux
+  layer: balance
+  basis: definition
+  topic: Solute leaching
+  domains: [solute]
+  expr: 'M_L = -J_s*t'
+  inverse: {J_s: '-M_L/t', t: '-M_L/J_s'}
+  requires: ['t > 0']
+  source: [jury2004]
+  note: For a constant or mean flux at one depth over the time t. J_s is positive upward, so a downward flux leaches a positive amount.
+  tests:
+    - {given: {J_s: -2 mmol m-2 d-1, t: 365 d}, expect: 0.73 mol m-2, kind: exact}
+
 - id: mobile_immobile
   name: Transport with mobile and immobile water
   layer: governing
@@ -596,6 +627,36 @@
   note: The drainage over the infiltrated water. Holds when salts neither dissolve nor precipitate and roots take up little salt. With rain use the mean of all water applied.
   tests:
     - {given: {EC_iw: 1 dS m-1, EC_dw: 5 dS m-1}, expect: 0.2, kind: exact}
+
+- id: leaching_fraction_water
+  name: Leaching fraction from water amounts
+  layer: balance
+  basis: definition
+  topic: Salinity and sodicity
+  domains: [water, solute]
+  expr: 'F_lw = D_r/I_c'
+  inverse: {D_r: 'F_lw*I_c', I_c: 'D_r/F_lw'}
+  requires: ['I_c > 0']
+  source: [ayers1985]
+  note: The fraction of the water that enters the soil and passes below the root zone, over a season or a year. Rain that enters the soil counts.
+  tests:
+    - {given: {D_r: 90 mm, I_c: 900 mm}, expect: 0.1, kind: exact}
+
+- id: irrigation_with_leaching
+  name: Irrigation that meets the crop and the leaching requirement
+  layer: balance
+  basis: law
+  topic: Salinity and sodicity
+  domains: [water, solute]
+  expr: 'I_r = ET/(1 - L_R)'
+  inverse: {ET: 'I_r*(1 - L_R)', L_R: '1 - ET/I_r'}
+  requires: ['L_R < 1']
+  assumptions: [steady_state, no_lateral_flow]
+  source: [ayers1985]
+  note: Over a season or a year without rain; rain that enters the soil meets part of ET and of the leaching. Ayers and Westcot's Table 3 gives 117.6 % of ET at a leaching fraction of 0.15.
+  tests:
+    - {given: {ET: 800 mm, L_R: 0.1}, expect: 888.888889 mm, kind: published, why: Ayers and Westcot round it to 890 mm}
+    - {given: {ET: 1000 mm, L_R: 0.15}, expect: 1176.47059 mm, kind: published, why: Table 3 of Ayers and Westcot gives 117.6 % of ET}
 
 - id: leaching_requirement
   name: Leaching requirement
