@@ -26,7 +26,7 @@ def test_the_skill_follows_the_rules_of_claude():
     assert set(fields) <= {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}, "any other field fails the upload"
     assert fields["name"] == SKILL_NAME and re.fullmatch(r"[a-z0-9-]{1,64}", SKILL_NAME)
     assert len(fields["description"]) <= 1024
-    for name in ("SKILL.md", "references/llms.txt"):           # the directory holds a larger file for a person to review first
+    for name in ("SKILL.md", "references/llms.txt", "references/references.txt"):           # the directory holds a larger file for a person to review first
         assert (ROOT / SKILL_DIR / name).stat().st_size < 262_144, f"{name} is over 256 KiB: split it in the skill"
 
 

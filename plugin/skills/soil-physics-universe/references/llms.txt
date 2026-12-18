@@ -1,7 +1,7 @@
 # Soil Physics Universe
 
 > A tested, connected collection of soil physics equations and soil data for the storage, transport, and fate of water, heat, gases, and solutes, built so that researchers and AI models can combine them.
-> This file holds the instructions, every equation, the parameter tables, every variable, and the references.
+> This file holds the instructions, every equation, the parameter tables, and every variable. The references are in the file references.txt.
 
 This file ends with the line "End of file". If you cannot see that line, you have only a part of it: say so, and ask the user to download the
 file and attach it. Do not conclude that an equation is missing from the part that you have.
@@ -79,7 +79,7 @@ Values are numbers in SI, strings with units ("-100 cm"), or arrays in SI. A res
 ## Equations
 
 Format: id: name, known as the name the field uses for the method [domains; model]. `expression`. The variables are in SI, except where the line ends with fixed units: the coefficients
-hold only in those. "Only for" gives the situation to which the equation is limited, and the source is in parentheses; see References. evaluate, compute, and function() convert for you; convert yourself if you copy the expression.
+hold only in those. "Only for" gives the situation to which the equation is limited, and the source is in parentheses; see references.txt. evaluate, compute, and function() convert for you; convert yourself if you copy the expression.
 
 Notation: log is the natural logarithm. one_minus_pow(x, m) = 1 - (1 - x)**m, computed without loss of digits for small x. D(y, x) is a partial and
 Dt(y, x) an ordinary derivative; Integral(y, x, a, b) is from a to b. Piecewise((value, condition), ...) takes the first condition that holds.
@@ -126,6 +126,7 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - pf_scale: pF [water]. `pF = log10(-h)` Fixed units: h cm. (hillel1998)
 - osmotic_potential: Osmotic potential, known as van 't Hoff [water, solute]. `psi_o = -nu_i*c_s*R_gas*T` (hillel1998)
 - osmotic_potential_ec: Osmotic potential from electrical conductivity [water, solute]. `psi_o = -36*EC_w` Fixed units: psi_o kPa, EC_w dS m-1. (corwin2017, ussl1954)
+- young_laplace: Pressure potential of water held in a pore, known as Young-Laplace [water]. `psi_p = -2*sigma_w*cos(gamma_c)/r_p` (hillel1998)
 - capillary_rise: Capillary rise, known as Jurin [water]. `h_c = 2*sigma_w*cos(gamma_c)/(rho_w*g*r_p)` (hillel1998)
 - kelvin: Relative humidity of soil air, known as Kelvin [water, gas]. `h_r = exp(M_H2O*(psi_p + psi_o)/(rho_w*R_gas*T))` (philip1957devries)
 - adsorbed_film: Thickness of an adsorbed water film [water]. `delta_f = (A_H/(6*pi*rho_w*mu_p))**(1/3)` (tuller1999)
@@ -153,6 +154,11 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - fredlund_xing_retention: Fredlund-Xing retention [water; fredlund_xing]. `theta = Piecewise((theta_s*C_r/log(exp(1) + (-h/a_fx)**n_fx)**m_fx, h < 0), (theta_s, True))` where `C_r = 1 - log(1 - h/h_rfx)/log(1 + h_dry/h_rfx)` (fredlund1994)
 - durner_retention: Durner bimodal retention [water; durner]. `Se = Piecewise((w_1*S_1 + (1 - w_1)*S_2, h < 0), (1, True))` where `S_1 = (1 + (-alpha_1*h)**n_1)**(1/n_1 - 1); S_2 = (1 + (-alpha_2*h)**n_2)**(1/n_2 - 1)` (durner1994)
 - pdi_retention: Peters-Durner-Iden retention [water; pdi]. `theta = Piecewise(((theta_s - theta_ad)*S_cap + theta_ad*S_ncap, h < 0), (theta_s, True))` where `Gamma_h = (1 + (-alpha_pdi*h)**n_pdi)**(1/n_pdi - 1); Gamma_0 = (1 + (alpha_pdi*h_od)**n_pdi)**(1/n_pdi - 1); S_cap = (Gamma_h - Gamma_0)/(1 - Gamma_0); b = 0.1 + 0.2/n_pdi**2*(1 - exp(-(theta_ad/(theta_s - theta_ad))**2)); u = log10(-alpha_pdi*h); S_ncap = 1 - (u + b*log(1 + exp(-u/b)))/log10(alpha_pdi*h_od)` (peters2013, iden2014)
+### Hysteresis
+- vg_wetting_alpha: van Genuchten α of the main wetting curve from the drying curve, known as Kool-Parker [water; van_genuchten]. `alpha_vgw = 2*alpha_vg` Only for: No measured wetting curve; a first approximation. (simunek2013)
+- vg_drying_scanning: Water content on a drying scanning curve, known as Kool-Parker [water; van_genuchten]. `theta = theta_r + (theta_rv - theta_r)*S_h/S_rv` where `S_h = Piecewise(((1 + (-alpha_vg*h)**n_vg)**(-m_vg), h < 0), (1, True)); S_rv = Piecewise(((1 + (-alpha_vg*h_rv)**n_vg)**(-m_vg), h_rv < 0), (1, True))` Only for: Drying from the last reversal (h_rv, theta_rv), where wetting turned to drying. (simunek2013)
+- vg_wetting_scanning: Water content on a wetting scanning curve, known as Kool-Parker [water; van_genuchten]. `theta = theta_ssc + (theta_rv - theta_ssc)*(1 - S_h)/(1 - S_rv)` where `S_h = Piecewise(((1 + (-alpha_vgw*h)**n_vg)**(-m_vg), h < 0), (1, True)); S_rv = (1 + (-alpha_vgw*h_rv)**n_vg)**(-m_vg)` Only for: Wetting from the last reversal (h_rv, theta_rv), where drying turned to wetting. (simunek2013)
+- wetting_scanning_saturation: Saturated water content of a wetting scanning curve, known as Aziz-Settari [water]. `theta_ssc = theta_s - (theta_s - theta_rv)/(1 + R_h*(theta_s - theta_rv))` where `R_h = 1/(theta_s - theta_sw) - 1/(theta_s - theta_r)` Only for: The main hysteresis loop does not close at saturation, because air is trapped during wetting. (simunek2013)
 ### Water capacity
 - water_capacity: Water capacity [water]. `C_h = Dt(theta, h)` (richards1931)
 - vg_capacity: van Genuchten water capacity [water; van_genuchten]. `C_h = Piecewise((alpha_vg*m_vg*n_vg*(theta_s - theta_r)*(-alpha_vg*h)**(n_vg - 1)*(1 + (-alpha_vg*h)**n_vg)**(-m_vg - 1), h < 0), (0, True))` (vangenuchten1980)
@@ -201,6 +207,8 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 ### Flux laws
 - darcy: Darcy's law [water]. `q = -K_s*D(H, z)` (darcy1856)
 - darcy_column: Darcy's law between two points [water]. `q = -K_s*(H_2 - H_1)/L_c` Only for: Saturated, uniform column; H1 at the lower end and H2 at the upper end. (jury2004)
+- flux_from_storage_change: Water flux below a plane of no flow from the change in storage above, known as instantaneous profile method, zero-flux plane method [water]. `q = dW/t` Only for: No water crosses the top of the layer: the surface is covered (internal drainage) or the top is a zero-flux plane. dW is the change in storage from that plane down to the depth where q is wanted. (iaea2002, cooper1980)
+- buckingham_darcy_two_depths: Water flux between two tensiometers [water]. `q = -K*((h_up - h_lo)/dz_T + 1)` (buckingham1907, jury2004)
 - buckingham_darcy: Buckingham-Darcy law [water]. `q = -K(h)*(D(h, z) + 1)` (buckingham1907)
 - pore_water_velocity: Average pore water velocity [water]. `v = q/theta` (jury2004)
 ### Water balance
@@ -221,6 +229,8 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - rain_from_rate: Rain from its rate [water]. `P_r = r_r*t` (hillel1998)
 - storage_update: Soil water storage after a change [water]. `W = W_0 + dW` (hillel1998)
 - curve_number_runoff: Runoff from a storm, known as SCS curve number [water]. `R_o = max(P_r - f_ia*S_cn, 0)**2/(P_r + (1 - f_ia)*S_cn)` where `S_cn = 0.0254*(1000/CN - 10)` Fixed units: R_o m, P_r m, f_ia 1, CN 1. Only for: The total of one storm on a small catchment, not a daily mean, a month, or a year. (ponce1996, scs1986, woodward2003)
+- curve_number_dry: Curve number for a dry catchment, known as SCS curve number, antecedent moisture condition I [water]. `CN_dry = CN - 20*(100 - CN)/(100 - CN + exp(2.533 - 0.0636*(100 - CN)))` (neitsch2011, nrcs2004)
+- curve_number_wet: Curve number for a wet catchment, known as SCS curve number, antecedent moisture condition III [water]. `CN_wet = CN*exp(0.00673*(100 - CN))` (neitsch2011, nrcs2004)
 - antecedent_precipitation_index: Antecedent precipitation index [water]. `API = k_A*API_0 + P_r` (saxton1967)
 - soil_moisture_drydown: Exponential soil moisture drydown [water]. `theta = theta_dd + (theta_i - theta_dd)*exp(-t/tau_d)` Only for: A period without rain or irrigation, after the fast drainage. (mccoll2017)
 - evaporation_from_rate: Cumulative evaporation at a constant rate [water]. `E_c = E_r*t` (hillel1998)
@@ -235,6 +245,8 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - soil_evaporation_coefficient: Soil evaporation coefficient [water]. `K_ev = (1 - 0.5*f_rm)*max(0, min(K_re*(K_cmax - K_cb), f_ew*K_cmax))` (allen1998)
 - evaporation_depletion: Depletion of the surface layer after one day [water]. `D_ev = min(TEW, max(0, D_ev0 - (P_r - R_o) - I_r/f_wt) + K_ev*ET_0*t/f_ew)` (allen1998)
 - dual_crop_evapotranspiration: Evapotranspiration of a crop with the dual crop coefficient, known as FAO-56 dual crop coefficient [water]. `ET = (K_st*K_cb + K_ev)*ET_0*t` (allen1998)
+- dual_transpiration: Transpiration of a crop with the dual crop coefficient, known as FAO-56 dual crop coefficient [water]. `T_a = K_st*K_cb*ET_0` (allen1998)
+- dual_evaporation: Soil evaporation with the dual crop coefficient, known as FAO-56 dual crop coefficient [water]. `E_r = K_ev*ET_0` (allen1998)
 ### Richards' equation
 - richards_mixed: Richards' equation, mixed form [water]. `D(theta, t) = D(K(h)*(D(h, z) + 1), z) - S_r` (richards1931, celia1990)
 - richards_head: Richards' equation, head form [water]. `C_h(h)*D(h, t) = D(K(h)*(D(h, z) + 1), z) - S_r` (richards1931)
@@ -265,6 +277,8 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - log_conductivity_slope: Slope of ln K with pressure head [water]. `a_lnK = k_th/D_w` (jury2004)
 ### Infiltration
 - green_ampt_rate: Green-Ampt infiltration rate [water]. `i_r = K_s*(1 + (h_0 + h_f)*(theta_s - theta_i)/I_c)` Only for: Ponded surface from t = 0; uniform initial water content. (green1911)
+- bc_wetting_front_suction: Suction at the wetting front from Brooks-Corey parameters, known as effective capillary drive [water; brooks_corey]. `h_f = h_b*(2 + 3*lambda_bc)/(1 + 3*lambda_bc)` (morelseytoux1996)
+- vg_wetting_front_suction: Suction at the wetting front from van Genuchten parameters, known as effective capillary drive [water; van_genuchten]. `h_f = (0.046*m_vg + 2.07*m_vg**2 + 19.5*m_vg**3)/(alpha_vg*(1 + 4.7*m_vg + 16*m_vg**2))` (morelseytoux1996)
 - green_ampt_time: Green-Ampt cumulative infiltration [water]. `t = (I_c - I_p0 - a*log((I_c + a)/(I_p0 + a)))/K_s` where `a = (h_0 + h_f)*(theta_s - theta_i)` Only for: Ponded surface during the whole time t; uniform initial water content. (green1911)
 - green_ampt_sorptivity: Sorptivity of a Green-Ampt soil [water]. `S_p = sqrt(2*K_s*(h_0 + h_f)*(theta_s - theta_i))` Only for: Early time, or horizontal flow. (philip1957)
 - ponding_time: Time to ponding, known as Mein-Larson [water]. `t_p = K_s*h_f*(theta_s - theta_i)/(r_r*(r_r - K_s))` Only for: Constant rainfall rate greater than Ks; uniform initial water content. (mein1973)
@@ -306,6 +320,8 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - wilcox_drainage: Drainage rate of a profile from its water content, known as Wilcox [water]. `q_d = -a_Wd*b_Wd/t_wd*(W/a_Wd)**((b_Wd - 1)/b_Wd)` Only for: Same as profile_drainage_curve. (wilcox1959, sisson1980, stone2011)
 - layer_drainage: Drainage of a soil layer above field capacity [water]. `q_d = k_dr*max(0, theta - theta_fc)*L_z` Only for: The same coefficient for the whole profile, in steps of one day. (ritchie1998)
 ### Root water uptake
+- soil_plant_atmosphere_flow: Transpiration through resistances in series from soil to air, known as van den Honert [water]. `T_a = (psi_sr - psi_ar)/(R_rc + R_xy + R_lc + R_gp)` (vandenhonert1948)
+- soil_plant_liquid_flow: Water flow through a plant from soil to leaf, known as van den Honert [water]. `T_a = (psi_sr - psi_lw)/(R_rc + R_xy + R_lc)` (vandenhonert1948)
 - leaf_water_use_efficiency: Water use efficiency of a leaf [water, gas]. `WUE_l = c_dr*p_CO2/(1.6*(e_l - e_a))` (cernusak2007, sinclair1984)
 - feddes: Root water uptake reduction, known as Feddes [water; feddes]. `a_r = Piecewise((0, h >= h_1), ((h_1 - h)/(h_1 - h_2), h > h_2), (1, h >= h_3), ((h - h_4)/(h_3 - h_4), h > h_4), (0, True))` (feddes1978)
 - s_shaped_stress: Root water uptake reduction, known as van Genuchten S-shaped function [water]. `a_r = Piecewise((1/(1 + (h/h_50)**p_s), h < 0), (1, True))` (vangenuchten1987)
@@ -323,6 +339,10 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - penman_monteith: Evaporation from a surface, known as Penman-Monteith [water, heat, gas]. `LE = (s_e*(R_n - G_0) + rho_a*c_p*(e_s - e_a)/r_a)/(s_e + gamma_p*(1 + r_s/r_a))` Only for: Steady energy balance of a surface that behaves as one layer. (penman1948, monteith1965)
 - priestley_taylor: Evaporation from a wet surface, known as Priestley-Taylor [water, heat, gas]. `LE = alpha_PT*s_e/(s_e + gamma_p)*(R_n - G_0)` Only for: A large, wet surface without dry air from around it. (priestley1972)
 - fao56_reference_et: Daily reference evapotranspiration, known as FAO-56 Penman-Monteith [water, heat, gas]. `ET_0 = (0.408*s_e*(R_n - G_0) + gamma_p*900/(T + 273)*u_2*(e_s - e_a))/(s_e + gamma_p*(1 + 0.34*u_2))` Fixed units: ET_0 mm d-1, s_e kPa K-1, R_n MJ m-2 d-1, G_0 MJ m-2 d-1, gamma_p kPa K-1, T degC, u_2 m s-1, e_s kPa, e_a kPa. Only for: Daily means over a well-watered grass surface 0.12 m high. (allen1998)
+- monthly_soil_heat_flux: Soil heat flux over a month from air temperature, known as FAO-56 [heat]. `G_0 = 0.07*(T_amn - T_amp)` Fixed units: G_0 MJ m-2 d-1, T_amn degC, T_amp degC. (allen1998)
+- monthly_soil_heat_flux_previous: Soil heat flux over a month from air temperature of this and the previous month, known as FAO-56 [heat]. `G_0 = 0.14*(T_amo - T_amp)` Fixed units: G_0 MJ m-2 d-1, T_amo degC, T_amp degC. Only for: The mean air temperature of the next month is not known. (allen1998)
+- daytime_soil_heat_flux: Soil heat flux in daylight as a fraction of net radiation, known as FAO-56 [heat]. `G_0 = 0.1*R_n` Only for: Hourly or shorter periods in daylight, under a dense grass cover. (allen1998)
+- nighttime_soil_heat_flux: Soil heat flux at night as a fraction of net radiation, known as FAO-56 [heat]. `G_0 = 0.5*R_n` Only for: Hourly or shorter periods at night, under a dense grass cover. (allen1998)
 - evaporation_from_latent_heat: Evaporation rate from latent heat flux [water, heat]. `E_r = LE/(rho_w*L_v)` (allen1998)
 - psychrometric_constant: Psychrometric constant [water, heat, gas]. `gamma_p = c_p*P_a/(0.622*L_v)` (allen1998)
 - soil_energy_balance_evaporation: Evaporation within a soil layer from its energy balance [heat, water]. `E_l = (G_u - G_l - C_T*L_z*dT_s/t)/(rho_w*L_v)` (heitman2008, parajuli2027)
@@ -396,6 +416,19 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - topp_permittivity: Topp equation for permittivity [water]. `eps_b = 3.03 + 9.3*theta + 146*theta**2 - 76.7*theta**3` (topp1980)
 - square_root_calibration: Square-root calibration of permittivity [water]. `theta = a_t + b_t*sqrt(eps_b)` (ledieu1986)
 - dielectric_mixing: Three-phase dielectric mixing model [water, soil]. `theta = (sqrt(eps_b) - (1 - phi)*sqrt(eps_s) - phi)/(sqrt(eps_w) - 1)` (roth1990)
+- water_permittivity_temperature: Permittivity of water from temperature [water, heat]. `eps_w = 78.54*(1 - 4.579e-3*(T - 25) + 1.19e-5*(T - 25)**2 - 2.8e-8*(T - 25)**3)` Fixed units: eps_w 1, T degC. (or1999)
+- debye_water_permittivity: Permittivity of free water at a frequency, known as Debye [water]. `eps_wf = eps_winf + (eps_w - eps_winf)/(1 + (f_em/f_rw)**2)` (dobson1985, or1999)
+- birchak_mixing: Dielectric mixing model with a geometry exponent, known as Birchak, alpha model [water, soil]. `eps_b = ((1 - phi)*eps_s**alpha_mx + phi - theta + theta*eps_w**alpha_mx)**(1/alpha_mx)` (birchak1974, dobson1985)
+- birchak_mixing_bound: Dielectric mixing model with bound water, known as Birchak, alpha model [water, soil]. `eps_b = ((1 - phi)*eps_s**alpha_mx + phi - theta + (theta - theta_bw)*eps_w**alpha_mx + theta_bw*eps_bw**alpha_mx)**(1/alpha_mx)` (or1999, dobson1985)
+- de_loor_mixing: Dielectric mixing model of disc-shaped inclusions with bound water, known as de Loor [water, soil]. `eps_b = (3*eps_s + 2*(theta - theta_bw)*(eps_w - eps_s) + 2*theta_bw*(eps_bw - eps_s) + 2*(phi - theta)*(1 - eps_s))/(3 + (theta - theta_bw)*(eps_s/eps_w - 1) + theta_bw*(eps_s/eps_bw - 1) + (phi - theta)*(eps_s - 1))` (deloor1964, dobson1985, or1999)
+- bound_water_fraction: Volume fraction of bound water from the specific surface [water, soil]. `theta_bw = min(theta, d_bw*a_m*rho_b)` (dobson1985, or1999)
+- bound_water_thickness: Thickness of bound water from temperature, known as Or and Wraith [water, heat]. `d_bw = 1.621e-7/(T*log(1.380649e-23*T/(8*pi**2*(2.5e-10)**3*9.5e-7*f_cut)) - 2047)` Fixed units: d_bw m, T K, f_cut Hz. (or1999)
+- specific_surface_smectitic: Specific surface from clay content where smectite is present [soil]. `a_m = 5.65*f_clay - 18.9` Fixed units: a_m m2 g-1, f_clay %. Only for: The clay fraction is a mixture of montmorillonite and kaolinite. (or1999)
+- specific_surface_kaolinitic: Specific surface from clay content in kaolinitic soils [soil]. `a_m = 1.87*f_clay + 6.0` Fixed units: a_m m2 g-1, f_clay %. Only for: The clay fraction is dominated by kaolinite and illite. (or1999)
+- solid_permittivity_density: Permittivity of soil solids from particle density [soil]. `eps_s = (1.01 + 0.44*rho_s)**2 - 0.062` Fixed units: eps_s 1, rho_s g cm-3. Only for: Dry mineral soil at microwave frequencies. (dobson1985)
+- dobson_permittivity: Real permittivity of moist soil at microwave frequencies, known as Dobson [water, soil]. `eps_r = (1 + rho_b/rho_s*(eps_s**0.65 - 1) + theta**((127.48 - 0.519*f_sand - 0.152*f_clay)/100)*eps_wf**0.65 - theta)**(1/0.65)` Fixed units: eps_r 1, rho_b g cm-3, rho_s g cm-3, eps_s 1, theta 1, eps_wf 1, f_sand %, f_clay %. Only for: Frequencies from 1.4 to 18 GHz; best above 4 GHz. (dobson1985)
+- campbell_permittivity_50mhz: Real permittivity of soil at 50 MHz from water content, known as Campbell [water]. `eps_r = 3.27 + 0.488*theta - 0.0121*theta**2 + 3.69e-4*theta**3` Fixed units: eps_r 1, theta %. Only for: Frequency near 50 MHz. (campbell1990)
+- campbell_permittivity_1mhz: Real permittivity of soil at 1 MHz from water content, known as Campbell [water, solute]. `eps_r = 3.52 + 1.73*theta - 0.0843*theta**2 + 1.69e-3*theta**3` Fixed units: eps_r 1, theta %. Only for: Frequency near 1 MHz. (campbell1990)
 - apparent_permittivity_lossy: Apparent permittivity of a conductive soil [water, solute]. `eps_b = eps_r/2*(1 + sqrt(1 + ((eps_l + EC_b/(2*pi*f_em*eps_0))/eps_r)**2))` (topp1980, evett2005)
 - conductivity_corrected_calibration: Water content from permittivity and electrical conductivity, known as Evett and Kargas-Soulis [water, solute]. `theta = a_t + b_t*sqrt(eps_b) + c_ec*EC_b**n_ec` Fixed units: theta 1, a_t 1, b_t 1, eps_b 1, c_ec 1, EC_b dS m-1, n_ec 1. (kargas2019, evett2005, patrignani2022)
 - power_calibration: Power calibration of permittivity, known as Schaap [water]. `theta = a_t + (b_t*sqrt(eps_b))**c_t` (patrignani2022, schaap1997)
@@ -564,9 +597,12 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - retardation_langmuir: Retardation factor, Langmuir sorption [solute, water, soil]. `R_f = 1 + rho_b*s_max*k_La/(theta*(1 + k_La*c_s)**2)` (jury2004, simunek2013)
 - kinetic_sorption: Sorption on slow sites, known as two-site model [solute, soil]. `D(s_k, t) = k_kin*((1 - f_e)*K_d*c_s - s_k)` (simunek2013, vangenuchten1989)
 - decay_half_life: Half-life from the first-order decay coefficient [solute]. `t_half = log(2)*R_f/mu_s` (jury1983)
+- half_life_at_soil_conditions: Half-life in soil at its temperature and water content, known as FOCUS [solute]. `t_half = t_href/(f_T*f_w)` (focus2014, efsa2008, walker1974)
+- daughter_amount: Amount of a daughter compound formed by first-order decay of a parent, known as Bateman [solute]. `m_dt = f_fm*k_pd*m_p0*(exp(-k_pd*t) - exp(-k_dd*t))/(k_dd - k_pd) + m_d0*exp(-k_dd*t)` Only for: A closed batch of soil, as in a laboratory incubation; both compounds decay at first order. (bateman1910, focus2014)
 ### Solute transport
 - liquid_tortuosity: Tortuosity factor for diffusion in soil water, known as Millington-Quirk [solute, water]. `tau_w = theta**(7/3)/theta_s**2` (millington1961, simunek2013)
 - dispersion: Hydrodynamic dispersion coefficient along the flow [solute, water]. `D_h = alpha_L*abs(v) + tau_w*D_0s` (bear1972, simunek2013)
+- dispersivity_from_distance: Dispersivity in soil from the travel distance [solute]. `alpha_L = 0.33*d_trv**0.62` Fixed units: alpha_L cm, d_trv cm. (vanderborght2007)
 - dispersion_transverse: Hydrodynamic dispersion coefficient across the flow [solute, water]. `D_hT = alpha_T*abs(v) + tau_w*D_0s` (bear1972)
 - dispersion_volatile: Effective dispersion coefficient of a volatile solute [solute, water, gas]. `D_e = D_h + D_g*K_aw/theta` (jury1983)
 - solute_flux: Solute flux by convection, dispersion, and diffusion [solute, water]. `J_s = q*c_s - theta*D_h*D(c_s, z)` (jury2004, bear1972)
@@ -590,6 +626,12 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 ### Solute leaching
 - solute_leached: Solute leached at a constant flux [solute]. `M_L = -J_s*t` (jury2004)
 - solute_travel_time: Travel time of a solute [solute, water]. `t_tr = L_z*theta*R_f/abs(q)` Only for: Steady flow; time for the center of a pulse to cross the thickness L_z. (jury1983, jury2004)
+- breakthrough_mean_flux: Mean arrival time of a solute pulse in the effluent [solute, water]. `t_mf = R_f*L_c/v` Only for: A pulse applied at once to a long column; flux concentration (effluent) observed at distance L_c. (toride1996, leij1995)
+- breakthrough_variance_flux: Variance of the arrival time of a solute pulse in the effluent [solute, water]. `s2_tf = 2*D_h*R_f**2*L_c/v**3` Only for: A pulse applied at once to a long column; flux concentration (effluent) observed at distance L_c. (toride1996, leij1995)
+- breakthrough_variance_kinetic: Variance of the arrival time of a solute pulse in the effluent with slow sorption, known as one-site kinetic model [solute, water]. `s2_tf = 2*D_h*R_f**2*L_c/v**3 + 2*(R_f - 1)*L_c/(k_kin*v)` Only for: All sorption is slow and first order (kinetic_sorption with no sites in equilibrium); flux concentration observed at L_c after a pulse. (toride1996)
+- breakthrough_mean_resident: Mean arrival time of a solute pulse in the soil water [solute, water]. `t_mr = R_f*L_c/v + D_h*R_f/v**2` Only for: A pulse applied at once to the inflow of a long column; resident concentration (in the soil water, e.g., by TDR or suction cups) at depth L_c. (toride1996, leij1995)
+- breakthrough_variance_resident: Variance of the arrival time of a solute pulse in the soil water [solute, water]. `s2_tr = 2*D_h*R_f**2*L_c/v**3 + 3*D_h**2*R_f**2/v**4` Only for: A pulse applied at once to the inflow of a long column; resident concentration at depth L_c. (toride1996, leij1995)
+- chloride_mass_balance: Deep drainage from chloride in rain and in soil water, known as chloride mass balance [solute, water]. `D_r = P_r*c_clp/c_cls` Only for: Long-term means over the same period; chloride comes only from the atmosphere and leaves only by drainage (no runoff, uptake, or other sources); c_cls sampled below the roots and the depth of evaporation. (allison1978, anderholm1994)
 - leached_fraction: Fraction of a solute that survives its travel, known as attenuation factor [solute]. `F_L = exp(-log(2)*t_tr/t_half)` Only for: First-order decay at a constant rate during the travel; no dispersion. (rao1985)
 - leached_fraction_dispersion: Fraction of a solute that survives its travel, with dispersion [solute, water]. `F_L = exp((abs(v) - sqrt(v**2 + 4*mu_s*D_h))*L_z/(2*D_h))` Only for: First-order decay at a constant rate; solute that enters at the surface, at any time, with steady downward flow. (vangenuchten1982)
 - gus_index: Groundwater ubiquity score of a pesticide, known as GUS [solute]. `G_US = log10(t_half)*(4 - log10(K_oc))` Fixed units: G_US 1, t_half d, K_oc mL g-1. (gustafson1989)
@@ -938,6 +980,11 @@ Format: id [SI unit]: name
 - delta_f [m]: Thickness of an adsorbed water film
 - h_r [Pa Pa-1]: Relative humidity of soil air
 - alpha_vg [m-1]: van Genuchten α
+- alpha_vgw [m-1]: van Genuchten α of the main wetting curve
+- theta_sw [m3 m-3]: Saturated water content of the main wetting curve
+- theta_rv [m3 m-3]: Water content at the last reversal
+- h_rv [m]: Pressure head at the last reversal
+- theta_ssc [m3 m-3]: Saturated water content of a wetting scanning curve
 - n_vg [1]: van Genuchten n
 - m_vg [1]: van Genuchten m
 - h_s [m]: Ippisch-Vogel-Bastian air-entry suction
@@ -1053,6 +1100,8 @@ Format: id [SI unit]: name
 - c_dr [1]: Relative drop of carbon dioxide from the air to the inside of the leaf
 - p_CO2 [Pa]: Partial pressure of carbon dioxide in the air
 - e_l [Pa]: Saturation vapor pressure at the temperature of the leaf
+- CN_dry [1]: Runoff curve number for dry antecedent conditions (I)
+- CN_wet [1]: Runoff curve number for wet antecedent conditions (III)
 - CN [1]: Runoff curve number
 - f_ia [1]: Initial abstraction as a fraction of the retention (0.2 for the usual CN tables), default 0.2
 - API [m]: Antecedent precipitation index
@@ -1114,6 +1163,13 @@ Format: id [SI unit]: name
 - Phi_rt [m2 s-1]: Matric flux potential at the root surface
 - Phi_b [m2 s-1]: Matric flux potential of the soil at its mean water content
 - T_p [m s-1]: Potential transpiration rate
+- psi_sr [Pa]: Water potential of the soil at the roots
+- psi_lw [Pa]: Water potential of the leaf cells
+- psi_ar [Pa]: Water potential of the air
+- R_rc [Pa s m-1]: Resistance of the root cells to the flow of water
+- R_xy [Pa s m-1]: Resistance of the xylem to the flow of water
+- R_lc [Pa s m-1]: Resistance of the leaf cells to the flow of water
+- R_gp [Pa s m-1]: Resistance of the stomata and the air layer to the flow of water vapor
 - T_a [m s-1]: Actual transpiration rate
 - q_d [m s-1]: Drainage rate (positive downward)
 - q_fc [m s-1]: Drainage rate that defines field capacity, default 1.15741e-09 unless psi_fc is given
@@ -1230,6 +1286,9 @@ Format: id [SI unit]: name
 - T_m [K]: Mean temperature
 - T_i [K]: Initial temperature
 - T_sf [K]: Temperature of the soil surface
+- T_amp [K]: Mean air temperature of the previous month
+- T_amn [K]: Mean air temperature of the next month
+- T_amo [K]: Mean air temperature of the month
 - T_air [K]: Air temperature
 - A_T [K]: Amplitude of the surface temperature
 - A_T1 [K]: Temperature amplitude at the upper depth
@@ -1238,6 +1297,8 @@ Format: id [SI unit]: name
 - P_d [s]: Period of the temperature wave
 - omega_T [s-1]: Angular frequency of the temperature wave
 - d_T [m]: Damping depth
+- h_up [m]: Pressure head at the upper of two sensors
+- h_lo [m]: Pressure head at the lower of two sensors
 - dz_T [m]: Vertical distance between two sensors
 - t_lag [s]: Time lag between two sensors
 - z_b [m]: Height above the lower end of the layer
@@ -1281,7 +1342,15 @@ Format: id [SI unit]: name
 - eps_sf [1]: Emissivity of the soil surface
 - eps_at [1]: Emissivity of the sky
 - eps_b [1]: Apparent (bulk) relative permittivity
-- eps_w [1]: Relative permittivity of water, default 80.1
+- eps_w [1]: Relative permittivity of water, default 80.1 unless T is given
+- eps_wf [1]: Real part of the permittivity of free water at the frequency f_em
+- eps_winf [1]: Permittivity of water at very high frequency, default 4.9
+- f_rw [s-1]: Relaxation frequency of water
+- eps_bw [1]: Relative permittivity of bound water
+- theta_bw [m3 m-3]: Volume fraction of bound water
+- d_bw [m]: Thickness of the layer of bound water on particle surfaces
+- f_cut [s-1]: Frequency below which water relaxes as bound water, default 1e+09
+- alpha_mx [1]: Geometry exponent of a dielectric mixing model
 - eps_s [1]: Relative permittivity of solids
 - t_2 [s]: Two-way travel time along the probe
 - eps_0 [S s m-1]: Permittivity of vacuum = 8.8541878188e-12
@@ -1405,9 +1474,19 @@ Format: id [SI unit]: name
 - f_e [1]: Fraction of sorption sites at equilibrium
 - k_kin [s-1]: Rate coefficient of slow sorption
 - mu_s [s-1]: First-order decay coefficient (loss per volume of solution, divided by c)
+- t_href [s]: Half-life in soil at the reference temperature and water content
+- m_p0 [kg kg-1]: Initial amount of a parent compound per mass of soil
+- m_d0 [kg kg-1]: Initial amount of a daughter compound per mass of soil, default 0
+- m_dt [kg kg-1]: Amount of a daughter compound per mass of soil
+- k_pd [s-1]: First-order rate coefficient of the parent compound
+- k_dd [s-1]: First-order rate coefficient of the daughter compound
+- f_fm [1]: Fraction of the parent that forms the daughter, default 1
+- c_clp [kg m-3]: Chloride concentration of precipitation with dry deposition
+- c_cls [kg m-3]: Chloride concentration of soil water below the roots
 - t_half [s]: Half-life in soil
 - tau_w [1]: Tortuosity factor in soil water
 - D_0s [m2 s-1]: Diffusivity of a solute in free water
+- d_trv [m]: Travel distance of a solute
 - alpha_L [m]: Dispersivity along the flow
 - alpha_T [m]: Dispersivity across the flow
 - D_h [m2 s-1]: Dispersion coefficient along the flow (per area of water)
@@ -1430,6 +1509,10 @@ Format: id [SI unit]: name
 - t_r [s]: Unit of time of the travel time distribution, default 86400
 - Pe [1]: Peclet number
 - N_pv [1]: Pore volumes
+- t_mf [s]: Mean arrival time of a solute pulse in the effluent
+- t_mr [s]: Mean arrival time of a solute pulse in the soil water
+- s2_tf [s2]: Variance of the arrival time of a solute pulse in the effluent
+- s2_tr [s2]: Variance of the arrival time of a solute pulse in the soil water
 - t_tr [s]: Travel time of a solute
 - F_L [1]: Fraction of a solute that survives its travel
 - G_US [1]: Groundwater ubiquity score
@@ -1655,268 +1738,5 @@ Format: id [SI unit]: name
 - a_Wd [m]: Water in a draining profile after one unit of drainage time
 - b_Wd [1]: Slope of log profile water against log drainage time
 - t_wd [s]: Unit of drainage time for a profile drainage curve, default 86400
-
-## References
-
-- adams1973: Adams, W.A. 1973. The effect of organic matter on the bulk and true densities of some uncultivated podzolic soils. Journal of Soil Science 24:10-17. doi:10.1111/j.1365-2389.1973.tb00737.x
-- allen1998: Allen, R.G., et al. 1998. Crop evapotranspiration: Guidelines for computing crop water requirements. FAO Irrigation and Drainage Paper 56, Rome.
-- bear1972: Bear, J. 1972. Dynamics of fluids in porous media. American Elsevier, New York.
-- black1969: Black, T.A., Gardner, W.R., Thurtell, G.W. 1969. The prediction of evaporation, drainage, and soil water storage for a bare soil. Soil Sci. Soc. Am. J. 33:655-660. doi:10.2136/sssaj1969.03615995003300050013x
-- brooks1964: Brooks, R.H., Corey, A.T. 1964. Hydraulic properties of porous media. Hydrology Paper 3, Colorado State University, Fort Collins.
-- bruce1956: Bruce, R.R., Klute, A. 1956. The measurement of soil moisture diffusivity. Soil Sci. Soc. Am. J. 20:458-462. doi:10.2136/sssaj1956.03615995002000040004x
-- buck1981: Buck, A.L. 1981. New equations for computing vapor pressure and enhancement factor. Journal of Applied Meteorology 20:1527-1532. doi:10.1175/1520-0450(1981)020<1527:nefcvp>2.0.co;2
-- buckingham1907: Buckingham, E. 1907. Studies on the movement of soil moisture. USDA Bureau of Soils Bulletin 38, Washington, DC.
-- burdine1953: Burdine, N.T. 1953. Relative permeability calculations from pore size distribution data. Journal of Petroleum Technology 5:71-78. doi:10.2118/225-g
-- campbell1974: Campbell, G.S. 1974. A simple method for determining unsaturated conductivity from moisture retention data. Soil Science 117:311-314. doi:10.1097/00010694-197406000-00001
-- carrier2003: Carrier, W.D. 2003. Goodbye, Hazen; Hello, Kozeny-Carman. Journal of Geotechnical and Geoenvironmental Engineering 129:1054-1056. doi:10.1061/(asce)1090-0241(2003)129:11(1054)
-- carsel1988: Carsel, R.F., Parrish, R.S. 1988. Developing joint probability distributions of soil water retention characteristics. Water Resour. Res. 24:755-769. doi:10.1029/wr024i005p00755
-- cass1984: Cass, A., Campbell, G.S., Jones, T.L. 1984. Enhancement of thermal water vapor diffusion in soil. Soil Sci. Soc. Am. J. 48:25-32. doi:10.2136/sssaj1984.03615995004800010005x
-- celia1990: Celia, M.A., Bouloutas, E.T., Zarba, R.L. 1990. A general mass-conservative numerical solution for the unsaturated flow equation. Water Resour. Res. 26:1483-1496. doi:10.1029/wr026i007p01483
-- clapp1978: Clapp, R.B., Hornberger, G.M. 1978. Empirical equations for some soil hydraulic properties. Water Resour. Res. 14:601-604. doi:10.1029/wr014i004p00601
-- cosby1984: Cosby, B.J., et al. 1984. A statistical exploration of the relationships of soil moisture characteristics to the physical properties of soils. Water Resour. Res. 20:682-690. doi:10.1029/wr020i006p00682
-- darcy1856: Darcy, H. 1856. Les fontaines publiques de la ville de Dijon. Dalmont, Paris.
-- desilets2010: Desilets, D., Zreda, M., Ferré, T.P.A. 2010. Nature's neutron probe: Land surface hydrology at an elusive scale with cosmic rays. Water Resour. Res. 46:W11505. doi:10.1029/2009wr008726
-- dexter2004: Dexter, A.R. 2004. Soil physical quality. Part I. Theory, effects of soil texture, density, and organic matter, and effects on root growth. Geoderma 120:201-214. doi:10.1016/j.geoderma.2003.09.004
-- durner1994: Durner, W. 1994. Hydraulic conductivity estimation for soils with heterogeneous pore structure. Water Resour. Res. 30:211-223. doi:10.1029/93wr02676
-- feddes1978: Feddes, R.A., Kowalik, P.J., Zaradny, H. 1978. Simulation of field water use and crop yield. Simulation Monographs, PUDOC, Wageningen.
-- franz2013: Franz, T.E., et al. 2013. A universal calibration function for determination of soil moisture with cosmic-ray neutrons. Hydrology and Earth System Sciences 17:453-460. doi:10.5194/hess-17-453-2013
-- fredlund1994: Fredlund, D.G., Xing, A. 1994. Equations for the soil-water characteristic curve. Canadian Geotechnical Journal 31:521-532. doi:10.1139/t94-061
-- gardner1958: Gardner, W.R. 1958. Some steady-state solutions of the unsaturated moisture flow equation with application to evaporation from a water table. Soil Science 85:228-232. doi:10.1097/00010694-195804000-00006
-- gee2002: Gee, G.W., Or, D. 2002. Particle-size analysis. Methods of Soil Analysis, Part 4, SSSA Book Series 5, p. 255-293. doi:10.2136/sssabookser5.4.c12
-- green1911: Green, W.H., Ampt, G.A. 1911. Studies on soil physics. Part I. The flow of air and water through soils. The Journal of Agricultural Science 4:1-24. doi:10.1017/s0021859600001441
-- grossman1968: Grossman, R.B., et al. 1968. Linear extensibility as calculated from natural-clod bulk density measurements. Soil Sci. Soc. Am. J. 32:570-573. doi:10.2136/sssaj1968.03615995003200040041x
-- haverkamp1977: Haverkamp, R., et al. 1977. A comparison of numerical simulation models for one-dimensional infiltration. Soil Sci. Soc. Am. J. 41:285-294. doi:10.2136/sssaj1977.03615995004100020024x
-- haverkamp1994: Haverkamp, R., et al. 1994. Three-dimensional analysis of infiltration from the disc infiltrometer: 2. Physically based infiltration equation. Water Resour. Res. 30:2931-2935. doi:10.1029/94wr01788
-- hillel1998: Hillel, D. 1998. Environmental soil physics. Academic Press, San Diego.
-- hooghoudt1940: Hooghoudt, S.B. 1940. Bijdragen tot de kennis van eenige natuurkundige grootheden van den grond, No. 7. Verslagen van Landbouwkundige Onderzoekingen 46:515-707.
-- horton1941: Horton, R.E. 1941. An approach toward a physical interpretation of infiltration-capacity. Soil Sci. Soc. Am. J. 5:399-417. doi:10.2136/sssaj1941.036159950005000c0075x
-- iden2014: Iden, S.C., Durner, W. 2014. Comment on "Simple consistent models for water retention and hydraulic conductivity in the complete moisture range" by A. Peters. Water Resour. Res. 50:7530-7534. doi:10.1002/2014wr015937
-- ippisch2006: Ippisch, O., Vogel, H.J., Bastian, P. 2006. Validity limits for the van Genuchten-Mualem model and implications for parameter estimation and numerical simulation. Advances in Water Resources 29:1780-1789. doi:10.1016/j.advwatres.2005.12.011
-- jury2004: Jury, W.A., Horton, R. 2004. Soil physics. 6th ed., John Wiley and Sons, Hoboken, NJ.
-- kestin1978: Kestin, J., Sokolov, M., Wakeham, W.A. 1978. Viscosity of liquid water in the range -8 °C to 150 °C. Journal of Physical and Chemical Reference Data 7:941-948. doi:10.1063/1.555581
-- lundin1990: Lundin, L.-C. 1990. Hydraulic properties in an operational model of frozen soil. Journal of Hydrology 118:289-310. doi:10.1016/0022-1694(90)90264-x
-- hansson2004: Hansson, K., et al. 2004. Water flow and heat transport in frozen soil: Numerical solution and freeze-thaw applications. Vadose Zone Journal 3:693-704. doi:10.2136/vzj2004.0693
-- koopmans1966: Koopmans, R.W.R., Miller, R.D. 1966. Soil freezing and soil water characteristic curves. Soil Sci. Soc. Am. J. 30:680-685. doi:10.2136/sssaj1966.03615995003000060011x
-- kosugi1996: Kosugi, K. 1996. Lognormal distribution model for unsaturated soil hydraulic properties. Water Resour. Res. 32:2697-2703. doi:10.1029/96wr01776
-- kostiakov1932: Kostiakov, A.N. 1932. On the dynamics of the coefficient of water percolation in soils and the necessity of studying it from the dynamic point of view for the purposes of amelioration. Transactions of the 6th Commission of the International Society of Soil Science, Part A, p. 15-21.
-- lehmann2008: Lehmann, P., Assouline, S., Or, D. 2008. Characteristic lengths affecting evaporative drying of porous media. Physical Review E 77:056309. doi:10.1103/physreve.77.056309
-- mccutcheon1993: McCutcheon, S.C., Martin, J.L., Barnwell, T.O. 1993. Water quality. Handbook of Hydrology (D.R. Maidment, ed.), McGraw-Hill, New York, p. 11.3.
-- mein1973: Mein, R.G., Larson, C.L. 1973. Modeling infiltration during a steady rain. Water Resour. Res. 9:384-394. doi:10.1029/wr009i002p00384
-- miller1956: Miller, E.E., Miller, R.D. 1956. Physical theory for capillary flow phenomena. Journal of Applied Physics 27:324-332. doi:10.1063/1.1722370
-- millington1961: Millington, R.J., Quirk, J.P. 1961. Permeability of porous solids. Transactions of the Faraday Society 57:1200-1207. doi:10.1039/tf9615701200
-- monteith1965: Monteith, J.L. 1965. Evaporation and environment. Symposia of the Society for Experimental Biology 19:205-234.
-- mualem1976: Mualem, Y. 1976. A new model for predicting the hydraulic conductivity of unsaturated porous media. Water Resour. Res. 12:513-522. doi:10.1029/wr012i003p00513
-- ogata1961: Ogata, A., Banks, R.B. 1961. A solution of the differential equation of longitudinal dispersion in porous media. USGS Professional Paper 411-A. doi:10.3133/pp411a
-- parlange1975: Parlange, J.Y. 1975. On solving the flow equation in unsaturated soils by optimization: Horizontal infiltration. Soil Sci. Soc. Am. J. 39:415-418. doi:10.2136/sssaj1975.03615995003900030019x
-- penman1948: Penman, H.L. 1948. Natural evaporation from open water, bare soil and grass. Proceedings of the Royal Society of London A 193:120-145. doi:10.1098/rspa.1948.0037
-- peters2013: Peters, A. 2013. Simple consistent models for water retention and hydraulic conductivity in the complete moisture range. Water Resour. Res. 49:6765-6780. doi:10.1002/wrcr.20548
-- philip1957: Philip, J.R. 1957. The theory of infiltration: 4. Sorptivity and algebraic infiltration equations. Soil Science 84:257-264. doi:10.1097/00010694-195709000-00010
-- philip1969: Philip, J.R. 1969. Theory of infiltration. Advances in Hydroscience 5:215-296. doi:10.1016/b978-1-4831-9936-8.50010-6
-- philip1957devries: Philip, J.R., de Vries, D.A. 1957. Moisture movement in porous materials under temperature gradients. Eos, Transactions American Geophysical Union 38:222-232. doi:10.1029/tr038i002p00222
-- priesack2006: Priesack, E., Durner, W. 2006. Closed-form expression for the multi-modal unsaturated conductivity function. Vadose Zone Journal 5:121-124. doi:10.2136/vzj2005.0066
-- reynolds1990: Reynolds, W.D., Elrick, D.E. 1990. Ponded infiltration from a single ring: I. Analysis of steady flow. Soil Sci. Soc. Am. J. 54:1233-1241. doi:10.2136/sssaj1990.03615995005400050006x
-- richards1931: Richards, L.A. 1931. Capillary conduction of liquids through porous mediums. Physics 1:318-333. doi:10.1063/1.1745010
-- roth1990: Roth, K., et al. 1990. Calibration of time domain reflectometry for water content measurement using a composite dielectric approach. Water Resour. Res. 26:2267-2273. doi:10.1029/wr026i010p02267
-- saito2006: Saito, H., Šimůnek, J., Mohanty, B.P. 2006. Numerical analysis of coupled water, vapor, and heat transport in the vadose zone. Vadose Zone Journal 5:784-800. doi:10.2136/vzj2006.0007
-- saxton2006: Saxton, K.E., Rawls, W.J. 2006. Soil water characteristic estimates by texture and organic matter for hydrologic solutions. Soil Sci. Soc. Am. J. 70:1569-1578. doi:10.2136/sssaj2005.0117
-- shirazi1984: Shirazi, M.A., Boersma, L. 1984. A unifying quantitative analysis of soil texture. Soil Sci. Soc. Am. J. 48:142-147. doi:10.2136/sssaj1984.03615995004800010026x
-- simunek2003: Šimůnek, J., et al. 2003. Review and comparison of models for describing non-equilibrium and preferential flow and transport in the vadose zone. Journal of Hydrology 272:14-35. doi:10.1016/s0022-1694(02)00252-4
-- sisson1980: Sisson, J.B., Ferguson, A.H., van Genuchten, M.Th. 1980. Simple method for predicting drainage from field plots. Soil Sci. Soc. Am. J. 44:1147-1152. doi:10.2136/sssaj1980.03615995004400060004x
-- srivastava1991: Srivastava, R., Yeh, T.C.J. 1991. Analytical solutions for one-dimensional, transient infiltration toward the water table in homogeneous and layered soils. Water Resour. Res. 27:753-762. doi:10.1029/90wr02772
-- swartzendruber1987: Swartzendruber, D. 1987. A quasi-solution of Richards' equation for the downward infiltration of water into soil. Water Resour. Res. 23:809-817. doi:10.1029/wr023i005p00809
-- talsma1972: Talsma, T., Parlange, J.Y. 1972. One dimensional vertical infiltration. Australian Journal of Soil Research 10:143-150. doi:10.1071/sr9720143
-- topp1980: Topp, G.C., Davis, J.L., Annan, A.P. 1980. Electromagnetic determination of soil water content: Measurements in coaxial transmission lines. Water Resour. Res. 16:574-582. doi:10.1029/wr016i003p00574
-- tuller1999: Tuller, M., Or, D., Dudley, L.M. 1999. Adsorption and capillary condensation in porous media: Liquid retention and interfacial configurations in angular pores. Water Resour. Res. 35:1949-1964. doi:10.1029/1999wr900098
-- twarakavi2009: Twarakavi, N.K.C., Sakai, M., Šimůnek, J. 2009. An objective analysis of the dynamic nature of field capacity. Water Resour. Res. 45:W10410. doi:10.1029/2009wr007944
-- vangenuchten1980: van Genuchten, M.Th. 1980. A closed-form equation for predicting the hydraulic conductivity of unsaturated soils. Soil Sci. Soc. Am. J. 44:892-898. doi:10.2136/sssaj1980.03615995004400050002x
-- vangenuchten1987: van Genuchten, M.Th. 1987. A numerical model for water and solute movement in and below the root zone. Research Report 121, U.S. Salinity Laboratory, USDA-ARS, Riverside, CA.
-- vargaftik1983: Vargaftik, N.B., Volkov, B.N., Voljak, L.D. 1983. International tables of the surface tension of water. Journal of Physical and Chemical Reference Data 12:817-820. doi:10.1063/1.555688
-- warrick2003: Warrick, A.W. 2003. Soil water dynamics. Oxford University Press, New York.
-- white1987: White, I., Sully, M.J. 1987. Macroscopic and microscopic capillary length and time scales from field infiltration. Water Resour. Res. 23:1514-1522. doi:10.1029/wr023i008p01514
-- wooding1968: Wooding, R.A. 1968. Steady infiltration from a shallow circular pond. Water Resour. Res. 4:1259-1273. doi:10.1029/wr004i006p01259
-- wosten1999: Wösten, J.H.M., et al. 1999. Development and use of a database of hydraulic properties of European soils. Geoderma 90:169-185. doi:10.1016/s0016-7061(98)00132-3
-- ledieu1986: Ledieu, J., et al. 1986. A method of measuring soil moisture by time-domain reflectometry. Journal of Hydrology 88:319-328. doi:10.1016/0022-1694(86)90097-1
-- evett2005: Evett, S.R., Tolk, J.A., Howell, T.A. 2005. Time domain reflectometry laboratory calibration in travel time, bulk electrical conductivity, and effective frequency. Vadose Zone Journal 4:1020-1029. doi:10.2136/vzj2005.0046
-- kargas2019: Kargas, G., Soulis, K.X. 2019. Performance evaluation of a recently developed soil water content, dielectric permittivity, and bulk electrical conductivity electromagnetic sensor. Agricultural Water Management 213:568-579. doi:10.1016/j.agwat.2018.11.002
-- schaap1997: Schaap, M.G., de Lange, L., Heimovaara, T.J. 1997. TDR calibration of organic forest floor media. Soil Technology 11:205-217. doi:10.1016/s0933-3630(96)00128-6
-- patrignani2022: Patrignani, A., et al. 2022. Calibration and validation of soil water reflectometers. Vadose Zone Journal 21:e20190. doi:10.1002/vzj2.20190
-- cominelli2024: Cominelli, S., et al. 2024. Calibration of TEROS 10 and TEROS 12 electromagnetic soil moisture sensors. Soil Sci. Soc. Am. J. 88:2104-2122. doi:10.1002/saj2.20777
-- ritchie1972: Ritchie, J.T. 1972. Model for predicting evaporation from a row crop with incomplete cover. Water Resour. Res. 8:1204-1213. doi:10.1029/wr008i005p01204
-- ussl1954: U.S. Salinity Laboratory Staff 1954. Diagnosis and improvement of saline and alkali soils. USDA Agriculture Handbook 60, Washington, DC.
-- corwin2017: Corwin, D.L., Yemoto, K. 2017. Salinity: Electrical conductivity and total dissolved solids. Methods of Soil Analysis 2; reprinted in 2020 in Soil Sci. Soc. Am. J. 84:1442-1461. doi:10.2136/msa2015.0039
-- bertermann2024: Bertermann, D., et al. 2024. A practicable guideline for predicting the thermal conductivity of unconsolidated soils. Soil Systems 8(2):47. doi:10.3390/soilsystems8020047
-- bredehoeft1965: Bredehoeft, J.D., Papadopulos, I.S. 1965. Rates of vertical groundwater movement estimated from the Earth's thermal profile. Water Resour. Res. 1:325-328. doi:10.1029/WR001i002p00325
-- brutsaert1975: Brutsaert, W. 1975. On a derivable formula for long-wave radiation from clear skies. Water Resour. Res. 11:742-744. doi:10.1029/WR011i005p00742
-- campbell1985: Campbell, G.S. 1985. Soil physics with BASIC: Transport models for soil-plant systems. Elsevier, Amsterdam.
-- campbell1991: Campbell, G.S., Calissendorff, C., Williams, J.H. 1991. Probe for measuring soil specific heat using a heat-pulse method. Soil Sci. Soc. Am. J. 55:291-293. doi:10.2136/sssaj1991.03615995005500010052x
-- carslaw1959: Carslaw, H.S., Jaeger, J.C. 1959. Conduction of heat in solids, 2nd ed.. Oxford University Press.
-- chung1987: Chung, S.-O., Horton, R. 1987. Soil heat and water flow with a partial surface mulch. Water Resour. Res. 23:2175-2186. doi:10.1029/WR023i012p02175
-- cote2005: Côté, J., Konrad, J.-M. 2005. A generalized thermal conductivity model for soils and construction materials. Canadian Geotechnical Journal 42:443-458. doi:10.1139/t04-106
-- dai2019: Dai, Y., et al. 2019. Evaluation of soil thermal conductivity schemes for use in land surface modeling. Journal of Advances in Modeling Earth Systems 11:3454-3473. doi:10.1029/2019MS001723
-- devries1958: de Vries, D.A. 1958. Simultaneous transfer of heat and moisture in porous media. Transactions, American Geophysical Union 39:909-916. doi:10.1029/TR039i005p00909
-- devries1963: de Vries, D.A. 1963. Thermal properties of soils. In van Wijk, W.R. (ed.) Physics of plant environment. North-Holland, Amsterdam.
-- gupta2022: Gupta, S., et al. 2022. Global soil hydraulic properties dataset based on legacy site observations and robust parameterization. Scientific Data 9:444. doi:10.1038/s41597-022-01481-5
-- horton1983: Horton, R., Wierenga, P.J., Nielsen, D.R. 1983. Evaluation of methods for determining the apparent thermal diffusivity of soil near the surface. Soil Sci. Soc. Am. J. 47:25-32. doi:10.2136/sssaj1983.03615995004700010005x
-- johansen1975: Johansen, O. 1975. Thermal conductivity of soils. Ph.D. thesis, University of Trondheim.
-- lu2007: Lu, S., et al. 2007. An improved model for predicting soil thermal conductivity from water content at room temperature. Soil Sci. Soc. Am. J. 71:8-14. doi:10.2136/sssaj2006.0041
-- lu2014: Lu, Y., et al. 2014. An empirical model for estimating soil thermal conductivity from texture, water content, and bulk density. Soil Sci. Soc. Am. J. 78:1859-1868. doi:10.2136/sssaj2014.05.0218
-- nemes2001: Nemes, A., et al. 2001. Description of the unsaturated soil hydraulic database UNSODA version 2.0. Journal of Hydrology 251:151-162. doi:10.1016/S0022-1694(01)00465-6
-- pribyl2010: Pribyl, D.W. 2010. A critical review of the conventional SOC to SOM conversion factor. Geoderma 156:75-83. doi:10.1016/j.geoderma.2010.02.003
-- sepaskhah2024: Sepaskhah, A.R., Mazaheri-Tehrani, M. 2024. A sigmoidal model for predicting soil thermal conductivity-water content function in room temperature. Scientific Reports 14:17272. doi:10.1038/s41598-024-68455-y
-- simunek2013: Šimůnek, J., et al. 2013. The HYDRUS-1D software package for simulating the one-dimensional movement of water, heat, and multiple solutes in variably-saturated media, version 4.17. University of California Riverside.
-- stallman1965: Stallman, R.W. 1965. Steady one-dimensional fluid flow in a semi-infinite porous medium with sinusoidal surface temperature. Journal of Geophysical Research 70:2821-2827. doi:10.1029/JZ070i012p02821
-- xiong2023: Xiong, K., et al. 2023. A new model to predict soil thermal conductivity. Scientific Reports 13:10684. doi:10.1038/s41598-023-37413-5
-- luce2013: Luce, C.H., et al. 2013. Solutions for the diurnally forced advection-diffusion equation to estimate bulk fluid velocity and diffusivity in streambeds from temperature time series. Water Resour. Res. 49:488-506. doi:10.1029/2012WR012380
-- bristow1994: Bristow, K.L., Kluitenberg, G.J., Horton, R. 1994. Measurement of soil thermal properties with a dual-probe heat-pulse technique. Soil Sci. Soc. Am. J. 58:1288-1294. doi:10.2136/sssaj1994.03615995005800050002x
-- kluitenberg1993: Kluitenberg, G.J., Ham, J.M., Bristow, K.L. 1993. Error analysis of the heat pulse method for measuring soil volumetric heat capacity. Soil Sci. Soc. Am. J. 57:1444-1451. doi:10.2136/sssaj1993.03615995005700060008x
-- knight2012: Knight, J.H., et al. 2012. Semianalytical solution for dual-probe heat-pulse applications that accounts for probe radius and heat capacity. Vadose Zone Journal 11(2). doi:10.2136/vzj2011.0112
-- parajuli2027: Parajuli, S., et al. 2027. Quantifying soil heat flux, heat storage, and evaporation using heat pulse probes and the soil energy balance method in a corn field. Agricultural and Forest Meteorology 392:111600. doi:10.1016/j.agrformet.2026.111600
-- wang2002: Wang, Q., Ochsner, T.E., Horton, R. 2002. Mathematical analysis of heat pulse signals for soil water flux determination. Water Resour. Res. 38(6). doi:10.1029/2001WR001089
-- heitman2008: Heitman, J.L., et al. 2008. Sensible heat measurements indicating depth and magnitude of subsurface soil water evaporation. Water Resour. Res. 44(4). doi:10.1029/2008WR006961
-- philip1968: Philip, J.R. 1968. Steady infiltration from buried point sources and spherical cavities. Water Resour. Res. 4:1039-1047. doi:10.1029/WR004i005p01039
-- raats1970: Raats, P.A.C. 1970. Steady infiltration from line sources and furrows. Soil Sci. Soc. Am. J. 34:709-714. doi:10.2136/sssaj1970.03615995003400050015x
-- warrick1974: Warrick, A.W. 1974. Time-dependent linearized infiltration. I. Point sources. Soil Sci. Soc. Am. J. 38:383-386. doi:10.2136/sssaj1974.03615995003800030008x
-- bakker2009: Bakker, M., Nieber, J.L. 2009. Damping of sinusoidal surface flux fluctuations with soil depth. Vadose Zone Journal 8:119-126. doi:10.2136/vzj2008.0084
-- communar2014: Communar, G., Friedman, S.P. 2014. Determination of soil hydraulic parameters with cyclic irrigation tests. Vadose Zone Journal 13(4). doi:10.2136/vzj2013.09.0168
-- sander2023: Sander, R. 2023. Compilation of Henry's law constants (version 5.0.0) for water as solvent. Atmospheric Chemistry and Physics 23:10901-12440. doi:10.5194/acp-23-10901-2023
-- massman1998: Massman, W.J. 1998. A review of the molecular diffusivities of H2O, CO2, CH4, CO, O3, SO2, NH3, N2O, NO, and NO2 in air, O2 and N2 near STP. Atmospheric Environment 32:1111-1127. doi:10.1016/S1352-2310(97)00391-9
-- buckingham1904: Buckingham, E. 1904. Contributions to our knowledge of the aeration of soils. USDA Bureau of Soils Bulletin 25, Washington, DC.
-- penman1940: Penman, H.L. 1940. Gas and vapour movements in the soil: I. The diffusion of vapours through porous solids. Journal of Agricultural Science 30:437-462. doi:10.1017/S0021859600048164
-- marshall1959: Marshall, T.J. 1959. The diffusion of gases through porous media. Journal of Soil Science 10:79-82. doi:10.1111/j.1365-2389.1959.tb00667.x
-- jin1996: Jin, Y., Jury, W.A. 1996. Characterizing the dependence of gas diffusion coefficient on soil properties. Soil Sci. Soc. Am. J. 60:66-71. doi:10.2136/sssaj1996.03615995006000010012x
-- moldrup2000a: Moldrup, P., et al. 2000. Predicting the gas diffusion coefficient in repacked soil: Water-induced linear reduction model. Soil Sci. Soc. Am. J. 64:1588-1594. doi:10.2136/sssaj2000.6451588x
-- moldrup2000b: Moldrup, P., et al. 2000. Predicting the gas diffusion coefficient in undisturbed soil from soil water characteristics. Soil Sci. Soc. Am. J. 64:94-100. doi:10.2136/sssaj2000.64194x
-- moldrup2013: Moldrup, P., et al. 2013. Structure-dependent water-induced linear reduction model for predicting gas diffusivity and tortuosity in repacked and intact soil. Vadose Zone Journal 12(3). doi:10.2136/vzj2013.01.0026
-- crank1975: Crank, J. 1975. The mathematics of diffusion. 2nd ed., Oxford University Press, Oxford.
-- lloyd1994: Lloyd, J., Taylor, J.A. 1994. On the temperature dependence of soil respiration. Functional Ecology 8:315-323. doi:10.2307/2389824
-- walker1974: Walker, A. 1974. A simulation model for prediction of herbicide persistence. Journal of Environmental Quality 3:396-401. doi:10.2134/jeq1974.00472425000300040021x
-- yan2018: Yan, Z., et al. 2018. A moisture function of soil heterotrophic respiration that incorporates microscale processes. Nature Communications 9:2562. doi:10.1038/s41467-018-04971-6
-- widanagamage2025: Widanagamage, N., et al. 2025. Study of soil heterotrophic respiration as a function of soil moisture under different land covers. Soil Biology and Biochemistry 200:109593. doi:10.1016/j.soilbio.2024.109593
-- simunek1993: Šimůnek, J., Suarez, D.L. 1993. Modeling of carbon dioxide transport and production in soil: 1. Model development. Water Resour. Res. 29:487-497. doi:10.1029/92WR02225
-- currie1961: Currie, J.A. 1961. Gaseous diffusion in the aeration of aggregated soils. Soil Science 92:40-45. doi:10.1097/00010694-196107000-00006
-- hutchinson1981: Hutchinson, G.L., Mosier, A.R. 1981. Improved soil cover method for field measurement of nitrous oxide fluxes. Soil Sci. Soc. Am. J. 45:311-316. doi:10.2136/sssaj1981.03615995004500020017x
-- white2006: White, F.M. 2006. Viscous fluid flow. 3rd ed., McGraw-Hill, New York.
-- parker1987: Parker, J.C., Lenhard, R.J., Kuppusamy, T. 1987. A parametric model for constitutive properties governing multiphase flow in porous media. Water Resour. Res. 23:618-624. doi:10.1029/WR023i004p00618
-- scanlon2001: Scanlon, B.R., Nicot, J.P., Massmann, J.W. 2001. Soil gas movement in unsaturated systems. In: Soil Physics Companion, CRC Press, 297-341. doi:10.1201/9781420041651.ch8
-- massmann1992: Massmann, J., Farrier, D.F. 1992. Effects of atmospheric pressures on gas transport in the vadose zone. Water Resour. Res. 28:777-791. doi:10.1029/91WR02766
-- karickhoff1979: Karickhoff, S.W., Brown, D.S., Scott, T.A. 1979. Sorption of hydrophobic pollutants on natural sediments. Water Research 13:241-248. doi:10.1016/0043-1354(79)90201-X
-- jury1983: Jury, W.A., Spencer, W.F., Farmer, W.J. 1983. Behavior assessment model for trace organics in soil: I. Model description. Journal of Environmental Quality 12:558-564. doi:10.2134/jeq1983.00472425001200040026x
-- jury1982: Jury, W.A. 1982. Simulation of solute transport using a transfer function model. Water Resour. Res. 18:363-368. doi:10.1029/WR018i002p00363
-- vangenuchten1989: van Genuchten, M.Th., Wagenet, R.J. 1989. Two-site/two-region models for pesticide transport and degradation: Theoretical development and analytical solutions. Soil Sci. Soc. Am. J. 53:1303-1310. doi:10.2136/sssaj1989.03615995005300050001x
-- vangenuchten1982: van Genuchten, M.Th., Alves, W.J. 1982. Analytical solutions of the one-dimensional convective-dispersive solute transport equation. USDA Technical Bulletin 1661, Washington, DC.
-- vangenuchten1984: van Genuchten, M.Th., Parker, J.C. 1984. Boundary conditions for displacement experiments through short laboratory soil columns. Soil Sci. Soc. Am. J. 48:703-708. doi:10.2136/sssaj1984.03615995004800040002x
-- vangenuchten1976: van Genuchten, M.Th., Wierenga, P.J. 1976. Mass transfer studies in sorbing porous media: I. Analytical solutions. Soil Sci. Soc. Am. J. 40:473-480. doi:10.2136/sssaj1976.03615995004000040011x
-- coats1964: Coats, K.H., Smith, B.D. 1964. Dead-end pore volume and dispersion in porous media. Society of Petroleum Engineers Journal 4:73-84. doi:10.2118/647-PA
-- leij1991: Leij, F.J., Skaggs, T.H., van Genuchten, M.Th. 1991. Analytical solutions for solute transport in three-dimensional semi-infinite porous media. Water Resour. Res. 27:2719-2733. doi:10.1029/91WR01912
-- lindstrom1967: Lindstrom, F.T., et al. 1967. The movement of some herbicides in soils: Linear diffusion and convection of chemicals in soils. Environmental Science & Technology 1:561-565. doi:10.1021/es60007a001
-- rao1985: Rao, P.S.C., Hornsby, A.G., Jessup, R.E. 1985. Indices for ranking the potential for pesticide contamination of groundwater. Soil and Crop Science Society of Florida Proceedings 44:1-8.
-- gustafson1989: Gustafson, D.I. 1989. Groundwater ubiquity score: A simple method for assessing pesticide leachability. Environmental Toxicology and Chemistry 8:339-357. doi:10.1002/etc.5620080411
-- ayers1985: Ayers, R.S., Westcot, D.W. 1985. Water quality for agriculture. FAO Irrigation and Drainage Paper 29, Rome.
-- maas1977: Maas, E.V., Hoffman, G.J. 1977. Crop salt tolerance: Current assessment. Journal of the Irrigation and Drainage Division 103:115-134. doi:10.1061/JRCEA4.0001137
-- dejongvanlier2008: De Jong van Lier, Q., et al. 2008. Macroscopic root water uptake distribution using a matric flux potential approach. Vadose Zone Journal 7:1065-1078. doi:10.2136/vzj2007.0083
-- vandegriend1994: van de Griend, A.A., Owe, M. 1994. Bare soil surface resistance to evaporation by vapor diffusion under semiarid conditions. Water Resour. Res. 30:181-188. doi:10.1029/93WR02747
-- plummer1982: Plummer, L.N., Busenberg, E. 1982. The solubilities of calcite, aragonite and vaterite in CO2-H2O solutions between 0 and 90 °C, and an evaluation of the aqueous model for the system CaCO3-CO2-H2O. Geochimica et Cosmochimica Acta 46:1011-1040. doi:10.1016/0016-7037(82)90056-4
-- parker2022: Parker, N., et al. 2022. A database of soil physical properties for the Kansas Mesonet. Soil Sci. Soc. Am. J. 86:1495-1508. doi:10.1002/saj2.20465
-- patrignani2023: Patrignani, A., et al. 2023. Validation of the percolation-based effective-medium approximation model to estimate soil thermal conductivity. Soil Sci. Soc. Am. J. 87:1275-1284. doi:10.1002/saj2.20585
-- sadeghi2018: Sadeghi, M., Ghanbarian, B., Horton, R. 2018. Derivation of an explicit form of the percolation-based effective-medium approximation for thermal conductivity of partially saturated soils. Water Resour. Res. 54:1389-1399. doi:10.1002/2017WR021714
-- ghanbarian2016: Ghanbarian, B., Daigle, H. 2016. Thermal conductivity in porous media: Percolation-based effective-medium approximation. Water Resour. Res. 52:295-314. doi:10.1002/2015WR017236
-- scott2013: Scott, B.L., et al. 2013. New soil property database improves Oklahoma Mesonet soil moisture estimates. Journal of Atmospheric and Oceanic Technology 30:2585-2595. doi:10.1175/JTECH-D-13-00084.1
-- wyatt2021: Wyatt, B.M., et al. 2021. MesoSoil v2.0: An updated soil physical property database for the Oklahoma Mesonet. Vadose Zone Journal 20:e20134. doi:10.1002/vzj2.20134
-- wilson2016: Wilson, T.B., et al. 2016. Site-specific soil properties of the US Climate Reference Network soil moisture. Vadose Zone Journal 15(11). doi:10.2136/vzj2016.05.0047
-- schaap2001: Schaap, M.G., Leij, F.J., van Genuchten, M.Th. 2001. Rosetta: a computer program for estimating soil hydraulic parameters with hierarchical pedotransfer functions. Journal of Hydrology 251:163-176. doi:10.1016/S0022-1694(01)00466-8
-- ponce1996: Ponce, V.M., Hawkins, R.H. 1996. Runoff curve number: Has it reached maturity?. Journal of Hydrologic Engineering 1:11-19. doi:10.1061/(ASCE)1084-0699(1996)1:1(11)
-- scs1986: Soil Conservation Service 1986. Urban hydrology for small watersheds. Technical Release 55, 2nd edition, USDA, Washington, DC.
-- hargreaves1985: Hargreaves, G.H., Samani, Z.A. 1985. Reference crop evapotranspiration from temperature. Applied Engineering in Agriculture 1:96-99. doi:10.13031/2013.26773
-- groenevelt2004: Groenevelt, P.H., Grant, C.D. 2004. A new model for the soil-water retention curve that solves the problem of residual water contents. European Journal of Soil Science 55:479-485. doi:10.1111/j.1365-2389.2004.00617.x
-- minasny2003: Minasny, B., McBratney, A.B. 2003. Integral energy as a measure of soil-water availability. Plant and Soil 249:253-262. doi:10.1023/A:1022825732324
-- woodward2003: Woodward, D.E., et al. 2003. Runoff curve number method: Examination of the initial abstraction ratio. World Water and Environmental Resources Congress 2003, ASCE. doi:10.1061/40685(2003)308
-- saxton1967: Saxton, K.E., Lenz, A.T. 1967. Antecedent retention indexes predict soil moisture. Journal of the Hydraulics Division 93:223-244. doi:10.1061/jyceaj.0001647
-- mccoll2017: McColl, K.A., et al. 2017. Global characterization of surface soil moisture drydowns. Geophysical Research Letters 44:3682-3690. doi:10.1002/2017GL072819
-- benham2009: Benham, E., Ahrens, R.J., Nettleton, W.D. 2009. Clarification of soil texture class boundaries. National Soil Survey Center, USDA-NRCS, Lincoln, Nebraska.
-- mazurak1950: Mazurak, A.P. 1950. Effect of gaseous phase on water-stable synthetic aggregates. Soil Science 69:135-148. doi:10.1097/00010694-195002000-00005
-- kemper1986: Kemper, W.D., Rosenau, R.C. 1986. Aggregate stability and size distribution. Methods of Soil Analysis, Part 1, 2nd edition, SSSA, Madison, Wisconsin, p. 425-442. doi:10.2136/sssabookser5.1.2ed.c17
-- sinclair1984: Sinclair, T.R., Tanner, C.B., Bennett, J.M. 1984. Water-use efficiency in crop production. BioScience 34:36-40. doi:10.2307/1309424
-- cernusak2007: Cernusak, L.A., et al. 2007. Transpiration efficiency of a tropical pioneer tree (Ficus insipida) in relation to soil fertility. Journal of Experimental Botany 58:3549-3566. doi:10.1093/jxb/erm201
-- tiesinga2021: Tiesinga, E., et al. 2021. CODATA recommended values of the fundamental physical constants: 2018. Reviews of Modern Physics 93:025010. doi:10.1103/RevModPhys.93.025010
-- rawls1982: Rawls, W.J., Brakensiek, D.L., Saxton, K.E. 1982. Estimation of soil water properties. Transactions of the ASAE 25:1316-1320. doi:10.13031/2013.33720
-- illston2008: Illston, B.G., et al. 2008. Mesoscale monitoring of soil moisture across a statewide network. Journal of Atmospheric and Oceanic Technology 25:167-182. doi:10.1175/2007JTECHA993.1
-- zhang2019: Zhang, Y., et al. 2019. Recalibration of sensors in one of the world's longest running automated soil moisture monitoring networks. Soil Sci. Soc. Am. J. 83:1003-1011. doi:10.2136/sssaj2018.12.0481
-- marshall1958: Marshall, T.J. 1958. A relation between permeability and size distribution of pores. Journal of Soil Science 9:1-8. doi:10.1111/j.1365-2389.1958.tb01892.x
-- millington1959: Millington, R.J., Quirk, J.P. 1959. Permeability of porous media. Nature 183:387-388. doi:10.1038/183387a0
-- campbell1994: Campbell, G.S., et al. 1994. Predicting the effect of temperature on soil thermal conductivity. Soil Science 158:307-313. doi:10.1097/00010694-199411000-00001
-- patrignani2013: Patrignani, A., Ochsner, T.E. 2013. Soil Physics Toolbox (Matlab). Oklahoma State University, https://github.com/andpatrig/Soil-Physics-Toolbox.
-- rawls1983: Rawls, W.J., Brakensiek, D.L., Miller, N. 1983. Green-Ampt infiltration parameters from soils data. Journal of Hydraulic Engineering 109:62-70. doi:10.1061/(asce)0733-9429(1983)109:1(62)
-- allen2005: Allen, R.G., et al. 2005. Estimating evaporation from bare soil and the crop coefficient for the initial period using common soils information. Journal of Irrigation and Drainage Engineering 131:14-23. doi:10.1061/(asce)0733-9437(2005)131:1(14)
-- nachabe1998: Nachabe, M.H. 1998. Refining the definition of field capacity in the literature. Journal of Irrigation and Drainage Engineering 124:230-232. doi:10.1061/(ASCE)0733-9437(1998)124:4(230)
-- priestley1972: Priestley, C.H.B., Taylor, R.J. 1972. On the assessment of surface heat flux and evaporation using large-scale parameters. Monthly Weather Review 100:81-92. doi:10.1175/1520-0493(1972)100<0081:otaosh>2.3.co;2
-- makkink1957: Makkink, G.F. 1957. Testing the Penman formula by means of lysimeters. Journal of the Institution of Water Engineers 11:277-288.
-- shao1998: Shao, M., Horton, R. 1998. Integral method for estimating soil hydraulic properties. Soil Sci. Soc. Am. J. 62:585-592. doi:10.2136/sssaj1998.03615995006200030005x
-- krueger2024: Krueger, E.S., Ochsner, T.E. 2024. Traditional matric potential thresholds underestimate soil moisture at field capacity across Oklahoma. Soil Sci. Soc. Am. J.. doi:10.1002/saj2.20733
-- keller2005: Keller, T. 2005. A model for the prediction of the contact area and the distribution of vertical stress below agricultural tyres from readily available tyre parameters. Biosystems Engineering 92:85-96. doi:10.1016/j.biosystemseng.2005.05.012
-- busscher1990: Busscher, W.J. 1990. Adjustment of flat-tipped penetrometer resistance data to a common water content. Transactions of the ASAE 33:519-524. doi:10.13031/2013.31360
-- frohlich1934: Fröhlich, O.K. 1934. Druckverteilung im Baugrunde. Springer, Vienna. doi:10.1007/978-3-7091-9986-2
-- sohne1953: Söhne, W. 1953. Druckverteilung im Ackerboden und Verformbarkeit des Ackerbodens. Kolloid-Zeitschrift 131:89-96. doi:10.1007/bf01512930
-- keller2007: Keller, T., et al. 2007. SoilFlex: A model for prediction of soil stresses and soil compaction due to agricultural field traffic including a synthesis of analytical approaches. Soil and Tillage Research 93:391-411. doi:10.1016/j.still.2006.05.012
-- osullivan1996: O'Sullivan, M.F., Robertson, E.A.G. 1996. Critical state parameters from intact samples of two agricultural topsoils. Soil and Tillage Research 39:161-173. doi:10.1016/s0167-1987(96)01068-9
-- larson1980: Larson, W.E., Gupta, S.C., Useche, R.A. 1980. Compression of agricultural soils from eight soil orders. Soil Sci. Soc. Am. J. 44:450-457. doi:10.2136/sssaj1980.03615995004400030002x
-- schjonning2018: Schjønning, P., Lamandé, M. 2018. Models for prediction of soil precompression stress from readily available soil properties. Geoderma 320:115-125. doi:10.1016/j.geoderma.2018.01.028
-- hakansson2000: Håkansson, I., Lipiec, J. 2000. A review of the usefulness of relative bulk density values in studies of soil structure and compaction. Soil and Tillage Research 53:71-85. doi:10.1016/s0167-1987(99)00095-1
-- bishop1963: Bishop, A.W., Blight, G.E. 1963. Some aspects of effective stress in saturated and partly saturated soils. Géotechnique 13:177-197. doi:10.1680/geot.1963.13.3.177
-- koolen1983: Koolen, A.J., Kuipers, H. 1983. Agricultural Soil Mechanics. Springer, Berlin. doi:10.1007/978-3-642-69010-5
-- dasilva1994: da Silva, A.P., Kay, B.D., Perfect, E. 1994. Characterization of the least limiting water range of soils. Soil Sci. Soc. Am. J. 58:1775-1781. doi:10.2136/sssaj1994.03615995005800060028x
-- dasilva1997: da Silva, A.P., Kay, B.D. 1997. Estimating the least limiting water range of soils from properties and management. Soil Sci. Soc. Am. J. 61:877-883. doi:10.2136/sssaj1997.03615995006100030023x
-- dexter2001: Dexter, A.R., Bird, N.R.A. 2001. Methods for predicting the optimum and the range of soil water contents for tillage based on the water retention curve. Soil and Tillage Research 57:203-212. doi:10.1016/s0167-1987(00)00154-9
-- dexter2005: Dexter, A.R., et al. 2005. SIDASS project Part 3. The optimum and the range of water content for tillage - further developments. Soil and Tillage Research 82:29-37. doi:10.1016/j.still.2005.01.005
-- dejongvanlier2014: de Jong van Lier, Q. 2014. Revisiting the S-index for soil physical quality and its use in Brazil. Revista Brasileira de Ciência do Solo 38:1-10. doi:10.1590/s0100-06832014000100001
-- marshall1948: Marshall, J.S., Palmer, W.M. 1948. The distribution of raindrops with size. Journal of Meteorology 5:165-166. doi:10.1175/1520-0469(1948)005<0165:TDORWS>2.0.CO;2
-- ulbrich1983: Ulbrich, C.W. 1983. Natural variations in the analytical form of the raindrop size distribution. Journal of Climate and Applied Meteorology 22:1764-1775. doi:10.1175/1520-0450(1983)022<1764:NVITAF>2.0.CO;2
-- atlas1973: Atlas, D., Srivastava, R.C., Sekhon, R.S. 1973. Doppler radar characteristics of precipitation at vertical incidence. Reviews of Geophysics 11:1-35. doi:10.1029/RG011i001p00001
-- vandijk2002: van Dijk, A.I.J.M., Bruijnzeel, L.A., Rosewell, C.J. 2002. Rainfall intensity-kinetic energy relationships: a critical literature appraisal. Journal of Hydrology 261:1-23. doi:10.1016/S0022-1694(02)00020-3
-- brandt1990: Brandt, C.J. 1990. Simulation of the size distribution and erosivity of raindrops and throughfall drops. Earth Surface Processes and Landforms 15:687-698. doi:10.1002/esp.3290150803
-- inoue1963: Inoue, E. 1963. On the turbulent structure of airflow within crop canopies. Journal of the Meteorological Society of Japan 41:317-326. doi:10.2151/jmsj1923.41.6_317
-- cionco1965: Cionco, R.M. 1965. A mathematical model for air flow in a vegetative canopy. Journal of Applied Meteorology 4:517-522. doi:10.1175/1520-0450(1965)004<0517:AMMFAF>2.0.CO;2
-- mundo1995: Mundo, C., Sommerfeld, M., Tropea, C. 1995. Droplet-wall collisions: Experimental studies of the deformation and breakup process. International Journal of Multiphase Flow 21:151-173. doi:10.1016/0301-9322(94)00069-V
-- degennes2004: de Gennes, P.-G., Brochard-Wyart, F., Quéré, D. 2004. Capillarity and wetting phenomena. Springer, New York. doi:10.1007/978-0-387-21656-0
-- furmidge1962: Furmidge, C.G.L. 1962. Studies at phase interfaces. I. The sliding of liquid drops on solid surfaces and a theory for spray retention. Journal of Colloid Science 17:309-324. doi:10.1016/0095-8522(62)90011-9
-- cox1986: Cox, R.G. 1986. The dynamics of the spreading of liquids on a solid surface. Part 1. Viscous flow. Journal of Fluid Mechanics 168:169-194. doi:10.1017/S0022112086000332
-- voinov1976: Voinov, O.V. 1976. Hydrodynamics of wetting. Fluid Dynamics 11:714-721. doi:10.1007/BF01012963
-- tate1864: Tate, T. 1864. On the magnitude of a drop of liquid formed under different circumstances. Philosophical Magazine 27:176-180. doi:10.1080/14786446408643645
-- harkins1919: Harkins, W.D., Brown, F.E. 1919. The determination of surface tension (free surface energy), and the weight of falling drops: The surface tension of water and benzene by the capillary height method. Journal of the American Chemical Society 41:499-524. doi:10.1021/ja01461a003
-- landau1942: Landau, L., Levich, B. 1942. Dragging of a liquid by a moving plate. Acta Physicochimica URSS 17:42-54.
-- snoeijer2013: Snoeijer, J.H., Andreotti, B. 2013. Moving contact lines: Scales, regimes, and dynamical transitions. Annual Review of Fluid Mechanics 45:269-292. doi:10.1146/annurev-fluid-011212-140734
-- picknett1977: Picknett, R.G., Bexon, R. 1977. The evaporation of sessile or pendant drops in still air. Journal of Colloid and Interface Science 61:336-350. doi:10.1016/0021-9797(77)90396-4
-- ranz1952: Ranz, W.E., Marshall, W.R. 1952. Evaporation from drops. Chemical Engineering Progress 48:141-146, 173-180.
-- rutter1971: Rutter, A.J., et al. 1971. A predictive model of rainfall interception in forests, 1. Derivation of the model from observations in a plantation of Corsican pine. Agricultural Meteorology 9:367-384. doi:10.1016/0002-1571(71)90034-3
-- gash1979: Gash, J.H.C. 1979. An analytical model of rainfall interception by forests. Quarterly Journal of the Royal Meteorological Society 105:43-55. doi:10.1002/qj.49710544304
-- gash1995: Gash, J.H.C., Lloyd, C.R., Lachaud, G. 1995. Estimating sparse forest rainfall interception with an analytical model. Journal of Hydrology 170:79-86. doi:10.1016/0022-1694(95)02697-N
-- hoyningen1983: von Hoyningen-Huene, J. 1983. Die Interzeption des Niederschlags in landwirtschaftlichen Pflanzenbeständen. Schriftenreihe des DVWK 57:1-53.
-- braden1985: Braden, H. 1985. Ein Energiehaushalts- und Verdunstungsmodell für Wasser- und Stoffhaushaltsuntersuchungen landwirtschaftlich genutzter Einzugsgebiete. Mitteilungen der Deutschen Bodenkundlichen Gesellschaft 42:294-299.
-- dyer2022: Dyer, D.W., Patrignani, A., Bremer, D. 2022. Measuring turfgrass canopy interception and throughfall using co-located pluviometers. PLOS ONE 17:e0271236. doi:10.1371/journal.pone.0271236
-- merlin2016: Merlin, O., et al. 2016. Modeling soil evaporation efficiency in a range of soil and atmospheric conditions using a meta-analysis approach. Water Resour. Res. 52:3663-3684. doi:10.1002/2015WR018233
-- merlin2011: Merlin, O., et al. 2011. An analytical model of evaporation efficiency for unsaturated soil surfaces with an arbitrary thickness. Journal of Applied Meteorology and Climatology 50:457-471. doi:10.1175/2010JAMC2418.1
-- wang2019: Wang, Y., et al. 2019. A physically based method for soil evaporation estimation by revisiting the soil drying process. Water Resour. Res. 55:9092-9110. doi:10.1029/2019WR025003
-- komatsu2003: Komatsu, T.S. 2003. Toward a robust phenomenological expression of evaporation efficiency for unsaturated soil surfaces. Journal of Applied Meteorology 42:1330-1334. doi:10.1175/1520-0450(2003)042<1330:tarpeo>2.0.co;2
-- lee1992: Lee, T.J., Pielke, R.A. 1992. Estimating the soil surface specific humidity. Journal of Applied Meteorology 31:480-484. doi:10.1175/1520-0450(1992)031<0480:etsssh>2.0.co;2
-- noilhan1989: Noilhan, J., Planton, S. 1989. A simple parameterization of land surface processes for meteorological models. Monthly Weather Review 117:536-549. doi:10.1175/1520-0493(1989)117<0536:aspols>2.0.co;2
-- sellers1992: Sellers, P.J., Heiser, M.D., Hall, F.G. 1992. Relations between surface conductance and spectral vegetation indices at intermediate (100 m2 to 15 km2) length scales. Journal of Geophysical Research: Atmospheres 97:19033-19059. doi:10.1029/92JD01096
-- albergel2012: Albergel, C., et al. 2012. A bare ground evaporation revision in the ECMWF land-surface scheme: evaluation of its impact using ground soil moisture and satellite microwave data. Hydrology and Earth System Sciences 16:3607-3620. doi:10.5194/hess-16-3607-2012
-- monteith1981: Monteith, J.L. 1981. Evaporation and surface temperature. Quarterly Journal of the Royal Meteorological Society 107:1-27. doi:10.1002/qj.49710745102
-- fisher2008: Fisher, J.B., Tu, K.P., Baldocchi, D.D. 2008. Global estimates of the land-atmosphere water flux based on monthly AVHRR and ISLSCP-II data, validated at 16 FLUXNET sites. Remote Sensing of Environment 112:901-919. doi:10.1016/j.rse.2007.06.025
-- or2019: Or, D., Lehmann, P. 2019. Surface evaporative capacitance: How soil type and rainfall characteristics affect global-scale surface evaporation. Water Resour. Res. 55:519-539. doi:10.1029/2018WR024050
-- lehmann2019: Lehmann, P., et al. 2019. Surface evaporation in arid regions: Insights from lysimeter decadal record and global application of a surface evaporation capacitor (SEC) model. Geophysical Research Letters 46:9648-9657. doi:10.1029/2019GL083932
-- lehmann2018: Lehmann, P., et al. 2018. Soil texture effects on surface resistance to bare-soil evaporation. Geophysical Research Letters 45. doi:10.1029/2018GL078803
-- assouline2014: Assouline, S., Or, D. 2014. The concept of field capacity revisited: Defining intrinsic static and dynamic criteria for soil internal drainage dynamics. Water Resour. Res. 50:4787-4802. doi:10.1002/2014WR015475
-- jensen1963: Jensen, M.E., Haise, H.R. 1963. Estimating evapotranspiration from solar radiation. Journal of the Irrigation and Drainage Division 89:15-41. doi:10.1061/JRCEA4.0000287
-- ritchie1973: Ritchie, J.T. 1973. Influence of soil water status and meteorological conditions on evaporation from a corn canopy. Agronomy Journal 65:893-897. doi:10.2134/agronj1973.00021962006500060014x
-- ritchie1998: Ritchie, J.T. 1998. Soil water balance and plant water stress. In: Tsuji, G.Y., et al. (eds.) Understanding Options for Agricultural Production, 41-54. Kluwer. doi:10.1007/978-94-017-3624-4_3
-- suleiman2003: Suleiman, A.A., Ritchie, J.T. 2003. Modeling soil water redistribution during second-stage evaporation. Soil Sci. Soc. Am. J. 67:377-386. doi:10.2136/sssaj2003.3770
-- savabi1995: Savabi, M.R., Williams, J.R. 1995. Water balance and percolation. In: Flanagan, D.C., Nearing, M.A. (eds.) USDA Water Erosion Prediction Project: Hillslope Profile and Watershed Model Documentation, chapter 5. NSERL Report 10, West Lafayette, Indiana.
-- tanner1983: Tanner, C.B., Sinclair, T.R. 1983. Efficient water use in crop production: Research or re-search?. In: Taylor, H.M., Jordan, W.R., Sinclair, T.R. (eds.) Limitations to Efficient Water Use in Crop Production, 1-27. ASA, CSSA, SSSA, Madison, Wisconsin. doi:10.2134/1983.limitationstoefficientwateruse.c1
-- monteith1977: Monteith, J.L. 1977. Climate and the efficiency of crop production in Britain. Philosophical Transactions of the Royal Society B 281:277-294. doi:10.1098/rstb.1977.0140
-- stockle2003: Stöckle, C.O., Donatelli, M., Nelson, R. 2003. CropSyst, a cropping systems simulation model. European Journal of Agronomy 18:289-307. doi:10.1016/S1161-0301(02)00109-0
-- sinclair2020: Sinclair, T.R., Ghanem, M.E. 2020. Plant-based predictions of canopy transpiration instead of meteorological approximations. Crop Science 60:1133-1141. doi:10.1002/csc2.20067
-- richards1956: Richards, L.A., Gardner, W.R., Ogata, G. 1956. Physical processes determining water loss from soil. Soil Science Society of America Proceedings 20:310-314. doi:10.2136/sssaj1956.03615995002000030004x
-- wilcox1959: Wilcox, J.C. 1959. Rate of soil drainage following an irrigation: I. Nature of soil drainage curves. Canadian Journal of Soil Science 39:107-119. doi:10.4141/cjss59-015
-- stone2011: Stone, L.R., et al. 2011. Equations for drainage component of the field water balance. Applied Engineering in Agriculture 27:345-350. doi:10.13031/2013.37076
 
 End of file

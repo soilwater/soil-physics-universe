@@ -42,7 +42,7 @@ _UNITS = {
     "um": (1e-6, _dims(m=1)), "nm": (1e-9, _dims(m=1)), "km": (1e3, _dims(m=1)),
     "inch": (0.0254, _dims(m=1)), "ha": (1e4, _dims(m=2)), "L": (1e-3, _dims(m=3)),
     "mL": (1e-6, _dims(m=3)),
-    "s": (1.0, _dims(s=1)), "ns": (1e-9, _dims(s=1)), "Hz": (1.0, _dims(s=-1)), "MHz": (1e6, _dims(s=-1)), "min": (60.0, _dims(s=1)),
+    "s": (1.0, _dims(s=1)), "ns": (1e-9, _dims(s=1)), "Hz": (1.0, _dims(s=-1)), "MHz": (1e6, _dims(s=-1)), "GHz": (1e9, _dims(s=-1)), "min": (60.0, _dims(s=1)),
     "h": (3600.0, _dims(s=1)), "d": (86400.0, _dims(s=1)), "yr": (31557600.0, _dims(s=1)),
     "K": (1.0, _dims(K=1)), "mol": (1.0, _dims(mol=1)), "mmol": (1e-3, _dims(mol=1)),
     "A": (1.0, _dims(A=1)),

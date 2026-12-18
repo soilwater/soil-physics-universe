@@ -167,8 +167,12 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 """
 
 
-def llms_txt(universe) -> str:
-    lines, topic = [GUIDE], None
+def llms_txt(universe, references=True) -> str:
+    """All of it, or for the skill without the references, which go in their own file (references_txt) to keep each file small."""
+    guide = GUIDE if references else GUIDE.replace(
+        "every variable, and the references.", "and every variable. The references are in the file references.txt.").replace(
+        "in parentheses; see References.", "in parentheses; see references.txt.")
+    lines, topic = [guide], None
     for eq in sorted(universe.equations.values(), key=lambda e: list(dict.fromkeys(
             x.topic for x in universe.equations.values())).index(e.topic)):
         if eq.topic != topic:
@@ -206,13 +210,25 @@ def llms_txt(universe) -> str:
         fixed = f" = {v.value}" if v.value is not None else f", default {v.default:g}" if v.default is not None else ""
         fixed += f" unless {' or '.join(v.unless)} is given" if v.unless else ""
         lines.append(f"- {v.id} [{v.unit}]: {v.name}{fixed}")
-    lines += ["", "## References", ""]
+    if references:
+        lines += ["", "## References", "", *reference_lines(universe)]
+    return "\n".join([*lines, "", "End of file"]) + "\n"
+
+
+def references_txt(universe) -> str:
+    return "\n".join(["# Soil Physics Universe: references", "",
+                      "The sources of the equations, soil data, and datasets in llms.txt, by the key given there in parentheses.", "",
+                      *reference_lines(universe), "", "End of file"]) + "\n"
+
+
+def reference_lines(universe) -> list:
+    lines = []
     for key, ref in universe.references.items():
         names = ref["authors"].split("., ")          # all the authors are in universe.json; here only the first when there are many
         authors = ref["authors"] if len(names) <= 3 else names[0] + "., et al."
         where = ref["where"].replace("Soil Science Society of America Journal", "Soil Sci. Soc. Am. J.").replace("Water Resources Research", "Water Resour. Res.")
         lines.append(f"- {key}: {authors} {ref['year']}. {ref['title']}. {where}." + (f" doi:{ref['doi']}" if ref.get("doi") else ""))
-    return "\n".join([*lines, "", "End of file"]) + "\n"
+    return lines
 
 
 SKILL_NAME = "soil-physics-universe"
@@ -234,8 +250,10 @@ Site: https://soilwater.github.io/soil-physics-universe
 ## How to use it
 
 1. Read [llms.txt](references/llms.txt) in full before you answer. It holds the instructions, every equation with its ID, conditions, and
-   source, the soil parameter tables, the variables, and the references. It ends with the line "End of file": if you have not reached that
-   line, read the rest. Do not conclude that an equation is missing from a part that you have not read.
+   source key, the soil parameter tables, and the variables. It ends with the line "End of file": if you have not reached that line, read
+   the rest. Do not conclude that an equation is missing from a part that you have not read.
+   The full citations are in [references.txt](references/references.txt): read it when you cite a source, give a reference list, or the
+   user asks where an equation comes from.
 2. Follow its rules on signs, units, and texture tables. Calculate with code if you can run it, not in your head.
 3. In the answer, name the IDs of the equations you used, with their conditions and sources. If the collection lacks an equation that
    you need, say so, and do not present your substitute as part of it.
@@ -253,8 +271,9 @@ def build(universe) -> dict:
         "universe.json": json.dumps(universe_json(universe), ensure_ascii=False, indent=1) + "\n",
         "llms.txt": llms,
         "explorer/data.js": explorer_js(universe),
-        f"{SKILL_DIR}/SKILL.md": SKILL,                     # the skill for Claude: the same file, so it never falls behind
-        f"{SKILL_DIR}/references/llms.txt": llms,
+        f"{SKILL_DIR}/SKILL.md": SKILL,                     # the skill for Claude: the same text, so it never falls behind,
+        f"{SKILL_DIR}/references/llms.txt": llms_txt(universe, references=False),       # in two files, each under the limit
+        f"{SKILL_DIR}/references/references.txt": references_txt(universe),
     }
 
 
@@ -262,7 +281,7 @@ def skill_zip(files: dict) -> bytes:
     """The skill folder as claude.ai wants it uploaded: the folder at the top of the archive."""
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        for name in (f"{SKILL_DIR}/SKILL.md", f"{SKILL_DIR}/references/llms.txt"):
+        for name in (f"{SKILL_DIR}/SKILL.md", f"{SKILL_DIR}/references/llms.txt", f"{SKILL_DIR}/references/references.txt"):
             info = zipfile.ZipInfo(name.removeprefix("plugin/skills/"), date_time=(2020, 1, 1, 0, 0, 0))     # a fixed date: the same files, the same archive
             info.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(info, files[name])

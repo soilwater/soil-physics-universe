@@ -706,3 +706,19 @@ def test_field_capacity_by_drainage_or_by_matric_potential(universe):
     assert universe.compute("W_p", L_z="1 m", psi_fc="-10 kPa", **soil).value == pytest.approx((modern - universe.compute("theta_1500", **soil).value) * 1.0)
     campbell = universe.compute("theta_fc", psi_fc="-10 kPa", **universe.soil("clapp_hornberger_1978", "loam"))
     assert campbell.steps[-1]["equation"] == "campbell_field_capacity_matric"
+
+
+def test_instantaneous_profile_method(universe):
+    """Storage lost above a depth with a covered surface gives the flux there, and with the head gradient K."""
+    given = dict(dW="-25 mm", t="1 d", h_up="-80 cm", h_lo="-70 cm", dz_T="30 cm")
+    with pytest.raises(UniverseError):
+        universe.compute("K", **given)
+    k = universe.compute("K", using="flux_from_storage_change", **given)
+    assert k.value == pytest.approx(25 / (1 - 10 / 30) / 1000 / 86400)
+
+
+def test_wetting_front_suction_from_the_retention_curve(universe):
+    a = universe.compute("h_f", h_b="25.4 cm", lambda_bc=0.25)
+    b = universe.compute("h_f", alpha_vg="0.002403846 cm-1", m_vg=0.2)
+    assert a.value == pytest.approx(0.40, rel=0.005) and b.value == pytest.approx(0.40, rel=0.005)
+    assert not a.warnings

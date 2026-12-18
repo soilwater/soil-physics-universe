@@ -333,6 +333,96 @@
     - {given: {h: 0 m, h_od: 63095.7344 m, alpha_pdi: 1 m-1, n_pdi: 2, theta_s: 0.4, theta_ad: 0.1}, expect: 0.4, kind: exact}
     - {given: {h: -3 m, alpha_pdi: 2 m-1, n_pdi: 1.8, h_od: 63095.7344480193 m, theta_s: 0.42, theta_ad: 0.08}, expect: 0.1474692466, kind: hand}
 
+- id: vg_wetting_alpha
+  name: van Genuchten α of the main wetting curve from the drying curve
+  known_as: Kool-Parker
+  layer: estimation
+  basis: semi_empirical
+  topic: Hysteresis
+  domains: [water]
+  model: van_genuchten
+  expr: 'alpha_vgw = 2*alpha_vg'
+  inverse: {alpha_vg: 'alpha_vgw/2'}
+  conditions: No measured wetting curve; a first approximation.
+  source: [simunek2013]
+  note: >-
+    The main wetting curve has the same n and theta_r as the main drying curve and a larger α, here twice as large (Kool and Parker, 1987;
+    Nielsen and Luckner, 1992, as given in the HYDRUS-1D manual). alpha_vg is the α of the main drying curve.
+  tests:
+    - {given: {alpha_vg: 0.042 cm-1}, expect: 0.084 cm-1, kind: published, why: The sand of example 10 of the HYDRUS-1D manual (Lenhard et al., 1991)}
+
+- id: vg_drying_scanning
+  name: Water content on a drying scanning curve
+  known_as: Kool-Parker
+  layer: constitutive
+  basis: semi_empirical
+  topic: Hysteresis
+  domains: [water]
+  model: van_genuchten
+  expr: 'theta = theta_r + (theta_rv - theta_r)*S_h/S_rv'
+  where:
+    S_h: 'Piecewise(((1 + (-alpha_vg*h)**n_vg)**(-m_vg), h < 0), (1, True))'
+    S_rv: 'Piecewise(((1 + (-alpha_vg*h_rv)**n_vg)**(-m_vg), h_rv < 0), (1, True))'
+  requires: ['h <= h_rv', 'theta_rv >= theta_r']
+  assumptions: [local_equilibrium, rigid_matrix]
+  conditions: Drying from the last reversal (h_rv, theta_rv), where wetting turned to drying.
+  derived_from: [vg_retention]
+  source: [simunek2013]
+  note: >-
+    The main drying curve scaled in water content so that it passes through the reversal point and keeps theta_r (Scott et al., 1983; Kool and
+    Parker, 1987). HYDRUS-1D manual Eqs. 2.59-2.60, written here with the van Genuchten curve; Eq. 2.59 prints theta_r' where the text assumes
+    theta_r of the drying curve. The scaled curve would reach a fictitious saturated water content; it holds only below the reversal head.
+    Like other models of this kind it can pump: repeated small cycles drift.
+  tests:
+    - {given: {theta_r: 0.0612, theta_rv: 0.124539231, h: -30 cm, h_rv: -15 cm, alpha_vg: 0.042 cm-1, n_vg: 5.25, m_vg: 0.809523810}, expect: 0.081778, rtol: 1.0e-5, kind: hand, why: Reversal on the main wetting curve of the sand of HYDRUS-1D example 10}
+    - {given: {theta_r: 0.0612, theta_rv: 0.124539231, h: -60 cm, h_rv: -15 cm, alpha_vg: 0.042 cm-1, n_vg: 5.25, m_vg: 0.809523810}, expect: 0.062527, rtol: 1.0e-5, kind: hand}
+    - {given: {theta_r: 0.05, theta_rv: 0.3, h: -50 cm, h_rv: -50 cm, alpha_vg: 0.03 cm-1, n_vg: 2, m_vg: 0.5}, expect: 0.3, kind: exact, why: The curve passes through the reversal point}
+
+- id: vg_wetting_scanning
+  name: Water content on a wetting scanning curve
+  known_as: Kool-Parker
+  layer: constitutive
+  basis: semi_empirical
+  topic: Hysteresis
+  domains: [water]
+  model: van_genuchten
+  expr: 'theta = theta_ssc + (theta_rv - theta_ssc)*(1 - S_h)/(1 - S_rv)'
+  where:
+    S_h: 'Piecewise(((1 + (-alpha_vgw*h)**n_vg)**(-m_vg), h < 0), (1, True))'
+    S_rv: '(1 + (-alpha_vgw*h_rv)**n_vg)**(-m_vg)'
+  requires: ['h >= h_rv', 'h_rv < 0']
+  assumptions: [local_equilibrium, rigid_matrix]
+  conditions: Wetting from the last reversal (h_rv, theta_rv), where drying turned to wetting.
+  derived_from: [vg_retention]
+  source: [simunek2013]
+  note: >-
+    The main wetting curve scaled in water content so that it passes through the reversal point and reaches theta_ssc at saturation (Scott et al.,
+    1983; Kool and Parker, 1987). HYDRUS-1D manual Eqs. 2.61-2.62, written here with the van Genuchten curve, in which theta_r and theta_sw cancel.
+    theta_ssc is theta_s if the main loop closes at saturation, otherwise from wetting_scanning_saturation.
+  tests:
+    - {given: {theta_ssc: 0.280435392, theta_rv: 0.151840624, h: -10 cm, h_rv: -30 cm, alpha_vgw: 0.084 cm-1, n_vg: 5.25, m_vg: 0.809523810}, expect: 0.249140, rtol: 1.0e-5, kind: hand, why: Reversal on the main drying curve of the sand of HYDRUS-1D example 10}
+    - {given: {theta_ssc: 0.280435392, theta_rv: 0.151840624, h: -20 cm, h_rv: -30 cm, alpha_vgw: 0.084 cm-1, n_vg: 5.25, m_vg: 0.809523810}, expect: 0.163012, rtol: 1.0e-5, kind: hand}
+    - {given: {theta_ssc: 0.4, theta_rv: 0.2, h: 0, h_rv: -100 cm, alpha_vgw: 0.05 cm-1, n_vg: 2, m_vg: 0.5}, expect: 0.4, kind: exact, why: The curve reaches its saturated water content}
+
+- id: wetting_scanning_saturation
+  name: Saturated water content of a wetting scanning curve
+  known_as: Aziz-Settari
+  layer: estimation
+  basis: semi_empirical
+  topic: Hysteresis
+  domains: [water]
+  expr: 'theta_ssc = theta_s - (theta_s - theta_rv)/(1 + R_h*(theta_s - theta_rv))'
+  where: {R_h: '1/(theta_s - theta_sw) - 1/(theta_s - theta_r)'}
+  requires: ['theta_sw < theta_s', 'theta_rv >= theta_r']
+  conditions: The main hysteresis loop does not close at saturation, because air is trapped during wetting.
+  source: [simunek2013]
+  note: >-
+    theta_s and theta_sw are the saturated water contents of the main drying and wetting curves. A wetting curve that starts from theta_r ends at
+    theta_sw; one that starts at theta_s stays there. HYDRUS-1D manual Eq. 2.63, after Aziz and Settari (1979).
+  tests:
+    - {given: {theta_s: 0.36, theta_sw: 0.27, theta_r: 0.0612, theta_rv: 0.151840624}, expect: 0.280435392, rtol: 1.0e-7, kind: hand, why: The sand of HYDRUS-1D example 10, reversal at -30 cm}
+    - {given: {theta_s: 0.45, theta_sw: 0.40, theta_r: 0.05, theta_rv: 0.05}, expect: 0.40, rtol: 1.0e-9, kind: exact, why: From the dry end the main wetting curve is followed}
+
 - id: water_capacity
   name: Water capacity
   layer: definition

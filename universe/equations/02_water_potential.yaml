@@ -105,6 +105,26 @@
   tests:
     - {given: {EC_w: 4 dS m-1}, expect: -144 kPa, kind: exact}
 
+- id: young_laplace
+  name: Pressure potential of water held in a pore
+  known_as: Young-Laplace
+  layer: constitutive
+  basis: law
+  topic: Water potential
+  domains: [water]
+  expr: 'psi_p = -2*sigma_w*cos(gamma_c)/r_p'
+  inverse: {r_p: '-2*sigma_w*cos(gamma_c)/psi_p'}
+  requires: ['r_p > 0']
+  assumptions: [capillary_bundle]
+  source: [hillel1998]
+  note: >-
+    The pressure drop across a curved air-water interface is sigma_w times the sum of its two curvatures; in a cylindrical pore of radius r_p
+    the meniscus is a spherical cap of radius r_p/cos(gamma_c). Jurin's law (capillary_rise) follows when this drop holds up a column of water.
+    Gives the matric potential at which a pore of radius r_p empties, or the largest pore still filled at a given potential.
+  tests:
+    - {given: {sigma_w: 0.072 N m-1, gamma_c: 0, r_p: 10 um}, expect: -14.4 kPa, kind: exact}
+    - {given: {sigma_w: 0.07 N m-1, gamma_c: 1.0471975512, r_p: 1 um}, expect: -70 kPa, kind: exact, why: contact angle 60 degrees}
+
 - id: capillary_rise
   name: Capillary rise
   known_as: Jurin

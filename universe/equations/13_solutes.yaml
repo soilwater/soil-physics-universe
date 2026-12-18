@@ -194,6 +194,48 @@
   tests:
     - {given: {R_f: 1, mu_s: 0.0693147181 d-1}, expect: 10 d, kind: exact}
 
+- id: half_life_at_soil_conditions
+  name: Half-life in soil at its temperature and water content
+  known_as: FOCUS
+  layer: constitutive
+  basis: semi_empirical
+  topic: Solute storage and sorption
+  domains: [solute]
+  expr: 't_half = t_href/(f_T*f_w)'
+  inverse: {t_href: 't_half*f_T*f_w'}
+  requires: ['f_T > 0', 'f_w > 0']
+  derived_from: [q10_factor, walker_moisture_factor]
+  source: [focus2014, efsa2008, walker1974]
+  note: >-
+    The rate of degradation scales with the temperature factor (q10_factor) and the water content factor (walker_moisture_factor), so the
+    half-life scales with their inverse. Used both ways: to normalize a laboratory half-life to the reference conditions, and to apply it in
+    the field. EU defaults: reference 20 C and the water content at pF 2, Q_10 = 2.58 (EFSA, 2008; formerly 2.2), b_wc = 0.7. The rate is
+    taken as zero at or below 0 C.
+  tests:
+    - {given: {t_href: 9.64 d, f_T: 1.48323970, f_w: 1}, expect: 6.5 d, rtol: 0.001, kind: published, why: FOCUS (2014) p. 371, 6.5 d at 25 C is 9.6 d at 20 C with Q10 = 2.2}
+    - {given: {t_href: 86 d, f_T: 1, f_w: 0.86}, expect: 100 d, rtol: 0.001, kind: published, why: FOCUS ground water guidance v2.4 worked example, first soil}
+    - {given: {t_href: 50 d, f_T: 0.5, f_w: 0.8}, expect: 125 d, kind: exact}
+
+- id: daughter_amount
+  name: Amount of a daughter compound formed by first-order decay of a parent
+  known_as: Bateman
+  layer: solution
+  basis: theory
+  topic: Solute storage and sorption
+  domains: [solute]
+  expr: 'm_dt = f_fm*k_pd*m_p0*(exp(-k_pd*t) - exp(-k_dd*t))/(k_dd - k_pd) + m_d0*exp(-k_dd*t)'
+  requires: ['abs(k_dd - k_pd) > 0']
+  assumptions: [homogeneous, isothermal]
+  conditions: A closed batch of soil, as in a laboratory incubation; both compounds decay at first order.
+  source: [bateman1910, focus2014]
+  note: >-
+    Solves dM_p/dt = -k_pd*M_p and dM_d/dt = f_fm*k_pd*M_p - k_dd*M_d, the parent-metabolite model of FOCUS (2014) Box 8-1, written
+    in the form of Bateman (1910, p. 425) with only a fraction f_fm of the parent forming the daughter. The rest of the parent goes to other
+    products. The parent itself is m_p0*exp(-k_pd*t). Amounts in moles keep the mass balance; in mass, f_fm includes the ratio of molar masses.
+  tests:
+    - {given: {f_fm: 1, k_pd: 0.2 d-1, k_dd: 0.1 d-1, m_p0: 1 mg kg-1, m_d0: 0.5 mg kg-1, t: 5 d}, expect: 0.780568 mg kg-1, rtol: 1.0e-6, kind: hand, why: Bateman's form with an initial daughter}
+    - {given: {f_fm: 0.5, k_pd: 0.1 d-1, k_dd: 0.05 d-1, m_p0: 100 mg kg-1, m_d0: 0, t: 10 d}, expect: 23.8651 mg kg-1, rtol: 1.0e-5, kind: hand}
+
 # ---- transport ----------------------------------------------------------------------------------
 
 - id: liquid_tortuosity
@@ -225,6 +267,24 @@
     5 to 20 cm in the field. It also depends on the water content and the flux.
   tests:
     - {given: {alpha_L: 0.05 m, v: -1.0e-6 m s-1, tau_w: 0.3, D_0s: 1.0e-9 m2 s-1}, expect: 5.03e-8 m2 s-1, kind: exact}
+
+- id: dispersivity_from_distance
+  name: Dispersivity in soil from the travel distance
+  layer: estimation
+  basis: regression
+  topic: Solute transport
+  domains: [solute]
+  expr: 'alpha_L = 0.33*d_trv**0.62'
+  units: {alpha_L: cm, d_trv: cm}
+  valid: ['d_trv >= 15', 'd_trv <= 200']
+  source: [vanderborght2007]
+  note: >-
+    A power law through the medians of dispersivities reported for soil cores, columns, and field plots, by classes of travel distance
+    (Vanderborght and Vereecken, 2007, Fig. 6). The spread is wide: within a class it is lognormal with a standard deviation of ln(alpha_L)
+    near 0.9, so a single soil can differ from this by a factor of 2 or more. The rule alpha_L = d/10 from aquifers gives larger values.
+  tests:
+    - {given: {d_trv: 100 cm}, expect: 5.7347 cm, rtol: 1.0e-4, kind: hand, why: The fitted line of Fig. 6}
+    - {given: {d_trv: 20 cm}, expect: 2.1142 cm, rtol: 1.0e-4, kind: hand}
 
 - id: dispersion_transverse
   name: Hydrodynamic dispersion coefficient across the flow
@@ -559,6 +619,125 @@
   note: Add up the layers. Macropores can carry part of the solute in a small fraction of this time.
   tests:
     - {given: {L_z: 1 m, theta: 0.3, R_f: 2, q: -1 mm d-1}, expect: 600 d, kind: exact}
+
+- id: breakthrough_mean_flux
+  name: Mean arrival time of a solute pulse in the effluent
+  layer: solution
+  basis: theory
+  topic: Solute leaching
+  domains: [solute, water]
+  expr: 't_mf = R_f*L_c/v'
+  inverse: {R_f: 't_mf*v/L_c', v: 'R_f*L_c/t_mf'}
+  requires: ['v > 0']
+  assumptions: [vertical_1d, homogeneous, steady_water_flow, no_preferential_flow]
+  conditions: A pulse applied at once to a long column; flux concentration (effluent) observed at distance L_c.
+  derived_from: [convection_dispersion]
+  source: [toride1996, leij1995]
+  note: >-
+    The first time moment of the breakthrough curve, int(t*c dt)/int(c dt). Dispersion and slow sorption do not shift it. Fit R_f or v to a
+    measured curve with it. Toride and Leij (1996) Table 1, flux concentration.
+  tests:
+    - {given: {R_f: 1, L_c: 10 cm, v: 10 cm d-1}, expect: 1 d, kind: published, why: Leij and Toride (1995) Table 1, case 4}
+    - {given: {R_f: 2.5, L_c: 30 cm, v: 15 cm d-1}, expect: 5 d, kind: exact}
+
+- id: breakthrough_variance_flux
+  name: Variance of the arrival time of a solute pulse in the effluent
+  layer: solution
+  basis: theory
+  topic: Solute leaching
+  domains: [solute, water]
+  expr: 's2_tf = 2*D_h*R_f**2*L_c/v**3'
+  inverse: {D_h: 's2_tf*v**3/(2*R_f**2*L_c)'}
+  requires: ['v > 0']
+  assumptions: [vertical_1d, homogeneous, steady_water_flow, local_equilibrium, no_preferential_flow]
+  conditions: A pulse applied at once to a long column; flux concentration (effluent) observed at distance L_c.
+  derived_from: [convection_dispersion]
+  source: [toride1996, leij1995]
+  note: >-
+    The second central time moment, from Toride and Leij (1996) Table 1 as M2 - M1^2. With the mean arrival time it gives D_h from a measured
+    breakthrough curve, as in Moltyaner and Champ (1987).
+  tests:
+    - {given: {D_h: 1 cm2 d-1, R_f: 1, L_c: 10 cm, v: 10 cm d-1}, expect: 0.02 d2, kind: published, why: Leij and Toride (1995) Table 1, case 4}
+    - {given: {D_h: 20 cm2 d-1, R_f: 1, L_c: 100 cm, v: 50 cm d-1}, expect: 0.032 d2, kind: exact}
+    - {given: {D_h: 5 cm2 d-1, R_f: 2, L_c: 20 cm, v: 10 cm d-1}, expect: 0.8 d2, kind: exact}
+
+- id: breakthrough_variance_kinetic
+  name: Variance of the arrival time of a solute pulse in the effluent with slow sorption
+  known_as: one-site kinetic model
+  layer: solution
+  basis: theory
+  topic: Solute leaching
+  domains: [solute, water]
+  expr: 's2_tf = 2*D_h*R_f**2*L_c/v**3 + 2*(R_f - 1)*L_c/(k_kin*v)'
+  requires: ['v > 0', 'k_kin > 0']
+  assumptions: [vertical_1d, homogeneous, steady_water_flow, no_preferential_flow]
+  conditions: All sorption is slow and first order (kinetic_sorption with no sites in equilibrium); flux concentration observed at L_c after a pulse.
+  derived_from: [convection_dispersion, kinetic_sorption]
+  source: [toride1996]
+  note: >-
+    Slow sorption adds the second term, which spreads the curve without moving its mean; as k_kin grows the equilibrium variance returns.
+    Toride and Leij (1996) Table 1, flux concentration, with the rate coefficient alpha written k_kin. The same result is printed by Moltyaner
+    and Champ (1987) with K_1/K_2 = R_f - 1 and K_2 = k_kin.
+  tests:
+    - {given: {D_h: 1 cm2 d-1, R_f: 2, L_c: 10 cm, v: 10 cm d-1, k_kin: 0.5 d-1}, expect: 4.08 d2, kind: hand}
+    - {given: {D_h: 4 cm2 d-1, R_f: 3, L_c: 30 cm, v: 6 cm d-1, k_kin: 2 d-1}, expect: 20 d2, kind: hand}
+
+- id: breakthrough_mean_resident
+  name: Mean arrival time of a solute pulse in the soil water
+  layer: solution
+  basis: theory
+  topic: Solute leaching
+  domains: [solute, water]
+  expr: 't_mr = R_f*L_c/v + D_h*R_f/v**2'
+  requires: ['v > 0']
+  assumptions: [vertical_1d, homogeneous, steady_water_flow, no_preferential_flow]
+  conditions: A pulse applied at once to the inflow of a long column; resident concentration (in the soil water, e.g., by TDR or suction cups) at depth L_c.
+  derived_from: [convection_dispersion]
+  source: [toride1996, leij1995]
+  note: Later than in the effluent by D_h*R_f/v^2. Toride and Leij (1996) Table 1, resident concentration.
+  tests:
+    - {given: {R_f: 1, L_c: 10 cm, v: 10 cm d-1, D_h: 1 cm2 d-1}, expect: 1.01 d, kind: published, why: Leij and Toride (1995) Table 1, case 3}
+    - {given: {R_f: 2, L_c: 50 cm, v: 10 cm d-1, D_h: 20 cm2 d-1}, expect: 10.4 d, kind: exact}
+
+- id: breakthrough_variance_resident
+  name: Variance of the arrival time of a solute pulse in the soil water
+  layer: solution
+  basis: theory
+  topic: Solute leaching
+  domains: [solute, water]
+  expr: 's2_tr = 2*D_h*R_f**2*L_c/v**3 + 3*D_h**2*R_f**2/v**4'
+  requires: ['v > 0']
+  assumptions: [vertical_1d, homogeneous, steady_water_flow, local_equilibrium, no_preferential_flow]
+  conditions: A pulse applied at once to the inflow of a long column; resident concentration at depth L_c.
+  derived_from: [convection_dispersion]
+  source: [toride1996, leij1995]
+  note: From Toride and Leij (1996) Table 1 as M2 - M1^2, resident concentration.
+  tests:
+    - {given: {R_f: 1, L_c: 10 cm, v: 10 cm d-1, D_h: 1 cm2 d-1}, expect: 0.0203 d2, rtol: 1.0e-9, kind: published, why: Leij and Toride (1995) Table 1, case 3}
+    - {given: {R_f: 2, L_c: 50 cm, v: 10 cm d-1, D_h: 20 cm2 d-1}, expect: 8.48 d2, kind: exact}
+
+- id: chloride_mass_balance
+  name: Deep drainage from chloride in rain and in soil water
+  known_as: chloride mass balance
+  layer: balance
+  basis: law
+  topic: Solute leaching
+  domains: [solute, water]
+  expr: 'D_r = P_r*c_clp/c_cls'
+  inverse: {c_cls: 'P_r*c_clp/D_r'}
+  requires: ['c_cls > 0']
+  assumptions: [vertical_1d, steady_water_flow, no_preferential_flow]
+  conditions: >-
+    Long-term means over the same period; chloride comes only from the atmosphere and leaves only by drainage (no runoff, uptake, or other
+    sources); c_cls sampled below the roots and the depth of evaporation.
+  source: [allison1978, anderholm1994]
+  note: >-
+    Chloride is conserved, so what falls in precipitation (wet and dry deposition) leaves in the drainage water. Anderholm (1994) Eq. 1, after
+    Allison and Hughes (1978). Suited to dry climates with small recharge, where other methods fail. If dry deposition is not known, some studies
+    double the wet chloride.
+  tests:
+    - {given: {P_r: 14.27 inch, c_clp: 0.29 mg L-1, c_cls: 45.5 mg L-1}, expect: 0.09 inch, rtol: 0.011, kind: published, why: Anderholm (1994) Santa Fe, recharge rate per year}
+    - {given: {P_r: 600 mm, c_clp: 0.5 mg L-1, c_cls: 30 mg L-1}, expect: 10 mm, kind: exact}
 
 - id: leached_fraction
   name: Fraction of a solute that survives its travel

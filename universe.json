@@ -1387,6 +1387,68 @@
    "show": "cm-1",
    "model": "van_genuchten"
   },
+  "alpha_vgw": {
+   "name": "van Genuchten α of the main wetting curve",
+   "latex": "\\alpha^{w}",
+   "unit": "m-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "cm-1",
+   "model": "van_genuchten"
+  },
+  "theta_sw": {
+   "name": "Saturated water content of the main wetting curve",
+   "latex": "\\theta_{s}^{w}",
+   "unit": "m3 m-3",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false,
+   "note": "Below that of the main drying curve when air is trapped during wetting."
+  },
+  "theta_rv": {
+   "name": "Water content at the last reversal",
+   "latex": "\\theta_{\\Delta}",
+   "unit": "m3 m-3",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false,
+   "state_of": "theta"
+  },
+  "h_rv": {
+   "name": "Pressure head at the last reversal",
+   "latex": "h_{\\Delta}",
+   "unit": "m",
+   "kind": "state",
+   "unless": [],
+   "difference": false,
+   "show": "cm",
+   "state_of": "h"
+  },
+  "theta_ssc": {
+   "name": "Saturated water content of a wetting scanning curve",
+   "latex": "\\theta_{s}^{*}",
+   "unit": "m3 m-3",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
   "n_vg": {
    "name": "van Genuchten n",
    "latex": "n",
@@ -2855,6 +2917,30 @@
    "difference": false,
    "show": "kPa"
   },
+  "CN_dry": {
+   "name": "Runoff curve number for dry antecedent conditions (I)",
+   "latex": "\\mathrm{CN}_{I}",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    100
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "CN_wet": {
+   "name": "Runoff curve number for wet antecedent conditions (III)",
+   "latex": "\\mathrm{CN}_{III}",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    0,
+    100
+   ],
+   "unless": [],
+   "difference": false
+  },
   "CN": {
    "name": "Runoff curve number",
    "latex": "\\mathrm{CN}",
@@ -3625,6 +3711,97 @@
    "unless": [],
    "difference": false,
    "show": "mm d-1"
+  },
+  "psi_sr": {
+   "name": "Water potential of the soil at the roots",
+   "latex": "\\psi_{s}",
+   "unit": "Pa",
+   "kind": "state",
+   "range": [
+    null,
+    0
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "MPa"
+  },
+  "psi_lw": {
+   "name": "Water potential of the leaf cells",
+   "latex": "\\psi_{l}",
+   "unit": "Pa",
+   "kind": "state",
+   "range": [
+    null,
+    0
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "MPa"
+  },
+  "psi_ar": {
+   "name": "Water potential of the air",
+   "latex": "\\psi_{a}",
+   "unit": "Pa",
+   "kind": "state",
+   "range": [
+    null,
+    0
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "MPa"
+  },
+  "R_rc": {
+   "name": "Resistance of the root cells to the flow of water",
+   "latex": "R_{r}",
+   "unit": "Pa s m-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "note": "Per area of ground, so that the flow is a rate of transpiration."
+  },
+  "R_xy": {
+   "name": "Resistance of the xylem to the flow of water",
+   "latex": "R_{x}",
+   "unit": "Pa s m-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "note": "Per area of ground."
+  },
+  "R_lc": {
+   "name": "Resistance of the leaf cells to the flow of water",
+   "latex": "R_{l}",
+   "unit": "Pa s m-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "note": "Per area of ground."
+  },
+  "R_gp": {
+   "name": "Resistance of the stomata and the air layer to the flow of water vapor",
+   "latex": "R_{g}",
+   "unit": "Pa s m-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "note": "Per area of ground, with the vapor expressed by its water potential."
   },
   "T_a": {
    "name": "Actual transpiration rate",
@@ -5023,6 +5200,45 @@
    "show": "degC",
    "state_of": "T"
   },
+  "T_amp": {
+   "name": "Mean air temperature of the previous month",
+   "latex": "T_{m,i-1}",
+   "unit": "K",
+   "kind": "state",
+   "range": [
+    173.15,
+    373.15
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "degC"
+  },
+  "T_amn": {
+   "name": "Mean air temperature of the next month",
+   "latex": "T_{m,i+1}",
+   "unit": "K",
+   "kind": "state",
+   "range": [
+    173.15,
+    373.15
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "degC"
+  },
+  "T_amo": {
+   "name": "Mean air temperature of the month",
+   "latex": "T_{m,i}",
+   "unit": "K",
+   "kind": "state",
+   "range": [
+    173.15,
+    373.15
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "degC"
+  },
   "T_air": {
    "name": "Air temperature",
    "latex": "T_{a}",
@@ -5119,6 +5335,26 @@
    "unless": [],
    "difference": false,
    "show": "cm"
+  },
+  "h_up": {
+   "name": "Pressure head at the upper of two sensors",
+   "latex": "h_{u}",
+   "unit": "m",
+   "kind": "state",
+   "unless": [],
+   "difference": false,
+   "show": "cm",
+   "state_of": "h"
+  },
+  "h_lo": {
+   "name": "Pressure head at the lower of two sensors",
+   "latex": "h_{l}",
+   "unit": "m",
+   "kind": "state",
+   "unless": [],
+   "difference": false,
+   "show": "cm",
+   "state_of": "h"
   },
   "dz_T": {
    "name": "Vertical distance between two sensors",
@@ -5633,8 +5869,117 @@
     100
    ],
    "default": 80.1,
+   "unless": [
+    "T"
+   ],
+   "difference": false,
+   "note": "The static value, which holds below about 1 GHz. The default is for 20 C; give T to compute it."
+  },
+  "eps_wf": {
+   "name": "Real part of the permittivity of free water at the frequency f_em",
+   "latex": "\\varepsilon'_{fw}",
+   "unit": "1",
+   "kind": "state",
+   "range": [
+    1,
+    100
+   ],
    "unless": [],
    "difference": false
+  },
+  "eps_winf": {
+   "name": "Permittivity of water at very high frequency",
+   "latex": "\\varepsilon_{w\\infty}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    1,
+    10
+   ],
+   "default": 4.9,
+   "unless": [],
+   "difference": false
+  },
+  "f_rw": {
+   "name": "Relaxation frequency of water",
+   "latex": "f_{rel}",
+   "unit": "s-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "GHz",
+   "note": "About 9 GHz at 0 C, 17 GHz at 20 C, and 41 GHz at 60 C (Or and Wraith, 1999, Table 2)."
+  },
+  "eps_bw": {
+   "name": "Relative permittivity of bound water",
+   "latex": "\\varepsilon_{bw}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    1,
+    100
+   ],
+   "unless": [],
+   "difference": false,
+   "note": "No default. Between that of ice (3) and of free water; Or and Wraith (1999) used 12, Dobson et al. (1985) found a real part of 20 to 40 at microwave frequencies."
+  },
+  "theta_bw": {
+   "name": "Volume fraction of bound water",
+   "latex": "\\theta_{bw}",
+   "unit": "m3 m-3",
+   "kind": "state",
+   "range": [
+    0,
+    1
+   ],
+   "unless": [],
+   "difference": false
+  },
+  "d_bw": {
+   "name": "Thickness of the layer of bound water on particle surfaces",
+   "latex": "d_{bw}",
+   "unit": "m",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "nm",
+   "note": "Dobson et al. (1985) used 0.3 nm, about one molecule."
+  },
+  "f_cut": {
+   "name": "Frequency below which water relaxes as bound water",
+   "latex": "f^{*}",
+   "unit": "s-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 1000000000.0,
+   "unless": [],
+   "difference": false,
+   "show": "GHz",
+   "note": "Or and Wraith (1999) used 1 GHz for time domain reflectometry and suggested 0.5 to 1 GHz."
+  },
+  "alpha_mx": {
+   "name": "Geometry exponent of a dielectric mixing model",
+   "latex": "\\alpha",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    -1,
+    1
+   ],
+   "unless": [],
+   "difference": false,
+   "note": "No default. 1/2 is the refractive index model (Roth et al., 1990), 1/3 that of Looyenga; Dobson et al. (1985) fitted 0.65 at microwave frequencies and Or and Wraith (1999) 0.6 to 0.65 for TDR."
   },
   "eps_s": {
    "name": "Relative permittivity of solids",
@@ -7076,6 +7421,126 @@
    "difference": false,
    "show": "d-1"
   },
+  "t_href": {
+   "name": "Half-life in soil at the reference temperature and water content",
+   "latex": "t_{1/2,r}",
+   "unit": "s",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "d",
+   "state_of": "t_half",
+   "note": "In EU registration the reference is 20 C and the water content at pF 2 (10 kPa)."
+  },
+  "m_p0": {
+   "name": "Initial amount of a parent compound per mass of soil",
+   "latex": "M_{p0}",
+   "unit": "kg kg-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mg kg-1"
+  },
+  "m_d0": {
+   "name": "Initial amount of a daughter compound per mass of soil",
+   "latex": "M_{d0}",
+   "unit": "kg kg-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "default": 0.0,
+   "unless": [],
+   "difference": false,
+   "show": "mg kg-1"
+  },
+  "m_dt": {
+   "name": "Amount of a daughter compound per mass of soil",
+   "latex": "M_{d}",
+   "unit": "kg kg-1",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mg kg-1"
+  },
+  "k_pd": {
+   "name": "First-order rate coefficient of the parent compound",
+   "latex": "k_{p}",
+   "unit": "s-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "d-1"
+  },
+  "k_dd": {
+   "name": "First-order rate coefficient of the daughter compound",
+   "latex": "k_{d}",
+   "unit": "s-1",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "d-1"
+  },
+  "f_fm": {
+   "name": "Fraction of the parent that forms the daughter",
+   "latex": "f_{f}",
+   "unit": "1",
+   "kind": "parameter",
+   "range": [
+    0,
+    1
+   ],
+   "default": 1.0,
+   "unless": [],
+   "difference": false
+  },
+  "c_clp": {
+   "name": "Chloride concentration of precipitation with dry deposition",
+   "latex": "C_{p}",
+   "unit": "kg m-3",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mg L-1"
+  },
+  "c_cls": {
+   "name": "Chloride concentration of soil water below the roots",
+   "latex": "C_{s}",
+   "unit": "kg m-3",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "mg L-1"
+  },
   "t_half": {
    "name": "Half-life in soil",
    "latex": "t_{1/2}",
@@ -7113,6 +7578,19 @@
    "unless": [],
    "difference": false,
    "show": "cm2 d-1"
+  },
+  "d_trv": {
+   "name": "Travel distance of a solute",
+   "latex": "d",
+   "unit": "m",
+   "kind": "parameter",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "cm"
   },
   "alpha_L": {
    "name": "Dispersivity along the flow",
@@ -7375,6 +7853,58 @@
    ],
    "unless": [],
    "difference": false
+  },
+  "t_mf": {
+   "name": "Mean arrival time of a solute pulse in the effluent",
+   "latex": "\\bar{t}_{f}",
+   "unit": "s",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "d"
+  },
+  "t_mr": {
+   "name": "Mean arrival time of a solute pulse in the soil water",
+   "latex": "\\bar{t}_{r}",
+   "unit": "s",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "d"
+  },
+  "s2_tf": {
+   "name": "Variance of the arrival time of a solute pulse in the effluent",
+   "latex": "\\sigma_{f}^{2}",
+   "unit": "s2",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "d2"
+  },
+  "s2_tr": {
+   "name": "Variance of the arrival time of a solute pulse in the soil water",
+   "latex": "\\sigma_{r}^{2}",
+   "unit": "s2",
+   "kind": "state",
+   "range": [
+    0,
+    null
+   ],
+   "unless": [],
+   "difference": false,
+   "show": "d2"
   },
   "t_tr": {
    "name": "Travel time of a solute",
@@ -10311,6 +10841,8 @@
      "fine_earth_bulk_density",
      "water_content_conversion",
      "wet_bulk_density",
+     "bound_water_fraction",
+     "dobson_permittivity",
      "saxton_rawls_33_density",
      "wosten_theta_s",
      "wosten_alpha",
@@ -10339,6 +10871,7 @@
      "volumetric_water_content",
      "degree_of_saturation",
      "diffusivity",
+     "flux_from_storage_change",
      "pore_water_velocity",
      "log_conductivity_slope",
      "vapor_flux_as_liquid",
@@ -10420,6 +10953,8 @@
      "porosity",
      "specific_surface_spheres",
      "settling_time",
+     "solid_permittivity_density",
+     "dobson_permittivity",
      "saxton_rawls_33_density",
      "critical_state_compaction",
      "zero_air_voids"
@@ -10430,6 +10965,7 @@
      "volumetric_water_content",
      "degree_of_saturation",
      "diffusivity",
+     "flux_from_storage_change",
      "pore_water_velocity",
      "log_conductivity_slope",
      "vapor_flux_as_liquid",
@@ -10519,6 +11055,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "dual_evaporation",
      "drainage_from_rate",
      "infiltration_from_rate",
      "rain_from_rate",
@@ -10605,6 +11142,8 @@
      "porosity",
      "specific_surface_spheres",
      "settling_time",
+     "solid_permittivity_density",
+     "dobson_permittivity",
      "saxton_rawls_33_density",
      "critical_state_compaction",
      "zero_air_voids"
@@ -10680,6 +11219,8 @@
      "fine_earth_bulk_density",
      "water_content_conversion",
      "wet_bulk_density",
+     "bound_water_fraction",
+     "dobson_permittivity",
      "saxton_rawls_33_density",
      "wosten_theta_s",
      "wosten_alpha",
@@ -10778,6 +11319,9 @@
      "kozeny_carman",
      "millington_quirk_vapor",
      "dielectric_mixing",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
      "saturated_thermal_conductivity",
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
@@ -10872,6 +11416,9 @@
      "kozeny_carman",
      "millington_quirk_vapor",
      "dielectric_mixing",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
      "saturated_thermal_conductivity",
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
@@ -11136,7 +11683,9 @@
     "derived_from": [],
     "leads_to": [],
     "alternatives": [],
-    "output_used_by": [],
+    "output_used_by": [
+     "bound_water_fraction"
+    ],
     "same_form": []
    }
   },
@@ -11531,6 +12080,7 @@
      "volumetric_water_content",
      "degree_of_saturation",
      "diffusivity",
+     "flux_from_storage_change",
      "pore_water_velocity",
      "log_conductivity_slope",
      "vapor_flux_as_liquid",
@@ -11643,6 +12193,13 @@
      "freezing_solute_concentration",
      "ice_content",
      "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "bound_water_fraction",
+     "dobson_permittivity",
+     "campbell_permittivity_50mhz",
+     "campbell_permittivity_1mhz",
      "heat_capacity",
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
@@ -11694,6 +12251,7 @@
      "gravimetric_water_content",
      "degree_of_saturation",
      "diffusivity",
+     "flux_from_storage_change",
      "pore_water_velocity",
      "log_conductivity_slope",
      "vapor_flux_as_liquid",
@@ -11812,6 +12370,13 @@
      "freezing_solute_concentration",
      "ice_content",
      "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "bound_water_fraction",
+     "dobson_permittivity",
+     "campbell_permittivity_50mhz",
+     "campbell_permittivity_1mhz",
      "heat_capacity",
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
@@ -11862,6 +12427,8 @@
      "conductivity_temperature",
      "head_temperature",
      "freezing_solute_concentration",
+     "breakthrough_mean_flux",
+     "chloride_mass_balance",
      "capillary_number"
     ]
    }
@@ -11939,6 +12506,7 @@
      "gravimetric_water_content",
      "volumetric_water_content",
      "diffusivity",
+     "flux_from_storage_change",
      "pore_water_velocity",
      "log_conductivity_slope",
      "vapor_flux_as_liquid",
@@ -12308,6 +12876,13 @@
      "freezing_solute_concentration",
      "ice_content",
      "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "bound_water_fraction",
+     "dobson_permittivity",
+     "campbell_permittivity_50mhz",
+     "campbell_permittivity_1mhz",
      "heat_capacity",
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
@@ -12486,6 +13061,7 @@
      "organic_matter_from_carbon",
      "potential_per_mass",
      "miller_head",
+     "dual_evaporation",
      "drainage_from_rate",
      "infiltration_from_rate",
      "rain_from_rate",
@@ -12922,7 +13498,9 @@
    "connections": {
     "derived_from": [],
     "leads_to": [],
-    "alternatives": [],
+    "alternatives": [
+     "young_laplace"
+    ],
     "output_used_by": [
      "total_potential",
      "kelvin",
@@ -12932,6 +13510,7 @@
     ],
     "same_form": [
      "gravitational_potential",
+     "dual_transpiration",
      "root_uptake",
      "gas_production_rate"
     ]
@@ -13002,6 +13581,7 @@
      "organic_matter_from_carbon",
      "water_storage_layer",
      "miller_head",
+     "dual_evaporation",
      "drainage_from_rate",
      "infiltration_from_rate",
      "rain_from_rate",
@@ -13084,6 +13664,7 @@
     ],
     "same_form": [
      "potential_per_volume",
+     "dual_transpiration",
      "root_uptake",
      "gas_production_rate"
     ]
@@ -13299,6 +13880,94 @@
      "total_potential",
      "kelvin",
      "freezing_head"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "young_laplace",
+   "name": "Pressure potential of water held in a pore",
+   "known_as": "Young-Laplace",
+   "layer": "constitutive",
+   "basis": "law",
+   "topic": "Water potential",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "psi_p = -2*sigma_w*cos(gamma_c)/r_p",
+   "where": {},
+   "latex": "\\psi_{p} = \\frac{- 2 \\, \\sigma_{w} \\, \\cos \\left( \\gamma \\right)}{r_{p}}",
+   "variables": [
+    "psi_p",
+    "r_p",
+    "sigma_w",
+    "gamma_c"
+   ],
+   "gives": [
+    "psi_p",
+    "r_p"
+   ],
+   "inputs": [
+    "r_p",
+    "sigma_w",
+    "gamma_c"
+   ],
+   "inverse": {
+    "r_p": "-2*sigma_w*cos(gamma_c)/psi_p"
+   },
+   "python": "def young_laplace(r_p, sigma_w, gamma_c=0.0):\n    \"\"\"Pressure potential of water held in a pore.\n    Gives psi_p: Pressure (matric) potential per volume [Pa]\n      r_p: Pore radius [m]\n      sigma_w: Surface tension of water [N m-1]\n      gamma_c: Contact angle [rad]\n    The pressure drop across a curved air-water interface is sigma_w times the sum of its two curvatures; in a\n    cylindrical pore of radius r_p the meniscus is a spherical cap of radius r_p/cos(gamma_c). Jurin's law\n    (capillary_rise) follows when this drop holds up a column of water. Gives the matric potential at which a pore\n    of radius r_p empties, or the largest pore still filled at a given potential.\n    Source: hillel1998\n    \"\"\"\n    return ((((-2.0) * sigma_w) * cos(gamma_c)) / r_p)",
+   "fixed_units": {},
+   "requires": [
+    "r_p > 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "capillary_bundle"
+   ],
+   "conditions": "",
+   "note": "The pressure drop across a curved air-water interface is sigma_w times the sum of its two curvatures; in a cylindrical pore of radius r_p the meniscus is a spherical cap of radius r_p/cos(gamma_c). Jurin's law (capillary_rise) follows when this drop holds up a column of water. Gives the matric potential at which a pore of radius r_p empties, or the largest pore still filled at a given potential.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "hillel1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "sigma_w": "0.072 N m-1",
+      "gamma_c": 0,
+      "r_p": "10 um"
+     },
+     "expect": "-14.4 kPa",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "sigma_w": "0.07 N m-1",
+      "gamma_c": 1.0471975512,
+      "r_p": "1 um"
+     },
+     "expect": "-70 kPa",
+     "kind": "exact",
+     "why": "contact angle 60 degrees"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "potential_per_volume"
+    ],
+    "output_used_by": [
+     "total_potential",
+     "kelvin",
+     "effective_stress",
+     "precompression_stress",
+     "dasilva_kay_retention"
     ],
     "same_form": []
    }
@@ -13638,6 +14307,8 @@
      "fredlund_xing_retention",
      "durner_retention",
      "pdi_retention",
+     "vg_drying_scanning",
+     "vg_wetting_scanning",
      "water_capacity",
      "vg_capacity",
      "bc_capacity",
@@ -13757,6 +14428,8 @@
      "fredlund_xing_retention",
      "durner_retention",
      "pdi_retention",
+     "vg_drying_scanning",
+     "vg_wetting_scanning",
      "water_capacity",
      "vg_capacity",
      "bc_capacity",
@@ -14048,10 +14721,13 @@
      "vg_theta_1500",
      "durner_retention",
      "pdi_retention",
+     "vg_drying_scanning",
+     "vg_wetting_scanning",
      "vg_capacity",
      "s_index",
      "vg_mualem",
      "vg_burdine",
+     "vg_wetting_front_suction",
      "evaporation_gravity_length",
      "vg_field_capacity_matric",
      "inflection_head",
@@ -14158,11 +14834,14 @@
      "vg_air_entry_retention",
      "vg_theta_33",
      "vg_theta_1500",
+     "vg_drying_scanning",
+     "vg_wetting_scanning",
      "vg_capacity",
      "s_index",
      "vg_mualem",
      "vg_burdine",
      "vg_air_entry_mualem",
+     "vg_wetting_front_suction",
      "shao_horton_alpha",
      "vg_field_capacity_matric",
      "air_relative_permeability_vg",
@@ -14243,11 +14922,14 @@
      "vg_air_entry_retention",
      "vg_theta_33",
      "vg_theta_1500",
+     "vg_drying_scanning",
+     "vg_wetting_scanning",
      "vg_capacity",
      "s_index",
      "vg_mualem",
      "vg_burdine",
      "vg_air_entry_mualem",
+     "vg_wetting_front_suction",
      "shao_horton_alpha",
      "vg_field_capacity_matric",
      "air_relative_permeability_vg",
@@ -14605,6 +15287,13 @@
      "freezing_solute_concentration",
      "ice_content",
      "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "bound_water_fraction",
+     "dobson_permittivity",
+     "campbell_permittivity_50mhz",
+     "campbell_permittivity_1mhz",
      "heat_capacity",
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
@@ -15491,6 +16180,13 @@
      "freezing_solute_concentration",
      "ice_content",
      "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "bound_water_fraction",
+     "dobson_permittivity",
+     "campbell_permittivity_50mhz",
+     "campbell_permittivity_1mhz",
      "heat_capacity",
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
@@ -15779,6 +16475,13 @@
      "freezing_solute_concentration",
      "ice_content",
      "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "bound_water_fraction",
+     "dobson_permittivity",
+     "campbell_permittivity_50mhz",
+     "campbell_permittivity_1mhz",
      "heat_capacity",
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
@@ -16108,6 +16811,13 @@
      "freezing_solute_concentration",
      "ice_content",
      "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "bound_water_fraction",
+     "dobson_permittivity",
+     "campbell_permittivity_50mhz",
+     "campbell_permittivity_1mhz",
      "heat_capacity",
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
@@ -16152,6 +16862,562 @@
      "exponential_diffusivity",
      "layer_drainage",
      "ritchie_root_uptake"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "vg_wetting_alpha",
+   "name": "van Genuchten α of the main wetting curve from the drying curve",
+   "known_as": "Kool-Parker",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Hysteresis",
+   "domains": [
+    "water"
+   ],
+   "model": "van_genuchten",
+   "evaluable": true,
+   "expression": "alpha_vgw = 2*alpha_vg",
+   "where": {},
+   "latex": "\\alpha^{w} = 2 \\, \\alpha",
+   "variables": [
+    "alpha_vgw",
+    "alpha_vg"
+   ],
+   "gives": [
+    "alpha_vgw",
+    "alpha_vg"
+   ],
+   "inputs": [
+    "alpha_vg"
+   ],
+   "inverse": {
+    "alpha_vg": "alpha_vgw/2"
+   },
+   "python": "def vg_wetting_alpha(alpha_vg):\n    \"\"\"van Genuchten α of the main wetting curve from the drying curve.\n    Gives alpha_vgw: van Genuchten α of the main wetting curve [m-1]\n      alpha_vg: van Genuchten α [m-1]\n    Only for: No measured wetting curve; a first approximation.\n    The main wetting curve has the same n and theta_r as the main drying curve and a larger α, here twice as large\n    (Kool and Parker, 1987; Nielsen and Luckner, 1992, as given in the HYDRUS-1D manual). alpha_vg is the α of the\n    main drying curve.\n    Source: simunek2013\n    \"\"\"\n    return (2.0 * alpha_vg)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "No measured wetting curve; a first approximation.",
+   "note": "The main wetting curve has the same n and theta_r as the main drying curve and a larger α, here twice as large (Kool and Parker, 1987; Nielsen and Luckner, 1992, as given in the HYDRUS-1D manual). alpha_vg is the α of the main drying curve.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "simunek2013"
+   ],
+   "tests": [
+    {
+     "given": {
+      "alpha_vg": "0.042 cm-1"
+     },
+     "expect": "0.084 cm-1",
+     "kind": "published",
+     "why": "The sand of example 10 of the HYDRUS-1D manual (Lenhard et al.",
+     "1991)": null
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "vg_wetting_scanning"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "vg_drying_scanning",
+   "name": "Water content on a drying scanning curve",
+   "known_as": "Kool-Parker",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Hysteresis",
+   "domains": [
+    "water"
+   ],
+   "model": "van_genuchten",
+   "evaluable": true,
+   "expression": "theta = theta_r + (theta_rv - theta_r)*S_h/S_rv",
+   "where": {
+    "S_h": "Piecewise(((1 + (-alpha_vg*h)**n_vg)**(-m_vg), h < 0), (1, True))",
+    "S_rv": "Piecewise(((1 + (-alpha_vg*h_rv)**n_vg)**(-m_vg), h_rv < 0), (1, True))"
+   },
+   "latex": "\\begin{gathered} \\theta = \\theta_{r} + \\frac{\\left( \\theta_{\\Delta} - \\theta_{r} \\right) \\, S_{h}}{S_{rv}} \\\\ S_{h} = \\begin{cases} {\\left( 1 + {\\left( - \\alpha \\, h \\right)}^{n} \\right)}^{- m} & h < 0 \\\\ 1 & \\text{otherwise} \\end{cases} \\\\ S_{rv} = \\begin{cases} {\\left( 1 + {\\left( - \\alpha \\, h_{\\Delta} \\right)}^{n} \\right)}^{- m} & h_{\\Delta} < 0 \\\\ 1 & \\text{otherwise} \\end{cases} \\end{gathered}",
+   "variables": [
+    "theta",
+    "h",
+    "m_vg",
+    "n_vg",
+    "alpha_vg",
+    "h_rv",
+    "theta_r",
+    "theta_rv"
+   ],
+   "gives": [
+    "theta"
+   ],
+   "inputs": [
+    "h",
+    "m_vg",
+    "n_vg",
+    "alpha_vg",
+    "h_rv",
+    "theta_r",
+    "theta_rv"
+   ],
+   "inverse": {},
+   "python": "def vg_drying_scanning(h, m_vg, n_vg, alpha_vg, h_rv, theta_r, theta_rv):\n    \"\"\"Water content on a drying scanning curve.\n    Gives theta: Volumetric water content [m3 m-3]\n      h: Pressure head (negative when unsaturated) [m]\n      m_vg: van Genuchten m [1]\n      n_vg: van Genuchten n [1]\n      alpha_vg: van Genuchten α [m-1]\n      h_rv: Pressure head at the last reversal [m]\n      theta_r: Residual water content [m3 m-3]\n      theta_rv: Water content at the last reversal [m3 m-3]\n    Only for: Drying from the last reversal (h_rv, theta_rv), where wetting turned to drying.\n    The main drying curve scaled in water content so that it passes through the reversal point and keeps theta_r\n    (Scott et al., 1983; Kool and Parker, 1987). HYDRUS-1D manual Eqs. 2.59-2.60, written here with the van\n    Genuchten curve; Eq. 2.59 prints theta_r' where the text assumes theta_r of the drying curve. The scaled curve\n    would reach a fictitious saturated water content; it holds only below the reversal head. Like other models of\n    this kind it can pump: repeated small cycles drift.\n    Source: simunek2013\n    \"\"\"\n    S_h = where(((h < 0.0)), ((1.0 + (((-alpha_vg) * h) ** n_vg)) ** (-m_vg)), 1.0)\n    S_rv = where(((h_rv < 0.0)), ((1.0 + (((-alpha_vg) * h_rv) ** n_vg)) ** (-m_vg)), 1.0)\n    return (theta_r + (((theta_rv - theta_r) * S_h) / S_rv))",
+   "fixed_units": {},
+   "requires": [
+    "h <= h_rv",
+    "theta_rv >= theta_r"
+   ],
+   "valid": [],
+   "assumptions": [
+    "local_equilibrium",
+    "rigid_matrix"
+   ],
+   "conditions": "Drying from the last reversal (h_rv, theta_rv), where wetting turned to drying.",
+   "note": "The main drying curve scaled in water content so that it passes through the reversal point and keeps theta_r (Scott et al., 1983; Kool and Parker, 1987). HYDRUS-1D manual Eqs. 2.59-2.60, written here with the van Genuchten curve; Eq. 2.59 prints theta_r' where the text assumes theta_r of the drying curve. The scaled curve would reach a fictitious saturated water content; it holds only below the reversal head. Like other models of this kind it can pump: repeated small cycles drift.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "simunek2013"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_r": 0.0612,
+      "theta_rv": 0.124539231,
+      "h": "-30 cm",
+      "h_rv": "-15 cm",
+      "alpha_vg": "0.042 cm-1",
+      "n_vg": 5.25,
+      "m_vg": 0.80952381
+     },
+     "expect": 0.081778,
+     "rtol": 1e-05,
+     "kind": "hand",
+     "why": "Reversal on the main wetting curve of the sand of HYDRUS-1D example 10"
+    },
+    {
+     "given": {
+      "theta_r": 0.0612,
+      "theta_rv": 0.124539231,
+      "h": "-60 cm",
+      "h_rv": "-15 cm",
+      "alpha_vg": "0.042 cm-1",
+      "n_vg": 5.25,
+      "m_vg": 0.80952381
+     },
+     "expect": 0.062527,
+     "rtol": 1e-05,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "theta_r": 0.05,
+      "theta_rv": 0.3,
+      "h": "-50 cm",
+      "h_rv": "-50 cm",
+      "alpha_vg": "0.03 cm-1",
+      "n_vg": 2,
+      "m_vg": 0.5
+     },
+     "expect": 0.3,
+     "kind": "exact",
+     "why": "The curve passes through the reversal point"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "vg_retention"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "vg_wetting_scanning"
+    ],
+    "output_used_by": [
+     "degree_of_saturation",
+     "effective_saturation",
+     "air_filled_porosity",
+     "wet_bulk_density",
+     "water_storage_profile",
+     "water_storage_layer",
+     "fraction_available_water",
+     "integral_energy",
+     "water_capacity",
+     "campbell_b_local",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
+     "campbell_conductivity",
+     "pore_water_velocity",
+     "continuity",
+     "richards_mixed",
+     "richards_theta",
+     "richards_storage",
+     "richards_axisymmetric",
+     "horizontal_absorption",
+     "kinematic_wave",
+     "continuity_3d",
+     "richards_3d",
+     "richards_linearized",
+     "sorptivity_parlange",
+     "bruce_klute",
+     "drainage_characteristic",
+     "vapor_enhancement",
+     "philip_de_vries",
+     "freezing_solute_concentration",
+     "ice_content",
+     "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "bound_water_fraction",
+     "dobson_permittivity",
+     "campbell_permittivity_50mhz",
+     "campbell_permittivity_1mhz",
+     "heat_capacity",
+     "frozen_saturated_conductivity",
+     "johansen_frozen_conductivity",
+     "lu2014_conductivity",
+     "percolation_conductivity",
+     "campbell_thermal_conductivity",
+     "chung_horton_conductivity",
+     "sigmoidal_conductivity",
+     "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
+     "liquid_recirculation",
+     "gas_capacity",
+     "gas_continuity",
+     "walker_moisture_factor",
+     "total_concentration",
+     "retardation",
+     "retardation_volatile",
+     "retardation_freundlich",
+     "retardation_langmuir",
+     "liquid_tortuosity",
+     "dispersion_volatile",
+     "solute_flux",
+     "solute_transport",
+     "solute_pulse",
+     "solute_surface_pulse",
+     "solute_line_pulse",
+     "solute_point_pulse",
+     "pore_volumes",
+     "solute_travel_time",
+     "penetration_resistance",
+     "dasilva_kay_resistance",
+     "evaporation_efficiency_linear",
+     "evaporation_reduction_moisture",
+     "evaporation_efficiency_cosine",
+     "surface_humidity_moisture",
+     "soil_resistance_exponential",
+     "soil_resistance_saturation",
+     "soil_resistance_field_capacity",
+     "evaporation_efficiency_logistic",
+     "desorption_mean_diffusivity",
+     "exponential_diffusivity",
+     "layer_drainage",
+     "ritchie_root_uptake"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "vg_wetting_scanning",
+   "name": "Water content on a wetting scanning curve",
+   "known_as": "Kool-Parker",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Hysteresis",
+   "domains": [
+    "water"
+   ],
+   "model": "van_genuchten",
+   "evaluable": true,
+   "expression": "theta = theta_ssc + (theta_rv - theta_ssc)*(1 - S_h)/(1 - S_rv)",
+   "where": {
+    "S_h": "Piecewise(((1 + (-alpha_vgw*h)**n_vg)**(-m_vg), h < 0), (1, True))",
+    "S_rv": "(1 + (-alpha_vgw*h_rv)**n_vg)**(-m_vg)"
+   },
+   "latex": "\\begin{gathered} \\theta = \\theta_{s}^{*} + \\frac{\\left( \\theta_{\\Delta} - \\theta_{s}^{*} \\right) \\, \\left( 1 - S_{h} \\right)}{1 - S_{rv}} \\\\ S_{h} = \\begin{cases} {\\left( 1 + {\\left( - \\alpha^{w} \\, h \\right)}^{n} \\right)}^{- m} & h < 0 \\\\ 1 & \\text{otherwise} \\end{cases} \\\\ S_{rv} = {\\left( 1 + {\\left( - \\alpha^{w} \\, h_{\\Delta} \\right)}^{n} \\right)}^{- m} \\end{gathered}",
+   "variables": [
+    "theta",
+    "h",
+    "m_vg",
+    "n_vg",
+    "alpha_vgw",
+    "h_rv",
+    "theta_ssc",
+    "theta_rv"
+   ],
+   "gives": [
+    "theta"
+   ],
+   "inputs": [
+    "h",
+    "m_vg",
+    "n_vg",
+    "alpha_vgw",
+    "h_rv",
+    "theta_ssc",
+    "theta_rv"
+   ],
+   "inverse": {},
+   "python": "def vg_wetting_scanning(h, m_vg, n_vg, alpha_vgw, h_rv, theta_ssc, theta_rv):\n    \"\"\"Water content on a wetting scanning curve.\n    Gives theta: Volumetric water content [m3 m-3]\n      h: Pressure head (negative when unsaturated) [m]\n      m_vg: van Genuchten m [1]\n      n_vg: van Genuchten n [1]\n      alpha_vgw: van Genuchten α of the main wetting curve [m-1]\n      h_rv: Pressure head at the last reversal [m]\n      theta_ssc: Saturated water content of a wetting scanning curve [m3 m-3]\n      theta_rv: Water content at the last reversal [m3 m-3]\n    Only for: Wetting from the last reversal (h_rv, theta_rv), where drying turned to wetting.\n    The main wetting curve scaled in water content so that it passes through the reversal point and reaches\n    theta_ssc at saturation (Scott et al., 1983; Kool and Parker, 1987). HYDRUS-1D manual Eqs. 2.61-2.62, written\n    here with the van Genuchten curve, in which theta_r and theta_sw cancel. theta_ssc is theta_s if the main loop\n    closes at saturation, otherwise from wetting_scanning_saturation.\n    Source: simunek2013\n    \"\"\"\n    S_h = where(((h < 0.0)), ((1.0 + (((-alpha_vgw) * h) ** n_vg)) ** (-m_vg)), 1.0)\n    S_rv = ((1.0 + (((-alpha_vgw) * h_rv) ** n_vg)) ** (-m_vg))\n    return (theta_ssc + (((theta_rv - theta_ssc) * (1.0 - S_h)) / (1.0 - S_rv)))",
+   "fixed_units": {},
+   "requires": [
+    "h >= h_rv",
+    "h_rv < 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "local_equilibrium",
+    "rigid_matrix"
+   ],
+   "conditions": "Wetting from the last reversal (h_rv, theta_rv), where drying turned to wetting.",
+   "note": "The main wetting curve scaled in water content so that it passes through the reversal point and reaches theta_ssc at saturation (Scott et al., 1983; Kool and Parker, 1987). HYDRUS-1D manual Eqs. 2.61-2.62, written here with the van Genuchten curve, in which theta_r and theta_sw cancel. theta_ssc is theta_s if the main loop closes at saturation, otherwise from wetting_scanning_saturation.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "simunek2013"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_ssc": 0.280435392,
+      "theta_rv": 0.151840624,
+      "h": "-10 cm",
+      "h_rv": "-30 cm",
+      "alpha_vgw": "0.084 cm-1",
+      "n_vg": 5.25,
+      "m_vg": 0.80952381
+     },
+     "expect": 0.24914,
+     "rtol": 1e-05,
+     "kind": "hand",
+     "why": "Reversal on the main drying curve of the sand of HYDRUS-1D example 10"
+    },
+    {
+     "given": {
+      "theta_ssc": 0.280435392,
+      "theta_rv": 0.151840624,
+      "h": "-20 cm",
+      "h_rv": "-30 cm",
+      "alpha_vgw": "0.084 cm-1",
+      "n_vg": 5.25,
+      "m_vg": 0.80952381
+     },
+     "expect": 0.163012,
+     "rtol": 1e-05,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "theta_ssc": 0.4,
+      "theta_rv": 0.2,
+      "h": 0,
+      "h_rv": "-100 cm",
+      "alpha_vgw": "0.05 cm-1",
+      "n_vg": 2,
+      "m_vg": 0.5
+     },
+     "expect": 0.4,
+     "kind": "exact",
+     "why": "The curve reaches its saturated water content"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "vg_retention"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "vg_drying_scanning"
+    ],
+    "output_used_by": [
+     "degree_of_saturation",
+     "effective_saturation",
+     "air_filled_porosity",
+     "wet_bulk_density",
+     "water_storage_profile",
+     "water_storage_layer",
+     "fraction_available_water",
+     "integral_energy",
+     "water_capacity",
+     "campbell_b_local",
+     "marshall_conductivity",
+     "millington_quirk_conductivity",
+     "campbell_conductivity",
+     "pore_water_velocity",
+     "continuity",
+     "richards_mixed",
+     "richards_theta",
+     "richards_storage",
+     "richards_axisymmetric",
+     "horizontal_absorption",
+     "kinematic_wave",
+     "continuity_3d",
+     "richards_3d",
+     "richards_linearized",
+     "sorptivity_parlange",
+     "bruce_klute",
+     "drainage_characteristic",
+     "vapor_enhancement",
+     "philip_de_vries",
+     "freezing_solute_concentration",
+     "ice_content",
+     "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "bound_water_fraction",
+     "dobson_permittivity",
+     "campbell_permittivity_50mhz",
+     "campbell_permittivity_1mhz",
+     "heat_capacity",
+     "frozen_saturated_conductivity",
+     "johansen_frozen_conductivity",
+     "lu2014_conductivity",
+     "percolation_conductivity",
+     "campbell_thermal_conductivity",
+     "chung_horton_conductivity",
+     "sigmoidal_conductivity",
+     "devries_conductivity",
+     "devries_four_phase_conductivity",
+     "campbell1994_conductivity",
+     "liquid_recirculation",
+     "gas_capacity",
+     "gas_continuity",
+     "walker_moisture_factor",
+     "total_concentration",
+     "retardation",
+     "retardation_volatile",
+     "retardation_freundlich",
+     "retardation_langmuir",
+     "liquid_tortuosity",
+     "dispersion_volatile",
+     "solute_flux",
+     "solute_transport",
+     "solute_pulse",
+     "solute_surface_pulse",
+     "solute_line_pulse",
+     "solute_point_pulse",
+     "pore_volumes",
+     "solute_travel_time",
+     "penetration_resistance",
+     "dasilva_kay_resistance",
+     "evaporation_efficiency_linear",
+     "evaporation_reduction_moisture",
+     "evaporation_efficiency_cosine",
+     "surface_humidity_moisture",
+     "soil_resistance_exponential",
+     "soil_resistance_saturation",
+     "soil_resistance_field_capacity",
+     "evaporation_efficiency_logistic",
+     "desorption_mean_diffusivity",
+     "exponential_diffusivity",
+     "layer_drainage",
+     "ritchie_root_uptake"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "wetting_scanning_saturation",
+   "name": "Saturated water content of a wetting scanning curve",
+   "known_as": "Aziz-Settari",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Hysteresis",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "theta_ssc = theta_s - (theta_s - theta_rv)/(1 + R_h*(theta_s - theta_rv))",
+   "where": {
+    "R_h": "1/(theta_s - theta_sw) - 1/(theta_s - theta_r)"
+   },
+   "latex": "\\begin{gathered} \\theta_{s}^{*} = \\theta_{s} - \\frac{\\theta_{s} - \\theta_{\\Delta}}{1 + R_{h} \\, \\left( \\theta_{s} - \\theta_{\\Delta} \\right)} \\\\ R_{h} = \\frac{1}{\\theta_{s} - \\theta_{s}^{w}} - \\frac{1}{\\theta_{s} - \\theta_{r}} \\end{gathered}",
+   "variables": [
+    "theta_ssc",
+    "theta_s",
+    "theta_sw",
+    "theta_r",
+    "theta_rv"
+   ],
+   "gives": [
+    "theta_ssc"
+   ],
+   "inputs": [
+    "theta_s",
+    "theta_sw",
+    "theta_r",
+    "theta_rv"
+   ],
+   "inverse": {},
+   "python": "def wetting_scanning_saturation(theta_s, theta_sw, theta_r, theta_rv):\n    \"\"\"Saturated water content of a wetting scanning curve.\n    Gives theta_ssc: Saturated water content of a wetting scanning curve [m3 m-3]\n      theta_s: Saturated water content [m3 m-3]\n      theta_sw: Saturated water content of the main wetting curve [m3 m-3]\n      theta_r: Residual water content [m3 m-3]\n      theta_rv: Water content at the last reversal [m3 m-3]\n    Only for: The main hysteresis loop does not close at saturation, because air is trapped during wetting.\n    theta_s and theta_sw are the saturated water contents of the main drying and wetting curves. A wetting curve\n    that starts from theta_r ends at theta_sw; one that starts at theta_s stays there. HYDRUS-1D manual Eq. 2.63,\n    after Aziz and Settari (1979).\n    Source: simunek2013\n    \"\"\"\n    R_h = ((1.0 / (theta_s - theta_sw)) - (1.0 / (theta_s - theta_r)))\n    return (theta_s - ((theta_s - theta_rv) / (1.0 + (R_h * (theta_s - theta_rv)))))",
+   "fixed_units": {},
+   "requires": [
+    "theta_sw < theta_s",
+    "theta_rv >= theta_r"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "The main hysteresis loop does not close at saturation, because air is trapped during wetting.",
+   "note": "theta_s and theta_sw are the saturated water contents of the main drying and wetting curves. A wetting curve that starts from theta_r ends at theta_sw; one that starts at theta_s stays there. HYDRUS-1D manual Eq. 2.63, after Aziz and Settari (1979).",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "simunek2013"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta_s": 0.36,
+      "theta_sw": 0.27,
+      "theta_r": 0.0612,
+      "theta_rv": 0.151840624
+     },
+     "expect": 0.280435392,
+     "rtol": 1e-07,
+     "kind": "hand",
+     "why": "The sand of HYDRUS-1D example 10",
+     "reversal at -30 cm": null
+    },
+    {
+     "given": {
+      "theta_s": 0.45,
+      "theta_sw": 0.4,
+      "theta_r": 0.05,
+      "theta_rv": 0.05
+     },
+     "expect": 0.4,
+     "rtol": 1e-09,
+     "kind": "exact",
+     "why": "From the dry end the main wetting curve is followed"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "vg_wetting_scanning"
     ],
     "same_form": []
    }
@@ -16520,6 +17786,7 @@
      "organic_matter_from_carbon",
      "water_storage_layer",
      "potential_per_mass",
+     "dual_evaporation",
      "drainage_from_rate",
      "infiltration_from_rate",
      "rain_from_rate",
@@ -17637,6 +18904,7 @@
      "diffusivity",
      "matric_flux_potential",
      "capillary_length",
+     "buckingham_darcy_two_depths",
      "buckingham_darcy",
      "richards_mixed",
      "richards_head",
@@ -17813,6 +19081,7 @@
      "diffusivity",
      "matric_flux_potential",
      "capillary_length",
+     "buckingham_darcy_two_depths",
      "buckingham_darcy",
      "richards_mixed",
      "richards_head",
@@ -17936,6 +19205,7 @@
      "diffusivity",
      "matric_flux_potential",
      "capillary_length",
+     "buckingham_darcy_two_depths",
      "buckingham_darcy",
      "richards_mixed",
      "richards_head",
@@ -18219,6 +19489,7 @@
      "diffusivity",
      "matric_flux_potential",
      "capillary_length",
+     "buckingham_darcy_two_depths",
      "buckingham_darcy",
      "richards_mixed",
      "richards_head",
@@ -18326,6 +19597,7 @@
      "diffusivity",
      "matric_flux_potential",
      "capillary_length",
+     "buckingham_darcy_two_depths",
      "buckingham_darcy",
      "richards_mixed",
      "richards_head",
@@ -18462,6 +19734,7 @@
      "diffusivity",
      "matric_flux_potential",
      "capillary_length",
+     "buckingham_darcy_two_depths",
      "buckingham_darcy",
      "richards_mixed",
      "richards_head",
@@ -18573,6 +19846,7 @@
      "diffusivity",
      "matric_flux_potential",
      "capillary_length",
+     "buckingham_darcy_two_depths",
      "buckingham_darcy",
      "richards_mixed",
      "richards_head",
@@ -18682,6 +19956,7 @@
      "diffusivity",
      "matric_flux_potential",
      "capillary_length",
+     "buckingham_darcy_two_depths",
      "buckingham_darcy",
      "richards_mixed",
      "richards_head",
@@ -18794,6 +20069,7 @@
      "diffusivity",
      "matric_flux_potential",
      "capillary_length",
+     "buckingham_darcy_two_depths",
      "buckingham_darcy",
      "richards_mixed",
      "richards_head",
@@ -18909,6 +20185,7 @@
      "diffusivity",
      "matric_flux_potential",
      "capillary_length",
+     "buckingham_darcy_two_depths",
      "buckingham_darcy",
      "richards_mixed",
      "richards_head",
@@ -19054,6 +20331,7 @@
      "diffusivity",
      "matric_flux_potential",
      "capillary_length",
+     "buckingham_darcy_two_depths",
      "buckingham_darcy",
      "richards_mixed",
      "richards_head",
@@ -19224,6 +20502,7 @@
      "diffusivity",
      "matric_flux_potential",
      "capillary_length",
+     "buckingham_darcy_two_depths",
      "buckingham_darcy",
      "richards_mixed",
      "richards_head",
@@ -19336,6 +20615,7 @@
      "diffusivity",
      "matric_flux_potential",
      "capillary_length",
+     "buckingham_darcy_two_depths",
      "buckingham_darcy",
      "richards_mixed",
      "richards_head",
@@ -19443,6 +20723,7 @@
      "diffusivity",
      "matric_flux_potential",
      "capillary_length",
+     "buckingham_darcy_two_depths",
      "buckingham_darcy",
      "richards_mixed",
      "richards_head",
@@ -19560,6 +20841,7 @@
      "diffusivity",
      "matric_flux_potential",
      "capillary_length",
+     "buckingham_darcy_two_depths",
      "buckingham_darcy",
      "richards_mixed",
      "richards_head",
@@ -19667,6 +20949,7 @@
      "gravimetric_water_content",
      "volumetric_water_content",
      "degree_of_saturation",
+     "flux_from_storage_change",
      "pore_water_velocity",
      "log_conductivity_slope",
      "vapor_flux_as_liquid",
@@ -20015,7 +21298,9 @@
      "hooghoudt"
     ],
     "alternatives": [
-     "darcy_column"
+     "darcy_column",
+     "flux_from_storage_change",
+     "buckingham_darcy_two_depths"
     ],
     "output_used_by": [],
     "same_form": [
@@ -20093,7 +21378,10 @@
      "darcy"
     ],
     "leads_to": [],
-    "alternatives": [],
+    "alternatives": [
+     "flux_from_storage_change",
+     "buckingham_darcy_two_depths"
+    ],
     "output_used_by": [
      "pore_water_velocity",
      "continuity",
@@ -20122,6 +21410,244 @@
     "same_form": [
      "fourier_steady"
     ]
+   }
+  },
+  {
+   "id": "flux_from_storage_change",
+   "name": "Water flux below a plane of no flow from the change in storage above",
+   "known_as": "instantaneous profile method, zero-flux plane method",
+   "layer": "balance",
+   "basis": "law",
+   "topic": "Flux laws",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "q = dW/t",
+   "where": {},
+   "latex": "q = \\frac{\\Delta W}{t}",
+   "variables": [
+    "q",
+    "dW",
+    "t"
+   ],
+   "gives": [
+    "q",
+    "dW"
+   ],
+   "inputs": [
+    "dW",
+    "t"
+   ],
+   "inverse": {
+    "dW": "q*t"
+   },
+   "python": "def flux_from_storage_change(dW, t):\n    \"\"\"Water flux below a plane of no flow from the change in storage above.\n    Gives q: Water flux density (positive upward) [m s-1]\n      dW: Change in soil water storage [m]\n      t: Time [s]\n    Only for: No water crosses the top of the layer: the surface is covered (internal drainage) or the top is a\n    zero-flux plane. dW is the change in storage from that plane down to the depth where q is wanted.\n    q is the mean flux over the time t, negative when the layer loses water by drainage. With the gradient of\n    hydraulic head at that depth, buckingham_darcy (or buckingham_darcy_two_depths) then gives K, which is the\n    instantaneous profile method (Watson, 1966; Hillel et al., 1972); pass using=\"flux_from_storage_change\". Below\n    a zero-flux plane it gives drainage, and the loss above the plane is evaporation; if the plane moves, Cooper\n    (1980) Eq. 2.6 corrects for the layer it crossed.\n    Source: iaea2002, cooper1980\n    \"\"\"\n    return (dW / t)",
+   "fixed_units": {},
+   "requires": [
+    "t > 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "vertical_1d"
+   ],
+   "conditions": "No water crosses the top of the layer: the surface is covered (internal drainage) or the top is a zero-flux plane. dW is the change in storage from that plane down to the depth where q is wanted.",
+   "note": "q is the mean flux over the time t, negative when the layer loses water by drainage. With the gradient of hydraulic head at that depth, buckingham_darcy (or buckingham_darcy_two_depths) then gives K, which is the instantaneous profile method (Watson, 1966; Hillel et al., 1972); pass using=\"flux_from_storage_change\". Below a zero-flux plane it gives drainage, and the loss above the plane is evaporation; if the plane moves, Cooper (1980) Eq. 2.6 corrects for the layer it crossed.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "iaea2002",
+    "cooper1980"
+   ],
+   "tests": [
+    {
+     "given": {
+      "dW": "-25.0 mm",
+      "t": "1 d"
+     },
+     "expect": "-25.0 mm d-1",
+     "kind": "published",
+     "why": "IAEA (2002) internal drainage example",
+     "storage above 60 cm from day 0 to 1": null
+    },
+    {
+     "given": {
+      "dW": "-16.4 mm",
+      "t": "4 d"
+     },
+     "expect": "-4.1 mm d-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "profile_water_balance"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "darcy_column",
+     "buckingham_darcy_two_depths"
+    ],
+    "output_used_by": [
+     "pore_water_velocity",
+     "continuity",
+     "steady_profile",
+     "gardner_steady_profile",
+     "continuity_3d",
+     "dispersive_thermal_conductivity",
+     "total_heat_flux",
+     "conduction_convection",
+     "coupled_heat",
+     "heat_equation_freezing",
+     "heat_equation_3d",
+     "line_heat_source_flow",
+     "point_heat_source_flow",
+     "stallman",
+     "tracer_amplitude",
+     "tracer_lag",
+     "bredehoeft_papadopulos",
+     "solute_flux",
+     "solute_transport",
+     "solute_flux_from_flux_concentration",
+     "mobile_immobile",
+     "pore_volumes",
+     "solute_travel_time"
+    ],
+    "same_form": [
+     "bulk_density",
+     "particle_density",
+     "gravimetric_water_content",
+     "volumetric_water_content",
+     "degree_of_saturation",
+     "diffusivity",
+     "pore_water_velocity",
+     "log_conductivity_slope",
+     "vapor_flux_as_liquid",
+     "thermal_diffusivity",
+     "wien_displacement",
+     "leaching_fraction",
+     "leaching_fraction_water",
+     "degree_of_compactness",
+     "soil_evaporation_efficiency",
+     "nitrogen_canopy_resistance"
+    ]
+   }
+  },
+  {
+   "id": "buckingham_darcy_two_depths",
+   "name": "Water flux between two tensiometers",
+   "known_as": "",
+   "layer": "flux",
+   "basis": "law",
+   "topic": "Flux laws",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "q = -K*((h_up - h_lo)/dz_T + 1)",
+   "where": {},
+   "latex": "q = - K \\, \\left( \\frac{h_{u} - h_{l}}{\\Delta z} + 1 \\right)",
+   "variables": [
+    "q",
+    "K",
+    "dz_T",
+    "h_up",
+    "h_lo"
+   ],
+   "gives": [
+    "q",
+    "K"
+   ],
+   "inputs": [
+    "K",
+    "dz_T",
+    "h_up",
+    "h_lo"
+   ],
+   "inverse": {
+    "K": "-q/((h_up - h_lo)/dz_T + 1)"
+   },
+   "python": "def buckingham_darcy_two_depths(K, dz_T, h_up, h_lo):\n    \"\"\"Water flux between two tensiometers.\n    Gives q: Water flux density (positive upward) [m s-1]\n      K: Hydraulic conductivity [m s-1]\n      dz_T: Vertical distance between two sensors [m]\n      h_up: Pressure head at the upper of two sensors [m]\n      h_lo: Pressure head at the lower of two sensors [m]\n    The Buckingham-Darcy law over the distance between two pressure heads, one above the other. K is the\n    conductivity at a head between the two, often at their mean; a wide spacing or a steep gradient makes that\n    choice matter. q is positive upward. A gradient term of zero marks the plane of zero flux.\n    Source: buckingham1907, jury2004\n    \"\"\"\n    return ((-K) * (((h_up - h_lo) / dz_T) + 1.0))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [
+    "vertical_1d"
+   ],
+   "conditions": "",
+   "note": "The Buckingham-Darcy law over the distance between two pressure heads, one above the other. K is the conductivity at a head between the two, often at their mean; a wide spacing or a steep gradient makes that choice matter. q is positive upward. A gradient term of zero marks the plane of zero flux.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "buckingham1907",
+    "jury2004"
+   ],
+   "tests": [
+    {
+     "given": {
+      "K": "2 mm d-1",
+      "h_up": "-50 cm",
+      "h_lo": "-100 cm",
+      "dz_T": "50 cm"
+     },
+     "expect": "-4 mm d-1",
+     "kind": "exact",
+     "why": "The hydraulic gradient is 2",
+     "downward": null
+    },
+    {
+     "given": {
+      "K": "1 mm d-1",
+      "h_up": "-100 cm",
+      "h_lo": "-60 cm",
+      "dz_T": "20 cm"
+     },
+     "expect": "1 mm d-1",
+     "kind": "exact",
+     "why": "Suction rises toward the surface faster than gravity pulls"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "buckingham_darcy"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "darcy_column",
+     "flux_from_storage_change"
+    ],
+    "output_used_by": [
+     "pore_water_velocity",
+     "continuity",
+     "steady_profile",
+     "gardner_steady_profile",
+     "continuity_3d",
+     "dispersive_thermal_conductivity",
+     "total_heat_flux",
+     "conduction_convection",
+     "coupled_heat",
+     "heat_equation_freezing",
+     "heat_equation_3d",
+     "line_heat_source_flow",
+     "point_heat_source_flow",
+     "stallman",
+     "tracer_amplitude",
+     "tracer_lag",
+     "bredehoeft_papadopulos",
+     "solute_flux",
+     "solute_transport",
+     "solute_flux_from_flux_concentration",
+     "mobile_immobile",
+     "pore_volumes",
+     "solute_travel_time"
+    ],
+    "same_form": []
    }
   },
   {
@@ -20183,6 +21709,7 @@
     ],
     "leads_to": [
      "hydrostatic_profile",
+     "buckingham_darcy_two_depths",
      "richards_mixed",
      "richards_storage",
      "richards_axisymmetric",
@@ -20195,7 +21722,9 @@
      "liquid_flux_nonisothermal"
     ],
     "alternatives": [
-     "darcy_column"
+     "darcy_column",
+     "flux_from_storage_change",
+     "buckingham_darcy_two_depths"
     ],
     "output_used_by": [],
     "same_form": []
@@ -20278,6 +21807,11 @@
      "solute_point_pulse",
      "flux_concentration",
      "peclet_number",
+     "breakthrough_mean_flux",
+     "breakthrough_variance_flux",
+     "breakthrough_variance_kinetic",
+     "breakthrough_mean_resident",
+     "breakthrough_variance_resident",
      "leached_fraction_dispersion"
     ],
     "same_form": [
@@ -20287,6 +21821,7 @@
      "volumetric_water_content",
      "degree_of_saturation",
      "diffusivity",
+     "flux_from_storage_change",
      "log_conductivity_slope",
      "vapor_flux_as_liquid",
      "thermal_diffusivity",
@@ -20443,10 +21978,12 @@
      "water_storage_profile"
     ],
     "leads_to": [
+     "flux_from_storage_change",
      "root_zone_depletion"
     ],
     "alternatives": [],
     "output_used_by": [
+     "flux_from_storage_change",
      "storage_update"
     ],
     "same_form": []
@@ -20627,6 +22164,7 @@
     "alternatives": [],
     "output_used_by": [
      "dual_crop_evapotranspiration",
+     "dual_transpiration",
      "crop_evapotranspiration"
     ],
     "same_form": []
@@ -20942,7 +22480,8 @@
      "maximum_crop_coefficient",
      "cover_from_basal_coefficient",
      "soil_evaporation_coefficient",
-     "dual_crop_evapotranspiration"
+     "dual_crop_evapotranspiration",
+     "dual_transpiration"
     ],
     "same_form": []
    }
@@ -21571,7 +23110,8 @@
     "alternatives": [],
     "output_used_by": [
      "evaporation_depletion",
-     "dual_crop_evapotranspiration"
+     "dual_crop_evapotranspiration",
+     "dual_evaporation"
     ],
     "same_form": []
    }
@@ -21791,7 +23331,10 @@
    "reviewed_by": [],
    "connections": {
     "derived_from": [],
-    "leads_to": [],
+    "leads_to": [
+     "dual_transpiration",
+     "dual_evaporation"
+    ],
     "alternatives": [],
     "output_used_by": [
      "profile_water_balance",
@@ -21799,6 +23342,198 @@
      "irrigation_with_leaching"
     ],
     "same_form": []
+   }
+  },
+  {
+   "id": "dual_transpiration",
+   "name": "Transpiration of a crop with the dual crop coefficient",
+   "known_as": "FAO-56 dual crop coefficient",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Dual crop coefficient",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "T_a = K_st*K_cb*ET_0",
+   "where": {},
+   "latex": "T_{a} = K_{st} \\, K_{cb} \\, \\mathrm{ET}_{0}",
+   "variables": [
+    "T_a",
+    "ET_0",
+    "K_st",
+    "K_cb"
+   ],
+   "gives": [
+    "T_a",
+    "K_cb"
+   ],
+   "inputs": [
+    "ET_0",
+    "K_st",
+    "K_cb"
+   ],
+   "inverse": {
+    "K_cb": "T_a/(K_st*ET_0)"
+   },
+   "python": "def dual_transpiration(ET_0, K_cb, K_st=1.0):\n    \"\"\"Transpiration of a crop with the dual crop coefficient.\n    Gives T_a: Actual transpiration rate [m s-1]\n      ET_0: Reference evapotranspiration [m s-1]\n      K_cb: Basal crop coefficient (transpiration, dry soil surface) [1]\n      K_st: Water stress coefficient of transpiration [1]\n    The transpiration part of dual_crop_evapotranspiration (FAO-56 Eq. 80); it also holds a little diffusive\n    evaporation from the dry surface.\n    Source: allen1998\n    \"\"\"\n    return ((K_st * K_cb) * ET_0)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The transpiration part of dual_crop_evapotranspiration (FAO-56 Eq. 80); it also holds a little diffusive evaporation from the dry surface.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "K_st": 1,
+      "K_cb": 0.15,
+      "ET_0": "4.5 mm d-1"
+     },
+     "expect": "0.7 mm d-1",
+     "rtol": 0.04,
+     "kind": "published",
+     "why": "FAO-56 example 31",
+     "bare soil": null
+    },
+    {
+     "given": {
+      "K_st": 0.62,
+      "K_cb": 1.1,
+      "ET_0": "5 mm d-1"
+     },
+     "expect": "3.41 mm d-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "dual_crop_evapotranspiration"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "tanner_sinclair",
+     "cropsyst_actual_growth"
+    ],
+    "same_form": [
+     "potential_per_volume",
+     "gravitational_potential",
+     "root_uptake",
+     "gas_production_rate"
+    ]
+   }
+  },
+  {
+   "id": "dual_evaporation",
+   "name": "Soil evaporation with the dual crop coefficient",
+   "known_as": "FAO-56 dual crop coefficient",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Dual crop coefficient",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "E_r = K_ev*ET_0",
+   "where": {},
+   "latex": "E_{r} = K_{e} \\, \\mathrm{ET}_{0}",
+   "variables": [
+    "E_r",
+    "K_ev",
+    "ET_0"
+   ],
+   "gives": [
+    "E_r",
+    "K_ev"
+   ],
+   "inputs": [
+    "K_ev",
+    "ET_0"
+   ],
+   "inverse": {
+    "K_ev": "E_r/ET_0"
+   },
+   "python": "def dual_evaporation(K_ev, ET_0):\n    \"\"\"Soil evaporation with the dual crop coefficient.\n    Gives E_r: Evaporation rate [m s-1]\n      K_ev: Soil evaporation coefficient [1]\n      ET_0: Reference evapotranspiration [m s-1]\n    The evaporation part of dual_crop_evapotranspiration (FAO-56 Eq. 77, E = Ke*ET0).\n    Source: allen1998\n    \"\"\"\n    return (K_ev * ET_0)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The evaporation part of dual_crop_evapotranspiration (FAO-56 Eq. 77, E = Ke*ET0).",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "K_ev": 1.05,
+      "ET_0": "4.5 mm d-1"
+     },
+     "expect": "4.73 mm d-1",
+     "rtol": 0.002,
+     "kind": "published",
+     "why": "FAO-56 example 31",
+     "day 1": null
+    },
+    {
+     "given": {
+      "K_ev": 0.91,
+      "ET_0": "4.5 mm d-1"
+     },
+     "expect": "4.1 mm d-1",
+     "rtol": 0.002,
+     "kind": "published",
+     "why": "FAO-56 example 35",
+     "day 1": null
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "dual_crop_evapotranspiration"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "evaporation_from_rate",
+     "soil_evaporation_efficiency",
+     "ritchie_potential_transpiration"
+    ],
+    "same_form": [
+     "organic_matter_from_carbon",
+     "water_storage_layer",
+     "potential_per_mass",
+     "miller_head",
+     "drainage_from_rate",
+     "infiltration_from_rate",
+     "rain_from_rate",
+     "evaporation_from_rate",
+     "vapor_density",
+     "partial_pressure",
+     "henry_law",
+     "gas_diffusivity_soil",
+     "gas_surface_flux_production",
+     "mass_concentration",
+     "linear_isotherm",
+     "kd_from_koc",
+     "solute_flux_from_flux_concentration",
+     "root_uptake_per_volume",
+     "crop_growth_radiation",
+     "harvest_index_yield"
+    ]
    }
   },
   {
@@ -22094,6 +23829,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "dual_evaporation",
      "infiltration_from_rate",
      "rain_from_rate",
      "evaporation_from_rate",
@@ -22373,6 +24109,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "dual_evaporation",
      "drainage_from_rate",
      "rain_from_rate",
      "evaporation_from_rate",
@@ -22461,6 +24198,7 @@
      "evaporation_depletion",
      "curve_number_runoff",
      "antecedent_precipitation_index",
+     "chloride_mass_balance",
      "interception_balance",
      "gash_interception",
      "crop_interception",
@@ -22472,6 +24210,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "dual_evaporation",
      "drainage_from_rate",
      "infiltration_from_rate",
      "evaporation_from_rate",
@@ -22663,6 +24402,161 @@
    }
   },
   {
+   "id": "curve_number_dry",
+   "name": "Curve number for a dry catchment",
+   "known_as": "SCS curve number, antecedent moisture condition I",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Water balance",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "CN_dry = CN - 20*(100 - CN)/(100 - CN + exp(2.533 - 0.0636*(100 - CN)))",
+   "where": {},
+   "latex": "\\mathrm{CN}_{I} = \\mathrm{CN} - \\frac{20 \\, \\left( 100 - \\mathrm{CN} \\right)}{100 - \\mathrm{CN} + \\exp \\left( 2.533 - 0.0636 \\, \\left( 100 - \\mathrm{CN} \\right) \\right)}",
+   "variables": [
+    "CN_dry",
+    "CN"
+   ],
+   "gives": [
+    "CN_dry"
+   ],
+   "inputs": [
+    "CN"
+   ],
+   "inverse": {},
+   "python": "def curve_number_dry(CN):\n    \"\"\"Curve number for a dry catchment.\n    Gives CN_dry: Runoff curve number for dry antecedent conditions (I) [1]\n      CN: Runoff curve number [1]\n    CN is the curve number of the tables, for average wetness (condition II); condition I is a soil near the\n    wilting point. Use the result as CN in curve_number_runoff. SWAT theory Eq. 2:1.1.4; within 1 of NEH-630 Table\n    10-1 for CN from 50 to 99, lower below.\n    Source: neitsch2011, nrcs2004\n    \"\"\"\n    return (CN - ((20.0 * (100.0 - CN)) / ((100.0 - CN) + exp((2.533 - (0.0636 * (100.0 - CN)))))))",
+   "fixed_units": {},
+   "requires": [
+    "CN <= 100"
+   ],
+   "valid": [
+    "CN >= 30"
+   ],
+   "assumptions": [],
+   "conditions": "",
+   "note": "CN is the curve number of the tables, for average wetness (condition II); condition I is a soil near the wilting point. Use the result as CN in curve_number_runoff. SWAT theory Eq. 2:1.1.4; within 1 of NEH-630 Table 10-1 for CN from 50 to 99, lower below.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "neitsch2011",
+    "nrcs2004"
+   ],
+   "tests": [
+    {
+     "given": {
+      "CN": 80
+     },
+     "expect": 63,
+     "rtol": 0.001,
+     "kind": "published",
+     "why": "NEH-630 Table 10-1"
+    },
+    {
+     "given": {
+      "CN": 90
+     },
+     "expect": 78,
+     "rtol": 0.001,
+     "kind": "published",
+     "why": "NEH-630 Table 10-1"
+    },
+    {
+     "given": {
+      "CN": 70
+     },
+     "expect": 51.17,
+     "rtol": 0.001,
+     "kind": "hand",
+     "why": "NEH-630 Table 10-1 gives 51"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "curve_number_wet",
+   "name": "Curve number for a wet catchment",
+   "known_as": "SCS curve number, antecedent moisture condition III",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Water balance",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "CN_wet = CN*exp(0.00673*(100 - CN))",
+   "where": {},
+   "latex": "\\mathrm{CN}_{III} = \\mathrm{CN} \\, \\exp \\left( 0.00673 \\, \\left( 100 - \\mathrm{CN} \\right) \\right)",
+   "variables": [
+    "CN_wet",
+    "CN"
+   ],
+   "gives": [
+    "CN_wet"
+   ],
+   "inputs": [
+    "CN"
+   ],
+   "inverse": {},
+   "python": "def curve_number_wet(CN):\n    \"\"\"Curve number for a wet catchment.\n    Gives CN_wet: Runoff curve number for wet antecedent conditions (III) [1]\n      CN: Runoff curve number [1]\n    CN is the curve number of the tables, for average wetness (condition II); condition III is a soil near field\n    capacity. Use the result as CN in curve_number_runoff. SWAT theory Eq. 2:1.1.5; within 1 of NEH-630 Table 10-1\n    for CN from 50 to 99.\n    Source: neitsch2011, nrcs2004\n    \"\"\"\n    return (CN * exp((0.00673 * (100.0 - CN))))",
+   "fixed_units": {},
+   "requires": [
+    "CN <= 100"
+   ],
+   "valid": [
+    "CN >= 30"
+   ],
+   "assumptions": [],
+   "conditions": "",
+   "note": "CN is the curve number of the tables, for average wetness (condition II); condition III is a soil near field capacity. Use the result as CN in curve_number_runoff. SWAT theory Eq. 2:1.1.5; within 1 of NEH-630 Table 10-1 for CN from 50 to 99.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "neitsch2011",
+    "nrcs2004"
+   ],
+   "tests": [
+    {
+     "given": {
+      "CN": 50
+     },
+     "expect": 70,
+     "rtol": 0.001,
+     "kind": "published",
+     "why": "NEH-630 Table 10-1"
+    },
+    {
+     "given": {
+      "CN": 75
+     },
+     "expect": 88.74,
+     "rtol": 0.001,
+     "kind": "hand",
+     "why": "NEH-630 Table 10-1 gives 88"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
    "id": "antecedent_precipitation_index",
    "name": "Antecedent precipitation index",
    "known_as": "",
@@ -22835,6 +24729,13 @@
      "freezing_solute_concentration",
      "ice_content",
      "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "bound_water_fraction",
+     "dobson_permittivity",
+     "campbell_permittivity_50mhz",
+     "campbell_permittivity_1mhz",
      "heat_capacity",
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
@@ -23554,6 +25455,8 @@
      "fredlund_xing_retention",
      "durner_retention",
      "pdi_retention",
+     "vg_drying_scanning",
+     "vg_wetting_scanning",
      "water_capacity",
      "vg_capacity",
      "bc_capacity",
@@ -24050,6 +25953,8 @@
      "fredlund_xing_retention",
      "durner_retention",
      "pdi_retention",
+     "vg_drying_scanning",
+     "vg_wetting_scanning",
      "water_capacity",
      "vg_capacity",
      "bc_capacity",
@@ -24193,6 +26098,8 @@
      "fredlund_xing_retention",
      "durner_retention",
      "pdi_retention",
+     "vg_drying_scanning",
+     "vg_wetting_scanning",
      "water_capacity",
      "vg_capacity",
      "bc_capacity",
@@ -24345,6 +26252,8 @@
      "fredlund_xing_retention",
      "durner_retention",
      "pdi_retention",
+     "vg_drying_scanning",
+     "vg_wetting_scanning",
      "water_capacity",
      "vg_capacity",
      "bc_capacity",
@@ -24888,6 +26797,7 @@
      "volumetric_water_content",
      "degree_of_saturation",
      "diffusivity",
+     "flux_from_storage_change",
      "pore_water_velocity",
      "vapor_flux_as_liquid",
      "thermal_diffusivity",
@@ -24994,6 +26904,7 @@
      "continuity"
     ],
     "leads_to": [
+     "bc_wetting_front_suction",
      "green_ampt_time",
      "ponding_time",
      "ponding_infiltration"
@@ -25005,6 +26916,205 @@
     "output_used_by": [
      "flux_from_infiltration_rate",
      "infiltration_from_rate"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "bc_wetting_front_suction",
+   "name": "Suction at the wetting front from Brooks-Corey parameters",
+   "known_as": "effective capillary drive",
+   "layer": "constitutive",
+   "basis": "theory",
+   "topic": "Infiltration",
+   "domains": [
+    "water"
+   ],
+   "model": "brooks_corey",
+   "evaluable": true,
+   "expression": "h_f = h_b*(2 + 3*lambda_bc)/(1 + 3*lambda_bc)",
+   "where": {},
+   "latex": "h_{f} = \\frac{h_{b} \\, \\left( 2 + 3 \\, \\lambda \\right)}{1 + 3 \\, \\lambda}",
+   "variables": [
+    "h_f",
+    "h_b",
+    "lambda_bc"
+   ],
+   "gives": [
+    "h_f",
+    "h_b"
+   ],
+   "inputs": [
+    "h_b",
+    "lambda_bc"
+   ],
+   "inverse": {
+    "h_b": "h_f*(1 + 3*lambda_bc)/(2 + 3*lambda_bc)"
+   },
+   "python": "def bc_wetting_front_suction(h_b, lambda_bc):\n    \"\"\"Suction at the wetting front from Brooks-Corey parameters.\n    Gives h_f: Suction at the wetting front [m]\n      h_b: Brooks-Corey air-entry suction [m]\n      lambda_bc: Brooks-Corey pore-size distribution index [1]\n    The integral of relative conductivity over suction from zero to a dry soil (Neuman, 1976; Morel-Seytoux and\n    Khanji, 1974), with the Brooks-Corey curve and the Burdine conductivity exponent 3 + 2/lambda. Morel-Seytoux\n    et al. (1996) Eqs. 13-14 write it h_ce*p/(p - M), with M = 1/lambda_bc and p = 3 + 2M. Parameters of the\n    wetting curve suit infiltration best. Some texts print half of this value, which is a different definition\n    (Rawls et al., 1983).\n    Source: morelseytoux1996\n    \"\"\"\n    return ((h_b * (2.0 + (3.0 * lambda_bc))) / (1.0 + (3.0 * lambda_bc)))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The integral of relative conductivity over suction from zero to a dry soil (Neuman, 1976; Morel-Seytoux and Khanji, 1974), with the Brooks-Corey curve and the Burdine conductivity exponent 3 + 2/lambda. Morel-Seytoux et al. (1996) Eqs. 13-14 write it h_ce*p/(p - M), with M = 1/lambda_bc and p = 3 + 2M. Parameters of the wetting curve suit infiltration best. Some texts print half of this value, which is a different definition (Rawls et al., 1983).",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "morelseytoux1996"
+   ],
+   "tests": [
+    {
+     "given": {
+      "h_b": "1 cm",
+      "lambda_bc": 2
+     },
+     "expect": "1.143 cm",
+     "rtol": 0.001,
+     "kind": "published",
+     "why": "Morel-Seytoux et al. (1996)",
+     "p = 4": null
+    },
+    {
+     "given": {
+      "h_b": "25.4 cm",
+      "lambda_bc": 0.25
+     },
+     "expect": "40 cm",
+     "rtol": 0.005,
+     "kind": "published",
+     "why": "Morel-Seytoux et al. (1996) Table 1",
+     "soil 2": null
+    },
+    {
+     "given": {
+      "h_b": "23 cm",
+      "lambda_bc": 0.117647059
+     },
+     "expect": "40 cm",
+     "rtol": 0.005,
+     "kind": "published",
+     "why": "Table 1",
+     "soil 3": null
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "green_ampt_rate"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "vg_wetting_front_suction"
+    ],
+    "output_used_by": [
+     "green_ampt_rate",
+     "green_ampt_time",
+     "green_ampt_sorptivity",
+     "ponding_time",
+     "ponding_infiltration"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "vg_wetting_front_suction",
+   "name": "Suction at the wetting front from van Genuchten parameters",
+   "known_as": "effective capillary drive",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Infiltration",
+   "domains": [
+    "water"
+   ],
+   "model": "van_genuchten",
+   "evaluable": true,
+   "expression": "h_f = (0.046*m_vg + 2.07*m_vg**2 + 19.5*m_vg**3)/(alpha_vg*(1 + 4.7*m_vg + 16*m_vg**2))",
+   "where": {},
+   "latex": "h_{f} = \\frac{0.046 \\, m + 2.07 \\, {m}^{2} + 19.5 \\, {m}^{3}}{\\alpha \\, \\left( 1 + 4.7 \\, m + 16 \\, {m}^{2} \\right)}",
+   "variables": [
+    "h_f",
+    "alpha_vg",
+    "m_vg"
+   ],
+   "gives": [
+    "h_f",
+    "alpha_vg"
+   ],
+   "inputs": [
+    "alpha_vg",
+    "m_vg"
+   ],
+   "inverse": {
+    "alpha_vg": "(0.046*m_vg + 2.07*m_vg**2 + 19.5*m_vg**3)/(h_f*(1 + 4.7*m_vg + 16*m_vg**2))"
+   },
+   "python": "def vg_wetting_front_suction(alpha_vg, m_vg):\n    \"\"\"Suction at the wetting front from van Genuchten parameters.\n    Gives h_f: Suction at the wetting front [m]\n      alpha_vg: van Genuchten α [m-1]\n      m_vg: van Genuchten m [1]\n    A fit to the integral of the van Genuchten-Mualem relative conductivity (m = 1 - 1/n) over suction from zero\n    to a dry soil. Morel-Seytoux et al. (1996) Eq. 15. Parameters of the wetting curve suit infiltration best.\n    Source: morelseytoux1996\n    \"\"\"\n    return ((((0.046 * m_vg) + (2.07 * (m_vg ** 2.0))) + (19.5 * (m_vg ** 3.0))) / (alpha_vg * ((1.0 + (4.7 * m_vg)) + (16.0 * (m_vg ** 2.0)))))",
+   "fixed_units": {},
+   "requires": [
+    "m_vg > 0",
+    "m_vg < 1"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "A fit to the integral of the van Genuchten-Mualem relative conductivity (m = 1 - 1/n) over suction from zero to a dry soil. Morel-Seytoux et al. (1996) Eq. 15. Parameters of the wetting curve suit infiltration best.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "morelseytoux1996"
+   ],
+   "tests": [
+    {
+     "given": {
+      "alpha_vg": "0.014925373 cm-1",
+      "m_vg": 0.667
+     },
+     "expect": "40 cm",
+     "rtol": 0.005,
+     "kind": "published",
+     "why": "Morel-Seytoux et al. (1996) Table 1",
+     "soil 1": null
+    },
+    {
+     "given": {
+      "alpha_vg": "0.002403846 cm-1",
+      "m_vg": 0.2
+     },
+     "expect": "40 cm",
+     "rtol": 0.005,
+     "kind": "published",
+     "why": "Table 1",
+     "soil 2": null
+    },
+    {
+     "given": {
+      "alpha_vg": "0.000755858 cm-1",
+      "m_vg": 0.105
+     },
+     "expect": "40 cm",
+     "rtol": 0.006,
+     "kind": "published",
+     "why": "Table 1",
+     "soil 3; the fit gives 39.8 cm": null
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "vg_retention"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "bc_wetting_front_suction"
+    ],
+    "output_used_by": [
+     "green_ampt_rate",
+     "green_ampt_time",
+     "green_ampt_sorptivity",
+     "ponding_time",
+     "ponding_infiltration"
     ],
     "same_form": []
    }
@@ -25130,6 +27240,7 @@
     "output_used_by": [
      "constant_head",
      "falling_head",
+     "flux_from_storage_change",
      "continuity",
      "evaporation_depletion",
      "dual_crop_evapotranspiration",
@@ -25194,6 +27305,7 @@
      "gas_point_injection",
      "air_pressure_equation",
      "kinetic_sorption",
+     "daughter_amount",
      "solute_transport",
      "convection_dispersion",
      "convection_dispersion_3d",
@@ -26013,6 +28125,8 @@
      "vg_air_entry_retention",
      "vg_theta_33",
      "vg_theta_1500",
+     "vg_drying_scanning",
+     "vg_wetting_scanning",
      "vg_capacity",
      "s_index",
      "vg_air_entry_mualem",
@@ -26114,8 +28228,11 @@
      "vg_air_entry_retention",
      "vg_theta_33",
      "vg_theta_1500",
+     "vg_wetting_alpha",
+     "vg_drying_scanning",
      "vg_capacity",
      "vg_air_entry_mualem",
+     "vg_wetting_front_suction",
      "evaporation_gravity_length",
      "vg_field_capacity_matric",
      "inflection_head",
@@ -26926,6 +29043,7 @@
     "output_used_by": [
      "constant_head",
      "falling_head",
+     "flux_from_storage_change",
      "continuity",
      "evaporation_depletion",
      "dual_crop_evapotranspiration",
@@ -26990,6 +29108,7 @@
      "gas_point_injection",
      "air_pressure_equation",
      "kinetic_sorption",
+     "daughter_amount",
      "solute_transport",
      "convection_dispersion",
      "convection_dispersion_3d",
@@ -27095,6 +29214,7 @@
     "output_used_by": [
      "constant_head",
      "falling_head",
+     "flux_from_storage_change",
      "continuity",
      "evaporation_depletion",
      "dual_crop_evapotranspiration",
@@ -27159,6 +29279,7 @@
      "gas_point_injection",
      "air_pressure_equation",
      "kinetic_sorption",
+     "daughter_amount",
      "solute_transport",
      "convection_dispersion",
      "convection_dispersion_3d",
@@ -27858,6 +29979,13 @@
      "freezing_solute_concentration",
      "ice_content",
      "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "bound_water_fraction",
+     "dobson_permittivity",
+     "campbell_permittivity_50mhz",
+     "campbell_permittivity_1mhz",
      "heat_capacity",
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
@@ -28340,6 +30468,230 @@
    }
   },
   {
+   "id": "soil_plant_atmosphere_flow",
+   "name": "Transpiration through resistances in series from soil to air",
+   "known_as": "van den Honert",
+   "layer": "flux",
+   "basis": "theory",
+   "topic": "Root water uptake",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "T_a = (psi_sr - psi_ar)/(R_rc + R_xy + R_lc + R_gp)",
+   "where": {},
+   "latex": "T_{a} = \\frac{\\psi_{s} - \\psi_{a}}{R_{r} + R_{x} + R_{l} + R_{g}}",
+   "variables": [
+    "T_a",
+    "psi_sr",
+    "psi_ar",
+    "R_gp",
+    "R_lc",
+    "R_rc",
+    "R_xy"
+   ],
+   "gives": [
+    "T_a",
+    "psi_ar"
+   ],
+   "inputs": [
+    "psi_sr",
+    "psi_ar",
+    "R_gp",
+    "R_lc",
+    "R_rc",
+    "R_xy"
+   ],
+   "inverse": {
+    "psi_ar": "psi_sr - T_a*(R_rc + R_xy + R_lc + R_gp)"
+   },
+   "python": "def soil_plant_atmosphere_flow(psi_sr, psi_ar, R_gp, R_lc, R_rc, R_xy):\n    \"\"\"Transpiration through resistances in series from soil to air.\n    Gives T_a: Actual transpiration rate [m s-1]\n      psi_sr: Water potential of the soil at the roots [Pa]\n      psi_ar: Water potential of the air [Pa]\n      R_gp: Resistance of the stomata and the air layer to the flow of water vapor [Pa s m-1]\n      R_lc: Resistance of the leaf cells to the flow of water [Pa s m-1]\n      R_rc: Resistance of the root cells to the flow of water [Pa s m-1]\n      R_xy: Resistance of the xylem to the flow of water [Pa s m-1]\n    The same flow passes the root cells, the xylem, the leaf cells, and the stomata with the air layer, each\n    driven by the difference of water potential across it, as in Ohm's law. The largest resistance, nearly always\n    that of the gaseous part, controls the flow; a larger resistance in the roots mostly lowers the potential in\n    the plant. Isothermal, with water plentiful at the roots.\n    Source: vandenhonert1948\n    \"\"\"\n    return ((psi_sr - psi_ar) / (((R_rc + R_xy) + R_lc) + R_gp))",
+   "fixed_units": {},
+   "requires": [
+    "R_rc + R_xy + R_lc + R_gp > 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "steady_state"
+   ],
+   "conditions": "",
+   "note": "The same flow passes the root cells, the xylem, the leaf cells, and the stomata with the air layer, each driven by the difference of water potential across it, as in Ohm's law. The largest resistance, nearly always that of the gaseous part, controls the flow; a larger resistance in the roots mostly lowers the potential in the plant. Isothermal, with water plentiful at the roots.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "vandenhonert1948"
+   ],
+   "tests": [
+    {
+     "given": {
+      "psi_sr": 0,
+      "psi_ar": "-1000 kPa",
+      "R_rc": "1 kPa d mm-1",
+      "R_xy": "1 kPa d mm-1",
+      "R_lc": "1 kPa d mm-1",
+      "R_gp": "1 kPa d mm-1"
+     },
+     "expect": "250 mm d-1",
+     "kind": "published",
+     "why": "Figure 2 of van den Honert",
+     "arbitrary units": null
+    },
+    {
+     "given": {
+      "psi_sr": 0,
+      "psi_ar": "-1000 kPa",
+      "R_rc": "1 kPa d mm-1",
+      "R_xy": "1 kPa d mm-1",
+      "R_lc": "1 kPa d mm-1",
+      "R_gp": "20 kPa d mm-1"
+     },
+     "expect": "43.5 mm d-1",
+     "rtol": 0.001,
+     "kind": "published",
+     "why": "Figure 2"
+    },
+    {
+     "given": {
+      "psi_sr": 0,
+      "psi_ar": "-1000 kPa",
+      "R_rc": "2 kPa d mm-1",
+      "R_xy": "1 kPa d mm-1",
+      "R_lc": "1 kPa d mm-1",
+      "R_gp": "20 kPa d mm-1"
+     },
+     "expect": "41.7 mm d-1",
+     "rtol": 0.001,
+     "kind": "published",
+     "why": "Figure 2; doubling the root resistance lowers the flow by 4 %"
+    },
+    {
+     "given": {
+      "psi_sr": "-0.5 MPa",
+      "psi_ar": "-60.5 MPa",
+      "R_rc": "0.5 MPa d mm-1",
+      "R_xy": "0.5 MPa d mm-1",
+      "R_lc": "1 MPa d mm-1",
+      "R_gp": "10 MPa d mm-1"
+     },
+     "expect": "5 mm d-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "soil_plant_liquid_flow"
+    ],
+    "alternatives": [
+     "soil_plant_liquid_flow"
+    ],
+    "output_used_by": [
+     "tanner_sinclair",
+     "cropsyst_actual_growth"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "soil_plant_liquid_flow",
+   "name": "Water flow through a plant from soil to leaf",
+   "known_as": "van den Honert",
+   "layer": "flux",
+   "basis": "theory",
+   "topic": "Root water uptake",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "T_a = (psi_sr - psi_lw)/(R_rc + R_xy + R_lc)",
+   "where": {},
+   "latex": "T_{a} = \\frac{\\psi_{s} - \\psi_{l}}{R_{r} + R_{x} + R_{l}}",
+   "variables": [
+    "T_a",
+    "psi_sr",
+    "psi_lw",
+    "R_lc",
+    "R_rc",
+    "R_xy"
+   ],
+   "gives": [
+    "T_a",
+    "psi_lw",
+    "psi_sr"
+   ],
+   "inputs": [
+    "psi_sr",
+    "psi_lw",
+    "R_lc",
+    "R_rc",
+    "R_xy"
+   ],
+   "inverse": {
+    "psi_lw": "psi_sr - T_a*(R_rc + R_xy + R_lc)",
+    "psi_sr": "psi_lw + T_a*(R_rc + R_xy + R_lc)"
+   },
+   "python": "def soil_plant_liquid_flow(psi_sr, psi_lw, R_lc, R_rc, R_xy):\n    \"\"\"Water flow through a plant from soil to leaf.\n    Gives T_a: Actual transpiration rate [m s-1]\n      psi_sr: Water potential of the soil at the roots [Pa]\n      psi_lw: Water potential of the leaf cells [Pa]\n      R_lc: Resistance of the leaf cells to the flow of water [Pa s m-1]\n      R_rc: Resistance of the root cells to the flow of water [Pa s m-1]\n      R_xy: Resistance of the xylem to the flow of water [Pa s m-1]\n    The liquid part of the chain, to the leaf cells that line the intercellular spaces. In steady state the same\n    flow leaves the leaf as vapor. Gives the leaf water potential from transpiration, or the resistance of a plant\n    from both potentials.\n    Source: vandenhonert1948\n    \"\"\"\n    return ((psi_sr - psi_lw) / ((R_rc + R_xy) + R_lc))",
+   "fixed_units": {},
+   "requires": [
+    "R_rc + R_xy + R_lc > 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "steady_state"
+   ],
+   "conditions": "",
+   "note": "The liquid part of the chain, to the leaf cells that line the intercellular spaces. In steady state the same flow leaves the leaf as vapor. Gives the leaf water potential from transpiration, or the resistance of a plant from both potentials.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "vandenhonert1948"
+   ],
+   "tests": [
+    {
+     "given": {
+      "psi_sr": "-0.1 MPa",
+      "psi_lw": "-1.5 MPa",
+      "R_rc": "0.2 MPa d mm-1",
+      "R_xy": "0.1 MPa d mm-1",
+      "R_lc": "0.4 MPa d mm-1"
+     },
+     "expect": "2 mm d-1",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "psi_sr": "-0.3 MPa",
+      "psi_lw": "-1.1 MPa",
+      "R_rc": "0.1 MPa d mm-1",
+      "R_xy": "0.05 MPa d mm-1",
+      "R_lc": "0.05 MPa d mm-1"
+     },
+     "expect": "4 mm d-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "soil_plant_atmosphere_flow"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "soil_plant_atmosphere_flow"
+    ],
+    "output_used_by": [
+     "tanner_sinclair",
+     "cropsyst_actual_growth"
+    ],
+    "same_form": []
+   }
+  },
+  {
    "id": "leaf_water_use_efficiency",
    "name": "Water use efficiency of a leaf",
    "known_as": "",
@@ -28760,6 +31112,7 @@
     "same_form": [
      "potential_per_volume",
      "gravitational_potential",
+     "dual_transpiration",
      "gas_production_rate"
     ]
    }
@@ -29079,7 +31432,10 @@
      "continuity"
     ],
     "leads_to": [],
-    "alternatives": [],
+    "alternatives": [
+     "soil_plant_atmosphere_flow",
+     "soil_plant_liquid_flow"
+    ],
     "output_used_by": [],
     "same_form": [
      "water_storage_profile"
@@ -29354,6 +31710,8 @@
     "output_used_by": [
      "evaporation_depletion",
      "dual_crop_evapotranspiration",
+     "dual_transpiration",
+     "dual_evaporation",
      "initial_crop_coefficient",
      "crop_evapotranspiration",
      "potential_evaporation_below_canopy"
@@ -29468,9 +31826,319 @@
     "output_used_by": [
      "evaporation_depletion",
      "dual_crop_evapotranspiration",
+     "dual_transpiration",
+     "dual_evaporation",
      "initial_crop_coefficient",
      "crop_evapotranspiration",
      "potential_evaporation_below_canopy"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "monthly_soil_heat_flux",
+   "name": "Soil heat flux over a month from air temperature",
+   "known_as": "FAO-56",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Surface energy balance",
+   "domains": [
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "G_0 = 0.07*(T_amn - T_amp)",
+   "where": {},
+   "latex": "G = 0.07 \\, \\left( T_{m,i+1} - T_{m,i-1} \\right)",
+   "variables": [
+    "G_0",
+    "T_amn",
+    "T_amp"
+   ],
+   "gives": [
+    "G_0"
+   ],
+   "inputs": [
+    "T_amn",
+    "T_amp"
+   ],
+   "inverse": {},
+   "python": "def monthly_soil_heat_flux(T_amn, T_amp):\n    \"\"\"Soil heat flux over a month from air temperature.\n    Gives G_0: Soil heat flux at the surface (positive downward) [MJ m-2 d-1]\n      T_amn: Mean air temperature of the next month [degC]\n      T_amp: Mean air temperature of the previous month [degC]\n    For monthly evapotranspiration; positive while the soil warms. FAO-56 Eq. 43, from the heat stored in the soil\n    with a heat capacity of 2.1 MJ m-3 C-1. If the next month is not known, use monthly_soil_heat_flux_previous.\n    Over a day or ten days G is near zero (Eq. 42).\n    Source: allen1998\n    \"\"\"\n    return (0.07 * (T_amn - T_amp))",
+   "fixed_units": {
+    "G_0": "MJ m-2 d-1",
+    "T_amn": "degC",
+    "T_amp": "degC"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "For monthly evapotranspiration; positive while the soil warms. FAO-56 Eq. 43, from the heat stored in the soil with a heat capacity of 2.1 MJ m-3 C-1. If the next month is not known, use monthly_soil_heat_flux_previous. Over a day or ten days G is near zero (Eq. 42).",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "T_amn": "18.8 degC",
+      "T_amp": "14.1 degC"
+     },
+     "expect": "0.33 MJ m-2 d-1",
+     "rtol": 0.01,
+     "kind": "published",
+     "why": "FAO-56 example 13",
+     "Algiers in April": null
+    },
+    {
+     "given": {
+      "T_amn": "5 degC",
+      "T_amp": "15 degC"
+     },
+     "expect": "-0.7 MJ m-2 d-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "monthly_soil_heat_flux_previous"
+    ],
+    "alternatives": [
+     "monthly_soil_heat_flux_previous",
+     "daytime_soil_heat_flux",
+     "nighttime_soil_heat_flux",
+     "surface_heat_flux_storage",
+     "surface_heat_flux_sign"
+    ],
+    "output_used_by": [
+     "penman_monteith",
+     "priestley_taylor",
+     "fao56_reference_et",
+     "surface_energy_balance"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "monthly_soil_heat_flux_previous",
+   "name": "Soil heat flux over a month from air temperature of this and the previous month",
+   "known_as": "FAO-56",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Surface energy balance",
+   "domains": [
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "G_0 = 0.14*(T_amo - T_amp)",
+   "where": {},
+   "latex": "G = 0.14 \\, \\left( T_{m,i} - T_{m,i-1} \\right)",
+   "variables": [
+    "G_0",
+    "T_amo",
+    "T_amp"
+   ],
+   "gives": [
+    "G_0"
+   ],
+   "inputs": [
+    "T_amo",
+    "T_amp"
+   ],
+   "inverse": {},
+   "python": "def monthly_soil_heat_flux_previous(T_amo, T_amp):\n    \"\"\"Soil heat flux over a month from air temperature of this and the previous month.\n    Gives G_0: Soil heat flux at the surface (positive downward) [MJ m-2 d-1]\n      T_amo: Mean air temperature of the month [degC]\n      T_amp: Mean air temperature of the previous month [degC]\n    Only for: The mean air temperature of the next month is not known.\n    FAO-56 Eq. 44; positive while the soil warms.\n    Source: allen1998\n    \"\"\"\n    return (0.14 * (T_amo - T_amp))",
+   "fixed_units": {
+    "G_0": "MJ m-2 d-1",
+    "T_amo": "degC",
+    "T_amp": "degC"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "The mean air temperature of the next month is not known.",
+   "note": "FAO-56 Eq. 44; positive while the soil warms.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "T_amo": "30.2 degC",
+      "T_amp": "29.2 degC"
+     },
+     "expect": "0.14 MJ m-2 d-1",
+     "kind": "published",
+     "why": "FAO-56 example 17",
+     "Bangkok in April": null
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "monthly_soil_heat_flux"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "monthly_soil_heat_flux",
+     "daytime_soil_heat_flux",
+     "nighttime_soil_heat_flux",
+     "surface_heat_flux_storage",
+     "surface_heat_flux_sign"
+    ],
+    "output_used_by": [
+     "penman_monteith",
+     "priestley_taylor",
+     "fao56_reference_et",
+     "surface_energy_balance"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "daytime_soil_heat_flux",
+   "name": "Soil heat flux in daylight as a fraction of net radiation",
+   "known_as": "FAO-56",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Surface energy balance",
+   "domains": [
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "G_0 = 0.1*R_n",
+   "where": {},
+   "latex": "G = 0.1 \\, R_{n}",
+   "variables": [
+    "G_0",
+    "R_n"
+   ],
+   "gives": [
+    "G_0"
+   ],
+   "inputs": [
+    "R_n"
+   ],
+   "inverse": {},
+   "python": "def daytime_soil_heat_flux(R_n):\n    \"\"\"Soil heat flux in daylight as a fraction of net radiation.\n    Gives G_0: Soil heat flux at the surface (positive downward) [W m-2]\n      R_n: Net radiation [W m-2]\n    Only for: Hourly or shorter periods in daylight, under a dense grass cover.\n    FAO-56 Eq. 45, for the hourly reference evapotranspiration.\n    Source: allen1998\n    \"\"\"\n    return (0.1 * R_n)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "Hourly or shorter periods in daylight, under a dense grass cover.",
+   "note": "FAO-56 Eq. 45, for the hourly reference evapotranspiration.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "R_n": "1.749 MJ m-2 h-1"
+     },
+     "expect": "0.175 MJ m-2 h-1",
+     "rtol": 0.001,
+     "kind": "published",
+     "why": "FAO-56 example 19",
+     "14-15 h": null
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "monthly_soil_heat_flux",
+     "monthly_soil_heat_flux_previous",
+     "nighttime_soil_heat_flux",
+     "surface_heat_flux_storage",
+     "surface_heat_flux_sign"
+    ],
+    "output_used_by": [
+     "penman_monteith",
+     "priestley_taylor",
+     "fao56_reference_et",
+     "surface_energy_balance"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "nighttime_soil_heat_flux",
+   "name": "Soil heat flux at night as a fraction of net radiation",
+   "known_as": "FAO-56",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Surface energy balance",
+   "domains": [
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "G_0 = 0.5*R_n",
+   "where": {},
+   "latex": "G = 0.5 \\, R_{n}",
+   "variables": [
+    "G_0",
+    "R_n"
+   ],
+   "gives": [
+    "G_0"
+   ],
+   "inputs": [
+    "R_n"
+   ],
+   "inverse": {},
+   "python": "def nighttime_soil_heat_flux(R_n):\n    \"\"\"Soil heat flux at night as a fraction of net radiation.\n    Gives G_0: Soil heat flux at the surface (positive downward) [W m-2]\n      R_n: Net radiation [W m-2]\n    Only for: Hourly or shorter periods at night, under a dense grass cover.\n    FAO-56 Eq. 46; net radiation is negative at night, so heat flows up out of the soil.\n    Source: allen1998\n    \"\"\"\n    return (0.5 * R_n)",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "Hourly or shorter periods at night, under a dense grass cover.",
+   "note": "FAO-56 Eq. 46; net radiation is negative at night, so heat flows up out of the soil.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allen1998"
+   ],
+   "tests": [
+    {
+     "given": {
+      "R_n": "-0.100 MJ m-2 h-1"
+     },
+     "expect": "-0.05 MJ m-2 h-1",
+     "kind": "published",
+     "why": "FAO-56 example 19",
+     "2-3 h": null
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "monthly_soil_heat_flux",
+     "monthly_soil_heat_flux_previous",
+     "daytime_soil_heat_flux",
+     "surface_heat_flux_storage",
+     "surface_heat_flux_sign"
+    ],
+    "output_used_by": [
+     "penman_monteith",
+     "priestley_taylor",
+     "fao56_reference_et",
+     "surface_energy_balance"
     ],
     "same_form": []
    }
@@ -30273,6 +32941,8 @@
      "penman_monteith",
      "priestley_taylor",
      "fao56_reference_et",
+     "daytime_soil_heat_flux",
+     "nighttime_soil_heat_flux",
      "penman_1963"
     ],
     "same_form": []
@@ -30358,6 +33028,8 @@
     "output_used_by": [
      "evaporation_depletion",
      "dual_crop_evapotranspiration",
+     "dual_transpiration",
+     "dual_evaporation",
      "initial_crop_coefficient",
      "crop_evapotranspiration",
      "potential_evaporation_below_canopy"
@@ -30436,7 +33108,8 @@
      "ritchie_potential_transpiration"
     ],
     "same_form": [
-     "gas_concentration"
+     "gas_concentration",
+     "half_life_at_soil_conditions"
     ]
    }
   },
@@ -30511,6 +33184,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "dual_evaporation",
      "drainage_from_rate",
      "infiltration_from_rate",
      "rain_from_rate",
@@ -31054,6 +33728,7 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [
+     "young_laplace",
      "capillary_rise",
      "head_temperature",
      "weber_number",
@@ -31531,6 +34206,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "dual_evaporation",
      "drainage_from_rate",
      "infiltration_from_rate",
      "rain_from_rate",
@@ -31618,6 +34294,8 @@
      "conductivity_temperature",
      "head_temperature",
      "freezing_solute_concentration",
+     "breakthrough_mean_flux",
+     "chloride_mass_balance",
      "capillary_number"
     ]
    }
@@ -31733,6 +34411,8 @@
      "vapor_water_content",
      "head_temperature",
      "freezing_solute_concentration",
+     "breakthrough_mean_flux",
+     "chloride_mass_balance",
      "capillary_number"
     ]
    }
@@ -31824,6 +34504,8 @@
      "fredlund_xing_retention",
      "durner_retention",
      "pdi_retention",
+     "vg_drying_scanning",
+     "vg_wetting_scanning",
      "water_capacity",
      "vg_capacity",
      "bc_capacity",
@@ -31861,6 +34543,8 @@
      "vapor_water_content",
      "conductivity_temperature",
      "freezing_solute_concentration",
+     "breakthrough_mean_flux",
+     "chloride_mass_balance",
      "capillary_number"
     ]
    }
@@ -32239,6 +34923,7 @@
      "volumetric_water_content",
      "degree_of_saturation",
      "diffusivity",
+     "flux_from_storage_change",
      "pore_water_velocity",
      "log_conductivity_slope",
      "thermal_diffusivity",
@@ -32853,6 +35538,8 @@
      "fredlund_xing_retention",
      "durner_retention",
      "pdi_retention",
+     "vg_drying_scanning",
+     "vg_wetting_scanning",
      "water_capacity",
      "vg_capacity",
      "bc_capacity",
@@ -32980,6 +35667,8 @@
      "vapor_water_content",
      "conductivity_temperature",
      "head_temperature",
+     "breakthrough_mean_flux",
+     "chloride_mass_balance",
      "capillary_number"
     ]
    }
@@ -33202,6 +35891,9 @@
     "leads_to": [],
     "alternatives": [
      "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
      "apparent_permittivity_lossy"
     ],
     "output_used_by": [
@@ -33310,6 +36002,13 @@
      "freezing_solute_concentration",
      "ice_content",
      "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "bound_water_fraction",
+     "dobson_permittivity",
+     "campbell_permittivity_50mhz",
+     "campbell_permittivity_1mhz",
      "heat_capacity",
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
@@ -33414,6 +36113,9 @@
     "leads_to": [],
     "alternatives": [
      "travel_time_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
      "apparent_permittivity_lossy"
     ],
     "output_used_by": [
@@ -33529,6 +36231,13 @@
      "freezing_solute_concentration",
      "ice_content",
      "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "bound_water_fraction",
+     "dobson_permittivity",
+     "campbell_permittivity_50mhz",
+     "campbell_permittivity_1mhz",
      "heat_capacity",
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
@@ -33682,6 +36391,13 @@
      "freezing_solute_concentration",
      "ice_content",
      "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "bound_water_fraction",
+     "dobson_permittivity",
+     "campbell_permittivity_50mhz",
+     "campbell_permittivity_1mhz",
      "heat_capacity",
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
@@ -33726,6 +36442,1183 @@
      "exponential_diffusivity",
      "layer_drainage",
      "ritchie_root_uptake"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "water_permittivity_temperature",
+   "name": "Permittivity of water from temperature",
+   "known_as": "",
+   "layer": "constitutive",
+   "basis": "regression",
+   "topic": "Electromagnetic sensing",
+   "domains": [
+    "water",
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "eps_w = 78.54*(1 - 4.579e-3*(T - 25) + 1.19e-5*(T - 25)**2 - 2.8e-8*(T - 25)**3)",
+   "where": {},
+   "latex": "\\varepsilon_{w} = 78.54 \\, \\left( 1 - 0.004579 \\, \\left( T - 25 \\right) + 1.19\\times 10^{-5} \\, {\\left( T - 25 \\right)}^{2} - 2.8\\times 10^{-8} \\, {\\left( T - 25 \\right)}^{3} \\right)",
+   "variables": [
+    "eps_w",
+    "T"
+   ],
+   "gives": [
+    "eps_w"
+   ],
+   "inputs": [
+    "T"
+   ],
+   "inverse": {},
+   "python": "def water_permittivity_temperature(T):\n    \"\"\"Permittivity of water from temperature.\n    Gives eps_w: Relative permittivity of water [1]\n      T: Temperature [degC]\n    The static relative permittivity of pure water, after Weast (1986), as given by Or and Wraith (1999) Eq. 1. It\n    falls by about 0.4 per degree, so a sensor reads drier as the soil warms unless bound water is released.\n    Source: or1999\n    \"\"\"\n    return (78.54 * (((1.0 - (0.004579 * (T - 25.0))) + (1.19e-05 * ((T - 25.0) ** 2.0))) - (2.8e-08 * ((T - 25.0) ** 3.0))))",
+   "fixed_units": {
+    "eps_w": "1",
+    "T": "degC"
+   },
+   "requires": [],
+   "valid": [
+    "T >= 0",
+    "T <= 100"
+   ],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The static relative permittivity of pure water, after Weast (1986), as given by Or and Wraith (1999) Eq. 1. It falls by about 0.4 per degree, so a sensor reads drier as the soil warms unless bound water is released.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "or1999"
+   ],
+   "tests": [
+    {
+     "given": {
+      "T": "25 degC"
+     },
+     "expect": 78.54,
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "T": "0 degC"
+     },
+     "expect": 88,
+     "rtol": 0.002,
+     "kind": "published",
+     "why": "About 88 at 0 C (Hasted",
+     "1973": null,
+     "in Campbell": null,
+     "1990)": null
+    },
+    {
+     "given": {
+      "T": "85 degC"
+     },
+     "expect": 60,
+     "rtol": 0.003,
+     "kind": "published",
+     "why": "About 60 at 85 C (Hasted",
+     "1973": null,
+     "in Campbell": null,
+     "1990)": null
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "dielectric_mixing",
+     "debye_water_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "debye_water_permittivity",
+   "name": "Permittivity of free water at a frequency",
+   "known_as": "Debye",
+   "layer": "constitutive",
+   "basis": "theory",
+   "topic": "Electromagnetic sensing",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "eps_wf = eps_winf + (eps_w - eps_winf)/(1 + (f_em/f_rw)**2)",
+   "where": {},
+   "latex": "\\varepsilon'_{fw} = \\varepsilon_{w\\infty} + \\frac{\\varepsilon_{w} - \\varepsilon_{w\\infty}}{1 + {\\left( \\frac{f}{f_{rel}} \\right)}^{2}}",
+   "variables": [
+    "eps_wf",
+    "eps_winf",
+    "eps_w",
+    "f_em",
+    "f_rw"
+   ],
+   "gives": [
+    "eps_wf"
+   ],
+   "inputs": [
+    "eps_winf",
+    "eps_w",
+    "f_em",
+    "f_rw"
+   ],
+   "inverse": {},
+   "python": "def debye_water_permittivity(f_em, f_rw, eps_winf=4.9, eps_w=80.1):\n    \"\"\"Permittivity of free water at a frequency.\n    Gives eps_wf: Real part of the permittivity of free water at the frequency f_em [1]\n      f_em: Effective frequency of an electromagnetic sensor [s-1]\n      f_rw: Relaxation frequency of water [s-1]\n      eps_winf: Permittivity of water at very high frequency [1]\n      eps_w: Relative permittivity of water [1]\n    The real part of the Debye relaxation of water (Dobson et al., 1985, Eq. 23; Or and Wraith, 1999, Eq. A4, with\n    2*pi*f*tau = f/f_rw). Near the static value eps_w below about 1 GHz; at microwave frequencies use eps_wf in\n    place of eps_w in a mixing model. Salinity adds loss to the imaginary part but changes the real part little.\n    Source: dobson1985, or1999\n    \"\"\"\n    return (eps_winf + ((eps_w - eps_winf) / (1.0 + ((f_em / f_rw) ** 2.0))))",
+   "fixed_units": {},
+   "requires": [
+    "f_rw > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The real part of the Debye relaxation of water (Dobson et al., 1985, Eq. 23; Or and Wraith, 1999, Eq. A4, with 2*pi*f*tau = f/f_rw). Near the static value eps_w below about 1 GHz; at microwave frequencies use eps_wf in place of eps_w in a mixing model. Salinity adds loss to the imaginary part but changes the real part little.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "dobson1985",
+    "or1999"
+   ],
+   "tests": [
+    {
+     "given": {
+      "eps_w": 79.32,
+      "eps_winf": 4.25,
+      "f_em": "1 GHz",
+      "f_rw": "17.11 GHz"
+     },
+     "expect": 79.0644,
+     "rtol": 1e-05,
+     "kind": "hand",
+     "why": "Water at 20 C from Or and Wraith (1999) Table 2"
+    },
+    {
+     "given": {
+      "eps_w": 79.32,
+      "eps_winf": 4.25,
+      "f_em": "17.11 GHz",
+      "f_rw": "17.11 GHz"
+     },
+     "expect": 41.785,
+     "kind": "exact",
+     "why": "Halfway at the relaxation frequency"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "dobson_permittivity"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "birchak_mixing",
+   "name": "Dielectric mixing model with a geometry exponent",
+   "known_as": "Birchak, alpha model",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Electromagnetic sensing",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "eps_b = ((1 - phi)*eps_s**alpha_mx + phi - theta + theta*eps_w**alpha_mx)**(1/alpha_mx)",
+   "where": {},
+   "latex": "\\varepsilon_{b} = {\\left( \\left( 1 - \\phi \\right) \\, {\\varepsilon_{s}}^{\\alpha} + \\phi - \\theta + \\theta \\, {\\varepsilon_{w}}^{\\alpha} \\right)}^{1 / \\alpha}",
+   "variables": [
+    "eps_b",
+    "alpha_mx",
+    "theta",
+    "phi",
+    "eps_w",
+    "eps_s"
+   ],
+   "gives": [
+    "eps_b",
+    "theta"
+   ],
+   "inputs": [
+    "alpha_mx",
+    "theta",
+    "phi",
+    "eps_w",
+    "eps_s"
+   ],
+   "inverse": {
+    "theta": "(eps_b**alpha_mx - (1 - phi)*eps_s**alpha_mx - phi)/(eps_w**alpha_mx - 1)"
+   },
+   "python": "def birchak_mixing(alpha_mx, theta, phi, eps_s, eps_w=80.1):\n    \"\"\"Dielectric mixing model with a geometry exponent.\n    Gives eps_b: Apparent (bulk) relative permittivity [1]\n      alpha_mx: Geometry exponent of a dielectric mixing model [1]\n      theta: Volumetric water content [m3 m-3]\n      phi: Total porosity [m3 m-3]\n      eps_s: Relative permittivity of solids [1]\n      eps_w: Relative permittivity of water [1]\n    Solids, air (permittivity 1), and water, each weighted by its volume fraction (Dobson et al., 1985, Eqs.\n    25-26). With alpha_mx = 1/2 it is dielectric_mixing; with 1/3 it is the model of Looyenga used by Campbell\n    (1990). For bound water use birchak_mixing_bound.\n    Source: birchak1974, dobson1985\n    \"\"\"\n    return ((((((1.0 - phi) * (eps_s ** alpha_mx)) + phi) - theta) + (theta * (eps_w ** alpha_mx))) ** (1.0 / alpha_mx))",
+   "fixed_units": {},
+   "requires": [
+    "abs(alpha_mx) > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Solids, air (permittivity 1), and water, each weighted by its volume fraction (Dobson et al., 1985, Eqs. 25-26). With alpha_mx = 1/2 it is dielectric_mixing; with 1/3 it is the model of Looyenga used by Campbell (1990). For bound water use birchak_mixing_bound.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "birchak1974",
+    "dobson1985"
+   ],
+   "tests": [
+    {
+     "given": {
+      "phi": 0.5,
+      "eps_s": 4.7,
+      "theta": 0.3,
+      "eps_w": 80,
+      "alpha_mx": 0.5
+     },
+     "expect": 15.7391,
+     "rtol": 1e-05,
+     "kind": "hand",
+     "why": "The same as dielectric_mixing"
+    },
+    {
+     "given": {
+      "phi": 0.45,
+      "eps_s": 4.7,
+      "theta": 0.25,
+      "eps_w": 80,
+      "alpha_mx": 0.65
+     },
+     "expect": 15.8206,
+     "rtol": 1e-05,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "phi": 0.31,
+      "eps_s": 7,
+      "theta": 0.31,
+      "eps_w": 80,
+      "alpha_mx": 0.333333333
+     },
+     "expect": 18.7294,
+     "rtol": 1e-05,
+     "kind": "hand",
+     "why": "The saturated silt of Campbell (1990)",
+     "who printed 19.8": null
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [
+     "birchak_mixing_bound",
+     "dobson_permittivity"
+    ],
+    "alternatives": [
+     "travel_time_permittivity",
+     "topp_permittivity",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "apparent_permittivity_lossy"
+    ],
+    "output_used_by": [
+     "topp",
+     "square_root_calibration",
+     "dielectric_mixing",
+     "conductivity_corrected_calibration",
+     "power_calibration"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "birchak_mixing_bound",
+   "name": "Dielectric mixing model with bound water",
+   "known_as": "Birchak, alpha model",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Electromagnetic sensing",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "eps_b = ((1 - phi)*eps_s**alpha_mx + phi - theta + (theta - theta_bw)*eps_w**alpha_mx + theta_bw*eps_bw**alpha_mx)**(1/alpha_mx)",
+   "where": {},
+   "latex": "\\varepsilon_{b} = {\\left( \\left( 1 - \\phi \\right) \\, {\\varepsilon_{s}}^{\\alpha} + \\phi - \\theta + \\left( \\theta - \\theta_{bw} \\right) \\, {\\varepsilon_{w}}^{\\alpha} + \\theta_{bw} \\, {\\varepsilon_{bw}}^{\\alpha} \\right)}^{1 / \\alpha}",
+   "variables": [
+    "eps_b",
+    "alpha_mx",
+    "theta_bw",
+    "theta",
+    "eps_bw",
+    "phi",
+    "eps_w",
+    "eps_s"
+   ],
+   "gives": [
+    "eps_b",
+    "theta"
+   ],
+   "inputs": [
+    "alpha_mx",
+    "theta_bw",
+    "theta",
+    "eps_bw",
+    "phi",
+    "eps_w",
+    "eps_s"
+   ],
+   "inverse": {
+    "theta": "(eps_b**alpha_mx - (1 - phi)*eps_s**alpha_mx - phi + theta_bw*(eps_w**alpha_mx - eps_bw**alpha_mx))/(eps_w**alpha_mx - 1)"
+   },
+   "python": "def birchak_mixing_bound(alpha_mx, theta_bw, theta, eps_bw, phi, eps_s, eps_w=80.1):\n    \"\"\"Dielectric mixing model with bound water.\n    Gives eps_b: Apparent (bulk) relative permittivity [1]\n      alpha_mx: Geometry exponent of a dielectric mixing model [1]\n      theta_bw: Volume fraction of bound water [m3 m-3]\n      theta: Volumetric water content [m3 m-3]\n      eps_bw: Relative permittivity of bound water [1]\n      phi: Total porosity [m3 m-3]\n      eps_s: Relative permittivity of solids [1]\n      eps_w: Relative permittivity of water [1]\n    Or and Wraith (1999) Eq. 9. Bound water near particle surfaces has a lower permittivity than free water, so\n    soils with a large specific surface read drier than their water content; as they warm, bound water is released\n    and the reading can rise.\n    Source: or1999, dobson1985\n    \"\"\"\n    return (((((((1.0 - phi) * (eps_s ** alpha_mx)) + phi) - theta) + ((theta - theta_bw) * (eps_w ** alpha_mx))) + (theta_bw * (eps_bw ** alpha_mx))) ** (1.0 / alpha_mx))",
+   "fixed_units": {},
+   "requires": [
+    "abs(alpha_mx) > 0",
+    "theta_bw <= theta"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Or and Wraith (1999) Eq. 9. Bound water near particle surfaces has a lower permittivity than free water, so soils with a large specific surface read drier than their water content; as they warm, bound water is released and the reading can rise.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "or1999",
+    "dobson1985"
+   ],
+   "tests": [
+    {
+     "given": {
+      "phi": 0.48,
+      "eps_s": 4,
+      "theta": 0.13,
+      "theta_bw": 0.05,
+      "eps_w": 80,
+      "eps_bw": 12,
+      "alpha_mx": 0.63
+     },
+     "expect": 6.02312,
+     "rtol": 1e-05,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "phi": 0.5,
+      "eps_s": 5,
+      "theta": 0.3,
+      "theta_bw": 0.1,
+      "eps_w": 78,
+      "eps_bw": 35,
+      "alpha_mx": 0.65
+     },
+     "expect": 15.8552,
+     "rtol": 1e-05,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "birchak_mixing"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "travel_time_permittivity",
+     "topp_permittivity",
+     "birchak_mixing",
+     "de_loor_mixing",
+     "apparent_permittivity_lossy"
+    ],
+    "output_used_by": [
+     "topp",
+     "square_root_calibration",
+     "dielectric_mixing",
+     "conductivity_corrected_calibration",
+     "power_calibration"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "de_loor_mixing",
+   "name": "Dielectric mixing model of disc-shaped inclusions with bound water",
+   "known_as": "de Loor",
+   "layer": "estimation",
+   "basis": "theory",
+   "topic": "Electromagnetic sensing",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "eps_b = (3*eps_s + 2*(theta - theta_bw)*(eps_w - eps_s) + 2*theta_bw*(eps_bw - eps_s) + 2*(phi - theta)*(1 - eps_s))/(3 + (theta - theta_bw)*(eps_s/eps_w - 1) + theta_bw*(eps_s/eps_bw - 1) + (phi - theta)*(eps_s - 1))",
+   "where": {},
+   "latex": "\\varepsilon_{b} = \\frac{3 \\, \\varepsilon_{s} + 2 \\, \\left( \\theta - \\theta_{bw} \\right) \\, \\left( \\varepsilon_{w} - \\varepsilon_{s} \\right) + 2 \\, \\theta_{bw} \\, \\left( \\varepsilon_{bw} - \\varepsilon_{s} \\right) + 2 \\, \\left( \\phi - \\theta \\right) \\, \\left( 1 - \\varepsilon_{s} \\right)}{3 + \\left( \\theta - \\theta_{bw} \\right) \\, \\left( \\frac{\\varepsilon_{s}}{\\varepsilon_{w}} - 1 \\right) + \\theta_{bw} \\, \\left( \\frac{\\varepsilon_{s}}{\\varepsilon_{bw}} - 1 \\right) + \\left( \\phi - \\theta \\right) \\, \\left( \\varepsilon_{s} - 1 \\right)}",
+   "variables": [
+    "eps_b",
+    "eps_s",
+    "theta_bw",
+    "phi",
+    "theta",
+    "eps_bw",
+    "eps_w"
+   ],
+   "gives": [
+    "eps_b"
+   ],
+   "inputs": [
+    "eps_s",
+    "theta_bw",
+    "phi",
+    "theta",
+    "eps_bw",
+    "eps_w"
+   ],
+   "inverse": {},
+   "python": "def de_loor_mixing(eps_s, theta_bw, phi, theta, eps_bw, eps_w=80.1):\n    \"\"\"Dielectric mixing model of disc-shaped inclusions with bound water.\n    Gives eps_b: Apparent (bulk) relative permittivity [1]\n      eps_s: Relative permittivity of solids [1]\n      theta_bw: Volume fraction of bound water [m3 m-3]\n      phi: Total porosity [m3 m-3]\n      theta: Volumetric water content [m3 m-3]\n      eps_bw: Relative permittivity of bound water [1]\n      eps_w: Relative permittivity of water [1]\n    Solids as the host, with randomly oriented discs of free water, bound water, and air (permittivity 1) (Dobson\n    et al., 1985, Eq. 21; Or and Wraith, 1999, Eq. 8). It needs no fitted exponent. Written with real\n    permittivities, which ignores loss.\n    Source: deloor1964, dobson1985, or1999\n    \"\"\"\n    return (((((3.0 * eps_s) + ((2.0 * (theta - theta_bw)) * (eps_w - eps_s))) + ((2.0 * theta_bw) * (eps_bw - eps_s))) + ((2.0 * (phi - theta)) * (1.0 - eps_s))) / (((3.0 + ((theta - theta_bw) * ((eps_s / eps_w) - 1.0))) + (theta_bw * ((eps_s / eps_bw) - 1.0))) + ((phi - theta) * (eps_s - 1.0))))",
+   "fixed_units": {},
+   "requires": [
+    "theta_bw <= theta",
+    "theta <= phi"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Solids as the host, with randomly oriented discs of free water, bound water, and air (permittivity 1) (Dobson et al., 1985, Eq. 21; Or and Wraith, 1999, Eq. 8). It needs no fitted exponent. Written with real permittivities, which ignores loss.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "deloor1964",
+    "dobson1985",
+    "or1999"
+   ],
+   "tests": [
+    {
+     "given": {
+      "phi": 0.5,
+      "eps_s": 5,
+      "theta": 0,
+      "theta_bw": 0,
+      "eps_w": 80,
+      "eps_bw": 35
+     },
+     "expect": 2.2,
+     "kind": "exact",
+     "why": "Dry soil"
+    },
+    {
+     "given": {
+      "phi": 0.48,
+      "eps_s": 4,
+      "theta": 0.13,
+      "theta_bw": 0.05,
+      "eps_w": 80,
+      "eps_bw": 12
+     },
+     "expect": 5.80105,
+     "rtol": 1e-05,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "phi": 0.5,
+      "eps_s": 5,
+      "theta": 0.3,
+      "theta_bw": 0.1,
+      "eps_w": 78,
+      "eps_bw": 35
+     },
+     "expect": 13.779,
+     "rtol": 1e-05,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "travel_time_permittivity",
+     "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "apparent_permittivity_lossy"
+    ],
+    "output_used_by": [
+     "topp",
+     "square_root_calibration",
+     "dielectric_mixing",
+     "conductivity_corrected_calibration",
+     "power_calibration"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "bound_water_fraction",
+   "name": "Volume fraction of bound water from the specific surface",
+   "known_as": "",
+   "layer": "constitutive",
+   "basis": "theory",
+   "topic": "Electromagnetic sensing",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "theta_bw = min(theta, d_bw*a_m*rho_b)",
+   "where": {},
+   "latex": "\\theta_{bw} = \\min \\left( \\theta ,\\, d_{bw} \\, a_{m} \\, \\rho_{b} \\right)",
+   "variables": [
+    "theta_bw",
+    "theta",
+    "rho_b",
+    "d_bw",
+    "a_m"
+   ],
+   "gives": [
+    "theta_bw"
+   ],
+   "inputs": [
+    "theta",
+    "rho_b",
+    "d_bw",
+    "a_m"
+   ],
+   "inverse": {},
+   "python": "def bound_water_fraction(theta, rho_b, d_bw, a_m):\n    \"\"\"Volume fraction of bound water from the specific surface.\n    Gives theta_bw: Volume fraction of bound water [m3 m-3]\n      theta: Volumetric water content [m3 m-3]\n      rho_b: Bulk density (oven-dry) [kg m-3]\n      d_bw: Thickness of the layer of bound water on particle surfaces [m]\n      a_m: Specific surface area per mass [m2 kg-1]\n    A layer of uniform thickness d_bw on all particle surfaces (Dobson et al., 1985, Eqs. 3-4; Or and Wraith,\n    1999, Eq. 7). Until it is filled all the water is bound.\n    Source: dobson1985, or1999\n    \"\"\"\n    return min(theta, ((d_bw * a_m) * rho_b))",
+   "fixed_units": {},
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "A layer of uniform thickness d_bw on all particle surfaces (Dobson et al., 1985, Eqs. 3-4; Or and Wraith, 1999, Eq. 7). Until it is filled all the water is bound.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "dobson1985",
+    "or1999"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta": 0.3,
+      "d_bw": "0.3 nm",
+      "a_m": "252 m2 g-1",
+      "rho_b": "1000 kg m-3"
+     },
+     "expect": 0.0756,
+     "rtol": 1e-06,
+     "kind": "published",
+     "why": "Dobson et al. (1985) Table I",
+     "silty clay": null,
+     "per mass of soil": null
+    },
+    {
+     "given": {
+      "theta": 0.3,
+      "d_bw": "0.3 nm",
+      "a_m": "52 m2 g-1",
+      "rho_b": "1000 kg m-3"
+     },
+     "expect": 0.0156,
+     "rtol": 1e-06,
+     "kind": "published",
+     "why": "Table I",
+     "sandy loam": null
+    },
+    {
+     "given": {
+      "theta": 0.05,
+      "d_bw": "0.3 nm",
+      "a_m": "252 m2 g-1",
+      "rho_b": "1200 kg m-3"
+     },
+     "expect": 0.05,
+     "kind": "exact",
+     "why": "All the water is bound"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "birchak_mixing_bound",
+     "de_loor_mixing"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "bound_water_thickness",
+   "name": "Thickness of bound water from temperature",
+   "known_as": "Or and Wraith",
+   "layer": "constitutive",
+   "basis": "theory",
+   "topic": "Electromagnetic sensing",
+   "domains": [
+    "water",
+    "heat"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "d_bw = 1.621e-7/(T*log(1.380649e-23*T/(8*pi**2*(2.5e-10)**3*9.5e-7*f_cut)) - 2047)",
+   "where": {},
+   "latex": "d_{bw} = \\frac{1.621\\times 10^{-7}}{T \\, \\ln \\left( \\frac{1.380649\\times 10^{-23} \\, T}{8 \\, {\\pi}^{2} \\times  {2.5\\times 10^{-10}}^{3} \\times  9.5\\times 10^{-7} \\, f^{*}} \\right) - 2047}",
+   "variables": [
+    "d_bw",
+    "T",
+    "f_cut",
+    "pi"
+   ],
+   "gives": [
+    "d_bw"
+   ],
+   "inputs": [
+    "T",
+    "f_cut",
+    "pi"
+   ],
+   "inverse": {},
+   "python": "def bound_water_thickness(T, f_cut=1000000000.0, pi=3.141592653589793):\n    \"\"\"Thickness of bound water from temperature.\n    Gives d_bw: Thickness of the layer of bound water on particle surfaces [m]\n      T: Temperature [K]\n      f_cut: Frequency below which water relaxes as bound water [Hz]\n      pi: Ratio of circumference to diameter [1]\n    Water within this distance of a clay surface is too viscous to rotate at the frequency f_cut, so a sensor\n    working above it sees it as bound. From the viscosity profile near clay (Low, 1976) and the Debye relaxation\n    time, with a molecular radius of 0.25 nm (Or and Wraith, 1999, Eq. 6). The layer thins as the soil warms. Of\n    the order of 0.2 to 1 nm.\n    Source: or1999\n    \"\"\"\n    return (1.621e-07 / ((T * log(((1.380649e-23 * T) / ((((8.0 * (pi ** 2.0)) * (2.5e-10 ** 3.0)) * 9.5e-07) * f_cut)))) - 2047.0))",
+   "fixed_units": {
+    "d_bw": "m",
+    "T": "K",
+    "f_cut": "Hz"
+   },
+   "requires": [],
+   "valid": [
+    "T >= 270",
+    "T <= 350"
+   ],
+   "assumptions": [],
+   "conditions": "",
+   "note": "Water within this distance of a clay surface is too viscous to rotate at the frequency f_cut, so a sensor working above it sees it as bound. From the viscosity profile near clay (Low, 1976) and the Debye relaxation time, with a molecular radius of 0.25 nm (Or and Wraith, 1999, Eq. 6). The layer thins as the soil warms. Of the order of 0.2 to 1 nm.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "or1999"
+   ],
+   "tests": [
+    {
+     "given": {
+      "T": "295 K",
+      "f_cut": "1 GHz"
+     },
+     "expect": "0.452478 nm",
+     "rtol": 1e-05,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "T": "275 K",
+      "f_cut": "1 GHz"
+     },
+     "expect": "0.921673 nm",
+     "rtol": 1e-05,
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "T": "315 K",
+      "f_cut": "0.8 GHz"
+     },
+     "expect": "0.264752 nm",
+     "rtol": 1e-05,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "bound_water_fraction"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "specific_surface_smectitic",
+   "name": "Specific surface from clay content where smectite is present",
+   "known_as": "",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Electromagnetic sensing",
+   "domains": [
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "a_m = 5.65*f_clay - 18.9",
+   "where": {},
+   "latex": "a_{m} = 5.65 \\, f_{clay} - 18.9",
+   "variables": [
+    "a_m",
+    "f_clay"
+   ],
+   "gives": [
+    "a_m"
+   ],
+   "inputs": [
+    "f_clay"
+   ],
+   "inverse": {},
+   "python": "def specific_surface_smectitic(f_clay):\n    \"\"\"Specific surface from clay content where smectite is present.\n    Gives a_m: Specific surface area per mass [m2 g-1]\n      f_clay: Mass fraction of clay [%]\n    Only for: The clay fraction is a mixture of montmorillonite and kaolinite.\n    Or and Wraith (1999) Fig. 10, from soils in Israel, Denmark, and Canada (r2 = 0.94).\n    Source: or1999\n    \"\"\"\n    return ((5.65 * f_clay) - 18.9)",
+   "fixed_units": {
+    "a_m": "m2 g-1",
+    "f_clay": "%"
+   },
+   "requires": [],
+   "valid": [
+    "f_clay >= 5",
+    "f_clay <= 70"
+   ],
+   "assumptions": [],
+   "conditions": "The clay fraction is a mixture of montmorillonite and kaolinite.",
+   "note": "Or and Wraith (1999) Fig. 10, from soils in Israel, Denmark, and Canada (r2 = 0.94).",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "or1999"
+   ],
+   "tests": [
+    {
+     "given": {
+      "f_clay": "20 %"
+     },
+     "expect": "94.1 m2 g-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "specific_surface_kaolinitic"
+    ],
+    "output_used_by": [
+     "bound_water_fraction"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "specific_surface_kaolinitic",
+   "name": "Specific surface from clay content in kaolinitic soils",
+   "known_as": "",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Electromagnetic sensing",
+   "domains": [
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "a_m = 1.87*f_clay + 6.0",
+   "where": {},
+   "latex": "a_{m} = 1.87 \\, f_{clay} + 6",
+   "variables": [
+    "a_m",
+    "f_clay"
+   ],
+   "gives": [
+    "a_m"
+   ],
+   "inputs": [
+    "f_clay"
+   ],
+   "inverse": {},
+   "python": "def specific_surface_kaolinitic(f_clay):\n    \"\"\"Specific surface from clay content in kaolinitic soils.\n    Gives a_m: Specific surface area per mass [m2 g-1]\n      f_clay: Mass fraction of clay [%]\n    Only for: The clay fraction is dominated by kaolinite and illite.\n    Or and Wraith (1999) Fig. 10 (r2 = 0.82). The Oxisol of their study, with 70% clay, had 40 m2/g.\n    Source: or1999\n    \"\"\"\n    return ((1.87 * f_clay) + 6.0)",
+   "fixed_units": {
+    "a_m": "m2 g-1",
+    "f_clay": "%"
+   },
+   "requires": [],
+   "valid": [
+    "f_clay <= 80"
+   ],
+   "assumptions": [],
+   "conditions": "The clay fraction is dominated by kaolinite and illite.",
+   "note": "Or and Wraith (1999) Fig. 10 (r2 = 0.82). The Oxisol of their study, with 70% clay, had 40 m2/g.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "or1999"
+   ],
+   "tests": [
+    {
+     "given": {
+      "f_clay": "20 %"
+     },
+     "expect": "43.4 m2 g-1",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "specific_surface_smectitic"
+    ],
+    "output_used_by": [
+     "bound_water_fraction"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "solid_permittivity_density",
+   "name": "Permittivity of soil solids from particle density",
+   "known_as": "",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Electromagnetic sensing",
+   "domains": [
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "eps_s = (1.01 + 0.44*rho_s)**2 - 0.062",
+   "where": {},
+   "latex": "\\varepsilon_{s} = {\\left( 1.01 + 0.44 \\, \\rho_{s} \\right)}^{2} - 0.062",
+   "variables": [
+    "eps_s",
+    "rho_s"
+   ],
+   "gives": [
+    "eps_s"
+   ],
+   "inputs": [
+    "rho_s"
+   ],
+   "inverse": {},
+   "python": "def solid_permittivity_density(rho_s=2.6500000000000004):\n    \"\"\"Permittivity of soil solids from particle density.\n    Gives eps_s: Relative permittivity of solids [1]\n      rho_s: Particle density [g cm-3]\n    Only for: Dry mineral soil at microwave frequencies.\n    Dobson et al. (1985) Eq. 22, fitted to dry soils from 1.4 to 18 GHz.\n    Source: dobson1985\n    \"\"\"\n    return (((1.01 + (0.44 * rho_s)) ** 2.0) - 0.062)",
+   "fixed_units": {
+    "eps_s": "1",
+    "rho_s": "g cm-3"
+   },
+   "requires": [],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "Dry mineral soil at microwave frequencies.",
+   "note": "Dobson et al. (1985) Eq. 22, fitted to dry soils from 1.4 to 18 GHz.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "dobson1985"
+   ],
+   "tests": [
+    {
+     "given": {
+      "rho_s": "2.66 g cm-3"
+     },
+     "expect": 4.7,
+     "rtol": 0.002,
+     "kind": "published",
+     "why": "Dobson et al. (1985) give about 4.7"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "dielectric_mixing",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "dobson_permittivity"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "dobson_permittivity",
+   "name": "Real permittivity of moist soil at microwave frequencies",
+   "known_as": "Dobson",
+   "layer": "estimation",
+   "basis": "semi_empirical",
+   "topic": "Electromagnetic sensing",
+   "domains": [
+    "water",
+    "soil"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "eps_r = (1 + rho_b/rho_s*(eps_s**0.65 - 1) + theta**((127.48 - 0.519*f_sand - 0.152*f_clay)/100)*eps_wf**0.65 - theta)**(1/0.65)",
+   "where": {},
+   "latex": "\\varepsilon' = {\\left( 1 + \\frac{\\rho_{b}}{\\rho_{s}} \\, \\left( {\\varepsilon_{s}}^{0.65} - 1 \\right) + {\\theta}^{\\left( 127.48 - 0.519 \\, f_{sand} - 0.152 \\, f_{clay} \\right) / 100} \\, {\\varepsilon'_{fw}}^{0.65} - \\theta \\right)}^{1 / 0.65}",
+   "variables": [
+    "eps_r",
+    "theta",
+    "eps_wf",
+    "rho_b",
+    "rho_s",
+    "eps_s",
+    "f_clay",
+    "f_sand"
+   ],
+   "gives": [
+    "eps_r"
+   ],
+   "inputs": [
+    "theta",
+    "eps_wf",
+    "rho_b",
+    "rho_s",
+    "eps_s",
+    "f_clay",
+    "f_sand"
+   ],
+   "inverse": {},
+   "python": "def dobson_permittivity(theta, eps_wf, rho_b, eps_s, f_clay, f_sand, rho_s=2.6500000000000004):\n    \"\"\"Real permittivity of moist soil at microwave frequencies.\n    Gives eps_r: Real part of the relative permittivity [1]\n      theta: Volumetric water content [1]\n      eps_wf: Real part of the permittivity of free water at the frequency f_em [1]\n      rho_b: Bulk density (oven-dry) [g cm-3]\n      eps_s: Relative permittivity of solids [1]\n      f_clay: Mass fraction of clay [%]\n      f_sand: Mass fraction of sand [%]\n      rho_s: Particle density [g cm-3]\n    Only for: Frequencies from 1.4 to 18 GHz; best above 4 GHz.\n    The semiempirical model of Dobson et al. (1985), Eqs. 28 and 30: a mixing model with exponent 0.65 in which\n    the exponent of theta (beta) depends on texture and stands in for bound water. Use eps_wf from\n    debye_water_permittivity at the frequency of interest.\n    Source: dobson1985\n    \"\"\"\n    return ((((1.0 + ((rho_b / rho_s) * ((eps_s ** 0.65) - 1.0))) + ((theta ** (((127.48 - (0.519 * f_sand)) - (0.152 * f_clay)) / 100.0)) * (eps_wf ** 0.65))) - theta) ** (1.0 / 0.65))",
+   "fixed_units": {
+    "eps_r": "1",
+    "rho_b": "g cm-3",
+    "rho_s": "g cm-3",
+    "eps_s": "1",
+    "theta": "1",
+    "eps_wf": "1",
+    "f_sand": "%",
+    "f_clay": "%"
+   },
+   "requires": [
+    "theta > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "Frequencies from 1.4 to 18 GHz; best above 4 GHz.",
+   "note": "The semiempirical model of Dobson et al. (1985), Eqs. 28 and 30: a mixing model with exponent 0.65 in which the exponent of theta (beta) depends on texture and stands in for bound water. Use eps_wf from debye_water_permittivity at the frequency of interest.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "dobson1985"
+   ],
+   "tests": [
+    {
+     "given": {
+      "rho_b": "1.4 g cm-3",
+      "rho_s": "2.66 g cm-3",
+      "eps_s": 4.69214,
+      "theta": 0.25,
+      "eps_wf": 75,
+      "f_sand": "51.51 %",
+      "f_clay": "13.43 %"
+     },
+     "expect": 15.2383,
+     "rtol": 1e-05,
+     "kind": "hand",
+     "why": "Texture of the sandy loam of Dobson et al."
+    },
+    {
+     "given": {
+      "rho_b": "1.2 g cm-3",
+      "rho_s": "2.56 g cm-3",
+      "eps_s": 4.5022,
+      "theta": 0.3,
+      "eps_wf": 60,
+      "f_sand": "5.02 %",
+      "f_clay": "47.38 %"
+     },
+     "expect": 11.7087,
+     "rtol": 1e-05,
+     "kind": "hand",
+     "why": "Texture of their silty clay"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "birchak_mixing"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "campbell_permittivity_50mhz",
+     "campbell_permittivity_1mhz"
+    ],
+    "output_used_by": [
+     "apparent_permittivity_lossy"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "campbell_permittivity_50mhz",
+   "name": "Real permittivity of soil at 50 MHz from water content",
+   "known_as": "Campbell",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Electromagnetic sensing",
+   "domains": [
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "eps_r = 3.27 + 0.488*theta - 0.0121*theta**2 + 3.69e-4*theta**3",
+   "where": {},
+   "latex": "\\varepsilon' = 3.27 + 0.488 \\, \\theta - 0.0121 \\, {\\theta}^{2} + 0.000369 \\, {\\theta}^{3}",
+   "variables": [
+    "eps_r",
+    "theta"
+   ],
+   "gives": [
+    "eps_r"
+   ],
+   "inputs": [
+    "theta"
+   ],
+   "inverse": {},
+   "python": "def campbell_permittivity_50mhz(theta):\n    \"\"\"Real permittivity of soil at 50 MHz from water content.\n    Gives eps_r: Real part of the relative permittivity [1]\n      theta: Volumetric water content [%]\n    Only for: Frequency near 50 MHz.\n    Campbell (1990) Eq. 6, six soils from sand to clay (r2 = 0.943); close to the equation of Topp et al. (1980).\n    At 20% water the soils ranged from 8.2 to 13.2.\n    Source: campbell1990\n    \"\"\"\n    return (((3.27 + (0.488 * theta)) - (0.0121 * (theta ** 2.0))) + (0.000369 * (theta ** 3.0)))",
+   "fixed_units": {
+    "eps_r": "1",
+    "theta": "%"
+   },
+   "requires": [],
+   "valid": [
+    "theta <= 50"
+   ],
+   "assumptions": [],
+   "conditions": "Frequency near 50 MHz.",
+   "note": "Campbell (1990) Eq. 6, six soils from sand to clay (r2 = 0.943); close to the equation of Topp et al. (1980). At 20% water the soils ranged from 8.2 to 13.2.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "campbell1990"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta": "20 %"
+     },
+     "expect": 11.142,
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "theta": "35 %"
+     },
+     "expect": 21.348375,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "dobson_permittivity",
+     "campbell_permittivity_1mhz"
+    ],
+    "output_used_by": [
+     "apparent_permittivity_lossy"
+    ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "campbell_permittivity_1mhz",
+   "name": "Real permittivity of soil at 1 MHz from water content",
+   "known_as": "Campbell",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Electromagnetic sensing",
+   "domains": [
+    "water",
+    "solute"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "eps_r = 3.52 + 1.73*theta - 0.0843*theta**2 + 1.69e-3*theta**3",
+   "where": {},
+   "latex": "\\varepsilon' = 3.52 + 1.73 \\, \\theta - 0.0843 \\, {\\theta}^{2} + 0.00169 \\, {\\theta}^{3}",
+   "variables": [
+    "eps_r",
+    "theta"
+   ],
+   "gives": [
+    "eps_r"
+   ],
+   "inputs": [
+    "theta"
+   ],
+   "inverse": {},
+   "python": "def campbell_permittivity_1mhz(theta):\n    \"\"\"Real permittivity of soil at 1 MHz from water content.\n    Gives eps_r: Real part of the relative permittivity [1]\n      theta: Volumetric water content [%]\n    Only for: Frequency near 1 MHz.\n    Campbell (1990) Eq. 7 (r2 = 0.873). At low frequency the conductivity of the soil water raises the real\n    permittivity, so soils differ much more: at 20% water from 11.2 to 28.4, and clays exceed 90 near saturation.\n    Source: campbell1990\n    \"\"\"\n    return (((3.52 + (1.73 * theta)) - (0.0843 * (theta ** 2.0))) + (0.00169 * (theta ** 3.0)))",
+   "fixed_units": {
+    "eps_r": "1",
+    "theta": "%"
+   },
+   "requires": [],
+   "valid": [
+    "theta <= 50"
+   ],
+   "assumptions": [],
+   "conditions": "Frequency near 1 MHz.",
+   "note": "Campbell (1990) Eq. 7 (r2 = 0.873). At low frequency the conductivity of the soil water raises the real permittivity, so soils differ much more: at 20% water from 11.2 to 28.4, and clays exceed 90 near saturation.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "campbell1990"
+   ],
+   "tests": [
+    {
+     "given": {
+      "theta": "20 %"
+     },
+     "expect": 17.92,
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "theta": "35 %"
+     },
+     "expect": 33.26125,
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [
+     "dobson_permittivity",
+     "campbell_permittivity_50mhz"
+    ],
+    "output_used_by": [
+     "apparent_permittivity_lossy"
     ],
     "same_form": []
    }
@@ -33824,7 +37717,10 @@
     "leads_to": [],
     "alternatives": [
      "travel_time_permittivity",
-     "topp_permittivity"
+     "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing"
     ],
     "output_used_by": [
      "topp",
@@ -33967,6 +37863,13 @@
      "freezing_solute_concentration",
      "ice_content",
      "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "bound_water_fraction",
+     "dobson_permittivity",
+     "campbell_permittivity_50mhz",
+     "campbell_permittivity_1mhz",
      "heat_capacity",
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
@@ -34124,6 +38027,13 @@
      "freezing_solute_concentration",
      "ice_content",
      "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "bound_water_fraction",
+     "dobson_permittivity",
+     "campbell_permittivity_50mhz",
+     "campbell_permittivity_1mhz",
      "heat_capacity",
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
@@ -34288,6 +38198,13 @@
      "freezing_solute_concentration",
      "ice_content",
      "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "bound_water_fraction",
+     "dobson_permittivity",
+     "campbell_permittivity_50mhz",
+     "campbell_permittivity_1mhz",
      "heat_capacity",
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
@@ -34666,6 +38583,13 @@
      "freezing_solute_concentration",
      "ice_content",
      "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "bound_water_fraction",
+     "dobson_permittivity",
+     "campbell_permittivity_50mhz",
+     "campbell_permittivity_1mhz",
      "heat_capacity",
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
@@ -35025,6 +38949,7 @@
      "campbell_air_porosity_100",
      "fredlund_xing_retention",
      "pdi_retention",
+     "wetting_scanning_saturation",
      "vg_capacity",
      "bc_capacity",
      "campbell_conductivity",
@@ -35409,6 +39334,7 @@
      "campbell_air_porosity_100",
      "fredlund_xing_retention",
      "pdi_retention",
+     "wetting_scanning_saturation",
      "vg_capacity",
      "bc_capacity",
      "campbell_conductivity",
@@ -35876,6 +39802,7 @@
      "campbell_air_porosity_100",
      "fredlund_xing_retention",
      "pdi_retention",
+     "wetting_scanning_saturation",
      "vg_capacity",
      "bc_capacity",
      "campbell_conductivity",
@@ -35990,8 +39917,11 @@
      "vg_air_entry_retention",
      "vg_theta_33",
      "vg_theta_1500",
+     "vg_wetting_alpha",
+     "vg_drying_scanning",
      "vg_capacity",
      "vg_air_entry_mualem",
+     "vg_wetting_front_suction",
      "evaporation_gravity_length",
      "vg_field_capacity_matric",
      "inflection_head",
@@ -36083,6 +40013,8 @@
      "vg_air_entry_retention",
      "vg_theta_33",
      "vg_theta_1500",
+     "vg_drying_scanning",
+     "vg_wetting_scanning",
      "vg_capacity",
      "s_index",
      "vg_air_entry_mualem",
@@ -38995,6 +42927,7 @@
      "volumetric_water_content",
      "degree_of_saturation",
      "diffusivity",
+     "flux_from_storage_change",
      "pore_water_velocity",
      "log_conductivity_slope",
      "vapor_flux_as_liquid",
@@ -40343,6 +44276,8 @@
      "liquid_flux_nonisothermal",
      "philip_de_vries",
      "freezing_head",
+     "water_permittivity_temperature",
+     "bound_water_thickness",
      "apparent_heat_capacity",
      "liquid_recirculation",
      "moist_air_thermal_conductivity",
@@ -40574,6 +44509,8 @@
      "liquid_flux_nonisothermal",
      "philip_de_vries",
      "freezing_head",
+     "water_permittivity_temperature",
+     "bound_water_thickness",
      "apparent_heat_capacity",
      "liquid_recirculation",
      "moist_air_thermal_conductivity",
@@ -40830,6 +44767,8 @@
      "liquid_flux_nonisothermal",
      "philip_de_vries",
      "freezing_head",
+     "water_permittivity_temperature",
+     "bound_water_thickness",
      "apparent_heat_capacity",
      "liquid_recirculation",
      "moist_air_thermal_conductivity",
@@ -41364,6 +45303,8 @@
      "liquid_flux_nonisothermal",
      "philip_de_vries",
      "freezing_head",
+     "water_permittivity_temperature",
+     "bound_water_thickness",
      "apparent_heat_capacity",
      "liquid_recirculation",
      "moist_air_thermal_conductivity",
@@ -42967,6 +46908,10 @@
     "derived_from": [],
     "leads_to": [],
     "alternatives": [
+     "monthly_soil_heat_flux",
+     "monthly_soil_heat_flux_previous",
+     "daytime_soil_heat_flux",
+     "nighttime_soil_heat_flux",
      "surface_heat_flux_sign"
     ],
     "output_used_by": [
@@ -43036,6 +46981,10 @@
     "derived_from": [],
     "leads_to": [],
     "alternatives": [
+     "monthly_soil_heat_flux",
+     "monthly_soil_heat_flux_previous",
+     "daytime_soil_heat_flux",
+     "nighttime_soil_heat_flux",
      "surface_heat_flux_storage"
     ],
     "output_used_by": [
@@ -43193,6 +47142,8 @@
      "penman_monteith",
      "priestley_taylor",
      "fao56_reference_et",
+     "daytime_soil_heat_flux",
+     "nighttime_soil_heat_flux",
      "penman_1963"
     ],
     "same_form": [
@@ -43273,6 +47224,7 @@
      "volumetric_water_content",
      "degree_of_saturation",
      "diffusivity",
+     "flux_from_storage_change",
      "pore_water_velocity",
      "log_conductivity_slope",
      "vapor_flux_as_liquid",
@@ -43358,6 +47310,8 @@
      "penman_monteith",
      "priestley_taylor",
      "fao56_reference_et",
+     "daytime_soil_heat_flux",
+     "nighttime_soil_heat_flux",
      "penman_1963"
     ],
     "same_form": []
@@ -43890,6 +47844,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "dual_evaporation",
      "drainage_from_rate",
      "infiltration_from_rate",
      "rain_from_rate",
@@ -43985,7 +47940,8 @@
      "total_concentration"
     ],
     "same_form": [
-     "evaporation_from_latent_heat"
+     "evaporation_from_latent_heat",
+     "half_life_at_soil_conditions"
     ]
    }
   },
@@ -44227,6 +48183,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "dual_evaporation",
      "drainage_from_rate",
      "infiltration_from_rate",
      "rain_from_rate",
@@ -45184,6 +49141,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "dual_evaporation",
      "drainage_from_rate",
      "infiltration_from_rate",
      "rain_from_rate",
@@ -45962,6 +49920,7 @@
     "same_form": [
      "potential_per_volume",
      "gravitational_potential",
+     "dual_transpiration",
      "root_uptake"
     ]
    }
@@ -46035,13 +49994,16 @@
    "reviewed_by": [],
    "connections": {
     "derived_from": [],
-    "leads_to": [],
+    "leads_to": [
+     "half_life_at_soil_conditions"
+    ],
     "alternatives": [
      "arrhenius_factor",
      "lloyd_taylor_factor"
     ],
     "output_used_by": [
-     "gas_production_rate"
+     "gas_production_rate",
+     "half_life_at_soil_conditions"
     ],
     "same_form": []
    }
@@ -46116,7 +50078,8 @@
      "lloyd_taylor_factor"
     ],
     "output_used_by": [
-     "gas_production_rate"
+     "gas_production_rate",
+     "half_life_at_soil_conditions"
     ],
     "same_form": []
    }
@@ -46194,7 +50157,8 @@
      "arrhenius_factor"
     ],
     "output_used_by": [
-     "gas_production_rate"
+     "gas_production_rate",
+     "half_life_at_soil_conditions"
     ],
     "same_form": []
    }
@@ -46270,12 +50234,15 @@
    "reviewed_by": [],
    "connections": {
     "derived_from": [],
-    "leads_to": [],
+    "leads_to": [
+     "half_life_at_soil_conditions"
+    ],
     "alternatives": [
      "yan_moisture_factor"
     ],
     "output_used_by": [
-     "gas_production_rate"
+     "gas_production_rate",
+     "half_life_at_soil_conditions"
     ],
     "same_form": []
    }
@@ -46392,7 +50359,8 @@
      "walker_moisture_factor"
     ],
     "output_used_by": [
-     "gas_production_rate"
+     "gas_production_rate",
+     "half_life_at_soil_conditions"
     ],
     "same_form": []
    }
@@ -47223,6 +51191,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "dual_evaporation",
      "drainage_from_rate",
      "infiltration_from_rate",
      "rain_from_rate",
@@ -48065,6 +52034,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "dual_evaporation",
      "drainage_from_rate",
      "infiltration_from_rate",
      "rain_from_rate",
@@ -48262,6 +52232,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "dual_evaporation",
      "drainage_from_rate",
      "infiltration_from_rate",
      "rain_from_rate",
@@ -48514,6 +52485,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "dual_evaporation",
      "drainage_from_rate",
      "infiltration_from_rate",
      "rain_from_rate",
@@ -48687,7 +52659,12 @@
      "solute_surface_pulse",
      "solute_line_pulse",
      "solute_point_pulse",
-     "solute_travel_time"
+     "solute_travel_time",
+     "breakthrough_mean_flux",
+     "breakthrough_variance_flux",
+     "breakthrough_variance_kinetic",
+     "breakthrough_mean_resident",
+     "breakthrough_variance_resident"
     ],
     "same_form": []
    }
@@ -48785,7 +52762,12 @@
      "solute_surface_pulse",
      "solute_line_pulse",
      "solute_point_pulse",
-     "solute_travel_time"
+     "solute_travel_time",
+     "breakthrough_mean_flux",
+     "breakthrough_variance_flux",
+     "breakthrough_variance_kinetic",
+     "breakthrough_mean_resident",
+     "breakthrough_variance_resident"
     ],
     "same_form": []
    }
@@ -48884,7 +52866,12 @@
      "solute_surface_pulse",
      "solute_line_pulse",
      "solute_point_pulse",
-     "solute_travel_time"
+     "solute_travel_time",
+     "breakthrough_mean_flux",
+     "breakthrough_variance_flux",
+     "breakthrough_variance_kinetic",
+     "breakthrough_mean_resident",
+     "breakthrough_variance_resident"
     ],
     "same_form": []
    }
@@ -48978,7 +52965,12 @@
      "solute_surface_pulse",
      "solute_line_pulse",
      "solute_point_pulse",
-     "solute_travel_time"
+     "solute_travel_time",
+     "breakthrough_mean_flux",
+     "breakthrough_variance_flux",
+     "breakthrough_variance_kinetic",
+     "breakthrough_mean_resident",
+     "breakthrough_variance_resident"
     ],
     "same_form": []
    }
@@ -49035,7 +53027,9 @@
    "reviewed_by": [],
    "connections": {
     "derived_from": [],
-    "leads_to": [],
+    "leads_to": [
+     "breakthrough_variance_kinetic"
+    ],
     "alternatives": [],
     "output_used_by": [],
     "same_form": []
@@ -49106,11 +53100,212 @@
      "leached_fraction",
      "leached_fraction_dispersion"
     ],
-    "alternatives": [],
+    "alternatives": [
+     "half_life_at_soil_conditions"
+    ],
     "output_used_by": [
      "leached_fraction",
      "gus_index"
     ],
+    "same_form": []
+   }
+  },
+  {
+   "id": "half_life_at_soil_conditions",
+   "name": "Half-life in soil at its temperature and water content",
+   "known_as": "FOCUS",
+   "layer": "constitutive",
+   "basis": "semi_empirical",
+   "topic": "Solute storage and sorption",
+   "domains": [
+    "solute"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "t_half = t_href/(f_T*f_w)",
+   "where": {},
+   "latex": "t_{1/2} = \\frac{t_{1/2,r}}{f_{T} \\, f_{w}}",
+   "variables": [
+    "t_half",
+    "t_href",
+    "f_T",
+    "f_w"
+   ],
+   "gives": [
+    "t_half",
+    "t_href"
+   ],
+   "inputs": [
+    "t_href",
+    "f_T",
+    "f_w"
+   ],
+   "inverse": {
+    "t_href": "t_half*f_T*f_w"
+   },
+   "python": "def half_life_at_soil_conditions(t_href, f_T, f_w):\n    \"\"\"Half-life in soil at its temperature and water content.\n    Gives t_half: Half-life in soil [s]\n      t_href: Half-life in soil at the reference temperature and water content [s]\n      f_T: Temperature factor of a rate [1]\n      f_w: Water content factor of a rate [1]\n    The rate of degradation scales with the temperature factor (q10_factor) and the water content factor\n    (walker_moisture_factor), so the half-life scales with their inverse. Used both ways: to normalize a\n    laboratory half-life to the reference conditions, and to apply it in the field. EU defaults: reference 20 C\n    and the water content at pF 2, Q_10 = 2.58 (EFSA, 2008; formerly 2.2), b_wc = 0.7. The rate is taken as zero\n    at or below 0 C.\n    Source: focus2014, efsa2008, walker1974\n    \"\"\"\n    return (t_href / (f_T * f_w))",
+   "fixed_units": {},
+   "requires": [
+    "f_T > 0",
+    "f_w > 0"
+   ],
+   "valid": [],
+   "assumptions": [],
+   "conditions": "",
+   "note": "The rate of degradation scales with the temperature factor (q10_factor) and the water content factor (walker_moisture_factor), so the half-life scales with their inverse. Used both ways: to normalize a laboratory half-life to the reference conditions, and to apply it in the field. EU defaults: reference 20 C and the water content at pF 2, Q_10 = 2.58 (EFSA, 2008; formerly 2.2), b_wc = 0.7. The rate is taken as zero at or below 0 C.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "focus2014",
+    "efsa2008",
+    "walker1974"
+   ],
+   "tests": [
+    {
+     "given": {
+      "t_href": "9.64 d",
+      "f_T": 1.4832397,
+      "f_w": 1
+     },
+     "expect": "6.5 d",
+     "rtol": 0.001,
+     "kind": "published",
+     "why": "FOCUS (2014) p. 371",
+     "6.5 d at 25 C is 9.6 d at 20 C with Q10 = 2.2": null
+    },
+    {
+     "given": {
+      "t_href": "86 d",
+      "f_T": 1,
+      "f_w": 0.86
+     },
+     "expect": "100 d",
+     "rtol": 0.001,
+     "kind": "published",
+     "why": "FOCUS ground water guidance v2.4 worked example",
+     "first soil": null
+    },
+    {
+     "given": {
+      "t_href": "50 d",
+      "f_T": 0.5,
+      "f_w": 0.8
+     },
+     "expect": "125 d",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "q10_factor",
+     "walker_moisture_factor"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "decay_half_life"
+    ],
+    "output_used_by": [
+     "leached_fraction",
+     "gus_index"
+    ],
+    "same_form": [
+     "evaporation_from_latent_heat",
+     "gas_concentration"
+    ]
+   }
+  },
+  {
+   "id": "daughter_amount",
+   "name": "Amount of a daughter compound formed by first-order decay of a parent",
+   "known_as": "Bateman",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Solute storage and sorption",
+   "domains": [
+    "solute"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "m_dt = f_fm*k_pd*m_p0*(exp(-k_pd*t) - exp(-k_dd*t))/(k_dd - k_pd) + m_d0*exp(-k_dd*t)",
+   "where": {},
+   "latex": "M_{d} = \\frac{f_{f} \\, k_{p} \\, M_{p0} \\, \\left( \\exp \\left( - k_{p} \\, t \\right) - \\exp \\left( - k_{d} \\, t \\right) \\right)}{k_{d} - k_{p}} + M_{d0} \\, \\exp \\left( - k_{d} \\, t \\right)",
+   "variables": [
+    "m_dt",
+    "m_d0",
+    "k_dd",
+    "k_pd",
+    "m_p0",
+    "t",
+    "f_fm"
+   ],
+   "gives": [
+    "m_dt"
+   ],
+   "inputs": [
+    "m_d0",
+    "k_dd",
+    "k_pd",
+    "m_p0",
+    "t",
+    "f_fm"
+   ],
+   "inverse": {},
+   "python": "def daughter_amount(k_dd, k_pd, m_p0, t, m_d0=0.0, f_fm=1.0):\n    \"\"\"Amount of a daughter compound formed by first-order decay of a parent.\n    Gives m_dt: Amount of a daughter compound per mass of soil [kg kg-1]\n      k_dd: First-order rate coefficient of the daughter compound [s-1]\n      k_pd: First-order rate coefficient of the parent compound [s-1]\n      m_p0: Initial amount of a parent compound per mass of soil [kg kg-1]\n      t: Time [s]\n      m_d0: Initial amount of a daughter compound per mass of soil [kg kg-1]\n      f_fm: Fraction of the parent that forms the daughter [1]\n    Only for: A closed batch of soil, as in a laboratory incubation; both compounds decay at first order.\n    Solves dM_p/dt = -k_pd*M_p and dM_d/dt = f_fm*k_pd*M_p - k_dd*M_d, the parent-metabolite model of FOCUS (2014)\n    Box 8-1, written in the form of Bateman (1910, p. 425) with only a fraction f_fm of the parent forming the\n    daughter. The rest of the parent goes to other products. The parent itself is m_p0*exp(-k_pd*t). Amounts in\n    moles keep the mass balance; in mass, f_fm includes the ratio of molar masses.\n    Source: bateman1910, focus2014\n    \"\"\"\n    return (((((f_fm * k_pd) * m_p0) * (exp(((-k_pd) * t)) - exp(((-k_dd) * t)))) / (k_dd - k_pd)) + (m_d0 * exp(((-k_dd) * t))))",
+   "fixed_units": {},
+   "requires": [
+    "abs(k_dd - k_pd) > 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "homogeneous",
+    "isothermal"
+   ],
+   "conditions": "A closed batch of soil, as in a laboratory incubation; both compounds decay at first order.",
+   "note": "Solves dM_p/dt = -k_pd*M_p and dM_d/dt = f_fm*k_pd*M_p - k_dd*M_d, the parent-metabolite model of FOCUS (2014) Box 8-1, written in the form of Bateman (1910, p. 425) with only a fraction f_fm of the parent forming the daughter. The rest of the parent goes to other products. The parent itself is m_p0*exp(-k_pd*t). Amounts in moles keep the mass balance; in mass, f_fm includes the ratio of molar masses.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "bateman1910",
+    "focus2014"
+   ],
+   "tests": [
+    {
+     "given": {
+      "f_fm": 1,
+      "k_pd": "0.2 d-1",
+      "k_dd": "0.1 d-1",
+      "m_p0": "1 mg kg-1",
+      "m_d0": "0.5 mg kg-1",
+      "t": "5 d"
+     },
+     "expect": "0.780568 mg kg-1",
+     "rtol": 1e-06,
+     "kind": "hand",
+     "why": "Bateman's form with an initial daughter"
+    },
+    {
+     "given": {
+      "f_fm": 0.5,
+      "k_pd": "0.1 d-1",
+      "k_dd": "0.05 d-1",
+      "m_p0": "100 mg kg-1",
+      "m_d0": 0,
+      "t": "10 d"
+     },
+     "expect": "23.8651 mg kg-1",
+     "rtol": 1e-05,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
     "same_form": []
    }
   },
@@ -49268,11 +53463,90 @@
      "flux_concentration",
      "mobile_immobile",
      "peclet_number",
+     "breakthrough_variance_flux",
+     "breakthrough_variance_kinetic",
+     "breakthrough_mean_resident",
+     "breakthrough_variance_resident",
      "leached_fraction_dispersion"
     ],
     "same_form": [
      "dispersion_transverse"
     ]
+   }
+  },
+  {
+   "id": "dispersivity_from_distance",
+   "name": "Dispersivity in soil from the travel distance",
+   "known_as": "",
+   "layer": "estimation",
+   "basis": "regression",
+   "topic": "Solute transport",
+   "domains": [
+    "solute"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "alpha_L = 0.33*d_trv**0.62",
+   "where": {},
+   "latex": "\\alpha_{L} = 0.33 \\, {d}^{0.62}",
+   "variables": [
+    "alpha_L",
+    "d_trv"
+   ],
+   "gives": [
+    "alpha_L"
+   ],
+   "inputs": [
+    "d_trv"
+   ],
+   "inverse": {},
+   "python": "def dispersivity_from_distance(d_trv):\n    \"\"\"Dispersivity in soil from the travel distance.\n    Gives alpha_L: Dispersivity along the flow [cm]\n      d_trv: Travel distance of a solute [cm]\n    A power law through the medians of dispersivities reported for soil cores, columns, and field plots, by\n    classes of travel distance (Vanderborght and Vereecken, 2007, Fig. 6). The spread is wide: within a class it\n    is lognormal with a standard deviation of ln(alpha_L) near 0.9, so a single soil can differ from this by a\n    factor of 2 or more. The rule alpha_L = d/10 from aquifers gives larger values.\n    Source: vanderborght2007\n    \"\"\"\n    return (0.33 * (d_trv ** 0.62))",
+   "fixed_units": {
+    "alpha_L": "cm",
+    "d_trv": "cm"
+   },
+   "requires": [],
+   "valid": [
+    "d_trv >= 15",
+    "d_trv <= 200"
+   ],
+   "assumptions": [],
+   "conditions": "",
+   "note": "A power law through the medians of dispersivities reported for soil cores, columns, and field plots, by classes of travel distance (Vanderborght and Vereecken, 2007, Fig. 6). The spread is wide: within a class it is lognormal with a standard deviation of ln(alpha_L) near 0.9, so a single soil can differ from this by a factor of 2 or more. The rule alpha_L = d/10 from aquifers gives larger values.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "vanderborght2007"
+   ],
+   "tests": [
+    {
+     "given": {
+      "d_trv": "100 cm"
+     },
+     "expect": "5.7347 cm",
+     "rtol": 0.0001,
+     "kind": "hand",
+     "why": "The fitted line of Fig. 6"
+    },
+    {
+     "given": {
+      "d_trv": "20 cm"
+     },
+     "expect": "2.1142 cm",
+     "rtol": 0.0001,
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "dispersion"
+    ],
+    "same_form": []
    }
   },
   {
@@ -49641,7 +53915,12 @@
      "convection_dispersion_3d",
      "solute_step_first_type",
      "solute_step_third_type",
-     "solute_pulse"
+     "solute_pulse",
+     "breakthrough_mean_flux",
+     "breakthrough_variance_flux",
+     "breakthrough_variance_kinetic",
+     "breakthrough_mean_resident",
+     "breakthrough_variance_resident"
     ],
     "alternatives": [],
     "output_used_by": [],
@@ -50823,6 +55102,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "dual_evaporation",
      "drainage_from_rate",
      "infiltration_from_rate",
      "rain_from_rate",
@@ -51350,6 +55630,580 @@
    }
   },
   {
+   "id": "breakthrough_mean_flux",
+   "name": "Mean arrival time of a solute pulse in the effluent",
+   "known_as": "",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Solute leaching",
+   "domains": [
+    "solute",
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "t_mf = R_f*L_c/v",
+   "where": {},
+   "latex": "\\bar{t}_{f} = \\frac{R \\, L_{c}}{v}",
+   "variables": [
+    "t_mf",
+    "v",
+    "R_f",
+    "L_c"
+   ],
+   "gives": [
+    "t_mf",
+    "R_f",
+    "v"
+   ],
+   "inputs": [
+    "v",
+    "R_f",
+    "L_c"
+   ],
+   "inverse": {
+    "R_f": "t_mf*v/L_c",
+    "v": "R_f*L_c/t_mf"
+   },
+   "python": "def breakthrough_mean_flux(v, R_f, L_c):\n    \"\"\"Mean arrival time of a solute pulse in the effluent.\n    Gives t_mf: Mean arrival time of a solute pulse in the effluent [s]\n      v: Average pore water velocity [m s-1]\n      R_f: Retardation factor [1]\n      L_c: Length of a soil column [m]\n    Only for: A pulse applied at once to a long column; flux concentration (effluent) observed at distance L_c.\n    The first time moment of the breakthrough curve, int(t*c dt)/int(c dt). Dispersion and slow sorption do not\n    shift it. Fit R_f or v to a measured curve with it. Toride and Leij (1996) Table 1, flux concentration.\n    Source: toride1996, leij1995\n    \"\"\"\n    return ((R_f * L_c) / v)",
+   "fixed_units": {},
+   "requires": [
+    "v > 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "vertical_1d",
+    "homogeneous",
+    "steady_water_flow",
+    "no_preferential_flow"
+   ],
+   "conditions": "A pulse applied at once to a long column; flux concentration (effluent) observed at distance L_c.",
+   "note": "The first time moment of the breakthrough curve, int(t*c dt)/int(c dt). Dispersion and slow sorption do not shift it. Fit R_f or v to a measured curve with it. Toride and Leij (1996) Table 1, flux concentration.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "toride1996",
+    "leij1995"
+   ],
+   "tests": [
+    {
+     "given": {
+      "R_f": 1,
+      "L_c": "10 cm",
+      "v": "10 cm d-1"
+     },
+     "expect": "1 d",
+     "kind": "published",
+     "why": "Leij and Toride (1995) Table 1",
+     "case 4": null
+    },
+    {
+     "given": {
+      "R_f": 2.5,
+      "L_c": "30 cm",
+      "v": "15 cm d-1"
+     },
+     "expect": "5 d",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "convection_dispersion"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": [
+     "water_content_conversion",
+     "vapor_water_content",
+     "conductivity_temperature",
+     "head_temperature",
+     "freezing_solute_concentration",
+     "chloride_mass_balance",
+     "capillary_number"
+    ]
+   }
+  },
+  {
+   "id": "breakthrough_variance_flux",
+   "name": "Variance of the arrival time of a solute pulse in the effluent",
+   "known_as": "",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Solute leaching",
+   "domains": [
+    "solute",
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "s2_tf = 2*D_h*R_f**2*L_c/v**3",
+   "where": {},
+   "latex": "\\sigma_{f}^{2} = \\frac{2 \\, D \\, {R}^{2} \\, L_{c}}{{v}^{3}}",
+   "variables": [
+    "s2_tf",
+    "L_c",
+    "v",
+    "D_h",
+    "R_f"
+   ],
+   "gives": [
+    "s2_tf",
+    "D_h"
+   ],
+   "inputs": [
+    "L_c",
+    "v",
+    "D_h",
+    "R_f"
+   ],
+   "inverse": {
+    "D_h": "s2_tf*v**3/(2*R_f**2*L_c)"
+   },
+   "python": "def breakthrough_variance_flux(L_c, v, D_h, R_f):\n    \"\"\"Variance of the arrival time of a solute pulse in the effluent.\n    Gives s2_tf: Variance of the arrival time of a solute pulse in the effluent [s2]\n      L_c: Length of a soil column [m]\n      v: Average pore water velocity [m s-1]\n      D_h: Dispersion coefficient along the flow (per area of water) [m2 s-1]\n      R_f: Retardation factor [1]\n    Only for: A pulse applied at once to a long column; flux concentration (effluent) observed at distance L_c.\n    The second central time moment, from Toride and Leij (1996) Table 1 as M2 - M1^2. With the mean arrival time\n    it gives D_h from a measured breakthrough curve, as in Moltyaner and Champ (1987).\n    Source: toride1996, leij1995\n    \"\"\"\n    return ((((2.0 * D_h) * (R_f ** 2.0)) * L_c) / (v ** 3.0))",
+   "fixed_units": {},
+   "requires": [
+    "v > 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "vertical_1d",
+    "homogeneous",
+    "steady_water_flow",
+    "local_equilibrium",
+    "no_preferential_flow"
+   ],
+   "conditions": "A pulse applied at once to a long column; flux concentration (effluent) observed at distance L_c.",
+   "note": "The second central time moment, from Toride and Leij (1996) Table 1 as M2 - M1^2. With the mean arrival time it gives D_h from a measured breakthrough curve, as in Moltyaner and Champ (1987).",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "toride1996",
+    "leij1995"
+   ],
+   "tests": [
+    {
+     "given": {
+      "D_h": "1 cm2 d-1",
+      "R_f": 1,
+      "L_c": "10 cm",
+      "v": "10 cm d-1"
+     },
+     "expect": "0.02 d2",
+     "kind": "published",
+     "why": "Leij and Toride (1995) Table 1",
+     "case 4": null
+    },
+    {
+     "given": {
+      "D_h": "20 cm2 d-1",
+      "R_f": 1,
+      "L_c": "100 cm",
+      "v": "50 cm d-1"
+     },
+     "expect": "0.032 d2",
+     "kind": "exact"
+    },
+    {
+     "given": {
+      "D_h": "5 cm2 d-1",
+      "R_f": 2,
+      "L_c": "20 cm",
+      "v": "10 cm d-1"
+     },
+     "expect": "0.8 d2",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "convection_dispersion"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "breakthrough_variance_kinetic"
+    ],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "breakthrough_variance_kinetic",
+   "name": "Variance of the arrival time of a solute pulse in the effluent with slow sorption",
+   "known_as": "one-site kinetic model",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Solute leaching",
+   "domains": [
+    "solute",
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "s2_tf = 2*D_h*R_f**2*L_c/v**3 + 2*(R_f - 1)*L_c/(k_kin*v)",
+   "where": {},
+   "latex": "\\sigma_{f}^{2} = \\frac{2 \\, D \\, {R}^{2} \\, L_{c}}{{v}^{3}} + \\frac{2 \\, \\left( R - 1 \\right) \\, L_{c}}{k_{k} \\, v}",
+   "variables": [
+    "s2_tf",
+    "L_c",
+    "v",
+    "k_kin",
+    "D_h",
+    "R_f"
+   ],
+   "gives": [
+    "s2_tf"
+   ],
+   "inputs": [
+    "L_c",
+    "v",
+    "k_kin",
+    "D_h",
+    "R_f"
+   ],
+   "inverse": {},
+   "python": "def breakthrough_variance_kinetic(L_c, v, k_kin, D_h, R_f):\n    \"\"\"Variance of the arrival time of a solute pulse in the effluent with slow sorption.\n    Gives s2_tf: Variance of the arrival time of a solute pulse in the effluent [s2]\n      L_c: Length of a soil column [m]\n      v: Average pore water velocity [m s-1]\n      k_kin: Rate coefficient of slow sorption [s-1]\n      D_h: Dispersion coefficient along the flow (per area of water) [m2 s-1]\n      R_f: Retardation factor [1]\n    Only for: All sorption is slow and first order (kinetic_sorption with no sites in equilibrium); flux\n    concentration observed at L_c after a pulse.\n    Slow sorption adds the second term, which spreads the curve without moving its mean; as k_kin grows the\n    equilibrium variance returns. Toride and Leij (1996) Table 1, flux concentration, with the rate coefficient\n    alpha written k_kin. The same result is printed by Moltyaner and Champ (1987) with K_1/K_2 = R_f - 1 and K_2 =\n    k_kin.\n    Source: toride1996\n    \"\"\"\n    return (((((2.0 * D_h) * (R_f ** 2.0)) * L_c) / (v ** 3.0)) + (((2.0 * (R_f - 1.0)) * L_c) / (k_kin * v)))",
+   "fixed_units": {},
+   "requires": [
+    "v > 0",
+    "k_kin > 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "vertical_1d",
+    "homogeneous",
+    "steady_water_flow",
+    "no_preferential_flow"
+   ],
+   "conditions": "All sorption is slow and first order (kinetic_sorption with no sites in equilibrium); flux concentration observed at L_c after a pulse.",
+   "note": "Slow sorption adds the second term, which spreads the curve without moving its mean; as k_kin grows the equilibrium variance returns. Toride and Leij (1996) Table 1, flux concentration, with the rate coefficient alpha written k_kin. The same result is printed by Moltyaner and Champ (1987) with K_1/K_2 = R_f - 1 and K_2 = k_kin.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "toride1996"
+   ],
+   "tests": [
+    {
+     "given": {
+      "D_h": "1 cm2 d-1",
+      "R_f": 2,
+      "L_c": "10 cm",
+      "v": "10 cm d-1",
+      "k_kin": "0.5 d-1"
+     },
+     "expect": "4.08 d2",
+     "kind": "hand"
+    },
+    {
+     "given": {
+      "D_h": "4 cm2 d-1",
+      "R_f": 3,
+      "L_c": "30 cm",
+      "v": "6 cm d-1",
+      "k_kin": "2 d-1"
+     },
+     "expect": "20 d2",
+     "kind": "hand"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "convection_dispersion",
+     "kinetic_sorption"
+    ],
+    "leads_to": [],
+    "alternatives": [
+     "breakthrough_variance_flux"
+    ],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "breakthrough_mean_resident",
+   "name": "Mean arrival time of a solute pulse in the soil water",
+   "known_as": "",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Solute leaching",
+   "domains": [
+    "solute",
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "t_mr = R_f*L_c/v + D_h*R_f/v**2",
+   "where": {},
+   "latex": "\\bar{t}_{r} = \\frac{R \\, L_{c}}{v} + \\frac{D \\, R}{{v}^{2}}",
+   "variables": [
+    "t_mr",
+    "v",
+    "R_f",
+    "L_c",
+    "D_h"
+   ],
+   "gives": [
+    "t_mr"
+   ],
+   "inputs": [
+    "v",
+    "R_f",
+    "L_c",
+    "D_h"
+   ],
+   "inverse": {},
+   "python": "def breakthrough_mean_resident(v, R_f, L_c, D_h):\n    \"\"\"Mean arrival time of a solute pulse in the soil water.\n    Gives t_mr: Mean arrival time of a solute pulse in the soil water [s]\n      v: Average pore water velocity [m s-1]\n      R_f: Retardation factor [1]\n      L_c: Length of a soil column [m]\n      D_h: Dispersion coefficient along the flow (per area of water) [m2 s-1]\n    Only for: A pulse applied at once to the inflow of a long column; resident concentration (in the soil water,\n    e.g., by TDR or suction cups) at depth L_c.\n    Later than in the effluent by D_h*R_f/v^2. Toride and Leij (1996) Table 1, resident concentration.\n    Source: toride1996, leij1995\n    \"\"\"\n    return (((R_f * L_c) / v) + ((D_h * R_f) / (v ** 2.0)))",
+   "fixed_units": {},
+   "requires": [
+    "v > 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "vertical_1d",
+    "homogeneous",
+    "steady_water_flow",
+    "no_preferential_flow"
+   ],
+   "conditions": "A pulse applied at once to the inflow of a long column; resident concentration (in the soil water, e.g., by TDR or suction cups) at depth L_c.",
+   "note": "Later than in the effluent by D_h*R_f/v^2. Toride and Leij (1996) Table 1, resident concentration.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "toride1996",
+    "leij1995"
+   ],
+   "tests": [
+    {
+     "given": {
+      "R_f": 1,
+      "L_c": "10 cm",
+      "v": "10 cm d-1",
+      "D_h": "1 cm2 d-1"
+     },
+     "expect": "1.01 d",
+     "kind": "published",
+     "why": "Leij and Toride (1995) Table 1",
+     "case 3": null
+    },
+    {
+     "given": {
+      "R_f": 2,
+      "L_c": "50 cm",
+      "v": "10 cm d-1",
+      "D_h": "20 cm2 d-1"
+     },
+     "expect": "10.4 d",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "convection_dispersion"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "breakthrough_variance_resident",
+   "name": "Variance of the arrival time of a solute pulse in the soil water",
+   "known_as": "",
+   "layer": "solution",
+   "basis": "theory",
+   "topic": "Solute leaching",
+   "domains": [
+    "solute",
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "s2_tr = 2*D_h*R_f**2*L_c/v**3 + 3*D_h**2*R_f**2/v**4",
+   "where": {},
+   "latex": "\\sigma_{r}^{2} = \\frac{2 \\, D \\, {R}^{2} \\, L_{c}}{{v}^{3}} + \\frac{3 \\, {D}^{2} \\, {R}^{2}}{{v}^{4}}",
+   "variables": [
+    "s2_tr",
+    "L_c",
+    "v",
+    "R_f",
+    "D_h"
+   ],
+   "gives": [
+    "s2_tr"
+   ],
+   "inputs": [
+    "L_c",
+    "v",
+    "R_f",
+    "D_h"
+   ],
+   "inverse": {},
+   "python": "def breakthrough_variance_resident(L_c, v, R_f, D_h):\n    \"\"\"Variance of the arrival time of a solute pulse in the soil water.\n    Gives s2_tr: Variance of the arrival time of a solute pulse in the soil water [s2]\n      L_c: Length of a soil column [m]\n      v: Average pore water velocity [m s-1]\n      R_f: Retardation factor [1]\n      D_h: Dispersion coefficient along the flow (per area of water) [m2 s-1]\n    Only for: A pulse applied at once to the inflow of a long column; resident concentration at depth L_c.\n    From Toride and Leij (1996) Table 1 as M2 - M1^2, resident concentration.\n    Source: toride1996, leij1995\n    \"\"\"\n    return (((((2.0 * D_h) * (R_f ** 2.0)) * L_c) / (v ** 3.0)) + (((3.0 * (D_h ** 2.0)) * (R_f ** 2.0)) / (v ** 4.0)))",
+   "fixed_units": {},
+   "requires": [
+    "v > 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "vertical_1d",
+    "homogeneous",
+    "steady_water_flow",
+    "local_equilibrium",
+    "no_preferential_flow"
+   ],
+   "conditions": "A pulse applied at once to the inflow of a long column; resident concentration at depth L_c.",
+   "note": "From Toride and Leij (1996) Table 1 as M2 - M1^2, resident concentration.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "toride1996",
+    "leij1995"
+   ],
+   "tests": [
+    {
+     "given": {
+      "R_f": 1,
+      "L_c": "10 cm",
+      "v": "10 cm d-1",
+      "D_h": "1 cm2 d-1"
+     },
+     "expect": "0.0203 d2",
+     "rtol": 1e-09,
+     "kind": "published",
+     "why": "Leij and Toride (1995) Table 1",
+     "case 3": null
+    },
+    {
+     "given": {
+      "R_f": 2,
+      "L_c": "50 cm",
+      "v": "10 cm d-1",
+      "D_h": "20 cm2 d-1"
+     },
+     "expect": "8.48 d2",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [
+     "convection_dispersion"
+    ],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [],
+    "same_form": []
+   }
+  },
+  {
+   "id": "chloride_mass_balance",
+   "name": "Deep drainage from chloride in rain and in soil water",
+   "known_as": "chloride mass balance",
+   "layer": "balance",
+   "basis": "law",
+   "topic": "Solute leaching",
+   "domains": [
+    "solute",
+    "water"
+   ],
+   "model": null,
+   "evaluable": true,
+   "expression": "D_r = P_r*c_clp/c_cls",
+   "where": {},
+   "latex": "D_{r} = \\frac{P \\, C_{p}}{C_{s}}",
+   "variables": [
+    "D_r",
+    "c_cls",
+    "P_r",
+    "c_clp"
+   ],
+   "gives": [
+    "D_r",
+    "c_cls"
+   ],
+   "inputs": [
+    "c_cls",
+    "P_r",
+    "c_clp"
+   ],
+   "inverse": {
+    "c_cls": "P_r*c_clp/D_r"
+   },
+   "python": "def chloride_mass_balance(c_cls, P_r, c_clp):\n    \"\"\"Deep drainage from chloride in rain and in soil water.\n    Gives D_r: Net drainage below the profile [m]\n      c_cls: Chloride concentration of soil water below the roots [kg m-3]\n      P_r: Precipitation [m]\n      c_clp: Chloride concentration of precipitation with dry deposition [kg m-3]\n    Only for: Long-term means over the same period; chloride comes only from the atmosphere and leaves only by\n    drainage (no runoff, uptake, or other sources); c_cls sampled below the roots and the depth of evaporation.\n    Chloride is conserved, so what falls in precipitation (wet and dry deposition) leaves in the drainage water.\n    Anderholm (1994) Eq. 1, after Allison and Hughes (1978). Suited to dry climates with small recharge, where\n    other methods fail. If dry deposition is not known, some studies double the wet chloride.\n    Source: allison1978, anderholm1994\n    \"\"\"\n    return ((P_r * c_clp) / c_cls)",
+   "fixed_units": {},
+   "requires": [
+    "c_cls > 0"
+   ],
+   "valid": [],
+   "assumptions": [
+    "vertical_1d",
+    "steady_water_flow",
+    "no_preferential_flow"
+   ],
+   "conditions": "Long-term means over the same period; chloride comes only from the atmosphere and leaves only by drainage (no runoff, uptake, or other sources); c_cls sampled below the roots and the depth of evaporation.",
+   "note": "Chloride is conserved, so what falls in precipitation (wet and dry deposition) leaves in the drainage water. Anderholm (1994) Eq. 1, after Allison and Hughes (1978). Suited to dry climates with small recharge, where other methods fail. If dry deposition is not known, some studies double the wet chloride.",
+   "fitted_to": null,
+   "solver": null,
+   "solutions": [],
+   "source": [
+    "allison1978",
+    "anderholm1994"
+   ],
+   "tests": [
+    {
+     "given": {
+      "P_r": "14.27 inch",
+      "c_clp": "0.29 mg L-1",
+      "c_cls": "45.5 mg L-1"
+     },
+     "expect": "0.09 inch",
+     "rtol": 0.011,
+     "kind": "published",
+     "why": "Anderholm (1994) Santa Fe",
+     "recharge rate per year": null
+    },
+    {
+     "given": {
+      "P_r": "600 mm",
+      "c_clp": "0.5 mg L-1",
+      "c_cls": "30 mg L-1"
+     },
+     "expect": "10 mm",
+     "kind": "exact"
+    }
+   ],
+   "reviewed_by": [],
+   "connections": {
+    "derived_from": [],
+    "leads_to": [],
+    "alternatives": [],
+    "output_used_by": [
+     "profile_water_balance",
+     "leaching_fraction_water"
+    ],
+    "same_form": [
+     "water_content_conversion",
+     "vapor_water_content",
+     "conductivity_temperature",
+     "head_temperature",
+     "freezing_solute_concentration",
+     "breakthrough_mean_flux",
+     "capillary_number"
+    ]
+   }
+  },
+  {
    "id": "leached_fraction",
    "name": "Fraction of a solute that survives its travel",
    "known_as": "attenuation factor",
@@ -51652,6 +56506,7 @@
      "volumetric_water_content",
      "degree_of_saturation",
      "diffusivity",
+     "flux_from_storage_change",
      "pore_water_velocity",
      "log_conductivity_slope",
      "vapor_flux_as_liquid",
@@ -51738,6 +56593,7 @@
      "volumetric_water_content",
      "degree_of_saturation",
      "diffusivity",
+     "flux_from_storage_change",
      "pore_water_velocity",
      "log_conductivity_slope",
      "vapor_flux_as_liquid",
@@ -53110,6 +57966,8 @@
      "fine_earth_bulk_density",
      "water_content_conversion",
      "wet_bulk_density",
+     "bound_water_fraction",
+     "dobson_permittivity",
      "saxton_rawls_33_density",
      "wosten_theta_s",
      "wosten_alpha",
@@ -53336,6 +58194,8 @@
      "fine_earth_bulk_density",
      "water_content_conversion",
      "wet_bulk_density",
+     "bound_water_fraction",
+     "dobson_permittivity",
      "saxton_rawls_33_density",
      "wosten_theta_s",
      "wosten_alpha",
@@ -53428,6 +58288,7 @@
      "volumetric_water_content",
      "degree_of_saturation",
      "diffusivity",
+     "flux_from_storage_change",
      "pore_water_velocity",
      "log_conductivity_slope",
      "vapor_flux_as_liquid",
@@ -53735,6 +58596,13 @@
      "freezing_solute_concentration",
      "ice_content",
      "topp_permittivity",
+     "birchak_mixing",
+     "birchak_mixing_bound",
+     "de_loor_mixing",
+     "bound_water_fraction",
+     "dobson_permittivity",
+     "campbell_permittivity_50mhz",
+     "campbell_permittivity_1mhz",
      "heat_capacity",
      "frozen_saturated_conductivity",
      "johansen_frozen_conductivity",
@@ -56087,7 +60955,9 @@
      "vapor_water_content",
      "conductivity_temperature",
      "head_temperature",
-     "freezing_solute_concentration"
+     "freezing_solute_concentration",
+     "breakthrough_mean_flux",
+     "chloride_mass_balance"
     ]
    }
   },
@@ -57454,6 +62324,7 @@
      "volumetric_water_content",
      "degree_of_saturation",
      "diffusivity",
+     "flux_from_storage_change",
      "pore_water_velocity",
      "log_conductivity_slope",
      "vapor_flux_as_liquid",
@@ -60466,6 +65337,8 @@
     "output_used_by": [
      "evaporation_depletion",
      "dual_crop_evapotranspiration",
+     "dual_transpiration",
+     "dual_evaporation",
      "initial_crop_coefficient",
      "crop_evapotranspiration",
      "potential_evaporation_below_canopy"
@@ -62527,6 +67400,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "dual_evaporation",
      "drainage_from_rate",
      "infiltration_from_rate",
      "rain_from_rate",
@@ -62605,6 +67479,7 @@
     "alternatives": [],
     "output_used_by": [
      "dual_crop_evapotranspiration",
+     "dual_transpiration",
      "crop_evapotranspiration"
     ],
     "same_form": []
@@ -63042,6 +67917,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "dual_evaporation",
      "drainage_from_rate",
      "infiltration_from_rate",
      "rain_from_rate",
@@ -63360,6 +68236,7 @@
      "volumetric_water_content",
      "degree_of_saturation",
      "diffusivity",
+     "flux_from_storage_change",
      "pore_water_velocity",
      "log_conductivity_slope",
      "vapor_flux_as_liquid",
@@ -63583,6 +68460,7 @@
      "water_storage_layer",
      "potential_per_mass",
      "miller_head",
+     "dual_evaporation",
      "drainage_from_rate",
      "infiltration_from_rate",
      "rain_from_rate",
@@ -64202,6 +69080,136 @@
    "title": "An objective analysis of the dynamic nature of field capacity",
    "where": "Water Resources Research 45:W10410",
    "doi": "10.1029/2009wr007944"
+  },
+  "toride1996": {
+   "authors": "Toride, N., Leij, F.J.",
+   "year": 1996,
+   "title": "Convective-dispersive stream tube model for field-scale solute transport: I. Moment analysis",
+   "where": "Soil Science Society of America Journal 60:342-352",
+   "doi": "10.2136/sssaj1996.03615995006000020004x"
+  },
+  "leij1995": {
+   "authors": "Leij, F.J., Toride, N.",
+   "year": 1995,
+   "title": "Discrete time- and length-averaged solutions of the advection-dispersion equation",
+   "where": "Water Resources Research 31:1713-1724",
+   "doi": "10.1029/95WR00502"
+  },
+  "iaea2002": {
+   "authors": "International Atomic Energy Agency",
+   "year": 2002,
+   "title": "Neutron and gamma probes: their use in agronomy",
+   "where": "Training Course Series 16, IAEA, Vienna",
+   "url": "https://www-pub.iaea.org/MTCD/Publications/PDF/TCS-16.pdf"
+  },
+  "cooper1980": {
+   "authors": "Cooper, J.D.",
+   "year": 1980,
+   "title": "Measurement of moisture fluxes in unsaturated soil in Thetford Forest",
+   "where": "Report 66, Institute of Hydrology, Wallingford",
+   "url": "https://nora.nerc.ac.uk/id/eprint/5809/"
+  },
+  "morelseytoux1996": {
+   "authors": "Morel-Seytoux, H.J., Meyer, P.D., Nachabe, M., Touma, J., van Genuchten, M.Th., Lenhard, R.J.",
+   "year": 1996,
+   "title": "Parameter equivalence for the Brooks-Corey and van Genuchten soil characteristics: Preserving the effective capillary drive",
+   "where": "Water Resources Research 32:1251-1258",
+   "doi": "10.1029/96WR00069"
+  },
+  "neitsch2011": {
+   "authors": "Neitsch, S.L., Arnold, J.G., Kiniry, J.R., Williams, J.R.",
+   "year": 2011,
+   "title": "Soil and Water Assessment Tool theoretical documentation, version 2009",
+   "where": "Technical Report 406, Texas Water Resources Institute, College Station, TX",
+   "url": "https://swat.tamu.edu/media/99192/swat2009-theory.pdf"
+  },
+  "nrcs2004": {
+   "authors": "USDA Natural Resources Conservation Service",
+   "year": 2004,
+   "title": "Estimation of direct runoff from storm rainfall",
+   "where": "National Engineering Handbook, Part 630 Hydrology, Chapter 10, Washington, DC"
+  },
+  "anderholm1994": {
+   "authors": "Anderholm, S.K.",
+   "year": 1994,
+   "title": "Ground-water recharge near Santa Fe, north-central New Mexico",
+   "where": "Water-Resources Investigations Report 94-4078, U.S. Geological Survey",
+   "url": "https://pubs.usgs.gov/wri/1994/4078/report.pdf"
+  },
+  "allison1978": {
+   "authors": "Allison, G.B., Hughes, M.W.",
+   "year": 1978,
+   "title": "The use of environmental chloride and tritium to estimate total recharge to an unconfined aquifer",
+   "where": "Australian Journal of Soil Research 16:181-195",
+   "doi": "10.1071/SR9780181"
+  },
+  "efsa2008": {
+   "authors": "EFSA Panel on Plant Protection Products and their Residues",
+   "year": 2008,
+   "title": "Opinion on the default Q10 value used to describe the temperature effect on transformation rates of pesticides in soil",
+   "where": "The EFSA Journal 622:1-32",
+   "doi": "10.2903/j.efsa.2008.622"
+  },
+  "focus2014": {
+   "authors": "FOCUS Work Group on Degradation Kinetics",
+   "year": 2014,
+   "title": "Generic guidance for estimating persistence and degradation kinetics from environmental fate studies on pesticides in EU registration, version 1.1",
+   "where": "European Commission, FOCUS",
+   "url": "https://esdac.jrc.ec.europa.eu/projects/degradation-kinetics"
+  },
+  "bateman1910": {
+   "authors": "Bateman, H.",
+   "year": 1910,
+   "title": "The solution of a system of differential equations occurring in the theory of radio-active transformations",
+   "where": "Proceedings of the Cambridge Philosophical Society 15:423-427"
+  },
+  "vanderborght2007": {
+   "authors": "Vanderborght, J., Vereecken, H.",
+   "year": 2007,
+   "title": "Review of dispersivities for transport modeling in soils",
+   "where": "Vadose Zone Journal 6:29-52",
+   "doi": "10.2136/vzj2006.0096"
+  },
+  "dobson1985": {
+   "authors": "Dobson, M.C., Ulaby, F.T., Hallikainen, M.T., El-Rayes, M.A.",
+   "year": 1985,
+   "title": "Microwave dielectric behavior of wet soil, Part II: Dielectric mixing models",
+   "where": "IEEE Transactions on Geoscience and Remote Sensing GE-23:35-46",
+   "doi": "10.1109/TGRS.1985.289498"
+  },
+  "or1999": {
+   "authors": "Or, D., Wraith, J.M.",
+   "year": 1999,
+   "title": "Temperature effects on soil bulk dielectric permittivity measured by time domain reflectometry: A physical model",
+   "where": "Water Resources Research 35:371-383",
+   "doi": "10.1029/1998WR900008"
+  },
+  "campbell1990": {
+   "authors": "Campbell, J.E.",
+   "year": 1990,
+   "title": "Dielectric properties and influence of conductivity in soils at one to fifty megahertz",
+   "where": "Soil Science Society of America Journal 54:332-341",
+   "doi": "10.2136/sssaj1990.03615995005400020006x"
+  },
+  "birchak1974": {
+   "authors": "Birchak, J.R., Gardner, C.G., Hipp, J.E., Victor, J.M.",
+   "year": 1974,
+   "title": "High dielectric constant microwave probes for sensing soil moisture",
+   "where": "Proceedings of the IEEE 62:93-98",
+   "doi": "10.1109/PROC.1974.9388"
+  },
+  "deloor1964": {
+   "authors": "de Loor, G.P.",
+   "year": 1964,
+   "title": "Dielectric properties of heterogeneous mixtures",
+   "where": "Applied Scientific Research, Section B 3:479-482"
+  },
+  "vandenhonert1948": {
+   "authors": "van den Honert, T.H.",
+   "year": 1948,
+   "title": "Water transport in plants as a catenary process",
+   "where": "Discussions of the Faraday Society 3:146-153",
+   "doi": "10.1039/df9480300146"
   },
   "vangenuchten1980": {
    "authors": "van Genuchten, M.Th.",

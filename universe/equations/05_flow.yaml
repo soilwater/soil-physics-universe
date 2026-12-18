@@ -26,6 +26,50 @@
   tests:
     - {given: {K_s: 10 cm d-1, H_2: 30 cm, H_1: 10 cm, L_c: 10 cm}, expect: -20 cm d-1, kind: exact, why: Higher head at the top drives flow downward}
 
+- id: flux_from_storage_change
+  name: Water flux below a plane of no flow from the change in storage above
+  known_as: instantaneous profile method, zero-flux plane method
+  layer: balance
+  basis: law
+  topic: Flux laws
+  domains: [water]
+  expr: 'q = dW/t'
+  inverse: {dW: 'q*t'}
+  requires: ['t > 0']
+  assumptions: [vertical_1d]
+  conditions: >-
+    No water crosses the top of the layer: the surface is covered (internal drainage) or the top is a zero-flux plane. dW is the change in
+    storage from that plane down to the depth where q is wanted.
+  derived_from: [profile_water_balance]
+  source: [iaea2002, cooper1980]
+  note: >-
+    q is the mean flux over the time t, negative when the layer loses water by drainage. With the gradient of hydraulic head at that depth,
+    buckingham_darcy (or buckingham_darcy_two_depths) then gives K, which is the instantaneous profile method (Watson, 1966; Hillel et al.,
+    1972); pass using="flux_from_storage_change". Below a zero-flux plane it gives drainage, and the loss above the plane is evaporation; if
+    the plane moves, Cooper (1980) Eq. 2.6 corrects for the layer it crossed.
+  tests:
+    - {given: {dW: -25.0 mm, t: 1 d}, expect: -25.0 mm d-1, kind: published, why: IAEA (2002) internal drainage example, storage above 60 cm from day 0 to 1}
+    - {given: {dW: -16.4 mm, t: 4 d}, expect: -4.1 mm d-1, kind: exact}
+
+- id: buckingham_darcy_two_depths
+  name: Water flux between two tensiometers
+  layer: flux
+  basis: law
+  topic: Flux laws
+  domains: [water]
+  expr: 'q = -K*((h_up - h_lo)/dz_T + 1)'
+  inverse: {K: '-q/((h_up - h_lo)/dz_T + 1)'}
+  assumptions: [vertical_1d]
+  derived_from: [buckingham_darcy]
+  source: [buckingham1907, jury2004]
+  note: >-
+    The Buckingham-Darcy law over the distance between two pressure heads, one above the other. K is the conductivity at a head between the
+    two, often at their mean; a wide spacing or a steep gradient makes that choice matter. q is positive upward. A gradient term of zero marks
+    the plane of zero flux.
+  tests:
+    - {given: {K: 2 mm d-1, h_up: -50 cm, h_lo: -100 cm, dz_T: 50 cm}, expect: -4 mm d-1, kind: exact, why: The hydraulic gradient is 2, downward}
+    - {given: {K: 1 mm d-1, h_up: -100 cm, h_lo: -60 cm, dz_T: 20 cm}, expect: 1 mm d-1, kind: exact, why: Suction rises toward the surface faster than gravity pulls}
+
 - id: buckingham_darcy
   name: Buckingham-Darcy law
   layer: flux
@@ -314,6 +358,39 @@
     - {given: {K_st: 1, K_cb: 0.3, K_ev: 0.91, ET_0: 4.5 mm d-1, t: 1 d}, expect: 5.5 mm, rtol: 0.011, kind: published, why: "FAO-56, example 35, day 1"}
     - {given: {K_st: 0.6, K_cb: 1.1, K_ev: 0.05, ET_0: 6 mm d-1, t: 2 d}, expect: 8.52 mm, kind: hand}
 
+- id: dual_transpiration
+  name: Transpiration of a crop with the dual crop coefficient
+  known_as: FAO-56 dual crop coefficient
+  layer: estimation
+  basis: semi_empirical
+  topic: Dual crop coefficient
+  domains: [water]
+  expr: 'T_a = K_st*K_cb*ET_0'
+  inverse: {K_cb: 'T_a/(K_st*ET_0)'}
+  derived_from: [dual_crop_evapotranspiration]
+  source: [allen1998]
+  note: >-
+    The transpiration part of dual_crop_evapotranspiration (FAO-56 Eq. 80); it also holds a little diffusive evaporation from the dry surface.
+  tests:
+    - {given: {K_st: 1, K_cb: 0.15, ET_0: 4.5 mm d-1}, expect: 0.7 mm d-1, rtol: 0.04, kind: published, why: FAO-56 example 31, bare soil}
+    - {given: {K_st: 0.62, K_cb: 1.1, ET_0: 5 mm d-1}, expect: 3.41 mm d-1, kind: exact}
+
+- id: dual_evaporation
+  name: Soil evaporation with the dual crop coefficient
+  known_as: FAO-56 dual crop coefficient
+  layer: estimation
+  basis: semi_empirical
+  topic: Dual crop coefficient
+  domains: [water]
+  expr: 'E_r = K_ev*ET_0'
+  inverse: {K_ev: 'E_r/ET_0'}
+  derived_from: [dual_crop_evapotranspiration]
+  source: [allen1998]
+  note: The evaporation part of dual_crop_evapotranspiration (FAO-56 Eq. 77, E = Ke*ET0).
+  tests:
+    - {given: {K_ev: 1.05, ET_0: 4.5 mm d-1}, expect: 4.73 mm d-1, rtol: 0.002, kind: published, why: FAO-56 example 31, day 1}
+    - {given: {K_ev: 0.91, ET_0: 4.5 mm d-1}, expect: 4.1 mm d-1, rtol: 0.002, kind: published, why: FAO-56 example 35, day 1}
+
 - id: initial_crop_coefficient
   name: Crop coefficient of the initial period, mostly bare soil
   layer: solution
@@ -470,6 +547,43 @@
     - {given: {P_r: 81.28 mm, CN: 78, f_ia: 0.2}, expect: 32.34325429 mm, kind: hand, why: "Calculated in inches"}
     - {given: {P_r: 60 mm, CN: 65.3132561189, f_ia: 0.05}, expect: 15.07370452 mm, kind: hand, why: "CN 75 of the tables, converted; calculated in inches"}
     - {given: {P_r: 5 mm, CN: 70, f_ia: 0.2}, expect: 0 mm, kind: exact}
+
+- id: curve_number_dry
+  name: Curve number for a dry catchment
+  known_as: SCS curve number, antecedent moisture condition I
+  layer: estimation
+  basis: regression
+  topic: Water balance
+  domains: [water]
+  expr: 'CN_dry = CN - 20*(100 - CN)/(100 - CN + exp(2.533 - 0.0636*(100 - CN)))'
+  requires: ['CN <= 100']
+  valid: ['CN >= 30']
+  source: [neitsch2011, nrcs2004]
+  note: >-
+    CN is the curve number of the tables, for average wetness (condition II); condition I is a soil near the wilting point. Use the result as CN
+    in curve_number_runoff. SWAT theory Eq. 2:1.1.4; within 1 of NEH-630 Table 10-1 for CN from 50 to 99, lower below.
+  tests:
+    - {given: {CN: 80}, expect: 63, rtol: 0.001, kind: published, why: NEH-630 Table 10-1}
+    - {given: {CN: 90}, expect: 78, rtol: 0.001, kind: published, why: NEH-630 Table 10-1}
+    - {given: {CN: 70}, expect: 51.17, rtol: 0.001, kind: hand, why: NEH-630 Table 10-1 gives 51}
+
+- id: curve_number_wet
+  name: Curve number for a wet catchment
+  known_as: SCS curve number, antecedent moisture condition III
+  layer: estimation
+  basis: regression
+  topic: Water balance
+  domains: [water]
+  expr: 'CN_wet = CN*exp(0.00673*(100 - CN))'
+  requires: ['CN <= 100']
+  valid: ['CN >= 30']
+  source: [neitsch2011, nrcs2004]
+  note: >-
+    CN is the curve number of the tables, for average wetness (condition II); condition III is a soil near field capacity. Use the result as CN
+    in curve_number_runoff. SWAT theory Eq. 2:1.1.5; within 1 of NEH-630 Table 10-1 for CN from 50 to 99.
+  tests:
+    - {given: {CN: 50}, expect: 70, rtol: 0.001, kind: published, why: NEH-630 Table 10-1}
+    - {given: {CN: 75}, expect: 88.74, rtol: 0.001, kind: hand, why: NEH-630 Table 10-1 gives 88}
 
 - id: antecedent_precipitation_index
   name: Antecedent precipitation index

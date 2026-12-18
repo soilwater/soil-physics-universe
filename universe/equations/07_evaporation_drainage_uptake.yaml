@@ -196,6 +196,48 @@
     - {given: {theta_s: 0.451, h_e: 47.8 cm, b_c: 5.39, psi_fc: -10 kPa}, expect: 0.391857388, kind: hand, why: Clapp and Hornberger loam}
     - {given: {theta_s: 0.4, h_e: 0.254929053 m, b_c: 2, psi_fc: -10 kPa}, expect: 0.2, rtol: 1.0e-7, kind: exact, why: The suction is four times the air entry, so the water content is half}
 
+- id: soil_plant_atmosphere_flow
+  name: Transpiration through resistances in series from soil to air
+  known_as: van den Honert
+  layer: flux
+  basis: theory
+  topic: Root water uptake
+  domains: [water]
+  expr: 'T_a = (psi_sr - psi_ar)/(R_rc + R_xy + R_lc + R_gp)'
+  inverse: {psi_ar: 'psi_sr - T_a*(R_rc + R_xy + R_lc + R_gp)'}
+  requires: ['R_rc + R_xy + R_lc + R_gp > 0']
+  assumptions: [steady_state]
+  source: [vandenhonert1948]
+  note: >-
+    The same flow passes the root cells, the xylem, the leaf cells, and the stomata with the air layer, each driven by the difference of water
+    potential across it, as in Ohm's law. The largest resistance, nearly always that of the gaseous part, controls the flow; a larger resistance in
+    the roots mostly lowers the potential in the plant. Isothermal, with water plentiful at the roots.
+  tests:
+    - {given: {psi_sr: 0, psi_ar: -1000 kPa, R_rc: 1 kPa d mm-1, R_xy: 1 kPa d mm-1, R_lc: 1 kPa d mm-1, R_gp: 1 kPa d mm-1}, expect: 250 mm d-1, kind: published, why: Figure 2 of van den Honert, arbitrary units}
+    - {given: {psi_sr: 0, psi_ar: -1000 kPa, R_rc: 1 kPa d mm-1, R_xy: 1 kPa d mm-1, R_lc: 1 kPa d mm-1, R_gp: 20 kPa d mm-1}, expect: 43.5 mm d-1, rtol: 0.001, kind: published, why: Figure 2}
+    - {given: {psi_sr: 0, psi_ar: -1000 kPa, R_rc: 2 kPa d mm-1, R_xy: 1 kPa d mm-1, R_lc: 1 kPa d mm-1, R_gp: 20 kPa d mm-1}, expect: 41.7 mm d-1, rtol: 0.001, kind: published, why: Figure 2; doubling the root resistance lowers the flow by 4 %}
+    - {given: {psi_sr: -0.5 MPa, psi_ar: -60.5 MPa, R_rc: 0.5 MPa d mm-1, R_xy: 0.5 MPa d mm-1, R_lc: 1 MPa d mm-1, R_gp: 10 MPa d mm-1}, expect: 5 mm d-1, kind: exact}
+
+- id: soil_plant_liquid_flow
+  name: Water flow through a plant from soil to leaf
+  known_as: van den Honert
+  layer: flux
+  basis: theory
+  topic: Root water uptake
+  domains: [water]
+  expr: 'T_a = (psi_sr - psi_lw)/(R_rc + R_xy + R_lc)'
+  inverse: {psi_lw: 'psi_sr - T_a*(R_rc + R_xy + R_lc)', psi_sr: 'psi_lw + T_a*(R_rc + R_xy + R_lc)'}
+  requires: ['R_rc + R_xy + R_lc > 0']
+  assumptions: [steady_state]
+  derived_from: [soil_plant_atmosphere_flow]
+  source: [vandenhonert1948]
+  note: >-
+    The liquid part of the chain, to the leaf cells that line the intercellular spaces. In steady state the same flow leaves the leaf as vapor.
+    Gives the leaf water potential from transpiration, or the resistance of a plant from both potentials.
+  tests:
+    - {given: {psi_sr: -0.1 MPa, psi_lw: -1.5 MPa, R_rc: 0.2 MPa d mm-1, R_xy: 0.1 MPa d mm-1, R_lc: 0.4 MPa d mm-1}, expect: 2 mm d-1, kind: exact}
+    - {given: {psi_sr: -0.3 MPa, psi_lw: -1.1 MPa, R_rc: 0.1 MPa d mm-1, R_xy: 0.05 MPa d mm-1, R_lc: 0.05 MPa d mm-1}, expect: 4 mm d-1, kind: exact}
+
 - id: leaf_water_use_efficiency
   name: Water use efficiency of a leaf
   layer: constitutive
@@ -402,6 +444,67 @@
   tests:
     - {given: {s_e: 122 Pa K-1, R_n: 153.7037 W m-2, G_0: 0, gamma_p: 66.6 Pa K-1, T: 16.9 degC, u_2: 2.078 m s-1, e_s: 1.997 kPa, e_a: 1.409 kPa}, expect: 3.88 mm d-1, rtol: 0.005, kind: published, why: "FAO-56, example 18 (Brussels, 6 July)"}
     - {given: {s_e: 122 Pa K-1, R_n: 13.28 MJ m-2 d-1, G_0: 1.5 MJ m-2 d-1, gamma_p: 66.6 Pa K-1, T: 16.9 degC, u_2: 2.078 m s-1, e_s: 1.997 kPa, e_a: 1.409 kPa}, expect: 3.560279978 mm d-1, kind: hand}
+
+- id: monthly_soil_heat_flux
+  name: Soil heat flux over a month from air temperature
+  known_as: FAO-56
+  layer: estimation
+  basis: semi_empirical
+  topic: Surface energy balance
+  domains: [heat]
+  expr: 'G_0 = 0.07*(T_amn - T_amp)'
+  units: {G_0: MJ m-2 d-1, T_amn: degC, T_amp: degC}
+  source: [allen1998]
+  note: >-
+    For monthly evapotranspiration; positive while the soil warms. FAO-56 Eq. 43, from the heat stored in the soil with a heat capacity of
+    2.1 MJ m-3 C-1. If the next month is not known, use monthly_soil_heat_flux_previous. Over a day or ten days G is near zero (Eq. 42).
+  tests:
+    - {given: {T_amn: 18.8 degC, T_amp: 14.1 degC}, expect: 0.33 MJ m-2 d-1, rtol: 0.01, kind: published, why: FAO-56 example 13, Algiers in April}
+    - {given: {T_amn: 5 degC, T_amp: 15 degC}, expect: -0.7 MJ m-2 d-1, kind: exact}
+
+- id: monthly_soil_heat_flux_previous
+  name: Soil heat flux over a month from air temperature of this and the previous month
+  known_as: FAO-56
+  layer: estimation
+  basis: semi_empirical
+  topic: Surface energy balance
+  domains: [heat]
+  expr: 'G_0 = 0.14*(T_amo - T_amp)'
+  units: {G_0: MJ m-2 d-1, T_amo: degC, T_amp: degC}
+  conditions: The mean air temperature of the next month is not known.
+  derived_from: [monthly_soil_heat_flux]
+  source: [allen1998]
+  note: FAO-56 Eq. 44; positive while the soil warms.
+  tests:
+    - {given: {T_amo: 30.2 degC, T_amp: 29.2 degC}, expect: 0.14 MJ m-2 d-1, kind: published, why: FAO-56 example 17, Bangkok in April}
+
+- id: daytime_soil_heat_flux
+  name: Soil heat flux in daylight as a fraction of net radiation
+  known_as: FAO-56
+  layer: estimation
+  basis: semi_empirical
+  topic: Surface energy balance
+  domains: [heat]
+  expr: 'G_0 = 0.1*R_n'
+  conditions: Hourly or shorter periods in daylight, under a dense grass cover.
+  source: [allen1998]
+  note: FAO-56 Eq. 45, for the hourly reference evapotranspiration.
+  tests:
+    - {given: {R_n: 1.749 MJ m-2 h-1}, expect: 0.175 MJ m-2 h-1, rtol: 0.001, kind: published, why: FAO-56 example 19, 14-15 h}
+
+- id: nighttime_soil_heat_flux
+  name: Soil heat flux at night as a fraction of net radiation
+  known_as: FAO-56
+  layer: estimation
+  basis: semi_empirical
+  topic: Surface energy balance
+  domains: [heat]
+  expr: 'G_0 = 0.5*R_n'
+  conditions: Hourly or shorter periods at night, under a dense grass cover.
+  source: [allen1998]
+  note: FAO-56 Eq. 46; net radiation is negative at night, so heat flows up out of the soil.
+  tests:
+    - {given: {R_n: -0.100 MJ m-2 h-1}, expect: -0.05 MJ m-2 h-1, kind: published, why: FAO-56 example 19, 2-3 h}
 
 - id: air_pressure_elevation
   name: Air pressure at an elevation

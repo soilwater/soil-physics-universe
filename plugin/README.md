@@ -7,8 +7,8 @@ Once it is added, ask Claude your soil physics question as usual, for example ho
 is at 10 cm at noon. Claude reads the collection by itself, names the equations it uses with their conditions and sources, and links
 each one so you can check it.
 
-The skill holds one file, `skills/soil-physics-universe/references/llms.txt`, the same file that the site offers for AI models. Do not edit
-it here: it is generated from the records with `python -m soiluniverse export`, and the tests fail if it falls behind.
+The skill holds the file that the site offers for AI models, `llms.txt`, split in two to keep each file small: `references/llms.txt`
+has everything but the references, which are in `references/references.txt`. Do not edit them here: it is generated from the records with `python -m soiluniverse export`, and the tests fail if it falls behind.
 
 - Site: https://soilwater.github.io/soil-physics-universe
 - Code, records, and the Python package: https://github.com/soilwater/soil-physics-universe

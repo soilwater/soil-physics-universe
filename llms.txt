@@ -126,6 +126,7 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - pf_scale: pF [water]. `pF = log10(-h)` Fixed units: h cm. (hillel1998)
 - osmotic_potential: Osmotic potential, known as van 't Hoff [water, solute]. `psi_o = -nu_i*c_s*R_gas*T` (hillel1998)
 - osmotic_potential_ec: Osmotic potential from electrical conductivity [water, solute]. `psi_o = -36*EC_w` Fixed units: psi_o kPa, EC_w dS m-1. (corwin2017, ussl1954)
+- young_laplace: Pressure potential of water held in a pore, known as Young-Laplace [water]. `psi_p = -2*sigma_w*cos(gamma_c)/r_p` (hillel1998)
 - capillary_rise: Capillary rise, known as Jurin [water]. `h_c = 2*sigma_w*cos(gamma_c)/(rho_w*g*r_p)` (hillel1998)
 - kelvin: Relative humidity of soil air, known as Kelvin [water, gas]. `h_r = exp(M_H2O*(psi_p + psi_o)/(rho_w*R_gas*T))` (philip1957devries)
 - adsorbed_film: Thickness of an adsorbed water film [water]. `delta_f = (A_H/(6*pi*rho_w*mu_p))**(1/3)` (tuller1999)
@@ -153,6 +154,11 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - fredlund_xing_retention: Fredlund-Xing retention [water; fredlund_xing]. `theta = Piecewise((theta_s*C_r/log(exp(1) + (-h/a_fx)**n_fx)**m_fx, h < 0), (theta_s, True))` where `C_r = 1 - log(1 - h/h_rfx)/log(1 + h_dry/h_rfx)` (fredlund1994)
 - durner_retention: Durner bimodal retention [water; durner]. `Se = Piecewise((w_1*S_1 + (1 - w_1)*S_2, h < 0), (1, True))` where `S_1 = (1 + (-alpha_1*h)**n_1)**(1/n_1 - 1); S_2 = (1 + (-alpha_2*h)**n_2)**(1/n_2 - 1)` (durner1994)
 - pdi_retention: Peters-Durner-Iden retention [water; pdi]. `theta = Piecewise(((theta_s - theta_ad)*S_cap + theta_ad*S_ncap, h < 0), (theta_s, True))` where `Gamma_h = (1 + (-alpha_pdi*h)**n_pdi)**(1/n_pdi - 1); Gamma_0 = (1 + (alpha_pdi*h_od)**n_pdi)**(1/n_pdi - 1); S_cap = (Gamma_h - Gamma_0)/(1 - Gamma_0); b = 0.1 + 0.2/n_pdi**2*(1 - exp(-(theta_ad/(theta_s - theta_ad))**2)); u = log10(-alpha_pdi*h); S_ncap = 1 - (u + b*log(1 + exp(-u/b)))/log10(alpha_pdi*h_od)` (peters2013, iden2014)
+### Hysteresis
+- vg_wetting_alpha: van Genuchten α of the main wetting curve from the drying curve, known as Kool-Parker [water; van_genuchten]. `alpha_vgw = 2*alpha_vg` Only for: No measured wetting curve; a first approximation. (simunek2013)
+- vg_drying_scanning: Water content on a drying scanning curve, known as Kool-Parker [water; van_genuchten]. `theta = theta_r + (theta_rv - theta_r)*S_h/S_rv` where `S_h = Piecewise(((1 + (-alpha_vg*h)**n_vg)**(-m_vg), h < 0), (1, True)); S_rv = Piecewise(((1 + (-alpha_vg*h_rv)**n_vg)**(-m_vg), h_rv < 0), (1, True))` Only for: Drying from the last reversal (h_rv, theta_rv), where wetting turned to drying. (simunek2013)
+- vg_wetting_scanning: Water content on a wetting scanning curve, known as Kool-Parker [water; van_genuchten]. `theta = theta_ssc + (theta_rv - theta_ssc)*(1 - S_h)/(1 - S_rv)` where `S_h = Piecewise(((1 + (-alpha_vgw*h)**n_vg)**(-m_vg), h < 0), (1, True)); S_rv = (1 + (-alpha_vgw*h_rv)**n_vg)**(-m_vg)` Only for: Wetting from the last reversal (h_rv, theta_rv), where drying turned to wetting. (simunek2013)
+- wetting_scanning_saturation: Saturated water content of a wetting scanning curve, known as Aziz-Settari [water]. `theta_ssc = theta_s - (theta_s - theta_rv)/(1 + R_h*(theta_s - theta_rv))` where `R_h = 1/(theta_s - theta_sw) - 1/(theta_s - theta_r)` Only for: The main hysteresis loop does not close at saturation, because air is trapped during wetting. (simunek2013)
 ### Water capacity
 - water_capacity: Water capacity [water]. `C_h = Dt(theta, h)` (richards1931)
 - vg_capacity: van Genuchten water capacity [water; van_genuchten]. `C_h = Piecewise((alpha_vg*m_vg*n_vg*(theta_s - theta_r)*(-alpha_vg*h)**(n_vg - 1)*(1 + (-alpha_vg*h)**n_vg)**(-m_vg - 1), h < 0), (0, True))` (vangenuchten1980)
@@ -201,6 +207,8 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 ### Flux laws
 - darcy: Darcy's law [water]. `q = -K_s*D(H, z)` (darcy1856)
 - darcy_column: Darcy's law between two points [water]. `q = -K_s*(H_2 - H_1)/L_c` Only for: Saturated, uniform column; H1 at the lower end and H2 at the upper end. (jury2004)
+- flux_from_storage_change: Water flux below a plane of no flow from the change in storage above, known as instantaneous profile method, zero-flux plane method [water]. `q = dW/t` Only for: No water crosses the top of the layer: the surface is covered (internal drainage) or the top is a zero-flux plane. dW is the change in storage from that plane down to the depth where q is wanted. (iaea2002, cooper1980)
+- buckingham_darcy_two_depths: Water flux between two tensiometers [water]. `q = -K*((h_up - h_lo)/dz_T + 1)` (buckingham1907, jury2004)
 - buckingham_darcy: Buckingham-Darcy law [water]. `q = -K(h)*(D(h, z) + 1)` (buckingham1907)
 - pore_water_velocity: Average pore water velocity [water]. `v = q/theta` (jury2004)
 ### Water balance
@@ -221,6 +229,8 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - rain_from_rate: Rain from its rate [water]. `P_r = r_r*t` (hillel1998)
 - storage_update: Soil water storage after a change [water]. `W = W_0 + dW` (hillel1998)
 - curve_number_runoff: Runoff from a storm, known as SCS curve number [water]. `R_o = max(P_r - f_ia*S_cn, 0)**2/(P_r + (1 - f_ia)*S_cn)` where `S_cn = 0.0254*(1000/CN - 10)` Fixed units: R_o m, P_r m, f_ia 1, CN 1. Only for: The total of one storm on a small catchment, not a daily mean, a month, or a year. (ponce1996, scs1986, woodward2003)
+- curve_number_dry: Curve number for a dry catchment, known as SCS curve number, antecedent moisture condition I [water]. `CN_dry = CN - 20*(100 - CN)/(100 - CN + exp(2.533 - 0.0636*(100 - CN)))` (neitsch2011, nrcs2004)
+- curve_number_wet: Curve number for a wet catchment, known as SCS curve number, antecedent moisture condition III [water]. `CN_wet = CN*exp(0.00673*(100 - CN))` (neitsch2011, nrcs2004)
 - antecedent_precipitation_index: Antecedent precipitation index [water]. `API = k_A*API_0 + P_r` (saxton1967)
 - soil_moisture_drydown: Exponential soil moisture drydown [water]. `theta = theta_dd + (theta_i - theta_dd)*exp(-t/tau_d)` Only for: A period without rain or irrigation, after the fast drainage. (mccoll2017)
 - evaporation_from_rate: Cumulative evaporation at a constant rate [water]. `E_c = E_r*t` (hillel1998)
@@ -235,6 +245,8 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - soil_evaporation_coefficient: Soil evaporation coefficient [water]. `K_ev = (1 - 0.5*f_rm)*max(0, min(K_re*(K_cmax - K_cb), f_ew*K_cmax))` (allen1998)
 - evaporation_depletion: Depletion of the surface layer after one day [water]. `D_ev = min(TEW, max(0, D_ev0 - (P_r - R_o) - I_r/f_wt) + K_ev*ET_0*t/f_ew)` (allen1998)
 - dual_crop_evapotranspiration: Evapotranspiration of a crop with the dual crop coefficient, known as FAO-56 dual crop coefficient [water]. `ET = (K_st*K_cb + K_ev)*ET_0*t` (allen1998)
+- dual_transpiration: Transpiration of a crop with the dual crop coefficient, known as FAO-56 dual crop coefficient [water]. `T_a = K_st*K_cb*ET_0` (allen1998)
+- dual_evaporation: Soil evaporation with the dual crop coefficient, known as FAO-56 dual crop coefficient [water]. `E_r = K_ev*ET_0` (allen1998)
 ### Richards' equation
 - richards_mixed: Richards' equation, mixed form [water]. `D(theta, t) = D(K(h)*(D(h, z) + 1), z) - S_r` (richards1931, celia1990)
 - richards_head: Richards' equation, head form [water]. `C_h(h)*D(h, t) = D(K(h)*(D(h, z) + 1), z) - S_r` (richards1931)
@@ -265,6 +277,8 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - log_conductivity_slope: Slope of ln K with pressure head [water]. `a_lnK = k_th/D_w` (jury2004)
 ### Infiltration
 - green_ampt_rate: Green-Ampt infiltration rate [water]. `i_r = K_s*(1 + (h_0 + h_f)*(theta_s - theta_i)/I_c)` Only for: Ponded surface from t = 0; uniform initial water content. (green1911)
+- bc_wetting_front_suction: Suction at the wetting front from Brooks-Corey parameters, known as effective capillary drive [water; brooks_corey]. `h_f = h_b*(2 + 3*lambda_bc)/(1 + 3*lambda_bc)` (morelseytoux1996)
+- vg_wetting_front_suction: Suction at the wetting front from van Genuchten parameters, known as effective capillary drive [water; van_genuchten]. `h_f = (0.046*m_vg + 2.07*m_vg**2 + 19.5*m_vg**3)/(alpha_vg*(1 + 4.7*m_vg + 16*m_vg**2))` (morelseytoux1996)
 - green_ampt_time: Green-Ampt cumulative infiltration [water]. `t = (I_c - I_p0 - a*log((I_c + a)/(I_p0 + a)))/K_s` where `a = (h_0 + h_f)*(theta_s - theta_i)` Only for: Ponded surface during the whole time t; uniform initial water content. (green1911)
 - green_ampt_sorptivity: Sorptivity of a Green-Ampt soil [water]. `S_p = sqrt(2*K_s*(h_0 + h_f)*(theta_s - theta_i))` Only for: Early time, or horizontal flow. (philip1957)
 - ponding_time: Time to ponding, known as Mein-Larson [water]. `t_p = K_s*h_f*(theta_s - theta_i)/(r_r*(r_r - K_s))` Only for: Constant rainfall rate greater than Ks; uniform initial water content. (mein1973)
@@ -306,6 +320,8 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - wilcox_drainage: Drainage rate of a profile from its water content, known as Wilcox [water]. `q_d = -a_Wd*b_Wd/t_wd*(W/a_Wd)**((b_Wd - 1)/b_Wd)` Only for: Same as profile_drainage_curve. (wilcox1959, sisson1980, stone2011)
 - layer_drainage: Drainage of a soil layer above field capacity [water]. `q_d = k_dr*max(0, theta - theta_fc)*L_z` Only for: The same coefficient for the whole profile, in steps of one day. (ritchie1998)
 ### Root water uptake
+- soil_plant_atmosphere_flow: Transpiration through resistances in series from soil to air, known as van den Honert [water]. `T_a = (psi_sr - psi_ar)/(R_rc + R_xy + R_lc + R_gp)` (vandenhonert1948)
+- soil_plant_liquid_flow: Water flow through a plant from soil to leaf, known as van den Honert [water]. `T_a = (psi_sr - psi_lw)/(R_rc + R_xy + R_lc)` (vandenhonert1948)
 - leaf_water_use_efficiency: Water use efficiency of a leaf [water, gas]. `WUE_l = c_dr*p_CO2/(1.6*(e_l - e_a))` (cernusak2007, sinclair1984)
 - feddes: Root water uptake reduction, known as Feddes [water; feddes]. `a_r = Piecewise((0, h >= h_1), ((h_1 - h)/(h_1 - h_2), h > h_2), (1, h >= h_3), ((h - h_4)/(h_3 - h_4), h > h_4), (0, True))` (feddes1978)
 - s_shaped_stress: Root water uptake reduction, known as van Genuchten S-shaped function [water]. `a_r = Piecewise((1/(1 + (h/h_50)**p_s), h < 0), (1, True))` (vangenuchten1987)
@@ -323,6 +339,10 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - penman_monteith: Evaporation from a surface, known as Penman-Monteith [water, heat, gas]. `LE = (s_e*(R_n - G_0) + rho_a*c_p*(e_s - e_a)/r_a)/(s_e + gamma_p*(1 + r_s/r_a))` Only for: Steady energy balance of a surface that behaves as one layer. (penman1948, monteith1965)
 - priestley_taylor: Evaporation from a wet surface, known as Priestley-Taylor [water, heat, gas]. `LE = alpha_PT*s_e/(s_e + gamma_p)*(R_n - G_0)` Only for: A large, wet surface without dry air from around it. (priestley1972)
 - fao56_reference_et: Daily reference evapotranspiration, known as FAO-56 Penman-Monteith [water, heat, gas]. `ET_0 = (0.408*s_e*(R_n - G_0) + gamma_p*900/(T + 273)*u_2*(e_s - e_a))/(s_e + gamma_p*(1 + 0.34*u_2))` Fixed units: ET_0 mm d-1, s_e kPa K-1, R_n MJ m-2 d-1, G_0 MJ m-2 d-1, gamma_p kPa K-1, T degC, u_2 m s-1, e_s kPa, e_a kPa. Only for: Daily means over a well-watered grass surface 0.12 m high. (allen1998)
+- monthly_soil_heat_flux: Soil heat flux over a month from air temperature, known as FAO-56 [heat]. `G_0 = 0.07*(T_amn - T_amp)` Fixed units: G_0 MJ m-2 d-1, T_amn degC, T_amp degC. (allen1998)
+- monthly_soil_heat_flux_previous: Soil heat flux over a month from air temperature of this and the previous month, known as FAO-56 [heat]. `G_0 = 0.14*(T_amo - T_amp)` Fixed units: G_0 MJ m-2 d-1, T_amo degC, T_amp degC. Only for: The mean air temperature of the next month is not known. (allen1998)
+- daytime_soil_heat_flux: Soil heat flux in daylight as a fraction of net radiation, known as FAO-56 [heat]. `G_0 = 0.1*R_n` Only for: Hourly or shorter periods in daylight, under a dense grass cover. (allen1998)
+- nighttime_soil_heat_flux: Soil heat flux at night as a fraction of net radiation, known as FAO-56 [heat]. `G_0 = 0.5*R_n` Only for: Hourly or shorter periods at night, under a dense grass cover. (allen1998)
 - evaporation_from_latent_heat: Evaporation rate from latent heat flux [water, heat]. `E_r = LE/(rho_w*L_v)` (allen1998)
 - psychrometric_constant: Psychrometric constant [water, heat, gas]. `gamma_p = c_p*P_a/(0.622*L_v)` (allen1998)
 - soil_energy_balance_evaporation: Evaporation within a soil layer from its energy balance [heat, water]. `E_l = (G_u - G_l - C_T*L_z*dT_s/t)/(rho_w*L_v)` (heitman2008, parajuli2027)
@@ -396,6 +416,19 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - topp_permittivity: Topp equation for permittivity [water]. `eps_b = 3.03 + 9.3*theta + 146*theta**2 - 76.7*theta**3` (topp1980)
 - square_root_calibration: Square-root calibration of permittivity [water]. `theta = a_t + b_t*sqrt(eps_b)` (ledieu1986)
 - dielectric_mixing: Three-phase dielectric mixing model [water, soil]. `theta = (sqrt(eps_b) - (1 - phi)*sqrt(eps_s) - phi)/(sqrt(eps_w) - 1)` (roth1990)
+- water_permittivity_temperature: Permittivity of water from temperature [water, heat]. `eps_w = 78.54*(1 - 4.579e-3*(T - 25) + 1.19e-5*(T - 25)**2 - 2.8e-8*(T - 25)**3)` Fixed units: eps_w 1, T degC. (or1999)
+- debye_water_permittivity: Permittivity of free water at a frequency, known as Debye [water]. `eps_wf = eps_winf + (eps_w - eps_winf)/(1 + (f_em/f_rw)**2)` (dobson1985, or1999)
+- birchak_mixing: Dielectric mixing model with a geometry exponent, known as Birchak, alpha model [water, soil]. `eps_b = ((1 - phi)*eps_s**alpha_mx + phi - theta + theta*eps_w**alpha_mx)**(1/alpha_mx)` (birchak1974, dobson1985)
+- birchak_mixing_bound: Dielectric mixing model with bound water, known as Birchak, alpha model [water, soil]. `eps_b = ((1 - phi)*eps_s**alpha_mx + phi - theta + (theta - theta_bw)*eps_w**alpha_mx + theta_bw*eps_bw**alpha_mx)**(1/alpha_mx)` (or1999, dobson1985)
+- de_loor_mixing: Dielectric mixing model of disc-shaped inclusions with bound water, known as de Loor [water, soil]. `eps_b = (3*eps_s + 2*(theta - theta_bw)*(eps_w - eps_s) + 2*theta_bw*(eps_bw - eps_s) + 2*(phi - theta)*(1 - eps_s))/(3 + (theta - theta_bw)*(eps_s/eps_w - 1) + theta_bw*(eps_s/eps_bw - 1) + (phi - theta)*(eps_s - 1))` (deloor1964, dobson1985, or1999)
+- bound_water_fraction: Volume fraction of bound water from the specific surface [water, soil]. `theta_bw = min(theta, d_bw*a_m*rho_b)` (dobson1985, or1999)
+- bound_water_thickness: Thickness of bound water from temperature, known as Or and Wraith [water, heat]. `d_bw = 1.621e-7/(T*log(1.380649e-23*T/(8*pi**2*(2.5e-10)**3*9.5e-7*f_cut)) - 2047)` Fixed units: d_bw m, T K, f_cut Hz. (or1999)
+- specific_surface_smectitic: Specific surface from clay content where smectite is present [soil]. `a_m = 5.65*f_clay - 18.9` Fixed units: a_m m2 g-1, f_clay %. Only for: The clay fraction is a mixture of montmorillonite and kaolinite. (or1999)
+- specific_surface_kaolinitic: Specific surface from clay content in kaolinitic soils [soil]. `a_m = 1.87*f_clay + 6.0` Fixed units: a_m m2 g-1, f_clay %. Only for: The clay fraction is dominated by kaolinite and illite. (or1999)
+- solid_permittivity_density: Permittivity of soil solids from particle density [soil]. `eps_s = (1.01 + 0.44*rho_s)**2 - 0.062` Fixed units: eps_s 1, rho_s g cm-3. Only for: Dry mineral soil at microwave frequencies. (dobson1985)
+- dobson_permittivity: Real permittivity of moist soil at microwave frequencies, known as Dobson [water, soil]. `eps_r = (1 + rho_b/rho_s*(eps_s**0.65 - 1) + theta**((127.48 - 0.519*f_sand - 0.152*f_clay)/100)*eps_wf**0.65 - theta)**(1/0.65)` Fixed units: eps_r 1, rho_b g cm-3, rho_s g cm-3, eps_s 1, theta 1, eps_wf 1, f_sand %, f_clay %. Only for: Frequencies from 1.4 to 18 GHz; best above 4 GHz. (dobson1985)
+- campbell_permittivity_50mhz: Real permittivity of soil at 50 MHz from water content, known as Campbell [water]. `eps_r = 3.27 + 0.488*theta - 0.0121*theta**2 + 3.69e-4*theta**3` Fixed units: eps_r 1, theta %. Only for: Frequency near 50 MHz. (campbell1990)
+- campbell_permittivity_1mhz: Real permittivity of soil at 1 MHz from water content, known as Campbell [water, solute]. `eps_r = 3.52 + 1.73*theta - 0.0843*theta**2 + 1.69e-3*theta**3` Fixed units: eps_r 1, theta %. Only for: Frequency near 1 MHz. (campbell1990)
 - apparent_permittivity_lossy: Apparent permittivity of a conductive soil [water, solute]. `eps_b = eps_r/2*(1 + sqrt(1 + ((eps_l + EC_b/(2*pi*f_em*eps_0))/eps_r)**2))` (topp1980, evett2005)
 - conductivity_corrected_calibration: Water content from permittivity and electrical conductivity, known as Evett and Kargas-Soulis [water, solute]. `theta = a_t + b_t*sqrt(eps_b) + c_ec*EC_b**n_ec` Fixed units: theta 1, a_t 1, b_t 1, eps_b 1, c_ec 1, EC_b dS m-1, n_ec 1. (kargas2019, evett2005, patrignani2022)
 - power_calibration: Power calibration of permittivity, known as Schaap [water]. `theta = a_t + (b_t*sqrt(eps_b))**c_t` (patrignani2022, schaap1997)
@@ -564,9 +597,12 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - retardation_langmuir: Retardation factor, Langmuir sorption [solute, water, soil]. `R_f = 1 + rho_b*s_max*k_La/(theta*(1 + k_La*c_s)**2)` (jury2004, simunek2013)
 - kinetic_sorption: Sorption on slow sites, known as two-site model [solute, soil]. `D(s_k, t) = k_kin*((1 - f_e)*K_d*c_s - s_k)` (simunek2013, vangenuchten1989)
 - decay_half_life: Half-life from the first-order decay coefficient [solute]. `t_half = log(2)*R_f/mu_s` (jury1983)
+- half_life_at_soil_conditions: Half-life in soil at its temperature and water content, known as FOCUS [solute]. `t_half = t_href/(f_T*f_w)` (focus2014, efsa2008, walker1974)
+- daughter_amount: Amount of a daughter compound formed by first-order decay of a parent, known as Bateman [solute]. `m_dt = f_fm*k_pd*m_p0*(exp(-k_pd*t) - exp(-k_dd*t))/(k_dd - k_pd) + m_d0*exp(-k_dd*t)` Only for: A closed batch of soil, as in a laboratory incubation; both compounds decay at first order. (bateman1910, focus2014)
 ### Solute transport
 - liquid_tortuosity: Tortuosity factor for diffusion in soil water, known as Millington-Quirk [solute, water]. `tau_w = theta**(7/3)/theta_s**2` (millington1961, simunek2013)
 - dispersion: Hydrodynamic dispersion coefficient along the flow [solute, water]. `D_h = alpha_L*abs(v) + tau_w*D_0s` (bear1972, simunek2013)
+- dispersivity_from_distance: Dispersivity in soil from the travel distance [solute]. `alpha_L = 0.33*d_trv**0.62` Fixed units: alpha_L cm, d_trv cm. (vanderborght2007)
 - dispersion_transverse: Hydrodynamic dispersion coefficient across the flow [solute, water]. `D_hT = alpha_T*abs(v) + tau_w*D_0s` (bear1972)
 - dispersion_volatile: Effective dispersion coefficient of a volatile solute [solute, water, gas]. `D_e = D_h + D_g*K_aw/theta` (jury1983)
 - solute_flux: Solute flux by convection, dispersion, and diffusion [solute, water]. `J_s = q*c_s - theta*D_h*D(c_s, z)` (jury2004, bear1972)
@@ -590,6 +626,12 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 ### Solute leaching
 - solute_leached: Solute leached at a constant flux [solute]. `M_L = -J_s*t` (jury2004)
 - solute_travel_time: Travel time of a solute [solute, water]. `t_tr = L_z*theta*R_f/abs(q)` Only for: Steady flow; time for the center of a pulse to cross the thickness L_z. (jury1983, jury2004)
+- breakthrough_mean_flux: Mean arrival time of a solute pulse in the effluent [solute, water]. `t_mf = R_f*L_c/v` Only for: A pulse applied at once to a long column; flux concentration (effluent) observed at distance L_c. (toride1996, leij1995)
+- breakthrough_variance_flux: Variance of the arrival time of a solute pulse in the effluent [solute, water]. `s2_tf = 2*D_h*R_f**2*L_c/v**3` Only for: A pulse applied at once to a long column; flux concentration (effluent) observed at distance L_c. (toride1996, leij1995)
+- breakthrough_variance_kinetic: Variance of the arrival time of a solute pulse in the effluent with slow sorption, known as one-site kinetic model [solute, water]. `s2_tf = 2*D_h*R_f**2*L_c/v**3 + 2*(R_f - 1)*L_c/(k_kin*v)` Only for: All sorption is slow and first order (kinetic_sorption with no sites in equilibrium); flux concentration observed at L_c after a pulse. (toride1996)
+- breakthrough_mean_resident: Mean arrival time of a solute pulse in the soil water [solute, water]. `t_mr = R_f*L_c/v + D_h*R_f/v**2` Only for: A pulse applied at once to the inflow of a long column; resident concentration (in the soil water, e.g., by TDR or suction cups) at depth L_c. (toride1996, leij1995)
+- breakthrough_variance_resident: Variance of the arrival time of a solute pulse in the soil water [solute, water]. `s2_tr = 2*D_h*R_f**2*L_c/v**3 + 3*D_h**2*R_f**2/v**4` Only for: A pulse applied at once to the inflow of a long column; resident concentration at depth L_c. (toride1996, leij1995)
+- chloride_mass_balance: Deep drainage from chloride in rain and in soil water, known as chloride mass balance [solute, water]. `D_r = P_r*c_clp/c_cls` Only for: Long-term means over the same period; chloride comes only from the atmosphere and leaves only by drainage (no runoff, uptake, or other sources); c_cls sampled below the roots and the depth of evaporation. (allison1978, anderholm1994)
 - leached_fraction: Fraction of a solute that survives its travel, known as attenuation factor [solute]. `F_L = exp(-log(2)*t_tr/t_half)` Only for: First-order decay at a constant rate during the travel; no dispersion. (rao1985)
 - leached_fraction_dispersion: Fraction of a solute that survives its travel, with dispersion [solute, water]. `F_L = exp((abs(v) - sqrt(v**2 + 4*mu_s*D_h))*L_z/(2*D_h))` Only for: First-order decay at a constant rate; solute that enters at the surface, at any time, with steady downward flow. (vangenuchten1982)
 - gus_index: Groundwater ubiquity score of a pesticide, known as GUS [solute]. `G_US = log10(t_half)*(4 - log10(K_oc))` Fixed units: G_US 1, t_half d, K_oc mL g-1. (gustafson1989)
@@ -938,6 +980,11 @@ Format: id [SI unit]: name
 - delta_f [m]: Thickness of an adsorbed water film
 - h_r [Pa Pa-1]: Relative humidity of soil air
 - alpha_vg [m-1]: van Genuchten α
+- alpha_vgw [m-1]: van Genuchten α of the main wetting curve
+- theta_sw [m3 m-3]: Saturated water content of the main wetting curve
+- theta_rv [m3 m-3]: Water content at the last reversal
+- h_rv [m]: Pressure head at the last reversal
+- theta_ssc [m3 m-3]: Saturated water content of a wetting scanning curve
 - n_vg [1]: van Genuchten n
 - m_vg [1]: van Genuchten m
 - h_s [m]: Ippisch-Vogel-Bastian air-entry suction
@@ -1053,6 +1100,8 @@ Format: id [SI unit]: name
 - c_dr [1]: Relative drop of carbon dioxide from the air to the inside of the leaf
 - p_CO2 [Pa]: Partial pressure of carbon dioxide in the air
 - e_l [Pa]: Saturation vapor pressure at the temperature of the leaf
+- CN_dry [1]: Runoff curve number for dry antecedent conditions (I)
+- CN_wet [1]: Runoff curve number for wet antecedent conditions (III)
 - CN [1]: Runoff curve number
 - f_ia [1]: Initial abstraction as a fraction of the retention (0.2 for the usual CN tables), default 0.2
 - API [m]: Antecedent precipitation index
@@ -1114,6 +1163,13 @@ Format: id [SI unit]: name
 - Phi_rt [m2 s-1]: Matric flux potential at the root surface
 - Phi_b [m2 s-1]: Matric flux potential of the soil at its mean water content
 - T_p [m s-1]: Potential transpiration rate
+- psi_sr [Pa]: Water potential of the soil at the roots
+- psi_lw [Pa]: Water potential of the leaf cells
+- psi_ar [Pa]: Water potential of the air
+- R_rc [Pa s m-1]: Resistance of the root cells to the flow of water
+- R_xy [Pa s m-1]: Resistance of the xylem to the flow of water
+- R_lc [Pa s m-1]: Resistance of the leaf cells to the flow of water
+- R_gp [Pa s m-1]: Resistance of the stomata and the air layer to the flow of water vapor
 - T_a [m s-1]: Actual transpiration rate
 - q_d [m s-1]: Drainage rate (positive downward)
 - q_fc [m s-1]: Drainage rate that defines field capacity, default 1.15741e-09 unless psi_fc is given
@@ -1230,6 +1286,9 @@ Format: id [SI unit]: name
 - T_m [K]: Mean temperature
 - T_i [K]: Initial temperature
 - T_sf [K]: Temperature of the soil surface
+- T_amp [K]: Mean air temperature of the previous month
+- T_amn [K]: Mean air temperature of the next month
+- T_amo [K]: Mean air temperature of the month
 - T_air [K]: Air temperature
 - A_T [K]: Amplitude of the surface temperature
 - A_T1 [K]: Temperature amplitude at the upper depth
@@ -1238,6 +1297,8 @@ Format: id [SI unit]: name
 - P_d [s]: Period of the temperature wave
 - omega_T [s-1]: Angular frequency of the temperature wave
 - d_T [m]: Damping depth
+- h_up [m]: Pressure head at the upper of two sensors
+- h_lo [m]: Pressure head at the lower of two sensors
 - dz_T [m]: Vertical distance between two sensors
 - t_lag [s]: Time lag between two sensors
 - z_b [m]: Height above the lower end of the layer
@@ -1281,7 +1342,15 @@ Format: id [SI unit]: name
 - eps_sf [1]: Emissivity of the soil surface
 - eps_at [1]: Emissivity of the sky
 - eps_b [1]: Apparent (bulk) relative permittivity
-- eps_w [1]: Relative permittivity of water, default 80.1
+- eps_w [1]: Relative permittivity of water, default 80.1 unless T is given
+- eps_wf [1]: Real part of the permittivity of free water at the frequency f_em
+- eps_winf [1]: Permittivity of water at very high frequency, default 4.9
+- f_rw [s-1]: Relaxation frequency of water
+- eps_bw [1]: Relative permittivity of bound water
+- theta_bw [m3 m-3]: Volume fraction of bound water
+- d_bw [m]: Thickness of the layer of bound water on particle surfaces
+- f_cut [s-1]: Frequency below which water relaxes as bound water, default 1e+09
+- alpha_mx [1]: Geometry exponent of a dielectric mixing model
 - eps_s [1]: Relative permittivity of solids
 - t_2 [s]: Two-way travel time along the probe
 - eps_0 [S s m-1]: Permittivity of vacuum = 8.8541878188e-12
@@ -1405,9 +1474,19 @@ Format: id [SI unit]: name
 - f_e [1]: Fraction of sorption sites at equilibrium
 - k_kin [s-1]: Rate coefficient of slow sorption
 - mu_s [s-1]: First-order decay coefficient (loss per volume of solution, divided by c)
+- t_href [s]: Half-life in soil at the reference temperature and water content
+- m_p0 [kg kg-1]: Initial amount of a parent compound per mass of soil
+- m_d0 [kg kg-1]: Initial amount of a daughter compound per mass of soil, default 0
+- m_dt [kg kg-1]: Amount of a daughter compound per mass of soil
+- k_pd [s-1]: First-order rate coefficient of the parent compound
+- k_dd [s-1]: First-order rate coefficient of the daughter compound
+- f_fm [1]: Fraction of the parent that forms the daughter, default 1
+- c_clp [kg m-3]: Chloride concentration of precipitation with dry deposition
+- c_cls [kg m-3]: Chloride concentration of soil water below the roots
 - t_half [s]: Half-life in soil
 - tau_w [1]: Tortuosity factor in soil water
 - D_0s [m2 s-1]: Diffusivity of a solute in free water
+- d_trv [m]: Travel distance of a solute
 - alpha_L [m]: Dispersivity along the flow
 - alpha_T [m]: Dispersivity across the flow
 - D_h [m2 s-1]: Dispersion coefficient along the flow (per area of water)
@@ -1430,6 +1509,10 @@ Format: id [SI unit]: name
 - t_r [s]: Unit of time of the travel time distribution, default 86400
 - Pe [1]: Peclet number
 - N_pv [1]: Pore volumes
+- t_mf [s]: Mean arrival time of a solute pulse in the effluent
+- t_mr [s]: Mean arrival time of a solute pulse in the soil water
+- s2_tf [s2]: Variance of the arrival time of a solute pulse in the effluent
+- s2_tr [s2]: Variance of the arrival time of a solute pulse in the soil water
 - t_tr [s]: Travel time of a solute
 - F_L [1]: Fraction of a solute that survives its travel
 - G_US [1]: Groundwater ubiquity score
@@ -1728,6 +1811,25 @@ Format: id [SI unit]: name
 - topp1980: Topp, G.C., Davis, J.L., Annan, A.P. 1980. Electromagnetic determination of soil water content: Measurements in coaxial transmission lines. Water Resour. Res. 16:574-582. doi:10.1029/wr016i003p00574
 - tuller1999: Tuller, M., Or, D., Dudley, L.M. 1999. Adsorption and capillary condensation in porous media: Liquid retention and interfacial configurations in angular pores. Water Resour. Res. 35:1949-1964. doi:10.1029/1999wr900098
 - twarakavi2009: Twarakavi, N.K.C., Sakai, M., Šimůnek, J. 2009. An objective analysis of the dynamic nature of field capacity. Water Resour. Res. 45:W10410. doi:10.1029/2009wr007944
+- toride1996: Toride, N., Leij, F.J. 1996. Convective-dispersive stream tube model for field-scale solute transport: I. Moment analysis. Soil Sci. Soc. Am. J. 60:342-352. doi:10.2136/sssaj1996.03615995006000020004x
+- leij1995: Leij, F.J., Toride, N. 1995. Discrete time- and length-averaged solutions of the advection-dispersion equation. Water Resour. Res. 31:1713-1724. doi:10.1029/95WR00502
+- iaea2002: International Atomic Energy Agency 2002. Neutron and gamma probes: their use in agronomy. Training Course Series 16, IAEA, Vienna.
+- cooper1980: Cooper, J.D. 1980. Measurement of moisture fluxes in unsaturated soil in Thetford Forest. Report 66, Institute of Hydrology, Wallingford.
+- morelseytoux1996: Morel-Seytoux, H.J., et al. 1996. Parameter equivalence for the Brooks-Corey and van Genuchten soil characteristics: Preserving the effective capillary drive. Water Resour. Res. 32:1251-1258. doi:10.1029/96WR00069
+- neitsch2011: Neitsch, S.L., et al. 2011. Soil and Water Assessment Tool theoretical documentation, version 2009. Technical Report 406, Texas Water Resources Institute, College Station, TX.
+- nrcs2004: USDA Natural Resources Conservation Service 2004. Estimation of direct runoff from storm rainfall. National Engineering Handbook, Part 630 Hydrology, Chapter 10, Washington, DC.
+- anderholm1994: Anderholm, S.K. 1994. Ground-water recharge near Santa Fe, north-central New Mexico. Water-Resources Investigations Report 94-4078, U.S. Geological Survey.
+- allison1978: Allison, G.B., Hughes, M.W. 1978. The use of environmental chloride and tritium to estimate total recharge to an unconfined aquifer. Australian Journal of Soil Research 16:181-195. doi:10.1071/SR9780181
+- efsa2008: EFSA Panel on Plant Protection Products and their Residues 2008. Opinion on the default Q10 value used to describe the temperature effect on transformation rates of pesticides in soil. The EFSA Journal 622:1-32. doi:10.2903/j.efsa.2008.622
+- focus2014: FOCUS Work Group on Degradation Kinetics 2014. Generic guidance for estimating persistence and degradation kinetics from environmental fate studies on pesticides in EU registration, version 1.1. European Commission, FOCUS.
+- bateman1910: Bateman, H. 1910. The solution of a system of differential equations occurring in the theory of radio-active transformations. Proceedings of the Cambridge Philosophical Society 15:423-427.
+- vanderborght2007: Vanderborght, J., Vereecken, H. 2007. Review of dispersivities for transport modeling in soils. Vadose Zone Journal 6:29-52. doi:10.2136/vzj2006.0096
+- dobson1985: Dobson, M.C., et al. 1985. Microwave dielectric behavior of wet soil, Part II: Dielectric mixing models. IEEE Transactions on Geoscience and Remote Sensing GE-23:35-46. doi:10.1109/TGRS.1985.289498
+- or1999: Or, D., Wraith, J.M. 1999. Temperature effects on soil bulk dielectric permittivity measured by time domain reflectometry: A physical model. Water Resour. Res. 35:371-383. doi:10.1029/1998WR900008
+- campbell1990: Campbell, J.E. 1990. Dielectric properties and influence of conductivity in soils at one to fifty megahertz. Soil Sci. Soc. Am. J. 54:332-341. doi:10.2136/sssaj1990.03615995005400020006x
+- birchak1974: Birchak, J.R., et al. 1974. High dielectric constant microwave probes for sensing soil moisture. Proceedings of the IEEE 62:93-98. doi:10.1109/PROC.1974.9388
+- deloor1964: de Loor, G.P. 1964. Dielectric properties of heterogeneous mixtures. Applied Scientific Research, Section B 3:479-482.
+- vandenhonert1948: van den Honert, T.H. 1948. Water transport in plants as a catenary process. Discussions of the Faraday Society 3:146-153. doi:10.1039/df9480300146
 - vangenuchten1980: van Genuchten, M.Th. 1980. A closed-form equation for predicting the hydraulic conductivity of unsaturated soils. Soil Sci. Soc. Am. J. 44:892-898. doi:10.2136/sssaj1980.03615995004400050002x
 - vangenuchten1987: van Genuchten, M.Th. 1987. A numerical model for water and solute movement in and below the root zone. Research Report 121, U.S. Salinity Laboratory, USDA-ARS, Riverside, CA.
 - vargaftik1983: Vargaftik, N.B., Volkov, B.N., Voljak, L.D. 1983. International tables of the surface tension of water. Journal of Physical and Chemical Reference Data 12:817-820. doi:10.1063/1.555688

@@ -65,6 +65,238 @@
   tests:
     - {given: {eps_b: 15.483895, phi: 0.45, eps_s: 4, eps_w: 80.1}, expect: 0.3, kind: hand}
 
+- id: water_permittivity_temperature
+  name: Permittivity of water from temperature
+  layer: constitutive
+  basis: regression
+  topic: Electromagnetic sensing
+  domains: [water, heat]
+  expr: 'eps_w = 78.54*(1 - 4.579e-3*(T - 25) + 1.19e-5*(T - 25)**2 - 2.8e-8*(T - 25)**3)'
+  units: {eps_w: '1', T: degC}
+  valid: ['T >= 0', 'T <= 100']
+  source: [or1999]
+  note: >-
+    The static relative permittivity of pure water, after Weast (1986), as given by Or and Wraith (1999) Eq. 1. It falls by about 0.4 per
+    degree, so a sensor reads drier as the soil warms unless bound water is released.
+  tests:
+    - {given: {T: 25 degC}, expect: 78.54, kind: exact}
+    - {given: {T: 0 degC}, expect: 88, rtol: 0.002, kind: published, why: About 88 at 0 C (Hasted, 1973, in Campbell, 1990)}
+    - {given: {T: 85 degC}, expect: 60, rtol: 0.003, kind: published, why: About 60 at 85 C (Hasted, 1973, in Campbell, 1990)}
+
+- id: debye_water_permittivity
+  name: Permittivity of free water at a frequency
+  known_as: Debye
+  layer: constitutive
+  basis: theory
+  topic: Electromagnetic sensing
+  domains: [water]
+  expr: 'eps_wf = eps_winf + (eps_w - eps_winf)/(1 + (f_em/f_rw)**2)'
+  requires: ['f_rw > 0']
+  source: [dobson1985, or1999]
+  note: >-
+    The real part of the Debye relaxation of water (Dobson et al., 1985, Eq. 23; Or and Wraith, 1999, Eq. A4, with 2*pi*f*tau = f/f_rw).
+    Near the static value eps_w below about 1 GHz; at microwave frequencies use eps_wf in place of eps_w in a mixing model. Salinity adds
+    loss to the imaginary part but changes the real part little.
+  tests:
+    - {given: {eps_w: 79.32, eps_winf: 4.25, f_em: 1 GHz, f_rw: 17.11 GHz}, expect: 79.0644, rtol: 1.0e-5, kind: hand, why: Water at 20 C from Or and Wraith (1999) Table 2}
+    - {given: {eps_w: 79.32, eps_winf: 4.25, f_em: 17.11 GHz, f_rw: 17.11 GHz}, expect: 41.785, kind: exact, why: Halfway at the relaxation frequency}
+
+- id: birchak_mixing
+  name: Dielectric mixing model with a geometry exponent
+  known_as: Birchak, alpha model
+  layer: estimation
+  basis: semi_empirical
+  topic: Electromagnetic sensing
+  domains: [water, soil]
+  expr: 'eps_b = ((1 - phi)*eps_s**alpha_mx + phi - theta + theta*eps_w**alpha_mx)**(1/alpha_mx)'
+  inverse: {theta: '(eps_b**alpha_mx - (1 - phi)*eps_s**alpha_mx - phi)/(eps_w**alpha_mx - 1)'}
+  requires: ['abs(alpha_mx) > 0']
+  source: [birchak1974, dobson1985]
+  note: >-
+    Solids, air (permittivity 1), and water, each weighted by its volume fraction (Dobson et al., 1985, Eqs. 25-26). With alpha_mx = 1/2 it
+    is dielectric_mixing; with 1/3 it is the model of Looyenga used by Campbell (1990). For bound water use birchak_mixing_bound.
+  tests:
+    - {given: {phi: 0.5, eps_s: 4.7, theta: 0.3, eps_w: 80, alpha_mx: 0.5}, expect: 15.7391, rtol: 1.0e-5, kind: hand, why: The same as dielectric_mixing}
+    - {given: {phi: 0.45, eps_s: 4.7, theta: 0.25, eps_w: 80, alpha_mx: 0.65}, expect: 15.8206, rtol: 1.0e-5, kind: hand}
+    - {given: {phi: 0.31, eps_s: 7, theta: 0.31, eps_w: 80, alpha_mx: 0.333333333}, expect: 18.7294, rtol: 1.0e-5, kind: hand, why: The saturated silt of Campbell (1990), who printed 19.8}
+
+- id: birchak_mixing_bound
+  name: Dielectric mixing model with bound water
+  known_as: Birchak, alpha model
+  layer: estimation
+  basis: semi_empirical
+  topic: Electromagnetic sensing
+  domains: [water, soil]
+  expr: 'eps_b = ((1 - phi)*eps_s**alpha_mx + phi - theta + (theta - theta_bw)*eps_w**alpha_mx + theta_bw*eps_bw**alpha_mx)**(1/alpha_mx)'
+  inverse: {theta: '(eps_b**alpha_mx - (1 - phi)*eps_s**alpha_mx - phi + theta_bw*(eps_w**alpha_mx - eps_bw**alpha_mx))/(eps_w**alpha_mx - 1)'}
+  requires: ['abs(alpha_mx) > 0', 'theta_bw <= theta']
+  derived_from: [birchak_mixing]
+  source: [or1999, dobson1985]
+  note: >-
+    Or and Wraith (1999) Eq. 9. Bound water near particle surfaces has a lower permittivity than free water, so soils with a large specific
+    surface read drier than their water content; as they warm, bound water is released and the reading can rise.
+  tests:
+    - {given: {phi: 0.48, eps_s: 4, theta: 0.13, theta_bw: 0.05, eps_w: 80, eps_bw: 12, alpha_mx: 0.63}, expect: 6.02312, rtol: 1.0e-5, kind: hand}
+    - {given: {phi: 0.5, eps_s: 5, theta: 0.3, theta_bw: 0.1, eps_w: 78, eps_bw: 35, alpha_mx: 0.65}, expect: 15.8552, rtol: 1.0e-5, kind: hand}
+
+- id: de_loor_mixing
+  name: Dielectric mixing model of disc-shaped inclusions with bound water
+  known_as: de Loor
+  layer: estimation
+  basis: theory
+  topic: Electromagnetic sensing
+  domains: [water, soil]
+  expr: >-
+    eps_b = (3*eps_s + 2*(theta - theta_bw)*(eps_w - eps_s) + 2*theta_bw*(eps_bw - eps_s) + 2*(phi - theta)*(1 - eps_s))/(3 +
+    (theta - theta_bw)*(eps_s/eps_w - 1) + theta_bw*(eps_s/eps_bw - 1) + (phi - theta)*(eps_s - 1))
+  requires: ['theta_bw <= theta', 'theta <= phi']
+  source: [deloor1964, dobson1985, or1999]
+  note: >-
+    Solids as the host, with randomly oriented discs of free water, bound water, and air (permittivity 1) (Dobson et al., 1985, Eq. 21; Or
+    and Wraith, 1999, Eq. 8). It needs no fitted exponent. Written with real permittivities, which ignores loss.
+  tests:
+    - {given: {phi: 0.5, eps_s: 5, theta: 0, theta_bw: 0, eps_w: 80, eps_bw: 35}, expect: 2.2, kind: exact, why: Dry soil}
+    - {given: {phi: 0.48, eps_s: 4, theta: 0.13, theta_bw: 0.05, eps_w: 80, eps_bw: 12}, expect: 5.80105, rtol: 1.0e-5, kind: hand}
+    - {given: {phi: 0.5, eps_s: 5, theta: 0.3, theta_bw: 0.1, eps_w: 78, eps_bw: 35}, expect: 13.7790, rtol: 1.0e-5, kind: hand}
+
+- id: bound_water_fraction
+  name: Volume fraction of bound water from the specific surface
+  layer: constitutive
+  basis: theory
+  topic: Electromagnetic sensing
+  domains: [water, soil]
+  expr: 'theta_bw = min(theta, d_bw*a_m*rho_b)'
+  source: [dobson1985, or1999]
+  note: >-
+    A layer of uniform thickness d_bw on all particle surfaces (Dobson et al., 1985, Eqs. 3-4; Or and Wraith, 1999, Eq. 7). Until it is
+    filled all the water is bound.
+  tests:
+    - {given: {theta: 0.3, d_bw: 0.3 nm, a_m: 252 m2 g-1, rho_b: 1000 kg m-3}, expect: 0.0756, rtol: 1.0e-6, kind: published, why: Dobson et al. (1985) Table I, silty clay, per mass of soil}
+    - {given: {theta: 0.3, d_bw: 0.3 nm, a_m: 52 m2 g-1, rho_b: 1000 kg m-3}, expect: 0.0156, rtol: 1.0e-6, kind: published, why: Table I, sandy loam}
+    - {given: {theta: 0.05, d_bw: 0.3 nm, a_m: 252 m2 g-1, rho_b: 1200 kg m-3}, expect: 0.05, kind: exact, why: All the water is bound}
+
+- id: bound_water_thickness
+  name: Thickness of bound water from temperature
+  known_as: Or and Wraith
+  layer: constitutive
+  basis: theory
+  topic: Electromagnetic sensing
+  domains: [water, heat]
+  expr: 'd_bw = 1.621e-7/(T*log(1.380649e-23*T/(8*pi**2*(2.5e-10)**3*9.5e-7*f_cut)) - 2047)'
+  units: {d_bw: m, T: K, f_cut: Hz}
+  valid: ['T >= 270', 'T <= 350']
+  source: [or1999]
+  note: >-
+    Water within this distance of a clay surface is too viscous to rotate at the frequency f_cut, so a sensor working above it sees it as
+    bound. From the viscosity profile near clay (Low, 1976) and the Debye relaxation time, with a molecular radius of 0.25 nm (Or and Wraith,
+    1999, Eq. 6). The layer thins as the soil warms. Of the order of 0.2 to 1 nm.
+  tests:
+    - {given: {T: 295 K, f_cut: 1 GHz}, expect: 0.452478 nm, rtol: 1.0e-5, kind: hand}
+    - {given: {T: 275 K, f_cut: 1 GHz}, expect: 0.921673 nm, rtol: 1.0e-5, kind: hand}
+    - {given: {T: 315 K, f_cut: 0.8 GHz}, expect: 0.264752 nm, rtol: 1.0e-5, kind: hand}
+
+- id: specific_surface_smectitic
+  name: Specific surface from clay content where smectite is present
+  layer: estimation
+  basis: regression
+  topic: Electromagnetic sensing
+  domains: [soil]
+  expr: 'a_m = 5.65*f_clay - 18.9'
+  units: {a_m: m2 g-1, f_clay: '%'}
+  valid: ['f_clay >= 5', 'f_clay <= 70']
+  conditions: The clay fraction is a mixture of montmorillonite and kaolinite.
+  source: [or1999]
+  note: Or and Wraith (1999) Fig. 10, from soils in Israel, Denmark, and Canada (r2 = 0.94).
+  tests:
+    - {given: {f_clay: 20 %}, expect: 94.1 m2 g-1, kind: exact}
+
+- id: specific_surface_kaolinitic
+  name: Specific surface from clay content in kaolinitic soils
+  layer: estimation
+  basis: regression
+  topic: Electromagnetic sensing
+  domains: [soil]
+  expr: 'a_m = 1.87*f_clay + 6.0'
+  units: {a_m: m2 g-1, f_clay: '%'}
+  valid: ['f_clay <= 80']
+  conditions: The clay fraction is dominated by kaolinite and illite.
+  source: [or1999]
+  note: Or and Wraith (1999) Fig. 10 (r2 = 0.82). The Oxisol of their study, with 70% clay, had 40 m2/g.
+  tests:
+    - {given: {f_clay: 20 %}, expect: 43.4 m2 g-1, kind: exact}
+
+- id: solid_permittivity_density
+  name: Permittivity of soil solids from particle density
+  layer: estimation
+  basis: regression
+  topic: Electromagnetic sensing
+  domains: [soil]
+  expr: 'eps_s = (1.01 + 0.44*rho_s)**2 - 0.062'
+  units: {eps_s: '1', rho_s: g cm-3}
+  conditions: Dry mineral soil at microwave frequencies.
+  source: [dobson1985]
+  note: Dobson et al. (1985) Eq. 22, fitted to dry soils from 1.4 to 18 GHz.
+  tests:
+    - {given: {rho_s: 2.66 g cm-3}, expect: 4.7, rtol: 0.002, kind: published, why: Dobson et al. (1985) give about 4.7}
+
+- id: dobson_permittivity
+  name: Real permittivity of moist soil at microwave frequencies
+  known_as: Dobson
+  layer: estimation
+  basis: semi_empirical
+  topic: Electromagnetic sensing
+  domains: [water, soil]
+  expr: 'eps_r = (1 + rho_b/rho_s*(eps_s**0.65 - 1) + theta**((127.48 - 0.519*f_sand - 0.152*f_clay)/100)*eps_wf**0.65 - theta)**(1/0.65)'
+  units: {eps_r: '1', rho_b: g cm-3, rho_s: g cm-3, eps_s: '1', theta: '1', eps_wf: '1', f_sand: '%', f_clay: '%'}
+  requires: ['theta > 0']
+  conditions: Frequencies from 1.4 to 18 GHz; best above 4 GHz.
+  derived_from: [birchak_mixing]
+  source: [dobson1985]
+  note: >-
+    The semiempirical model of Dobson et al. (1985), Eqs. 28 and 30: a mixing model with exponent 0.65 in which the exponent of theta (beta)
+    depends on texture and stands in for bound water. Use eps_wf from debye_water_permittivity at the frequency of interest.
+  tests:
+    - {given: {rho_b: 1.4 g cm-3, rho_s: 2.66 g cm-3, eps_s: 4.69214, theta: 0.25, eps_wf: 75, f_sand: 51.51 %, f_clay: 13.43 %}, expect: 15.2383, rtol: 1.0e-5, kind: hand, why: Texture of the sandy loam of Dobson et al.}
+    - {given: {rho_b: 1.2 g cm-3, rho_s: 2.56 g cm-3, eps_s: 4.50220, theta: 0.3, eps_wf: 60, f_sand: 5.02 %, f_clay: 47.38 %}, expect: 11.7087, rtol: 1.0e-5, kind: hand, why: Texture of their silty clay}
+
+- id: campbell_permittivity_50mhz
+  name: Real permittivity of soil at 50 MHz from water content
+  known_as: Campbell
+  layer: estimation
+  basis: regression
+  topic: Electromagnetic sensing
+  domains: [water]
+  expr: 'eps_r = 3.27 + 0.488*theta - 0.0121*theta**2 + 3.69e-4*theta**3'
+  units: {eps_r: '1', theta: '%'}
+  valid: ['theta <= 50']
+  conditions: Frequency near 50 MHz.
+  source: [campbell1990]
+  note: >-
+    Campbell (1990) Eq. 6, six soils from sand to clay (r2 = 0.943); close to the equation of Topp et al. (1980). At 20% water the soils
+    ranged from 8.2 to 13.2.
+  tests:
+    - {given: {theta: 20 %}, expect: 11.142, kind: exact}
+    - {given: {theta: 35 %}, expect: 21.348375, kind: exact}
+
+- id: campbell_permittivity_1mhz
+  name: Real permittivity of soil at 1 MHz from water content
+  known_as: Campbell
+  layer: estimation
+  basis: regression
+  topic: Electromagnetic sensing
+  domains: [water, solute]
+  expr: 'eps_r = 3.52 + 1.73*theta - 0.0843*theta**2 + 1.69e-3*theta**3'
+  units: {eps_r: '1', theta: '%'}
+  valid: ['theta <= 50']
+  conditions: Frequency near 1 MHz.
+  source: [campbell1990]
+  note: >-
+    Campbell (1990) Eq. 7 (r2 = 0.873). At low frequency the conductivity of the soil water raises the real permittivity, so soils differ
+    much more: at 20% water from 11.2 to 28.4, and clays exceed 90 near saturation.
+  tests:
+    - {given: {theta: 20 %}, expect: 17.92, kind: exact}
+    - {given: {theta: 35 %}, expect: 33.26125, kind: exact}
+
 - id: apparent_permittivity_lossy
   name: Apparent permittivity of a conductive soil
   layer: constitutive

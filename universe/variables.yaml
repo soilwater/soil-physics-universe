@@ -140,6 +140,11 @@ h_r:    {name: Relative humidity of soil air, latex: 'h_{r}', unit: Pa Pa-1, kin
 
 # ---- retention parameters ---------------------------------------------------------------------
 alpha_vg: {name: van Genuchten α, latex: '\alpha', unit: m-1, kind: parameter, model: van_genuchten, range: [0, null], show: cm-1}
+alpha_vgw: {name: van Genuchten α of the main wetting curve, latex: '\alpha^{w}', unit: m-1, kind: parameter, model: van_genuchten, range: [0, null], show: cm-1}
+theta_sw: {name: Saturated water content of the main wetting curve, latex: '\theta_{s}^{w}', unit: m3 m-3, kind: parameter, range: [0, 1], note: 'Below that of the main drying curve when air is trapped during wetting.'}
+theta_rv: {name: Water content at the last reversal, latex: '\theta_{\Delta}', unit: m3 m-3, kind: state, state_of: theta, range: [0, 1]}
+h_rv:   {name: Pressure head at the last reversal, latex: 'h_{\Delta}', unit: m, kind: state, state_of: h, show: cm}
+theta_ssc: {name: Saturated water content of a wetting scanning curve, latex: '\theta_{s}^{*}', unit: m3 m-3, kind: state, range: [0, 1]}
 n_vg:   {name: van Genuchten n, latex: 'n', unit: '1', kind: parameter, model: van_genuchten, range: [1, null]}
 m_vg:   {name: van Genuchten m, latex: 'm', unit: '1', kind: parameter, model: van_genuchten, range: [0, null]}
 h_s:    {name: Ippisch-Vogel-Bastian air-entry suction, latex: 'h_{s}', unit: m, kind: parameter, model: van_genuchten_air_entry, range: [0, null], show: cm}
@@ -259,6 +264,8 @@ WUE_l:  {name: Water use efficiency of a leaf (moles of carbon dioxide per mole 
 c_dr:   {name: Relative drop of carbon dioxide from the air to the inside of the leaf, latex: 'c', unit: '1', kind: parameter, range: [0, 1]}
 p_CO2:  {name: Partial pressure of carbon dioxide in the air, latex: 'p_{c}', unit: Pa, kind: state, range: [0, null]}
 e_l:    {name: Saturation vapor pressure at the temperature of the leaf, latex: 'e_{l}', unit: Pa, kind: state, range: [0, null], show: kPa}
+CN_dry: {name: Runoff curve number for dry antecedent conditions (I), latex: '\mathrm{CN}_{I}', unit: '1', kind: state, range: [0, 100]}
+CN_wet: {name: Runoff curve number for wet antecedent conditions (III), latex: '\mathrm{CN}_{III}', unit: '1', kind: state, range: [0, 100]}
 CN:     {name: Runoff curve number, latex: '\mathrm{CN}', unit: '1', kind: parameter, range: [0, 100]}
 f_ia:   {name: Initial abstraction as a fraction of the retention (0.2 for the usual CN tables), latex: '\lambda', unit: '1', kind: parameter, range: [0, 1], default: 0.2}
 API:    {name: Antecedent precipitation index, latex: 'A_{p}', unit: m, kind: state, range: [0, null], show: mm}
@@ -324,6 +331,13 @@ a_rt:   {name: 'Distance from the root where the water content equals the mean, 
 Phi_rt: {name: Matric flux potential at the root surface, latex: '\Phi_{0}', unit: m2 s-1, kind: state, state_of: Phi_m, range: [0, null], show: cm2 d-1}
 Phi_b:  {name: Matric flux potential of the soil at its mean water content, latex: '\Phi_{s}', unit: m2 s-1, kind: state, state_of: Phi_m, range: [0, null], show: cm2 d-1}
 T_p:    {name: Potential transpiration rate, latex: 'T_{p}', unit: m s-1, kind: parameter, range: [0, null], show: mm d-1}
+psi_sr: {name: Water potential of the soil at the roots, latex: '\psi_{s}', unit: Pa, kind: state, range: [null, 0], show: MPa}
+psi_lw: {name: Water potential of the leaf cells, latex: '\psi_{l}', unit: Pa, kind: state, range: [null, 0], show: MPa}
+psi_ar: {name: Water potential of the air, latex: '\psi_{a}', unit: Pa, kind: state, range: [null, 0], show: MPa}
+R_rc:   {name: Resistance of the root cells to the flow of water, latex: 'R_{r}', unit: Pa s m-1, kind: parameter, range: [0, null], note: 'Per area of ground, so that the flow is a rate of transpiration.'}
+R_xy:   {name: Resistance of the xylem to the flow of water, latex: 'R_{x}', unit: Pa s m-1, kind: parameter, range: [0, null], note: 'Per area of ground.'}
+R_lc:   {name: Resistance of the leaf cells to the flow of water, latex: 'R_{l}', unit: Pa s m-1, kind: parameter, range: [0, null], note: 'Per area of ground.'}
+R_gp:   {name: Resistance of the stomata and the air layer to the flow of water vapor, latex: 'R_{g}', unit: Pa s m-1, kind: parameter, range: [0, null], note: 'Per area of ground, with the vapor expressed by its water potential.'}
 T_a:    {name: Actual transpiration rate, latex: 'T_{a}', unit: m s-1, kind: state, range: [0, null], show: mm d-1}
 q_d:    {name: Drainage rate (positive downward), latex: 'q_{d}', unit: m s-1, kind: state, range: [0, null], show: mm d-1}
 q_fc:   {name: Drainage rate that defines field capacity, latex: 'q_{fc}', unit: m s-1, kind: parameter, range: [0, null], default: 1.1574074e-9, unless: [psi_fc], show: cm d-1}
@@ -446,6 +460,9 @@ T_2:    {name: Temperature at the upper end, latex: 'T_{2}', unit: K, kind: stat
 T_m:    {name: Mean temperature, latex: 'T_{m}', unit: K, kind: state, range: [173.15, 373.15], state_of: T, show: degC}
 T_i:    {name: Initial temperature, latex: 'T_{i}', unit: K, kind: state, range: [173.15, 373.15], state_of: T, show: degC}
 T_sf:   {name: Temperature of the soil surface, latex: 'T_{0}', unit: K, kind: state, range: [173.15, 373.15], state_of: T, show: degC}
+T_amp:  {name: Mean air temperature of the previous month, latex: 'T_{m,i-1}', unit: K, kind: state, range: [173.15, 373.15], show: degC}
+T_amn:  {name: Mean air temperature of the next month, latex: 'T_{m,i+1}', unit: K, kind: state, range: [173.15, 373.15], show: degC}
+T_amo:  {name: Mean air temperature of the month, latex: 'T_{m,i}', unit: K, kind: state, range: [173.15, 373.15], show: degC}
 T_air:  {name: Air temperature, latex: 'T_{a}', unit: K, kind: state, range: [173.15, 373.15], show: degC}
 A_T:    {name: Amplitude of the surface temperature, latex: 'A_{0}', unit: K, kind: parameter, range: [0, null], difference: true}
 A_T1:   {name: Temperature amplitude at the upper depth, latex: 'A_{1}', unit: K, kind: state, range: [0, null], difference: true}
@@ -454,6 +471,8 @@ phi_T:  {name: Phase of the surface temperature, latex: '\varphi', unit: '1', ki
 P_d:    {name: Period of the temperature wave, latex: 'P', unit: s, kind: parameter, range: [0, null], show: h}
 omega_T: {name: Angular frequency of the temperature wave, latex: '\omega', unit: s-1, kind: parameter, range: [0, null]}
 d_T:    {name: Damping depth, latex: 'd', unit: m, kind: state, range: [0, null], show: cm}
+h_up:   {name: Pressure head at the upper of two sensors, latex: 'h_{u}', unit: m, kind: state, state_of: h, show: cm}
+h_lo:   {name: Pressure head at the lower of two sensors, latex: 'h_{l}', unit: m, kind: state, state_of: h, show: cm}
 dz_T:   {name: Vertical distance between two sensors, latex: '\Delta z', unit: m, kind: parameter, range: [0, null], show: cm}
 t_lag:  {name: Time lag between two sensors, latex: '\Delta t', unit: s, kind: state, range: [0, null], show: h}
 z_b:    {name: Height above the lower end of the layer, latex: 'z_{b}', unit: m, kind: coordinate, range: [0, null], show: cm}
@@ -499,7 +518,15 @@ eps_at: {name: Emissivity of the sky, latex: '\varepsilon_{a}', unit: '1', kind:
 
 # ---- sensing -----------------------------------------------------------------------------------------
 eps_b:  {name: Apparent (bulk) relative permittivity, latex: '\varepsilon_{b}', unit: '1', kind: state, range: [1, 1000], note: 'Can exceed the permittivity of water in soils that conduct electricity, at low frequency.'}
-eps_w:  {name: Relative permittivity of water, latex: '\varepsilon_{w}', unit: '1', kind: parameter, range: [1, 100], default: 80.1}
+eps_w:  {name: Relative permittivity of water, latex: '\varepsilon_{w}', unit: '1', kind: parameter, range: [1, 100], default: 80.1, unless: [T], note: 'The static value, which holds below about 1 GHz. The default is for 20 C; give T to compute it.'}
+eps_wf: {name: Real part of the permittivity of free water at the frequency f_em, latex: "\\varepsilon'_{fw}", unit: '1', kind: state, range: [1, 100]}
+eps_winf: {name: Permittivity of water at very high frequency, latex: '\varepsilon_{w\infty}', unit: '1', kind: parameter, range: [1, 10], default: 4.9}
+f_rw:   {name: Relaxation frequency of water, latex: 'f_{rel}', unit: s-1, kind: parameter, range: [0, null], show: GHz, note: 'About 9 GHz at 0 C, 17 GHz at 20 C, and 41 GHz at 60 C (Or and Wraith, 1999, Table 2).'}
+eps_bw: {name: Relative permittivity of bound water, latex: '\varepsilon_{bw}', unit: '1', kind: parameter, range: [1, 100], note: 'No default. Between that of ice (3) and of free water; Or and Wraith (1999) used 12, Dobson et al. (1985) found a real part of 20 to 40 at microwave frequencies.'}
+theta_bw: {name: Volume fraction of bound water, latex: '\theta_{bw}', unit: m3 m-3, kind: state, range: [0, 1]}
+d_bw:   {name: Thickness of the layer of bound water on particle surfaces, latex: 'd_{bw}', unit: m, kind: state, range: [0, null], show: nm, note: 'Dobson et al. (1985) used 0.3 nm, about one molecule.'}
+f_cut:  {name: Frequency below which water relaxes as bound water, latex: 'f^{*}', unit: s-1, kind: parameter, range: [0, null], default: 1.0e+9, show: GHz, note: 'Or and Wraith (1999) used 1 GHz for time domain reflectometry and suggested 0.5 to 1 GHz.'}
+alpha_mx: {name: Geometry exponent of a dielectric mixing model, latex: '\alpha', unit: '1', kind: parameter, range: [-1, 1], note: 'No default. 1/2 is the refractive index model (Roth et al., 1990), 1/3 that of Looyenga; Dobson et al. (1985) fitted 0.65 at microwave frequencies and Or and Wraith (1999) 0.6 to 0.65 for TDR.'}
 eps_s:  {name: Relative permittivity of solids, latex: '\varepsilon_{s}', unit: '1', kind: parameter, range: [1, 20]}
 t_2:    {name: Two-way travel time along the probe, latex: 't_{2}', unit: s, kind: state, range: [0, null], show: ns}
 eps_0:  {name: Permittivity of vacuum, latex: '\varepsilon_{0}', unit: S s m-1, kind: constant, value: 8.8541878188e-12}
@@ -629,9 +656,19 @@ R_f:    {name: Retardation factor, latex: 'R', unit: '1', kind: parameter, range
 f_e:    {name: Fraction of sorption sites at equilibrium, latex: 'f', unit: '1', kind: parameter, range: [0, 1]}
 k_kin:  {name: Rate coefficient of slow sorption, latex: 'k_{k}', unit: s-1, kind: parameter, range: [0, null], show: d-1}
 mu_s:   {name: 'First-order decay coefficient (loss per volume of solution, divided by c)', latex: '\mu', unit: s-1, kind: parameter, range: [0, null], show: d-1}
+t_href: {name: Half-life in soil at the reference temperature and water content, latex: 't_{1/2,r}', unit: s, kind: parameter, state_of: t_half, range: [0, null], show: d, note: 'In EU registration the reference is 20 C and the water content at pF 2 (10 kPa).'}
+m_p0:   {name: Initial amount of a parent compound per mass of soil, latex: 'M_{p0}', unit: kg kg-1, kind: parameter, range: [0, null], show: mg kg-1}
+m_d0:   {name: Initial amount of a daughter compound per mass of soil, latex: 'M_{d0}', unit: kg kg-1, kind: parameter, range: [0, null], default: 0.0, show: mg kg-1}
+m_dt:   {name: Amount of a daughter compound per mass of soil, latex: 'M_{d}', unit: kg kg-1, kind: state, range: [0, null], show: mg kg-1}
+k_pd:   {name: First-order rate coefficient of the parent compound, latex: 'k_{p}', unit: s-1, kind: parameter, range: [0, null], show: d-1}
+k_dd:   {name: First-order rate coefficient of the daughter compound, latex: 'k_{d}', unit: s-1, kind: parameter, range: [0, null], show: d-1}
+f_fm:   {name: Fraction of the parent that forms the daughter, latex: 'f_{f}', unit: '1', kind: parameter, range: [0, 1], default: 1.0}
+c_clp:  {name: Chloride concentration of precipitation with dry deposition, latex: 'C_{p}', unit: kg m-3, kind: parameter, range: [0, null], show: mg L-1}
+c_cls:  {name: Chloride concentration of soil water below the roots, latex: 'C_{s}', unit: kg m-3, kind: state, range: [0, null], show: mg L-1}
 t_half: {name: Half-life in soil, latex: 't_{1/2}', unit: s, kind: parameter, range: [0, null], show: d}
 tau_w:  {name: Tortuosity factor in soil water, latex: '\tau_{w}', unit: '1', kind: state, range: [0, 1]}
 D_0s:   {name: Diffusivity of a solute in free water, latex: 'D_{0w}', unit: m2 s-1, kind: parameter, range: [0, null], show: cm2 d-1}
+d_trv:  {name: Travel distance of a solute, latex: 'd', unit: m, kind: parameter, range: [0, null], show: cm}
 alpha_L: {name: Dispersivity along the flow, latex: '\alpha_{L}', unit: m, kind: parameter, range: [0, null], show: cm}
 alpha_T: {name: Dispersivity across the flow, latex: '\alpha_{T}', unit: m, kind: parameter, range: [0, null], show: cm}
 D_h:    {name: Dispersion coefficient along the flow (per area of water), latex: 'D', unit: m2 s-1, kind: parameter, range: [0, null], show: cm2 d-1}
@@ -654,6 +691,10 @@ L_ref:    {name: Reference depth of the travel time distribution, latex: 'L_{r}'
 t_r:    {name: Unit of time of the travel time distribution, latex: 't_{r}', unit: s, kind: parameter, range: [0, null], default: 86400.0, show: d}
 Pe:     {name: Peclet number, latex: '\mathrm{Pe}', unit: '1', kind: state, range: [0, null]}
 N_pv:   {name: Pore volumes, latex: 'N_{pv}', unit: '1', kind: state, range: [0, null]}
+t_mf:   {name: Mean arrival time of a solute pulse in the effluent, latex: '\bar{t}_{f}', unit: s, kind: state, range: [0, null], show: d}
+t_mr:   {name: Mean arrival time of a solute pulse in the soil water, latex: '\bar{t}_{r}', unit: s, kind: state, range: [0, null], show: d}
+s2_tf:  {name: Variance of the arrival time of a solute pulse in the effluent, latex: '\sigma_{f}^{2}', unit: s2, kind: state, range: [0, null], show: d2}
+s2_tr:  {name: Variance of the arrival time of a solute pulse in the soil water, latex: '\sigma_{r}^{2}', unit: s2, kind: state, range: [0, null], show: d2}
 t_tr:   {name: Travel time of a solute, latex: 't_{tr}', unit: s, kind: state, range: [0, null], show: d}
 F_L:    {name: Fraction of a solute that survives its travel, latex: 'F', unit: '1', kind: state, range: [0, 1]}
 G_US:   {name: Groundwater ubiquity score, latex: '\mathrm{GUS}', unit: '1', kind: state}
