@@ -209,13 +209,38 @@ function webOfEquation(id) {
   };
 }
 
-/** A search box that moves the Web or the Map to a variable or an equation. */
-const PLACES = Object.fromEntries([...Object.entries(V).map(([k, v]) => [`${v.name} [${k}]`, k]), ...UNIVERSE.equations.map(e => [`${e.name} [${e.id}]`, e.id])]);
+/** A search box that moves the Web or the Map to a variable or an equation, with the matches listed as you type. */
+const PLACES = [...Object.entries(V).map(([k, v]) => [v.name, k, "variable"]), ...UNIVERSE.equations.map(e => [e.name, e.id, "equation"])];
 function goTo(view) {
-  if (!$("places")) document.body.append(element("datalist", { id: "places" }, ...Object.keys(PLACES).map(value => element("option", { value }))));
-  const search = element("input", { type: "search", list: "places", placeholder: "Go to a variable or an equation", "aria-label": "Go to a variable or an equation" });
-  search.addEventListener("change", () => { if (PLACES[search.value]) { location.hash = `#/${view}/${PLACES[search.value]}`; search.value = ""; } });
-  return search;
+  const search = element("input", { type: "search", placeholder: "Find a variable or an equation", "aria-label": "Find a variable or an equation", autocomplete: "off",
+    role: "combobox", "aria-expanded": "false", "aria-controls": `places-${view}` });
+  const list = element("ul", { class: "places", id: `places-${view}`, role: "listbox", hidden: "" });
+  let found = [], at = 0;
+  const go = i => { if (!found[i]) return; location.hash = `#/${view}/${found[i][1]}`; search.value = ""; show(); search.blur(); };
+  function show() {
+    const words = search.value.toLowerCase().split(/\s+/).filter(Boolean), start = words.join(" ");
+    found = !words.length ? [] : PLACES.filter(([name, id]) => words.every(w => `${name} ${id}`.toLowerCase().includes(w)))     // every word, in any order
+      .sort((x, y) => y[0].toLowerCase().startsWith(start) - x[0].toLowerCase().startsWith(start) || x[0].length - y[0].length).slice(0, 8);     // names that begin with it first, then the shortest
+    at = 0;
+    list.replaceChildren(...(found.length ? found.map(([name, id, kind], i) => {
+      const item = element("li", { role: "option", "aria-selected": String(i === at) }, name, element("small", {}, `${kind} · ${id}`));
+      item.addEventListener("mousedown", e => { e.preventDefault(); go(i); });
+      return item;
+    }) : words.length ? [element("li", { class: "none" }, "Nothing matches")] : []));
+    list.hidden = !words.length; search.setAttribute("aria-expanded", String(!list.hidden));
+  }
+  const mark = () => [...list.children].forEach((li, i) => li.setAttribute("aria-selected", String(i === at)));
+  search.addEventListener("input", show);
+  search.addEventListener("blur", () => { list.hidden = true; search.setAttribute("aria-expanded", "false"); });
+  search.addEventListener("focus", show);
+  search.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { at = (at + (e.key === "ArrowDown" ? 1 : -1) + found.length) % Math.max(1, found.length); mark(); }
+    else if (e.key === "Enter") go(at);
+    else if (e.key === "Escape") { search.value = ""; show(); }
+    else return;
+    e.preventDefault();
+  });
+  return element("div", { class: "find" }, search, list);
 }
 
 function renderWeb(id) {
@@ -266,6 +291,7 @@ function route() {
   const [, view, id] = location.hash.split("/");
   const name = ["soils", "variables", "web", "map", "use", "about"].includes(view) ? view : "equations";
   for (const v of ["equations", "soils", "variables", "web", "map", "use", "about"]) $(v).hidden = v !== name;
+  document.body.classList.toggle("space", name === "map");               // the map is dark, like the opening page
   window.scrollTo(0, 0);
   $("detail").scrollTop = 0;
   document.querySelectorAll("nav a").forEach(a => a.dataset.view === name ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));

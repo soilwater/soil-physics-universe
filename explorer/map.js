@@ -38,6 +38,7 @@ function layout(depth = false) {
   }));
   nodes.forEach((n, i) => {                                             // what is written under every name: a variable is in so many equations, an equation is linked to so many others
     const many = n.variable ? n.count : linked[i].size - 1, other = n.variable ? "" : "other ";
+    n.many = many;
     n.links = `${n.variable ? "in" : "linked to"} ${many > 0 ? many : "no"} ${other}equation${many === 1 ? "" : "s"}`;
   });
 
@@ -78,7 +79,7 @@ function buildMap() {
   const middle = ["x", "y", "z"].map(k => { const v = nodes.map(n => n[k]); return (Math.min(...v) + Math.max(...v)) / 2; });
   const spread = nodes.map(n => Math.hypot(n.x - middle[0], n.y - middle[1], n.z - middle[2])).sort((a, b) => a - b), radius = spread[Math.floor(spread.length * 0.99)];     // a few points far out do not shrink the rest
   const canvas = element("canvas", { tabindex: "0", role: "img", "aria-label": "Map of the equations in three dimensions. Drag to turn it, scroll to zoom, select a point to read it. The Equations and Web pages hold the same information as text." });
-  const pen = canvas.getContext("2d"), tip = element("div", { class: "map-tip", "aria-hidden": "true" }), panel = element("aside", { class: "map-panel" });
+  const pen = canvas.getContext("2d"), tip = element("div", { class: "map-tip", "aria-hidden": "true" }), panel = element("aside", { class: "map-panel", "aria-label": "The selected point", hidden: "" });
   const lights = Object.fromEntries(Object.entries(GLOW).map(([f, c]) => [f, glowSprite(c)]));
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const specks = Array.from({ length: 320 }, (_, i) => ({ x: Math.abs(Math.sin(i * 91.7) * 43758.5 % 1), y: Math.abs(Math.sin(i * 12.9) * 24634.6 % 1), far: Math.abs(Math.sin(i * 3.3) * 9631.1 % 1), phase: i % 7 }));
@@ -93,7 +94,7 @@ function buildMap() {
   const cam = structuredClone(home), aim = structuredClone(home);
   const STEP = 4200, REST = 1500;                                       // ms: one step of the walk; the pause after a touch before the map moves by itself
   let web = 1;                                                          // the strength of the links, from the slider
-  let W = 1, H = 1, scale = 1, hovered = null, selected = null, marked = null, off = new Set(), touched = -1e9, spin = 0, running = false, last = 0, clock = 0;
+  let W = 1, H = 1, CX = 0.5, free = 1, scale = 1, hovered = null, selected = null, marked = null, off = new Set(), touched = -1e9, spin = 0, running = false, last = 0, clock = 0;
   let kin = null;                                                       // with an equation selected: the other equations that share one of its variables
   let paused = false, moved = 0;                                        // the pause button; moved is the clock of the motions of its own, stopped by the pause
   const still = () => calm.matches || paused;
@@ -106,13 +107,13 @@ function buildMap() {
   };
   function project() {
     const { right, down, back } = axes(), eye = radius * 3.2, bob = calm.matches ? 0 : 1;      // the bob follows moved, so a pause holds it where it is
-    scale = Math.min(W * 0.48, H * 0.52) / radius * cam.zoom;
-    const unit = 1.25 * Math.max(1.7, Math.min(3.6, Math.min(W * 0.48, H * 0.52) / radius * 4.2)) * Math.min(2.6, Math.sqrt(Math.max(1, cam.zoom)));
+    scale = Math.min(free * 0.48, H * 0.52) / radius * cam.zoom;
+    const unit = 1.25 * Math.max(1.7, Math.min(3.6, Math.min(free * 0.48, H * 0.52) / radius * 4.2)) * Math.min(2.6, Math.sqrt(Math.max(1, cam.zoom)));
     nodes.forEach((n, i) => {
       const x = n.x - cam.pivot[0], y = n.y - cam.pivot[1], z = n.z - cam.pivot[2];
       n.depth = x * back[0] + y * back[1] + z * back[2];
       n.f = eye / (eye + n.depth);
-      n.sx = W / 2 + (x * right[0] + y * right[1] + z * right[2]) * n.f * scale;
+      n.sx = CX + (x * right[0] + y * right[1] + z * right[2]) * n.f * scale;
       n.sy = H / 2 + (x * down[0] + y * down[1] + z * down[2]) * n.f * scale + bob * 2.5 * Math.sin(moved / 1900 + i);
       n.unit = unit * n.f; n.r = n.unit * n.weight;
     });
@@ -219,6 +220,7 @@ function buildMap() {
     pen.globalAlpha = 1;
     if (selected !== null) names(at, lit); else if (at === null && cam.zoom > 1.25) names(null, null);
     label(hovered ?? at);
+    readout(hovered ?? selected);
   }
 
   function names(at, lit) {                                             // the most used names first; a name that would cover another waits for a closer view
@@ -272,15 +274,10 @@ function buildMap() {
 
   // ---- reading it --------------------------------------------------------------------------------
   function describe(id) {
-    if (!id) {
-      panel.replaceChildren(element("h2", {}, "How to read it"), element("p", {}, "Each light is an equation. Its colors are the fields it belongs to, so a point with two colors couples two fields."),
-        element("p", {}, "Grey points are variables, with lines to the equations that contain them. A line straight between two equations means that one is derived from the other. Constants, time, and coordinates are left out, because they touch almost everything."),
-        element("p", {}, "Each field is gathered around a place of its own to make the map easier to read. The shared variables alone pull the fields apart too, about three times less, with water in the middle touching all of them."),
-        element("p", {}, "Drag to turn the map, scroll or pinch to zoom, and drag with the right button or with Shift to move it. Select a point to read it: its links light up and the rest fades. The arrow keys turn the map too, and Pause stops its motion."));
-      return;
-    }
-    const e = EQUATIONS[id];
-    panel.replaceChildren(element("h2", {}, e ? nameOf(e) : [symbol(id), " ", V[id].name]), ...(e
+    panel.hidden = !id; frame();
+    if (!id) return;
+    const e = EQUATIONS[id], close = element("a", { class: "map-close", href: "#/map", "aria-label": "Close" }, "×");
+    panel.replaceChildren(close, element("h2", {}, e ? nameOf(e) : [symbol(id), " ", V[id].name]), ...(e
       ? [element("p", { class: "quiet" }, `${e.domains.map(capital).join(", ")} · ${nodes[place[id]].links}`), element("div", { class: "formula" }, math(e.mathml, true)),
         element("p", {}, element("a", { href: `#/eq/${id}` }, "Full record"), " · ", element("a", { href: `#/web/${id}` }, "Web")),
         element("h3", {}, "Variables"), element("ul", {}, ...e.variables.map(v => element("li", {}, element("a", { href: `#/map/${v}` }, V[v].name))))]
@@ -300,9 +297,9 @@ function buildMap() {
     wake();
   }
   function reset() { Object.assign(aim, structuredClone(home)); spin = 0; phase = 0; sway = null; touched = -1e9; if (selected !== null || marked) location.hash = "#/map"; }
-  function zoom(factor, px = W / 2, py = H / 2) {                       // keeps the point under the pointer in place
+  function zoom(factor, px = CX, py = H / 2) {                       // keeps the point under the pointer in place
     const before = scale, next = Math.min(12, Math.max(0.35, aim.zoom * factor)), after = before * next / cam.zoom, { right, down } = axes();
-    for (let k = 0; k < 3; k++) aim.pivot[k] += (right[k] * (px - W / 2) + down[k] * (py - H / 2)) * (1 / before - 1 / after);
+    for (let k = 0; k < 3; k++) aim.pivot[k] += (right[k] * (px - CX) + down[k] * (py - H / 2)) * (1 / before - 1 / after);
     aim.zoom = next; touched = clock;
   }
   function pan(dx, dy) {
@@ -376,8 +373,10 @@ function buildMap() {
     e.preventDefault(); touched = clock;
   });
 
+  // ---- the sidebar: the legend, the controls, what is under the pointer, and how to read it ---------------
   const keys = Object.keys(FIELDS).map(f => {
-    const b = element("button", { type: "button", "aria-pressed": "true" }, element("span", { class: `key ${f}` }), `${capital(f === "solute" ? "solutes" : f)} (${UNIVERSE.equations.filter(e => e.domains.includes(f)).length})`);
+    const b = element("button", { type: "button", class: "map-key", "aria-pressed": "true" }, element("span", { class: `key ${f}` }), capital(f === "solute" ? "solutes" : f),
+      element("span", { class: "map-count" }, String(UNIVERSE.equations.filter(e => e.domains.includes(f)).length)));
     b.addEventListener("click", () => {
       if (off.has(f)) off.delete(f); else off.add(f);
       if (off.size === Object.keys(FIELDS).length) off.clear();
@@ -388,19 +387,74 @@ function buildMap() {
   });
   const slider = element("input", { type: "range", min: "0", max: "3", step: "0.05", value: "1", "aria-label": "Strength of the links" });
   slider.addEventListener("input", () => { web = Number(slider.value); });
-  const tool = (text, label, action) => { const b = element("button", { type: "button", "aria-label": label }, text); b.addEventListener("click", action); return b; };
+  const tool = (text, label, action) => { const b = element("button", { type: "button", "aria-label": label, title: label }, text); b.addEventListener("click", action); return b; };
   const hold = tool("Pause", "Pause the motion", () => {                // stops the walk, the sway, and the twinkle; dragging and zooming still work
     paused = !paused; hold.textContent = paused ? "Play" : "Pause"; hold.setAttribute("aria-label", paused ? "Play the motion" : "Pause the motion");
   });
-  const bar = element("div", { class: "map-bar" }, ...keys, element("span", { class: "quiet" }, element("span", { class: "key soil" }), "soil only"),
-    element("label", { class: "map-web" }, "Links ", slider), goTo("map"), tool("+", "Zoom in", () => zoom(1.4)), tool("−", "Zoom out", () => zoom(1 / 1.4)), hold, tool("Reset view", "Reset view", reset));
+  const meter = element("div", { class: "map-meter" });
+  const side = element("aside", { class: "map-side", "aria-label": "Legend and controls of the map" },
+    element("section", {}, element("h2", {}, "Fields"), element("div", { class: "map-keys" }, ...keys),
+      element("ul", { class: "map-legend" },
+        element("li", {}, element("span", { class: "key soil" }), "Soil only"),
+        element("li", {}, element("span", { class: "key split" }), "Two colors: couples two fields"),
+        element("li", {}, element("span", { class: "key variable" }), "Variable shared by equations"))),
+    element("section", {}, element("h2", {}, "Controls"), goTo("map"),
+      element("label", { class: "map-web" }, "Links", slider),
+      element("div", { class: "map-tools" }, tool("+", "Zoom in", () => zoom(1.4)), tool("−", "Zoom out", () => zoom(1 / 1.4)), hold, tool("Reset", "Reset view", reset))),
+    element("section", {}, meter),
+    element("details", { class: "map-help" }, element("summary", {}, "How to read it"),
+      element("p", {}, "Each light is an equation. Its colors are the fields it belongs to, so a point with two colors couples two fields."),
+      element("p", {}, "Grey points are variables, with lines to the equations that contain them. A line straight between two equations means that one is derived from the other. Constants, time, and coordinates are left out, because they touch almost everything."),
+      element("p", {}, "Each field is gathered around a place of its own to make the map easier to read. The shared variables alone pull the fields apart too, about three times less, with water in the middle touching all of them."),
+      element("p", {}, "Drag to turn the map, scroll or pinch to zoom, and drag with the right button or with Shift to move it. Select a point to read it: its links light up and the rest fades. The arrow keys turn the map too, and Pause stops its motion. Left alone, the map walks from equation to equation through the variables they share.")));
+  const fold = element("button", { type: "button", class: "map-fold", "aria-expanded": "true", "aria-label": "Hide the panel", title: "Hide the panel" }, "‹");
+  fold.addEventListener("click", () => {
+    const open = side.hidden; side.hidden = !open;
+    fold.setAttribute("aria-expanded", String(open)); fold.textContent = open ? "‹" : "›";
+    fold.setAttribute("aria-label", open ? "Hide the panel" : "Show the panel"); fold.title = fold.getAttribute("aria-label");
+    frame();
+  });
+
+  const total = { variables: nodes.filter(n => n.variable).length, links: pairs.length };
+  const dot = f => element("span", { class: `key ${f}` });
+  function readout(i) {                                                 // what is in the light: under the pointer, selected, or where the walk has gone
+    const kind = i === null ? "all" : i === hovered ? "hover" : "selected", key = `${kind} ${i}`;
+    if (meter.dataset.key === key) return;
+    meter.dataset.key = key;
+    const rows = (...pairs) => element("dl", {}, ...pairs.filter(Boolean).flatMap(([k, v]) => [element("dt", {}, k), element("dd", {}, v)]));
+    const head = { all: "The collection", hover: "Under the pointer", selected: "Selected" }[kind];
+    if (i === null) {
+      meter.replaceChildren(element("h2", {}, head), rows(["Equations", String(UNIVERSE.equations.length)], ["Shared variables", String(total.variables)], ["Links", String(total.links)]),
+        element("p", { class: "map-hint" }, "Hover over a point to read it here."));
+      return;
+    }
+    const n = nodes[i];
+    if (n.variable) {
+      const v = V[n.id], reach = new Set(near[i].flatMap(([k]) => nodes[k].fields || []));
+      meter.replaceChildren(element("h2", {}, head), element("p", { class: "map-name" }, v.name),
+        rows(["Symbol", symbol(n.id)], ["Unit", plainUnit(v.unit) || "none"], ["In", `${n.count} equations`], reach.size && ["Fields", element("span", {}, ...[...reach].map(dot))]));
+      return;
+    }
+    const e = EQUATIONS[n.id];
+    meter.replaceChildren(element("h2", {}, head), element("p", { class: "map-name" }, n.name),
+      rows(["Fields", element("span", {}, ...(n.fields.length ? n.fields : ["soil"]).map(dot), " ", e.domains.map(capital).join(", "))], ["Topic", e.topic],
+        ["Kind", LAYERS[e.layer]], ["Variables", String(e.variables.length)], ["Linked to", `${n.many} equations`]));
+  }
+
   const field = element("div", { class: "map-field" }, canvas, tip);
-  $("map").replaceChildren(bar, field, panel);
+  $("map").replaceChildren(field, side, fold, panel);
+  function frame() {                                                    // the map is centered in the part of the screen that nothing covers
+    const box = field.getBoundingClientRect(), left = side.hidden ? 0 : Math.max(0, side.getBoundingClientRect().right - box.left),
+      right = panel.hidden ? 0 : Math.max(0, box.right - panel.getBoundingClientRect().left), narrow = W < 760;
+    const l = narrow ? 0 : left, r = narrow ? 0 : right;
+    free = Math.max(W * 0.4, W - l - r); CX = l + (W - l - r) / 2;
+    wake();
+  }
   const fit = () => {
     W = field.clientWidth || 1; H = field.clientHeight || 1;
     canvas.width = Math.round(W * devicePixelRatio); canvas.height = Math.round(H * devicePixelRatio);
     canvas.style.width = `${W}px`; canvas.style.height = `${H}px`;
-    wake();
+    frame();
   };
   new ResizeObserver(fit).observe(field);
   fit();
