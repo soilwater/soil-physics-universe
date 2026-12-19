@@ -483,6 +483,35 @@ sensor_calibration_square_root:
     CS655, Kargas and Soulis: [-0.115, 0.0989, -0.0572, 1]
     CS659, permittivity only: [-0.0843, 0.0889, 0, 1]
 
+sensor_calibration_literature:
+  name: Published square-root calibrations of the CS655 and the TDR315
+  model: any
+  source: [caldwell2018, singh2019]
+  fitted_to: packed columns of five soils of Texas and five soils of Nebraska
+  note: >-
+    For square_root_calibration, and with the last two columns for conductivity_corrected_calibration with conductivity in dS m-1. Texas: Table 4 of Caldwell et al. (2018), CS655 while water infiltrated from above, errors (RMSE) of 0.007 to 0.019
+    by soil and 0.028 for the five soils together (0.027 with conductivity). Nebraska: Table 3 of Singh et al. (2019), soils with 5 to 49% clay drying at 35 C, errors of 0.007 to 0.018. In both studies the slope is lowest in the soils with most
+    clay, so no single row serves all soils.
+  columns: {a_t: '1', b_t: '1', c_ec: '1', n_ec: '1'}
+  soils:
+    CS655, Texas, Bastrop loamy fine sand: [-0.100, 0.092, 0, 1]
+    CS655, Texas, Hensley loam: [-0.132, 0.104, 0, 1]
+    CS655, Texas, Purves clay: [-0.042, 0.077, 0, 1]
+    CS655, Texas, Oakalla silty clay loam: [-0.105, 0.105, 0, 1]
+    CS655, Texas, Luckenbach clay loam: [-0.012, 0.077, 0, 1]
+    CS655, Texas, five soils: [-0.081, 0.093, 0, 1]
+    CS655, Texas, five soils, with conductivity: [-0.081, 0.085, 0.031, 0.5]
+    CS655, Nebraska, Valent sand: [-0.170, 0.112, 0, 1]
+    CS655, Nebraska, Cozad sandy clay loam: [-0.176, 0.120, 0, 1]
+    CS655, Nebraska, Kuma clay loam: [-0.179, 0.110, 0, 1]
+    CS655, Nebraska, Hastings silty clay: [-0.131, 0.085, 0, 1]
+    CS655, Nebraska, Wymore silty clay: [-0.118, 0.087, 0, 1]
+    TDR315, Nebraska, Valent sand: [-0.187, 0.115, 0, 1]
+    TDR315, Nebraska, Cozad sandy clay loam: [-0.233, 0.141, 0, 1]
+    TDR315, Nebraska, Kuma clay loam: [-0.168, 0.120, 0, 1]
+    TDR315, Nebraska, Hastings silty clay: [-0.035, 0.087, 0, 1]
+    TDR315, Nebraska, Wymore silty clay: [-0.058, 0.092, 0, 1]
+
 sensor_calibration_polynomial:
   name: Linear and cubic calibrations of soil moisture sensors
   model: any

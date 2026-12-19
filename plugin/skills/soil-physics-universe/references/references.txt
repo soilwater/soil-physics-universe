@@ -101,6 +101,11 @@ The sources of the equations, soil data, and datasets in llms.txt, by the key gi
 - ledieu1986: Ledieu, J., et al. 1986. A method of measuring soil moisture by time-domain reflectometry. Journal of Hydrology 88:319-328. doi:10.1016/0022-1694(86)90097-1
 - evett2005: Evett, S.R., Tolk, J.A., Howell, T.A. 2005. Time domain reflectometry laboratory calibration in travel time, bulk electrical conductivity, and effective frequency. Vadose Zone Journal 4:1020-1029. doi:10.2136/vzj2005.0046
 - kargas2019: Kargas, G., Soulis, K.X. 2019. Performance evaluation of a recently developed soil water content, dielectric permittivity, and bulk electrical conductivity electromagnetic sensor. Agricultural Water Management 213:568-579. doi:10.1016/j.agwat.2018.11.002
+- malicki1996: Malicki, M.A., Plagge, R., Roth, C.H. 1996. Improving the calibration of dielectric TDR soil moisture determination taking into account the solid soil. European Journal of Soil Science 47:357-366. doi:10.1111/j.1365-2389.1996.tb01409.x
+- topp1998: Topp, G.C., Reynolds, W.D. 1998. Time domain reflectometry: a seminal technique for measuring mass and energy in soil. Soil and Tillage Research 47:125-132. doi:10.1016/S0167-1987(98)00083-X
+- kelleners2005: Kelleners, T.J., et al. 2005. Improved interpretation of water content reflectometer measurements in soils. Soil Sci. Soc. Am. J. 69:1684-1690. doi:10.2136/sssaj2005.0023
+- caldwell2018: Caldwell, T.G., et al. 2018. Field and laboratory evaluation of the CS655 soil water content sensor. Vadose Zone Journal 17:170214. doi:10.2136/vzj2017.12.0214
+- singh2019: Singh, J., et al. 2019. Quantifying and correcting for clay content effects on soil water measurement by reflectometers. Agricultural Water Management 216:390-399. doi:10.1016/j.agwat.2019.02.024
 - schaap1997: Schaap, M.G., de Lange, L., Heimovaara, T.J. 1997. TDR calibration of organic forest floor media. Soil Technology 11:205-217. doi:10.1016/s0933-3630(96)00128-6
 - patrignani2022: Patrignani, A., et al. 2022. Calibration and validation of soil water reflectometers. Vadose Zone Journal 21:e20190. doi:10.1002/vzj2.20190
 - cominelli2024: Cominelli, S., et al. 2024. Calibration of TEROS 10 and TEROS 12 electromagnetic soil moisture sensors. Soil Sci. Soc. Am. J. 88:2104-2122. doi:10.1002/saj2.20777

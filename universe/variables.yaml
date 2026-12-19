@@ -521,14 +521,15 @@ eps_b:  {name: Apparent (bulk) relative permittivity, latex: '\varepsilon_{b}', 
 eps_w:  {name: Relative permittivity of water, latex: '\varepsilon_{w}', unit: '1', kind: parameter, range: [1, 100], default: 80.1, unless: [T], note: 'The static value, which holds below about 1 GHz. The default is for 20 C; give T to compute it.'}
 eps_wf: {name: Real part of the permittivity of free water at the frequency f_em, latex: "\\varepsilon'_{fw}", unit: '1', kind: state, range: [1, 100]}
 eps_winf: {name: Permittivity of water at very high frequency, latex: '\varepsilon_{w\infty}', unit: '1', kind: parameter, range: [1, 10], default: 4.9}
-f_rw:   {name: Relaxation frequency of water, latex: 'f_{rel}', unit: s-1, kind: parameter, range: [0, null], show: GHz, note: 'About 9 GHz at 0 C, 17 GHz at 20 C, and 41 GHz at 60 C (Or and Wraith, 1999, Table 2).'}
+f_rw:   {name: Relaxation frequency of water, latex: 'f_{rel}', unit: s-1, kind: parameter, range: [0, null], show: GHz, note: 'About 9 GHz at 0 C, 17 GHz at 20 C, and 41 GHz at 60 C (Or and Wraith, 1999, Table 2). water_relaxation_frequency gives it from 0 to 40 C.'}
 eps_bw: {name: Relative permittivity of bound water, latex: '\varepsilon_{bw}', unit: '1', kind: parameter, range: [1, 100], note: 'No default. Between that of ice (3) and of free water; Or and Wraith (1999) used 12, Dobson et al. (1985) found a real part of 20 to 40 at microwave frequencies.'}
 theta_bw: {name: Volume fraction of bound water, latex: '\theta_{bw}', unit: m3 m-3, kind: state, range: [0, 1]}
 d_bw:   {name: Thickness of the layer of bound water on particle surfaces, latex: 'd_{bw}', unit: m, kind: state, range: [0, null], show: nm, note: 'Dobson et al. (1985) used 0.3 nm, about one molecule.'}
 f_cut:  {name: Frequency below which water relaxes as bound water, latex: 'f^{*}', unit: s-1, kind: parameter, range: [0, null], default: 1.0e+9, show: GHz, note: 'Or and Wraith (1999) used 1 GHz for time domain reflectometry and suggested 0.5 to 1 GHz.'}
-alpha_mx: {name: Geometry exponent of a dielectric mixing model, latex: '\alpha', unit: '1', kind: parameter, range: [-1, 1], note: 'No default. 1/2 is the refractive index model (Roth et al., 1990), 1/3 that of Looyenga; Dobson et al. (1985) fitted 0.65 at microwave frequencies and Or and Wraith (1999) 0.6 to 0.65 for TDR.'}
+alpha_mx: {name: Geometry exponent of a dielectric mixing model, latex: '\alpha', unit: '1', kind: parameter, range: [-1, 1], note: 'No default. 1/2 is the refractive index model (Birchak et al., 1974), 1/3 that of Looyenga; Roth et al. (1990) fitted 0.46 for TDR, Dobson et al. (1985) 0.65 at microwave frequencies, and Or and Wraith (1999) 0.55 to 0.65 for TDR.'}
 eps_s:  {name: Relative permittivity of solids, latex: '\varepsilon_{s}', unit: '1', kind: parameter, range: [1, 20]}
 t_2:    {name: Two-way travel time along the probe, latex: 't_{2}', unit: s, kind: state, range: [0, null], show: ns}
+t_rise: {name: Rise time of a voltage pulse (10 to 90%), latex: 't_{r}', unit: s, kind: parameter, range: [0, null], show: ns}
 eps_0:  {name: Permittivity of vacuum, latex: '\varepsilon_{0}', unit: S s m-1, kind: constant, value: 8.8541878188e-12}
 eps_r:  {name: Real part of the relative permittivity, latex: "\\varepsilon'", unit: '1', kind: state, range: [1, 100]}
 eps_l:  {name: Permittivity loss by relaxation, latex: "\\varepsilon''", unit: '1', kind: parameter, range: [0, null], default: 0.0, note: 'Imaginary part of the permittivity without the share of electrical conduction, for example from bound water.'}

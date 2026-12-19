@@ -8,8 +8,8 @@
   domains: [water]
   expr: 'eps_b = (c_0*t_2/(2*L_p))**2'
   inverse: {t_2: '2*L_p*sqrt(eps_b)/c_0'}
-  source: [topp1980]
-  note: For time domain reflectometry, where the pulse travels the probe twice. Assumes negligible electrical loss.
+  source: [topp1980, ledieu1986]
+  note: For time domain reflectometry, where the pulse travels the probe twice. The result is the apparent permittivity, which is close to the real part only where electrical loss is small (apparent_permittivity_lossy).
   tests:
     - {given: {t_2: 4 ns, L_p: 15 cm}, expect: 15.97787, kind: hand}
 
@@ -25,6 +25,7 @@
   note: For mineral soils. Underestimates water content in organic soils and in soils rich in fine clay. Not the exact inverse of the companion equation. Made for reflectometry at high frequency; with the CS655 (50-200 MHz) it read too wet above 0.3 in fine-textured soils (Patrignani et al., 2022).
   tests:
     - {given: {eps_b: 20}, expect: 0.3454, kind: hand}
+    - {given: {eps_b: 18.14}, expect: 0.321, atol: 0.0005, kind: published, why: "Table 1 of Rosenbaum et al. (2010), Vadose Zone Journal 9:181-186"}
 
 - id: topp_permittivity
   name: Topp equation for permittivity
@@ -47,10 +48,36 @@
   expr: 'theta = a_t + b_t*sqrt(eps_b)'
   inverse: {eps_b: '((theta - a_t)/b_t)**2'}
   requires: ['b_t > 0']
-  source: [ledieu1986]
-  note: The linear form for soil-specific calibration. Ledieu et al. found b = 0.1138 and a = -0.1758 for mineral soils.
+  source: [ledieu1986, topp1998, kelleners2005]
+  note: >-
+    The linear form for soil-specific calibration. Ledieu et al. (1986, Eq. 10) fitted water content to the travel time in a 30-cm probe, in one loam packed to 1.38 to 1.78 g cm-3 that held 0.105 to 0.365 of water (error 0.013). Written for
+    permittivity, their fit is b = 0.1138 and a = -0.1758. With b = 0.115 and a = -0.176 (Topp and Reynolds, 1998) the line is within 0.01 of the Topp equation between 0.05 and 0.45 (Kelleners et al., 2005). Fits for the CS655 and the TDR315 in ten soils are in the soil
+    set sensor_calibration_literature; where bulk density is known, see density_corrected_calibration.
   tests:
-    - {given: {a_t: -0.1758, b_t: 0.1138, eps_b: 16}, expect: 0.2794, kind: hand}
+    - {given: {a_t: -0.1758, b_t: 0.1138, eps_b: 16}, expect: 0.2794, kind: hand, why: "Eq. 10 of Ledieu et al. (1986) at a travel time of 8 ns in their 30-cm probe: 27.94%"}
+    - {given: {a_t: -0.176, b_t: 0.115, eps_b: 16.8891}, expect: 0.3, atol: 0.01, kind: published, why: "Within 0.01 of the Topp equation (Kelleners et al., 2005); 16.8891 is topp_permittivity at 0.3"}
+
+- id: density_corrected_calibration
+  name: Water content from permittivity and bulk density
+  known_as: Malicki
+  layer: estimation
+  basis: regression
+  topic: Electromagnetic sensing
+  domains: [water, soil]
+  expr: 'theta = (sqrt(eps_b) - 0.819 - 0.168*rho_b - 0.159*rho_b**2)/(7.17 + 1.18*rho_b)'
+  inverse: {eps_b: '(0.819 + 0.168*rho_b + 0.159*rho_b**2 + (7.17 + 1.18*rho_b)*theta)**2'}
+  units: {theta: '1', eps_b: '1', rho_b: g cm-3}
+  valid: ['rho_b <= 1.8', 'theta <= 0.8']
+  source: [malicki1996]
+  fitted_to: 894 readings by time domain reflectometry in mineral soils, organic soils, and other porous materials
+  note: >-
+    Eq. 10 of Malicki et al. (1996). At the same water content a denser soil reads a higher permittivity, so a calibration without density errs when it is used at another density: one fitted at 1.2 g cm-3 errs by -0.15 to +0.05 between 0.2 and
+    1.8 g cm-3. With density the error of the 894 readings fell from 0.06 to 0.03. The materials were sieved and repacked, and held up to 0.8 of water. The inverse is their Eq. 9.
+  tests:
+    - {given: {eps_b: 16, rho_b: 1.0 g cm-3}, expect: 0.3417964072, kind: hand}
+    - {given: {eps_b: 16, rho_b: 1.5 g cm-3}, expect: 0.2876118568, kind: hand, why: "The denser soil holds less water at the same reading"}
+    - {given: {eps_b: 15.8086, rho_b: 1.35 g cm-3}, expect: 0.30, atol: 0.01, kind: published, why: "Their fit to the samples of 1.3 to 1.4 g cm-3, sqrt(eps) = 1.33 + 8.82 theta (caption of Fig. 3), at 0.30"}
+    - {given: {eps_b: 21.7622, rho_b: 0.25 g cm-3}, expect: 0.50, atol: 0.01, kind: published, why: "Their fit to the samples of 0.2 to 0.3 g cm-3, sqrt(eps) = 0.830 + 7.67 theta (caption of Fig. 3), at 0.50"}
 
 - id: dielectric_mixing
   name: Three-phase dielectric mixing model
@@ -60,8 +87,10 @@
   domains: [water, soil]
   expr: 'theta = (sqrt(eps_b) - (1 - phi)*sqrt(eps_s) - phi)/(sqrt(eps_w) - 1)'
   inverse: {eps_b: '((1 - phi)*sqrt(eps_s) + theta*sqrt(eps_w) + phi - theta)**2'}
-  source: [roth1990]
-  note: The complex refractive index model (geometry exponent 1/2), with the permittivity of air set to 1.
+  source: [roth1990, birchak1974]
+  note: >-
+    The complex refractive index model (geometry exponent 1/2), with the permittivity of air set to 1. The exponent of 1/2 is that of Birchak et al. (1974). Roth et al. (1990) fitted 0.46 to 51 measurements in mineral and organic soils (use
+    birchak_mixing with alpha_mx = 0.46), with a permittivity of 3.9 for mineral solids, 5.0 for organic solids, and 80.36 for water at 20 C.
   tests:
     - {given: {eps_b: 15.483895, phi: 0.45, eps_s: 4, eps_w: 80.1}, expect: 0.3, kind: hand}
 
@@ -74,13 +103,15 @@
   expr: 'eps_w = 78.54*(1 - 4.579e-3*(T - 25) + 1.19e-5*(T - 25)**2 - 2.8e-8*(T - 25)**3)'
   units: {eps_w: '1', T: degC}
   valid: ['T >= 0', 'T <= 100']
-  source: [or1999]
+  source: [or1999, roth1990]
   note: >-
-    The static relative permittivity of pure water, after Weast (1986), as given by Or and Wraith (1999) Eq. 1. It falls by about 0.4 per
+    The static relative permittivity of pure water, after Weast (1986), as given by Or and Wraith (1999) Eq. 1. It falls by about 0.36 per
     degree, so a sensor reads drier as the soil warms unless bound water is released.
   tests:
     - {given: {T: 25 degC}, expect: 78.54, kind: exact}
+    - {given: {T: 20 degC}, expect: 80.36, rtol: 1.0e-4, kind: published, why: "Roth et al. (1990), who print the same polynomial (Eq. 8)"}
     - {given: {T: 0 degC}, expect: 88, rtol: 0.002, kind: published, why: "About 88 at 0 C (Hasted, 1973, in Campbell, 1990)"}
+    - {given: {T: 50 degC}, expect: 70.10, rtol: 1.0e-4, kind: published, why: "Paltineanu and Starr (1997), Soil Science Society of America Journal 61:1576-1585, who print the same polynomial"}
     - {given: {T: 85 degC}, expect: 60, rtol: 0.003, kind: published, why: "About 60 at 85 C (Hasted, 1973, in Campbell, 1990)"}
 
 - id: debye_water_permittivity
@@ -101,6 +132,26 @@
     - {given: {eps_w: 79.32, eps_winf: 4.25, f_em: 1 GHz, f_rw: 17.11 GHz}, expect: 79.0644, rtol: 1.0e-5, kind: hand, why: Water at 20 C from Or and Wraith (1999) Table 2}
     - {given: {eps_w: 79.32, eps_winf: 4.25, f_em: 17.11 GHz, f_rw: 17.11 GHz}, expect: 41.785, kind: exact, why: Halfway at the relaxation frequency}
 
+- id: water_relaxation_frequency
+  name: Relaxation frequency of water from temperature
+  known_as: Stogryn
+  layer: constitutive
+  basis: regression
+  topic: Electromagnetic sensing
+  domains: [water, heat]
+  expr: 'f_rw = 1/(1.1109e-10 - 3.824e-12*T + 6.938e-14*T**2 - 5.096e-16*T**3)'
+  units: {f_rw: Hz, T: degC}
+  valid: ['T >= 0', 'T <= 40']
+  source: [or1999]
+  note: >-
+    The f_rw of debye_water_permittivity, after Stogryn (1971) as printed by Or and Wraith (1999, Eq. A7), where the exponent of the last coefficient is misprinted. Within 1.3% of their Table 2 from 0 to 40 C. Not for warmer water: at 60 C it
+    gives 46.9 GHz where the table has 40.8.
+  tests:
+    - {given: {T: 0 degC}, expect: 9.001710325 GHz, kind: hand}
+    - {given: {T: 20 degC}, expect: 17.11 GHz, rtol: 0.005, kind: published, why: "Table 2 of Or and Wraith (1999) at 293 K"}
+    - {given: {T: 10 degC}, expect: 12.63 GHz, rtol: 0.01, kind: published, why: "Table 2 of Or and Wraith (1999) at 283 K"}
+    - {given: {T: 40 degC}, expect: 27.44 GHz, rtol: 0.01, kind: published, why: "Table 2 of Or and Wraith (1999) at 313 K"}
+
 - id: birchak_mixing
   name: Dielectric mixing model with a geometry exponent
   known_as: Birchak, alpha model
@@ -111,14 +162,16 @@
   expr: 'eps_b = ((1 - phi)*eps_s**alpha_mx + phi - theta + theta*eps_w**alpha_mx)**(1/alpha_mx)'
   inverse: {theta: '(eps_b**alpha_mx - (1 - phi)*eps_s**alpha_mx - phi)/(eps_w**alpha_mx - 1)'}
   requires: ['abs(alpha_mx) > 0']
-  source: [birchak1974, dobson1985]
+  source: [birchak1974, dobson1985, roth1990]
   note: >-
     Solids, air (permittivity 1), and water, each weighted by its volume fraction (Dobson et al., 1985, Eqs. 25-26). With alpha_mx = 1/2 it
-    is dielectric_mixing; with 1/3 it is the model of Looyenga used by Campbell (1990). For bound water use birchak_mixing_bound.
+    is dielectric_mixing; with 1/3 it is the model of Looyenga used by Campbell (1990). Roth et al. (1990) fitted 0.46 for reflectometry in mineral and organic soils. For bound water use birchak_mixing_bound.
   tests:
     - {given: {phi: 0.5, eps_s: 4.7, theta: 0.3, eps_w: 80, alpha_mx: 0.5}, expect: 15.7391, rtol: 1.0e-5, kind: hand, why: The same as dielectric_mixing}
     - {given: {phi: 0.45, eps_s: 4.7, theta: 0.25, eps_w: 80, alpha_mx: 0.65}, expect: 15.8206, rtol: 1.0e-5, kind: hand}
     - {given: {phi: 0.31, eps_s: 7, theta: 0.31, eps_w: 80, alpha_mx: 0.333333333}, expect: 18.7294, rtol: 1.0e-5, kind: hand, why: "The saturated silt of Campbell (1990), who printed 19.8"}
+    - {given: {phi: 0.95, eps_s: 3.857, theta: 0.93, eps_w: 80.36, alpha_mx: 0.46}, expect: 70.72, rtol: 0.01, kind: published, why: "The wet soil in Table 2 of Roth et al. (1990): a permittivity of 0.88 times that of water at 20 C"}
+    - {given: {phi: 0.4, eps_s: 3.857, theta: 0.08, eps_w: 80.36, alpha_mx: 0.46}, expect: 4.82, rtol: 0.04, kind: published, why: "The dry soil in Table 2 of Roth et al. (1990): 0.06 times that of water, printed with one digit"}
 
 - id: birchak_mixing_bound
   name: Dielectric mixing model with bound water
@@ -184,12 +237,13 @@
   domains: [water, heat]
   expr: 'd_bw = 1.621e-7/(T*log(1.380649e-23*T/(8*pi**2*(2.5e-10)**3*9.5e-7*f_cut)) - 2047)'
   units: {d_bw: m, T: K, f_cut: Hz}
-  valid: ['T >= 270', 'T <= 350']
+  valid: ['T >= 270', 'T <= 350', 'f_cut <= 1.0e9']
   source: [or1999]
   note: >-
     Water within this distance of a clay surface is too viscous to rotate at the frequency f_cut, so a sensor working above it sees it as
     bound. From the viscosity profile near clay (Low, 1976) and the Debye relaxation time, with a molecular radius of 0.25 nm (Or and Wraith,
-    1999, Eq. 6). The layer thins as the soil warms. Of the order of 0.2 to 1 nm.
+    1999, Eq. 6). The layer thins as the soil warms. Of the order of 0.2 to 1 nm. Or and Wraith take 0.8 to 1 GHz, where the reading of a reflectometer settles. Not for higher frequencies: the expression diverges at 1.6 GHz at 270 K and at
+    3.4 GHz at 295 K.
   tests:
     - {given: {T: 295 K, f_cut: 1 GHz}, expect: 0.452478 nm, rtol: 1.0e-5, kind: hand}
     - {given: {T: 275 K, f_cut: 1 GHz}, expect: 0.921673 nm, rtol: 1.0e-5, kind: hand}
@@ -206,7 +260,7 @@
   valid: ['f_clay >= 5', 'f_clay <= 70']
   conditions: The clay fraction is a mixture of montmorillonite and kaolinite.
   source: [or1999]
-  note: Or and Wraith (1999) Fig. 10, from soils in Israel, Denmark, and Canada (r2 = 0.94).
+  note: Or and Wraith (1999) Fig. 10 (r2 = 0.94), from their soils and the data of Banin and Amiel (1970), Ross (1978), and Petersen et al. (1996).
   tests:
     - {given: {f_clay: 20 %}, expect: 94.1 m2 g-1, kind: exact}
 
@@ -221,7 +275,7 @@
   valid: ['f_clay <= 80']
   conditions: The clay fraction is dominated by kaolinite and illite.
   source: [or1999]
-  note: Or and Wraith (1999) Fig. 10 (r2 = 0.82). The Oxisol of their study, with 70% clay, had 40 m2/g.
+  note: Or and Wraith (1999) Fig. 10 (r2 = 0.82). Not for every soil of this kind. The Oxisol of their study, with 70% clay, is far below the line, which gives 137 m2/g; their Table 1 has 40 m2/g and their text 80.
   tests:
     - {given: {f_clay: 20 %}, expect: 43.4 m2 g-1, kind: exact}
 
@@ -316,6 +370,24 @@
     - {given: {eps_r: 20, EC_b: 0, f_em: 100 MHz}, expect: 20, kind: exact, why: Without loss the two permittivities are equal}
     - {given: {eps_r: 4, eps_l: 3, EC_b: 0, f_em: 100 MHz}, expect: 4.5, kind: exact, why: Loss by relaxation alone}
 
+- id: rise_time_frequency
+  name: Highest frequency in a voltage pulse from its rise time
+  layer: estimation
+  basis: theory
+  topic: Electromagnetic sensing
+  domains: [water]
+  expr: 'f_em = log(9)/(2*pi*t_rise)'
+  inverse: {t_rise: 'log(9)/(2*pi*f_em)'}
+  requires: ['t_rise > 0']
+  source: [kelleners2005]
+  note: >-
+    For a sensor that sends a voltage step, with the rise time taken from 10 to 90% of the step (Kelleners et al., 2005, Eq. 4): 175 MHz for the 2 ns of the CS616 and the CS655. It is the frequency to use in apparent_permittivity_lossy. The
+    authors call the values approximate, and they refer to the pulse that enters the soil; a soil that conducts or disperses lowers the frequencies that return.
+  tests:
+    - {given: {t_rise: 2 ns}, expect: 175 MHz, rtol: 0.002, kind: published, why: "CS616 (Kelleners et al., 2005)"}
+    - {given: {t_rise: 8 ns}, expect: 44 MHz, rtol: 0.01, kind: published, why: "CS615 (Kelleners et al., 2005)"}
+    - {given: {t_rise: 0.025 ns}, expect: 14 GHz, rtol: 0.002, kind: published, why: "A cable tester with a rise time of 25 ps (Kelleners et al., 2005)"}
+
 - id: conductivity_corrected_calibration
   name: Water content from permittivity and electrical conductivity
   known_as: Evett and Kargas-Soulis
@@ -325,11 +397,12 @@
   domains: [water, solute]
   expr: 'theta = a_t + b_t*sqrt(eps_b) + c_ec*EC_b**n_ec'
   units: {theta: '1', a_t: '1', b_t: '1', eps_b: '1', c_ec: '1', EC_b: dS m-1, n_ec: '1'}
-  source: [kargas2019, evett2005, patrignani2022]
+  source: [kargas2019, evett2005, patrignani2022, caldwell2018]
   note: >-
     n_ec = 1 (the default) is the model of Kargas and Soulis (2019) and n_ec = 0.5 that of Evett et al. (2005), here with the effective frequency inside c_ec. Coefficients are in the soil set sensor_calibration_square_root. For the CS655 in 298 samples
     the linear term gave an error of 0.033 and the square root 0.036. By apparent_permittivity_lossy the square root holds only where loss is very high; between about 70 and 200 MHz a linear term is usually closer, and at lower frequencies it depends on
-    how conductivity changes with water content. c_ec is negative because conduction raises the reading.
+    how conductivity changes with water content. With n_ec = 1 c_ec is negative, because conduction raises the reading. With n_ec = 0.5 fits have given both signs: positive in all seven fits of Kargas and Soulis (2019) and in three of the five
+    soils of Caldwell et al. (2018), which those authors take as a sign that the square root is not the right form.
   tests:
     - {given: {a_t: -0.115, b_t: 0.0989, c_ec: -0.0572, eps_b: 16, EC_b: 0.5 dS m-1}, expect: 0.252, kind: hand, why: Kargas and Soulis}
     - {given: {a_t: -0.101, b_t: 0.0994, c_ec: -0.0767, n_ec: 0.5, eps_b: 16, EC_b: 0.5 dS m-1}, expect: 0.2423649099, kind: hand, why: Evett et al.}
@@ -341,15 +414,20 @@
   basis: regression
   topic: Electromagnetic sensing
   domains: [water]
-  expr: 'theta = a_t + (b_t*sqrt(eps_b))**c_t'
-  inverse: {eps_b: '((theta - a_t)**(1/c_t)/b_t)**2'}
-  requires: ['b_t > 0', 'c_t > 0', 'theta >= a_t']
+  expr: 'theta = (a_t + b_t*sqrt(eps_b))**c_t'
+  inverse: {eps_b: '((theta**(1/c_t) - a_t)/b_t)**2'}
+  requires: ['b_t > 0', 'c_t > 0', 'a_t + b_t*sqrt(eps_b) >= 0', 'theta >= 0']
   source: [patrignani2022, schaap1997]
   note: >-
-    In the form used by Patrignani et al. (2022), who found the best fit from permittivity alone with a = -0.0976, b = 0.0689, c = 0.774 for the CS655 (error 0.036) and a = -0.0974, b = 0.0735, c = 0.78 for the CS659 (0.034). Schaap et al. proposed the
-    model for organic forest soils.
+    A square-root calibration raised to a power. Schaap et al. (1997, Eq. 14) fitted a = -0.146, b = 0.133, c = 0.885 to 505 measurements in organic forest floors, because the straight line overestimates dry material. Patrignani et al.
+    (2022) found the best fit from permittivity alone with a = -0.0976, b = 0.0689, c = 0.774 for the CS655 (error 0.036) and a = -0.0974, b = 0.0735, c = 0.78 for the CS659 (0.034). Their paper prints the intercept outside the power, as
+    a + (b*sqrt(eps_b))**c. The coefficients belong to the form here, that of Schaap et al.: it gives no water at a permittivity of 2.0 (CS655) and 1.8 (CS659), that of air-dry soil, and the paper reports that this model does not
+    overestimate air-dry soil, while the printed form gives 0.07 there. Not for readings below that permittivity.
   tests:
-    - {given: {a_t: -0.0976, b_t: 0.0689, c_t: 0.774, eps_b: 16}, expect: 0.271187431, kind: hand}
+    - {given: {a_t: -0.0976, b_t: 0.0689, c_t: 0.774, eps_b: 16}, expect: 0.2629208828, kind: hand, why: "CS655"}
+    - {given: {a_t: -0.0976, b_t: 0.0689, c_t: 0.774, eps_b: 2.5}, expect: 0.0312093195, kind: hand, why: "CS655 in nearly air-dry soil; the intercept outside the power would give 0.082"}
+    - {given: {a_t: -0.0974, b_t: 0.0735, c_t: 0.78, eps_b: 40}, expect: 0.4579932488, kind: hand, why: "CS659"}
+    - {given: {a_t: -0.146, b_t: 0.133, c_t: 0.885, eps_b: 16}, expect: 0.4306552685, kind: hand, why: "Schaap et al. (1997), Eq. 14, forest floor at a refraction index of 4"}
 
 - id: polynomial_calibration
   name: Linear or cubic calibration of a soil moisture sensor
