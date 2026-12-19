@@ -469,8 +469,10 @@ def test_capillary_bundles(universe):
     assert float(symbolic) == pytest.approx(universe.evaluate("marshall_conductivity", theta=0.4, rho_w=1000.0, mu_w=1e-3, r_cl=[3e-5, 1e-5]).value, rel=1e-12)
 
 
-def toolbox_devries(theta, T, ice, rho_b, P, dg, lambda_s, q0, gs):
-    """devries.m of the Soil Physics Toolbox (T.E. Ochsner, 2006), line by line, with the boiling point of water corrected from 375.15 to 373.15 K."""
+def toolbox_devries(theta, T, ice, rho_b, P, dg, lambda_s, q0, gs, air_follows_ice=False):
+    """devries.m of the Soil Physics Toolbox (T.E. Ochsner, 2006), line by line, with the boiling point of water corrected from 375.15 to 373.15 K.
+
+    With air_follows_ice the shape factor of the air follows water plus ice, as in the record; the toolbox has liquid water alone."""
     vs = rho_b / 2650
     porosity, vg = 1 - vs, 1 - vs - theta - ice
     c = T - 273.15
@@ -484,14 +486,17 @@ def toolbox_devries(theta, T, ice, rho_b, P, dg, lambda_s, q0, gs):
     gas = air + latent * fw * density * diffusivity * slope / (P - e)
     medium = water if theta > 0.2 * porosity else frozen if ice > vg else gas
     k = lambda value, g: 2 / 3 / (1 + (value / medium - 1) * g) + 1 / 3 / (1 + (value / medium - 1) * (1 - 2 * g))
-    gg = 1 / 3 if theta > xw0 else theta / xw0 / 3
-    parts = [(k(water, gs) * theta, water), (k(frozen, gg) * ice, frozen), (k(lambda_s, gs) * vs, lambda_s), (k(gas, gg) * vg, gas)]
+    gi = 1 / 3 if theta > xw0 else theta / xw0 / 3
+    gg = min((theta + ice) / xw0, 1) / 3 if air_follows_ice else gi
+    parts = [(k(water, gs) * theta, water), (k(frozen, gi) * ice, frozen), (k(lambda_s, gs) * vs, lambda_s), (k(gas, gg) * vg, gas)]
     return sum(w * v for w, v in parts) / sum(w for w, _ in parts), gas, frozen
 
 
 def test_devries_family_agrees_with_the_toolbox(universe):
     for theta, T, ice in ((0.3, 293.15, 0), (0.12, 293.15, 0), (0.05, 293.15, 0), (0.25, 323.15, 0), (0.06, 270.15, 0.1), (0.06, 268.15, 0.3)):
-        expected, gas, frozen = toolbox_devries(theta, T, ice, 1400.0, 95000.0, 60.0, 4.0, 4.0, 0.125)
+        expected, gas, frozen = toolbox_devries(theta, T, ice, 1400.0, 95000.0, 60.0, 4.0, 4.0, 0.125, air_follows_ice=True)
+        if ice == 0:                                                                   # the record leaves the toolbox in frozen soil only
+            assert expected == toolbox_devries(theta, T, ice, 1400.0, 95000.0, 60.0, 4.0, 4.0, 0.125)[0]
         x = universe.evaluate("recirculation_water_content", d_g="60 um").value
         f = universe.evaluate("liquid_recirculation", theta=theta, x_w0=x, q_0r=4, T=T).value
         e = universe.evaluate("saturation_vapor_pressure", T=T).value
@@ -501,6 +506,19 @@ def test_devries_family_agrees_with_the_toolbox(universe):
         got = universe.evaluate("devries_four_phase_conductivity", theta=theta, theta_ice=ice, phi=1 - 1400 / 2650, lambda_wa=universe["water_thermal_conductivity"].function()(T=T),
                                 lambda_ic=frozen, lambda_so=4.0, lambda_ga=gas, g_so=0.125, x_w0=x).value
         assert got == pytest.approx(expected, rel=1e-9)
+
+
+def test_devries_frozen_soil_with_a_trace_of_liquid_water(universe):
+    """Ice is continuous. With air pores shaped by liquid water alone, as in the toolbox, this soil conducts 29 to 72% as well as with the equation of Johansen."""
+    phi, soil = 1 - 1400 / 2650, dict(theta=0.001, lambda_wa=0.56, lambda_ic=2.2, lambda_so=4.0)
+    values = []
+    for ice in (0.3, 0.35, 0.4, 0.45):
+        values.append(universe.evaluate("devries_four_phase_conductivity", theta_ice=ice, phi=phi, lambda_ga=0.024, g_so=0.125, x_w0=0.12, **soil).value)
+        full = universe.evaluate("frozen_saturated_conductivity", phi=phi, **soil).value
+        johansen = universe.evaluate("johansen_frozen_conductivity", lambda_satf=full, rho_b=1400.0, theta=0.001, theta_ice=ice, phi=phi).value
+        assert values[-1] == pytest.approx(johansen, rel=0.25)
+        assert toolbox_devries(0.001, 268.15, ice, 1400.0, 95000.0, 60.0, 4.0, 4.0, 0.125)[0] < 0.75 * johansen
+    assert values == sorted(values)
 
 
 def test_devries_versions_meet(universe):

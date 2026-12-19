@@ -45,6 +45,11 @@ the tests check them without a person.
 - **Refuse rather than guess.** Outside its mathematical domain an equation raises an error.
   Outside its recommended range it returns a value with a warning. When models disagree, the user
   chooses.
+- **Simple before complete.** A record holds one well-defined equation, the domain where it holds, and
+  tests inside that domain. When a model fails in some condition, such as frozen soil, first limit the
+  record to the conditions where it works (`requires`, `valid`, `conditions`), and extend the equation only
+  if the source does. An equation that tries to cover every case is harder to check, and it fails in ways
+  that a person or an AI using it will not notice.
 
 ## 3. Conventions
 

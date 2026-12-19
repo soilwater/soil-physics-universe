@@ -42041,13 +42041,14 @@
    "where": {
     "v_gas": "phi - theta - theta_ice",
     "l_0": "Piecewise((lambda_wa, theta > 0.2*phi), (lambda_ic, theta_ice > v_gas), (lambda_ga, True))",
-    "g_g": "min(theta/x_w0, 1)/3",
+    "g_g": "min((theta + theta_ice)/x_w0, 1)/3",
+    "g_i": "min(theta/x_w0, 1)/3",
     "k_w": "(2/(1 + (lambda_wa/l_0 - 1)*g_so) + 1/(1 + (lambda_wa/l_0 - 1)*(1 - 2*g_so)))/3",
-    "k_i": "(2/(1 + (lambda_ic/l_0 - 1)*g_g) + 1/(1 + (lambda_ic/l_0 - 1)*(1 - 2*g_g)))/3",
+    "k_i": "(2/(1 + (lambda_ic/l_0 - 1)*g_i) + 1/(1 + (lambda_ic/l_0 - 1)*(1 - 2*g_i)))/3",
     "k_s": "(2/(1 + (lambda_so/l_0 - 1)*g_so) + 1/(1 + (lambda_so/l_0 - 1)*(1 - 2*g_so)))/3",
     "k_g": "(2/(1 + (lambda_ga/l_0 - 1)*g_g) + 1/(1 + (lambda_ga/l_0 - 1)*(1 - 2*g_g)))/3"
    },
-   "latex": "\\begin{gathered} \\lambda = \\frac{k_{w} \\, \\theta \\, \\lambda_{w} + k_{i} \\, \\theta_{ice} \\, \\lambda_{i} + k_{s} \\, \\left( 1 - \\phi \\right) \\, \\lambda_{s} + k_{g} \\, v_{gas} \\, \\lambda_{g}}{k_{w} \\, \\theta + k_{i} \\, \\theta_{ice} + k_{s} \\, \\left( 1 - \\phi \\right) + k_{g} \\, v_{gas}} \\\\ v_{gas} = \\phi - \\theta - \\theta_{ice} \\\\ l_{0} = \\begin{cases} \\lambda_{w} & \\theta > 0.2 \\, \\phi \\\\ \\lambda_{i} & \\theta_{ice} > v_{gas} \\\\ \\lambda_{g} & \\text{otherwise} \\end{cases} \\\\ g_{g} = \\frac{\\min \\left( \\frac{\\theta}{\\theta_{c}} ,\\, 1 \\right)}{3} \\\\ k_{w} = \\frac{\\frac{2}{1 + \\left( \\frac{\\lambda_{w}}{l_{0}} - 1 \\right) \\, g_{s}} + \\frac{1}{1 + \\left( \\frac{\\lambda_{w}}{l_{0}} - 1 \\right) \\, \\left( 1 - 2 \\, g_{s} \\right)}}{3} \\\\ k_{i} = \\frac{\\frac{2}{1 + \\left( \\frac{\\lambda_{i}}{l_{0}} - 1 \\right) \\, g_{g}} + \\frac{1}{1 + \\left( \\frac{\\lambda_{i}}{l_{0}} - 1 \\right) \\, \\left( 1 - 2 \\, g_{g} \\right)}}{3} \\\\ k_{s} = \\frac{\\frac{2}{1 + \\left( \\frac{\\lambda_{s}}{l_{0}} - 1 \\right) \\, g_{s}} + \\frac{1}{1 + \\left( \\frac{\\lambda_{s}}{l_{0}} - 1 \\right) \\, \\left( 1 - 2 \\, g_{s} \\right)}}{3} \\\\ k_{g} = \\frac{\\frac{2}{1 + \\left( \\frac{\\lambda_{g}}{l_{0}} - 1 \\right) \\, g_{g}} + \\frac{1}{1 + \\left( \\frac{\\lambda_{g}}{l_{0}} - 1 \\right) \\, \\left( 1 - 2 \\, g_{g} \\right)}}{3} \\end{gathered}",
+   "latex": "\\begin{gathered} \\lambda = \\frac{k_{w} \\, \\theta \\, \\lambda_{w} + k_{i} \\, \\theta_{ice} \\, \\lambda_{i} + k_{s} \\, \\left( 1 - \\phi \\right) \\, \\lambda_{s} + k_{g} \\, v_{gas} \\, \\lambda_{g}}{k_{w} \\, \\theta + k_{i} \\, \\theta_{ice} + k_{s} \\, \\left( 1 - \\phi \\right) + k_{g} \\, v_{gas}} \\\\ v_{gas} = \\phi - \\theta - \\theta_{ice} \\\\ l_{0} = \\begin{cases} \\lambda_{w} & \\theta > 0.2 \\, \\phi \\\\ \\lambda_{i} & \\theta_{ice} > v_{gas} \\\\ \\lambda_{g} & \\text{otherwise} \\end{cases} \\\\ g_{g} = \\frac{\\min \\left( \\frac{\\theta + \\theta_{ice}}{\\theta_{c}} ,\\, 1 \\right)}{3} \\\\ g_{i} = \\frac{\\min \\left( \\frac{\\theta}{\\theta_{c}} ,\\, 1 \\right)}{3} \\\\ k_{w} = \\frac{\\frac{2}{1 + \\left( \\frac{\\lambda_{w}}{l_{0}} - 1 \\right) \\, g_{s}} + \\frac{1}{1 + \\left( \\frac{\\lambda_{w}}{l_{0}} - 1 \\right) \\, \\left( 1 - 2 \\, g_{s} \\right)}}{3} \\\\ k_{i} = \\frac{\\frac{2}{1 + \\left( \\frac{\\lambda_{i}}{l_{0}} - 1 \\right) \\, g_{i}} + \\frac{1}{1 + \\left( \\frac{\\lambda_{i}}{l_{0}} - 1 \\right) \\, \\left( 1 - 2 \\, g_{i} \\right)}}{3} \\\\ k_{s} = \\frac{\\frac{2}{1 + \\left( \\frac{\\lambda_{s}}{l_{0}} - 1 \\right) \\, g_{s}} + \\frac{1}{1 + \\left( \\frac{\\lambda_{s}}{l_{0}} - 1 \\right) \\, \\left( 1 - 2 \\, g_{s} \\right)}}{3} \\\\ k_{g} = \\frac{\\frac{2}{1 + \\left( \\frac{\\lambda_{g}}{l_{0}} - 1 \\right) \\, g_{g}} + \\frac{1}{1 + \\left( \\frac{\\lambda_{g}}{l_{0}} - 1 \\right) \\, \\left( 1 - 2 \\, g_{g} \\right)}}{3} \\end{gathered}",
    "variables": [
     "lambda_T",
     "theta_ice",
@@ -42075,7 +42076,7 @@
     "lambda_so"
    ],
    "inverse": {},
-   "python": "def devries_four_phase_conductivity(phi, theta, lambda_ga, x_w0, lambda_so, theta_ice=0.0, lambda_wa=0.594, lambda_ic=2.29, g_so=0.125):\n    \"\"\"Thermal conductivity of moist, dry, or frozen soil.\n    Gives lambda_T: Thermal conductivity of soil [W m-1 K-1]\n      phi: Total porosity [m3 m-3]\n      theta: Volumetric water content [m3 m-3]\n      lambda_ga: Apparent thermal conductivity of moist soil air [W m-1 K-1]\n      x_w0: Water content where liquid recirculation begins [m3 m-3]\n      lambda_so: Thermal conductivity of soil solids [W m-1 K-1]\n      theta_ice: Ice content (volume of ice) [m3 m-3]\n      lambda_wa: Thermal conductivity of water [W m-1 K-1]\n      lambda_ic: Thermal conductivity of ice [W m-1 K-1]\n      g_so: Shape factor of the solid grains [1]\n    Extends devries_conductivity with ice, with a rule for the continuous phase, and with a shape factor of the\n    air that falls as the soil dries. Water is continuous above a saturation of 0.2, otherwise ice or air,\n    whichever fills more space. The result jumps where the continuous phase changes; campbell1994_conductivity has\n    no jump, but no ice either. Use moist_air_thermal_conductivity for lambda_ga, or the conductivity of dry air\n    at low temperature. Dry soil comes out too low, by about 25% according to de Vries.\n    Source: devries1963, patrignani2013\n    \"\"\"\n    v_gas = ((phi - theta) - theta_ice)\n    l_0 = where(((theta > (0.2 * phi))), lambda_wa, where(((theta_ice > v_gas)), lambda_ic, lambda_ga))\n    g_g = (min((theta / x_w0), 1.0) / 3.0)\n    k_w = (((2.0 / (1.0 + (((lambda_wa / l_0) - 1.0) * g_so))) + (1.0 / (1.0 + (((lambda_wa / l_0) - 1.0) * (1.0 - (2.0 * g_so)))))) / 3.0)\n    k_i = (((2.0 / (1.0 + (((lambda_ic / l_0) - 1.0) * g_g))) + (1.0 / (1.0 + (((lambda_ic / l_0) - 1.0) * (1.0 - (2.0 * g_g)))))) / 3.0)\n    k_s = (((2.0 / (1.0 + (((lambda_so / l_0) - 1.0) * g_so))) + (1.0 / (1.0 + (((lambda_so / l_0) - 1.0) * (1.0 - (2.0 * g_so)))))) / 3.0)\n    k_g = (((2.0 / (1.0 + (((lambda_ga / l_0) - 1.0) * g_g))) + (1.0 / (1.0 + (((lambda_ga / l_0) - 1.0) * (1.0 - (2.0 * g_g)))))) / 3.0)\n    return ((((((k_w * theta) * lambda_wa) + ((k_i * theta_ice) * lambda_ic)) + ((k_s * (1.0 - phi)) * lambda_so)) + ((k_g * v_gas) * lambda_ga)) / ((((k_w * theta) + (k_i * theta_ice)) + (k_s * (1.0 - phi))) + (k_g * v_gas)))",
+   "python": "def devries_four_phase_conductivity(phi, theta, lambda_ga, x_w0, lambda_so, theta_ice=0.0, lambda_wa=0.594, lambda_ic=2.29, g_so=0.125):\n    \"\"\"Thermal conductivity of moist, dry, or frozen soil.\n    Gives lambda_T: Thermal conductivity of soil [W m-1 K-1]\n      phi: Total porosity [m3 m-3]\n      theta: Volumetric water content [m3 m-3]\n      lambda_ga: Apparent thermal conductivity of moist soil air [W m-1 K-1]\n      x_w0: Water content where liquid recirculation begins [m3 m-3]\n      lambda_so: Thermal conductivity of soil solids [W m-1 K-1]\n      theta_ice: Ice content (volume of ice) [m3 m-3]\n      lambda_wa: Thermal conductivity of water [W m-1 K-1]\n      lambda_ic: Thermal conductivity of ice [W m-1 K-1]\n      g_so: Shape factor of the solid grains [1]\n    Extends devries_conductivity with ice, with a rule for the continuous phase, and with a shape factor of the\n    air that falls as the soil dries. Water is continuous above a saturation of 0.2, otherwise ice or air,\n    whichever fills more space. The result jumps where the continuous phase changes; campbell1994_conductivity has\n    no jump, but no ice either. Use moist_air_thermal_conductivity for lambda_ga, or the conductivity of dry air\n    at low temperature. Dry soil comes out too low, by about 25% according to de Vries. The air pores keep their\n    shape when the water around them freezes, so their shape factor follows water plus ice. The toolbox of\n    Patrignani and Ochsner (2013) has liquid water alone there, and gives several times less in frozen soil with\n    no liquid water. Where air is continuous (little water, and less ice than air) the result is a quarter to two\n    thirds of that of johansen_frozen_conductivity.\n    Source: devries1963, patrignani2013\n    \"\"\"\n    v_gas = ((phi - theta) - theta_ice)\n    l_0 = where(((theta > (0.2 * phi))), lambda_wa, where(((theta_ice > v_gas)), lambda_ic, lambda_ga))\n    g_g = (min(((theta + theta_ice) / x_w0), 1.0) / 3.0)\n    g_i = (min((theta / x_w0), 1.0) / 3.0)\n    k_w = (((2.0 / (1.0 + (((lambda_wa / l_0) - 1.0) * g_so))) + (1.0 / (1.0 + (((lambda_wa / l_0) - 1.0) * (1.0 - (2.0 * g_so)))))) / 3.0)\n    k_i = (((2.0 / (1.0 + (((lambda_ic / l_0) - 1.0) * g_i))) + (1.0 / (1.0 + (((lambda_ic / l_0) - 1.0) * (1.0 - (2.0 * g_i)))))) / 3.0)\n    k_s = (((2.0 / (1.0 + (((lambda_so / l_0) - 1.0) * g_so))) + (1.0 / (1.0 + (((lambda_so / l_0) - 1.0) * (1.0 - (2.0 * g_so)))))) / 3.0)\n    k_g = (((2.0 / (1.0 + (((lambda_ga / l_0) - 1.0) * g_g))) + (1.0 / (1.0 + (((lambda_ga / l_0) - 1.0) * (1.0 - (2.0 * g_g)))))) / 3.0)\n    return ((((((k_w * theta) * lambda_wa) + ((k_i * theta_ice) * lambda_ic)) + ((k_s * (1.0 - phi)) * lambda_so)) + ((k_g * v_gas) * lambda_ga)) / ((((k_w * theta) + (k_i * theta_ice)) + (k_s * (1.0 - phi))) + (k_g * v_gas)))",
    "fixed_units": {},
    "requires": [
     "theta + theta_ice <= phi",
@@ -42086,7 +42087,7 @@
     "rigid_matrix"
    ],
    "conditions": "",
-   "note": "Extends devries_conductivity with ice, with a rule for the continuous phase, and with a shape factor of the air that falls as the soil dries. Water is continuous above a saturation of 0.2, otherwise ice or air, whichever fills more space. The result jumps where the continuous phase changes; campbell1994_conductivity has no jump, but no ice either. Use moist_air_thermal_conductivity for lambda_ga, or the conductivity of dry air at low temperature. Dry soil comes out too low, by about 25% according to de Vries.",
+   "note": "Extends devries_conductivity with ice, with a rule for the continuous phase, and with a shape factor of the air that falls as the soil dries. Water is continuous above a saturation of 0.2, otherwise ice or air, whichever fills more space. The result jumps where the continuous phase changes; campbell1994_conductivity has no jump, but no ice either. Use moist_air_thermal_conductivity for lambda_ga, or the conductivity of dry air at low temperature. Dry soil comes out too low, by about 25% according to de Vries. The air pores keep their shape when the water around them freezes, so their shape factor follows water plus ice. The toolbox of Patrignani and Ochsner (2013) has liquid water alone there, and gives several times less in frozen soil with no liquid water. Where air is continuous (little water, and less ice than air) the result is a quarter to two thirds of that of johansen_frozen_conductivity.",
    "fitted_to": null,
    "solver": null,
    "solutions": [],
@@ -42137,8 +42138,24 @@
       "x_w0": 0.12,
       "theta_ice": 0.3
      },
-     "expect": "2.510267249 W m-1 K-1",
+     "expect": "2.575858455 W m-1 K-1",
      "kind": "hand"
+    },
+    {
+     "given": {
+      "theta": 0,
+      "phi": 0.47,
+      "lambda_wa": "0.56 W m-1 K-1",
+      "lambda_ic": "2.2 W m-1 K-1",
+      "lambda_so": "4 W m-1 K-1",
+      "lambda_ga": "0.024 W m-1 K-1",
+      "g_so": 0.125,
+      "x_w0": 0.12,
+      "theta_ice": 0.35
+     },
+     "expect": "2.60091986 W m-1 K-1",
+     "kind": "hand",
+     "why": "Ice is continuous and the air pores are round; 0.57 if their shape followed liquid water alone"
     },
     {
      "given": {
