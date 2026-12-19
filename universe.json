@@ -64525,6 +64525,26 @@
      },
      "expect": "-1.414213562 m",
      "kind": "exact"
+    },
+    {
+     "given": {
+      "alpha_vg": "0.0115 cm-1",
+      "m_vg": 0.5098039216
+     },
+     "expect": "-241.0 cm",
+     "rtol": 0.003,
+     "kind": "published",
+     "why": "Assouline and Or (2014), Table 2, Guelph loam, n = 2.04"
+    },
+    {
+     "given": {
+      "alpha_vg": "0.0473 cm-1",
+      "m_vg": 0.8719590269
+     },
+     "expect": "-27.3 cm",
+     "rtol": 0.002,
+     "kind": "published",
+     "why": "Assouline and Or (2014), Table 2, Sable de riviere, n = 7.81"
     }
    ],
    "reviewed_by": [],
@@ -64678,6 +64698,28 @@
      "rtol": 0.007,
      "kind": "published",
      "why": "Lehmann et al. (2019), lysimeter in Nevada"
+    },
+    {
+     "given": {
+      "theta_r": 0,
+      "theta_s": 1,
+      "m_vg": 0.5098039216
+     },
+     "expect": 0.328,
+     "rtol": 0.005,
+     "kind": "published",
+     "why": "Assouline and Or (2014), Table 2, Guelph loam; the effective saturation, with theta_r = 0 and theta_s = 1"
+    },
+    {
+     "given": {
+      "theta_r": 0,
+      "theta_s": 1,
+      "m_vg": 0.8719590269
+     },
+     "expect": 0.156,
+     "rtol": 0.002,
+     "kind": "published",
+     "why": "Assouline and Or (2014), Table 2, Sable de riviere; the effective saturation"
     }
    ],
    "reviewed_by": [],

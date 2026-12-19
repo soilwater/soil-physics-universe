@@ -46,7 +46,7 @@ paper:
 | `evaporation_efficiency_logistic`, `evaporation_reduction_moisture` | Derived here. The logistic curve stays within 0.05 of the full model of Merlin et al. (2016) in one test; whether it works in the field |
 | `capillary_limited_evaporation`, `evaporation_effective_conductivity`, `capacitor_leakage`, `jensen_haise` | The published forms and coefficients (Lehmann et al., 2018; Assouline and Or, 2014; Jensen and Haise, 1963), read in Or and Lehmann (2019) |
 | `ritchie_daily_evaporation`, `two_stage_evaporation`, `stage2_coefficient_conductivity` | The equations of Ritchie (1972), read in Ritchie (1998), the source code of DSSAT, and the manual of REMM, which reprints the table of soils |
-| `field_capacity_nachabe` | The units of K_s and of the drainage rate in Table 1 of Nachabe (1998). Its values for sand and loam follow with K_s of 21 and 0.68 mm/h; the tables of Rawls et al. have these numbers in cm/h |
+| `field_capacity_nachabe` | The units of K_s in Table 1 of Nachabe (1998). Its values for sand and loam follow with K_s of 21 and 0.68 mm/h; the tables of Rawls et al. have these numbers in cm/h. The drainage rate of 0.05 mm per day is quoted by Assouline and Or (2014) |
 | `ritchie_soil_evaporation_below_canopy` | The form printed in Ritchie (1998). The record follows subroutine PSE in the source code of DSSAT, which divides the potential evapotranspiration by 1.1 above a leaf area index of 1 |
 | `tanner_sinclair`, `transpiration_efficiency_coefficient`, `daytime_vapor_pressure_deficit` | The original derivation of Tanner and Sinclair (1983), read in Sinclair and Ghanem (2020) and Stöckle et al. (2003) |
 
