@@ -778,7 +778,7 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - crop_albedo_maturity: Albedo of a maturing crop [heat]. `a_sf = 0.23 + (LAI - 4)**2/160` Only for: After flowering, as the green leaf area decreases. (ritchie1998)
 - equilibrium_evaporation_ritchie: Equilibrium evaporation from solar radiation and temperature [water, heat]. `E_eq = R_s*(4.88e-3 - 4.37e-3*a_sf)*(T_dm + 29)` Fixed units: E_eq mm d-1, R_s MJ m-2 d-1, a_sf 1, T_dm degC. (ritchie1998)
 - ritchie_potential_evapotranspiration: Potential evapotranspiration of a crop from radiation and temperature [water, heat]. `ET_cr = E_eq*Piecewise((0.01*exp(0.18*(T_max + 20)), T_max < 5), (1.1 + 0.05*max(0, T_max - T_ath), True))` Fixed units: ET_cr mm d-1, E_eq mm d-1, T_max degC, T_ath degC. (ritchie1998)
-- ritchie_soil_evaporation_below_canopy: Potential evaporation from soil below a canopy, limited to the equilibrium rate in dense canopies [water]. `E_0 = Piecewise((ET_cr*(1 - 0.43*LAI), LAI < 1), (E_eq*exp(-0.4*LAI), True))` (ritchie1998)
+- ritchie_soil_evaporation_below_canopy: Potential evaporation from soil below a canopy, with separate rules for sparse and dense canopies [water]. `E_0 = Piecewise((ET_cr*(1 - 0.43*LAI), LAI < 1), (ET_cr/1.1*exp(-0.4*LAI), True))` (ritchie1998)
 - ritchie_potential_transpiration: Potential transpiration from leaf area [water]. `T_p = min(ET_cr*min(1, LAI/3), ET_cr - E_r)` (ritchie1998)
 - leaf_resistance: Resistance of a leaf from its two sides [water, gas]. `r_lf = 1/(1/r_lu + 1/r_ll)` (ritchie1973)
 ### Crop growth and transpiration

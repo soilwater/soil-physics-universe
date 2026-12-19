@@ -66557,8 +66557,7 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [
-     "ritchie_potential_evapotranspiration",
-     "ritchie_soil_evaporation_below_canopy"
+     "ritchie_potential_evapotranspiration"
     ],
     "same_form": []
    }
@@ -66658,7 +66657,7 @@
   },
   {
    "id": "ritchie_soil_evaporation_below_canopy",
-   "name": "Potential evaporation from soil below a canopy, limited to the equilibrium rate in dense canopies",
+   "name": "Potential evaporation from soil below a canopy, with separate rules for sparse and dense canopies",
    "known_as": "",
    "layer": "estimation",
    "basis": "regression",
@@ -66668,25 +66667,23 @@
    ],
    "model": null,
    "evaluable": true,
-   "expression": "E_0 = Piecewise((ET_cr*(1 - 0.43*LAI), LAI < 1), (E_eq*exp(-0.4*LAI), True))",
+   "expression": "E_0 = Piecewise((ET_cr*(1 - 0.43*LAI), LAI < 1), (ET_cr/1.1*exp(-0.4*LAI), True))",
    "where": {},
-   "latex": "E_{0} = \\begin{cases} \\mathrm{ET}_{c} \\, \\left( 1 - 0.43 \\, \\mathrm{LAI} \\right) & \\mathrm{LAI} < 1 \\\\ E_{eq} \\, \\exp \\left( - 0.4 \\, \\mathrm{LAI} \\right) & \\text{otherwise} \\end{cases}",
+   "latex": "E_{0} = \\begin{cases} \\mathrm{ET}_{c} \\, \\left( 1 - 0.43 \\, \\mathrm{LAI} \\right) & \\mathrm{LAI} < 1 \\\\ \\frac{\\mathrm{ET}_{c}}{1.1} \\, \\exp \\left( - 0.4 \\, \\mathrm{LAI} \\right) & \\text{otherwise} \\end{cases}",
    "variables": [
     "E_0",
     "ET_cr",
-    "LAI",
-    "E_eq"
+    "LAI"
    ],
    "gives": [
     "E_0"
    ],
    "inputs": [
     "ET_cr",
-    "LAI",
-    "E_eq"
+    "LAI"
    ],
    "inverse": {},
-   "python": "def ritchie_soil_evaporation_below_canopy(ET_cr, LAI, E_eq):\n    \"\"\"Potential evaporation from soil below a canopy, limited to the equilibrium rate in dense canopies.\n    Gives E_0: Evaporation rate imposed by the atmosphere [m s-1]\n      ET_cr: Evapotranspiration rate of the crop without stress [m s-1]\n      LAI: Leaf area index [m2 m-2]\n      E_eq: Equilibrium evaporation rate [m s-1]\n    The second part uses the equilibrium rate, because the canopy keeps wind and dry air from the soil. At a leaf\n    area index of 1 the two parts differ by 7%.\n    Source: ritchie1998\n    \"\"\"\n    return where(((LAI < 1.0)), (ET_cr * (1.0 - (0.43 * LAI))), (E_eq * exp(((-0.4) * LAI))))",
+   "python": "def ritchie_soil_evaporation_below_canopy(ET_cr, LAI):\n    \"\"\"Potential evaporation from soil below a canopy, with separate rules for sparse and dense canopies.\n    Gives E_0: Evaporation rate imposed by the atmosphere [m s-1]\n      ET_cr: Evapotranspiration rate of the crop without stress [m s-1]\n      LAI: Leaf area index [m2 m-2]\n    The form is that of subroutine PSE in the source code of DSSAT (file PET.for). Dividing by 1.1 gives the\n    equilibrium rate when T_max is between 5 degC and T_ath, because the canopy keeps wind and dry air from the\n    soil. At a leaf area index of 1 the two parts differ by 7%; the code now has 0.39 in place of 0.43, which\n    removes the jump.\n    Source: ritchie1998\n    \"\"\"\n    return where(((LAI < 1.0)), (ET_cr * (1.0 - (0.43 * LAI))), ((ET_cr / 1.1) * exp(((-0.4) * LAI))))",
    "fixed_units": {},
    "requires": [
     "LAI >= 0"
@@ -66694,7 +66691,7 @@
    "valid": [],
    "assumptions": [],
    "conditions": "",
-   "note": "The second part uses the equilibrium rate, because the canopy keeps wind and dry air from the soil. At a leaf area index of 1 the two parts differ by 7%.",
+   "note": "The form is that of subroutine PSE in the source code of DSSAT (file PET.for). Dividing by 1.1 gives the equilibrium rate when T_max is between 5 degC and T_ath, because the canopy keeps wind and dry air from the soil. At a leaf area index of 1 the two parts differ by 7%; the code now has 0.39 in place of 0.43, which removes the jump.",
    "fitted_to": null,
    "solver": null,
    "solutions": [],
@@ -66705,7 +66702,6 @@
     {
      "given": {
       "ET_cr": "5.5 mm d-1",
-      "E_eq": "5 mm d-1",
       "LAI": 0.5
      },
      "expect": "4.3175 mm d-1",
@@ -66714,11 +66710,19 @@
     {
      "given": {
       "ET_cr": "5.5 mm d-1",
-      "E_eq": "5 mm d-1",
       "LAI": 3
      },
      "expect": "1.50597106 mm d-1",
      "kind": "hand"
+    },
+    {
+     "given": {
+      "ET_cr": "5.5 mm d-1",
+      "LAI": 1
+     },
+     "expect": "3.3516002301781965 mm d-1",
+     "kind": "hand",
+     "why": "ET_cr/1.1*exp(-0.4), 7% above the 3.135 of the first part"
     }
    ],
    "reviewed_by": [],

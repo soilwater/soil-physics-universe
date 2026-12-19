@@ -900,19 +900,21 @@
     - {given: {E_eq: 1 mm d-1, T_max: 0 degC, T_ath: 32 degC}, expect: 0.3659823444 mm d-1, kind: hand}
 
 - id: ritchie_soil_evaporation_below_canopy
-  name: Potential evaporation from soil below a canopy, limited to the equilibrium rate in dense canopies
+  name: Potential evaporation from soil below a canopy, with separate rules for sparse and dense canopies
   layer: estimation
   basis: regression
   topic: Crop evapotranspiration
   domains: [water]
-  expr: 'E_0 = Piecewise((ET_cr*(1 - 0.43*LAI), LAI < 1), (E_eq*exp(-0.4*LAI), True))'
+  expr: 'E_0 = Piecewise((ET_cr*(1 - 0.43*LAI), LAI < 1), (ET_cr/1.1*exp(-0.4*LAI), True))'
   requires: ['LAI >= 0']
   derived_from: [potential_evaporation_below_canopy]
   source: [ritchie1998]
-  note: The second part uses the equilibrium rate, because the canopy keeps wind and dry air from the soil. At a leaf area index of 1 the two parts differ by 7%.
+  note: >-
+    The form is that of subroutine PSE in the source code of DSSAT (file PET.for). Dividing by 1.1 gives the equilibrium rate when T_max is between 5 degC and T_ath, because the canopy keeps wind and dry air from the soil. At a leaf area index of 1 the two parts differ by 7%; the code now has 0.39 in place of 0.43, which removes the jump.
   tests:
-    - {given: {ET_cr: 5.5 mm d-1, E_eq: 5 mm d-1, LAI: 0.5}, expect: 4.3175 mm d-1, kind: exact}
-    - {given: {ET_cr: 5.5 mm d-1, E_eq: 5 mm d-1, LAI: 3}, expect: 1.50597106 mm d-1, kind: hand}
+    - {given: {ET_cr: 5.5 mm d-1, LAI: 0.5}, expect: 4.3175 mm d-1, kind: exact}
+    - {given: {ET_cr: 5.5 mm d-1, LAI: 3}, expect: 1.50597106 mm d-1, kind: hand}
+    - {given: {ET_cr: 5.5 mm d-1, LAI: 1}, expect: 3.3516002301781965 mm d-1, kind: hand, why: "ET_cr/1.1*exp(-0.4), 7% above the 3.135 of the first part"}
 
 - id: ritchie_potential_transpiration
   name: Potential transpiration from leaf area
