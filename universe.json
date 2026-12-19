@@ -30046,7 +30046,7 @@
     "lambda_bc"
    ],
    "inverse": {},
-   "python": "def field_capacity_nachabe(theta_r, theta_s, K_s, lambda_bc, q_fc=1.1574074e-09):\n    \"\"\"Field capacity from a drainage rate.\n    Gives theta_fc: Water content at field capacity [m3 m-3]\n      theta_r: Residual water content [m3 m-3]\n      theta_s: Saturated water content [m3 m-3]\n      K_s: Saturated hydraulic conductivity [m s-1]\n      lambda_bc: Brooks-Corey pore-size distribution index [1]\n      q_fc: Drainage rate that defines field capacity [m s-1]\n    The water content at which gravity drainage of a Brooks-Corey soil has slowed to q_fc. Nachabe takes 0.05 mm\n    per day, which comes close to the water content at 33 kPa; the default here is 0.1 mm per day. Field\n    measurements can be wetter: in Oklahoma the matric potential at field capacity was about -7 kPa (Krueger and\n    Ochsner, 2024).\n    Source: nachabe1998, krueger2024\n    \"\"\"\n    return (theta_r + ((theta_s - theta_r) * ((q_fc / K_s) ** (1.0 / (3.0 + (2.0 / lambda_bc))))))",
+   "python": "def field_capacity_nachabe(theta_r, theta_s, K_s, lambda_bc, q_fc=1.1574074e-09):\n    \"\"\"Field capacity from a drainage rate.\n    Gives theta_fc: Water content at field capacity [m3 m-3]\n      theta_r: Residual water content [m3 m-3]\n      theta_s: Saturated water content [m3 m-3]\n      K_s: Saturated hydraulic conductivity [m s-1]\n      lambda_bc: Brooks-Corey pore-size distribution index [1]\n      q_fc: Drainage rate that defines field capacity [m s-1]\n    The water content at which gravity drainage of a Brooks-Corey soil has slowed to q_fc. Nachabe takes 0.05 mm\n    per day and reports values close to the water content at 33 kPa; the default here is 0.1 mm per day. Check the\n    units of K_s before comparing with his table: the two values in the tests need K_s of 21 mm/h for sand and\n    0.68 mm/h for loam, and the tables of Rawls et al. have these numbers in cm/h. With K_s in cm/h, 0.05 mm per\n    day gives 0.03 to 0.05 less water, and 0.5 mm per day gives his values. Field measurements can be wetter: in\n    Oklahoma the matric potential at field capacity was about -7 kPa (Krueger and Ochsner, 2024).\n    Source: nachabe1998, rawls1982, rawls1983, krueger2024\n    \"\"\"\n    return (theta_r + ((theta_s - theta_r) * ((q_fc / K_s) ** (1.0 / (3.0 + (2.0 / lambda_bc))))))",
    "fixed_units": {},
    "requires": [
     "theta_s > theta_r",
@@ -30057,12 +30057,14 @@
     "homogeneous"
    ],
    "conditions": "",
-   "note": "The water content at which gravity drainage of a Brooks-Corey soil has slowed to q_fc. Nachabe takes 0.05 mm per day, which comes close to the water content at 33 kPa; the default here is 0.1 mm per day. Field measurements can be wetter: in Oklahoma the matric potential at field capacity was about -7 kPa (Krueger and Ochsner, 2024).",
+   "note": "The water content at which gravity drainage of a Brooks-Corey soil has slowed to q_fc. Nachabe takes 0.05 mm per day and reports values close to the water content at 33 kPa; the default here is 0.1 mm per day. Check the units of K_s before comparing with his table: the two values in the tests need K_s of 21 mm/h for sand and 0.68 mm/h for loam, and the tables of Rawls et al. have these numbers in cm/h. With K_s in cm/h, 0.05 mm per day gives 0.03 to 0.05 less water, and 0.5 mm per day gives his values. Field measurements can be wetter: in Oklahoma the matric potential at field capacity was about -7 kPa (Krueger and Ochsner, 2024).",
    "fitted_to": null,
    "solver": null,
    "solutions": [],
    "source": [
     "nachabe1998",
+    "rawls1982",
+    "rawls1983",
     "krueger2024"
    ],
    "tests": [
@@ -30077,7 +30079,7 @@
      "expect": 0.284,
      "rtol": 0.003,
      "kind": "published",
-     "why": "Nachabe (1998), Table 1, loam"
+     "why": "Nachabe (1998), Table 1, loam, with K_s of 0.68 taken in mm/h"
     },
     {
      "given": {
@@ -30090,7 +30092,19 @@
      "expect": 0.107,
      "rtol": 0.004,
      "kind": "published",
-     "why": "Nachabe (1998), Table 1, sand"
+     "why": "Nachabe (1998), Table 1, sand, with K_s of 21 taken in mm/h"
+    },
+    {
+     "given": {
+      "theta_r": 0.02,
+      "theta_s": 0.437,
+      "K_s": "21 cm h-1",
+      "lambda_bc": 0.69444444,
+      "q_fc": "0.05 mm d-1"
+     },
+     "expect": 0.078776997,
+     "kind": "hand",
+     "why": "The same sand with K_s in cm/h, as Rawls et al. give it: 0.03 less water than in the table"
     }
    ],
    "reviewed_by": [],

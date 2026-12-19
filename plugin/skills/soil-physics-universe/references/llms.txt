@@ -312,7 +312,7 @@ E1 is the exponential integral, erfc the complementary error function, Gamma the
 - unit_gradient_drainage: Drainage under a unit gradient [water]. `q_d = K` Only for: Deep, uniform, wet soil without nearby water table. (black1969)
 - drainage_characteristic: Redistribution of a draining profile, known as Sisson [water]. `z/t = -Dt(K(theta), theta)` Only for: Initially saturated soil; no flow at the surface after t = 0. (sisson1980)
 - campbell_drainage: Water content of a draining Campbell soil [water; campbell]. `theta = theta_s*min((-z*theta_s/((2*b_c + 3)*K_s*t))**(1/(2*b_c + 2)), 1)` Only for: Initially saturated, deep soil; no flow at the surface after t = 0. (sisson1980)
-- field_capacity_nachabe: Field capacity from a drainage rate, known as Nachabe [water; brooks_corey]. `theta_fc = theta_r + (theta_s - theta_r)*(q_fc/K_s)**(1/(3 + 2/lambda_bc))` (nachabe1998, krueger2024)
+- field_capacity_nachabe: Field capacity from a drainage rate, known as Nachabe [water; brooks_corey]. `theta_fc = theta_r + (theta_s - theta_r)*(q_fc/K_s)**(1/(3 + 2/lambda_bc))` (nachabe1998, rawls1982, rawls1983, krueger2024)
 - field_capacity_flux: Flux-based field capacity, known as Twarakavi [water; van_genuchten]. `theta_fc = theta_r + (theta_s - theta_r)*n_vg**(0.6*log10(q_fc/K_s))` (twarakavi2009)
 - vg_field_capacity_matric: Field capacity at a chosen matric potential, known as van Genuchten [water; van_genuchten]. `theta_fc = theta_r + (theta_s - theta_r)*(1 + (-alpha_vg*psi_fc/(rho_w*g))**n_vg)**(-m_vg)` (vangenuchten1980, krueger2024)
 - campbell_field_capacity_matric: Field capacity at a chosen matric potential, known as Campbell [water; campbell]. `theta_fc = theta_s*min(1, (-h_e*rho_w*g/psi_fc)**(1/b_c))` (campbell1974, krueger2024)
