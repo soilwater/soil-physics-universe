@@ -148,7 +148,7 @@
   assumptions: [rigid_matrix]
   derived_from: [permeability]
   source: [saito2006]
-  note: Neglects the small change in density. Conductivity rises about 2% per °C.
+  note: Neglects the small change in density. Conductivity rises 2 to 3% per °C (2.5% at 20 °C).
   tests:
     - {given: {K_sref: 10 cm d-1, mu_ref: 1.002e-3 Pa s, mu_w: 0.501e-3 Pa s}, expect: 20 cm d-1, kind: exact}
 

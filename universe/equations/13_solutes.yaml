@@ -114,7 +114,7 @@
   assumptions: [local_equilibrium]
   derived_from: [total_concentration, linear_isotherm]
   source: [jury2004, simunek2013]
-  note: The solute moves at v/R_f. It can be below one for anions that are excluded from part of the water.
+  note: The solute moves at v/R_f. Anions that are excluded from part of the water move faster than v, with R_f below one; this record does not give that, so enter R_f.
   tests:
     - {given: {rho_b: 1500 kg m-3, K_d: 1 L kg-1, theta: 0.3}, expect: 6, kind: exact}
 
@@ -212,8 +212,8 @@
     the field. EU defaults: reference 20 C and the water content at pF 2, Q_10 = 2.58 (EFSA, 2008; formerly 2.2), b_wc = 0.7. The rate is
     taken as zero at or below 0 C.
   tests:
-    - {given: {t_href: 9.64 d, f_T: 1.48323970, f_w: 1}, expect: 6.5 d, rtol: 0.001, kind: published, why: FOCUS (2014) p. 371, 6.5 d at 25 C is 9.6 d at 20 C with Q10 = 2.2}
-    - {given: {t_href: 86 d, f_T: 1, f_w: 0.86}, expect: 100 d, rtol: 0.001, kind: published, why: FOCUS ground water guidance v2.4 worked example, first soil}
+    - {given: {t_href: 9.64 d, f_T: 1.48323970, f_w: 1}, expect: 6.5 d, rtol: 0.001, kind: published, why: "FOCUS (2014) p. 371, 6.5 d at 25 C is 9.6 d at 20 C with Q10 = 2.2"}
+    - {given: {t_href: 86 d, f_T: 1, f_w: 0.86}, expect: 100 d, rtol: 0.001, kind: published, why: "FOCUS ground water guidance v2.4 worked example, first soil"}
     - {given: {t_href: 50 d, f_T: 0.5, f_w: 0.8}, expect: 125 d, kind: exact}
 
 - id: daughter_amount
@@ -626,18 +626,18 @@
   basis: theory
   topic: Solute leaching
   domains: [solute, water]
-  expr: 't_mf = R_f*L_c/v'
-  inverse: {R_f: 't_mf*v/L_c', v: 'R_f*L_c/t_mf'}
-  requires: ['v > 0']
+  expr: 't_mf = R_f*L_c/abs(v)'
+  inverse: {R_f: 't_mf*abs(v)/L_c', v: 'R_f*L_c/t_mf'}
+  requires: ['abs(v) > 0']
   assumptions: [vertical_1d, homogeneous, steady_water_flow, no_preferential_flow]
   conditions: A pulse applied at once to a long column; flux concentration (effluent) observed at distance L_c.
   derived_from: [convection_dispersion]
   source: [toride1996, leij1995]
   note: >-
     The first time moment of the breakthrough curve, int(t*c dt)/int(c dt). Dispersion and slow sorption do not shift it. Fit R_f or v to a
-    measured curve with it. Toride and Leij (1996) Table 1, flux concentration.
+    measured curve with it; v may have either sign, and the v it gives is the speed, without a sign. Toride and Leij (1996) Table 1, flux concentration.
   tests:
-    - {given: {R_f: 1, L_c: 10 cm, v: 10 cm d-1}, expect: 1 d, kind: published, why: Leij and Toride (1995) Table 1, case 4}
+    - {given: {R_f: 1, L_c: 10 cm, v: 10 cm d-1}, expect: 1 d, kind: published, why: "Leij and Toride (1995) Table 1, case 4"}
     - {given: {R_f: 2.5, L_c: 30 cm, v: 15 cm d-1}, expect: 5 d, kind: exact}
 
 - id: breakthrough_variance_flux
@@ -646,9 +646,9 @@
   basis: theory
   topic: Solute leaching
   domains: [solute, water]
-  expr: 's2_tf = 2*D_h*R_f**2*L_c/v**3'
-  inverse: {D_h: 's2_tf*v**3/(2*R_f**2*L_c)'}
-  requires: ['v > 0']
+  expr: 's2_tf = 2*D_h*R_f**2*L_c/abs(v)**3'
+  inverse: {D_h: 's2_tf*abs(v)**3/(2*R_f**2*L_c)'}
+  requires: ['abs(v) > 0']
   assumptions: [vertical_1d, homogeneous, steady_water_flow, local_equilibrium, no_preferential_flow]
   conditions: A pulse applied at once to a long column; flux concentration (effluent) observed at distance L_c.
   derived_from: [convection_dispersion]
@@ -657,7 +657,7 @@
     The second central time moment, from Toride and Leij (1996) Table 1 as M2 - M1^2. With the mean arrival time it gives D_h from a measured
     breakthrough curve, as in Moltyaner and Champ (1987).
   tests:
-    - {given: {D_h: 1 cm2 d-1, R_f: 1, L_c: 10 cm, v: 10 cm d-1}, expect: 0.02 d2, kind: published, why: Leij and Toride (1995) Table 1, case 4}
+    - {given: {D_h: 1 cm2 d-1, R_f: 1, L_c: 10 cm, v: 10 cm d-1}, expect: 0.02 d2, kind: published, why: "Leij and Toride (1995) Table 1, case 4"}
     - {given: {D_h: 20 cm2 d-1, R_f: 1, L_c: 100 cm, v: 50 cm d-1}, expect: 0.032 d2, kind: exact}
     - {given: {D_h: 5 cm2 d-1, R_f: 2, L_c: 20 cm, v: 10 cm d-1}, expect: 0.8 d2, kind: exact}
 
@@ -668,8 +668,8 @@
   basis: theory
   topic: Solute leaching
   domains: [solute, water]
-  expr: 's2_tf = 2*D_h*R_f**2*L_c/v**3 + 2*(R_f - 1)*L_c/(k_kin*v)'
-  requires: ['v > 0', 'k_kin > 0']
+  expr: 's2_tf = 2*D_h*R_f**2*L_c/abs(v)**3 + 2*(R_f - 1)*L_c/(k_kin*abs(v))'
+  requires: ['abs(v) > 0', 'k_kin > 0']
   assumptions: [vertical_1d, homogeneous, steady_water_flow, no_preferential_flow]
   conditions: All sorption is slow and first order (kinetic_sorption with no sites in equilibrium); flux concentration observed at L_c after a pulse.
   derived_from: [convection_dispersion, kinetic_sorption]
@@ -688,15 +688,15 @@
   basis: theory
   topic: Solute leaching
   domains: [solute, water]
-  expr: 't_mr = R_f*L_c/v + D_h*R_f/v**2'
-  requires: ['v > 0']
+  expr: 't_mr = R_f*L_c/abs(v) + D_h*R_f/v**2'
+  requires: ['abs(v) > 0']
   assumptions: [vertical_1d, homogeneous, steady_water_flow, no_preferential_flow]
-  conditions: A pulse applied at once to the inflow of a long column; resident concentration (in the soil water, e.g., by TDR or suction cups) at depth L_c.
+  conditions: A pulse applied at once to the inflow of a long column; resident concentration (in the soil water, e.g., by TDR or in soil cores) at depth L_c.
   derived_from: [convection_dispersion]
   source: [toride1996, leij1995]
   note: Later than in the effluent by D_h*R_f/v^2. Toride and Leij (1996) Table 1, resident concentration.
   tests:
-    - {given: {R_f: 1, L_c: 10 cm, v: 10 cm d-1, D_h: 1 cm2 d-1}, expect: 1.01 d, kind: published, why: Leij and Toride (1995) Table 1, case 3}
+    - {given: {R_f: 1, L_c: 10 cm, v: 10 cm d-1, D_h: 1 cm2 d-1}, expect: 1.01 d, kind: published, why: "Leij and Toride (1995) Table 1, case 3"}
     - {given: {R_f: 2, L_c: 50 cm, v: 10 cm d-1, D_h: 20 cm2 d-1}, expect: 10.4 d, kind: exact}
 
 - id: breakthrough_variance_resident
@@ -705,15 +705,15 @@
   basis: theory
   topic: Solute leaching
   domains: [solute, water]
-  expr: 's2_tr = 2*D_h*R_f**2*L_c/v**3 + 3*D_h**2*R_f**2/v**4'
-  requires: ['v > 0']
+  expr: 's2_tr = 2*D_h*R_f**2*L_c/abs(v)**3 + 3*D_h**2*R_f**2/v**4'
+  requires: ['abs(v) > 0']
   assumptions: [vertical_1d, homogeneous, steady_water_flow, local_equilibrium, no_preferential_flow]
   conditions: A pulse applied at once to the inflow of a long column; resident concentration at depth L_c.
   derived_from: [convection_dispersion]
   source: [toride1996, leij1995]
   note: From Toride and Leij (1996) Table 1 as M2 - M1^2, resident concentration.
   tests:
-    - {given: {R_f: 1, L_c: 10 cm, v: 10 cm d-1, D_h: 1 cm2 d-1}, expect: 0.0203 d2, rtol: 1.0e-9, kind: published, why: Leij and Toride (1995) Table 1, case 3}
+    - {given: {R_f: 1, L_c: 10 cm, v: 10 cm d-1, D_h: 1 cm2 d-1}, expect: 0.0203 d2, rtol: 1.0e-9, kind: published, why: "Leij and Toride (1995) Table 1, case 3"}
     - {given: {R_f: 2, L_c: 50 cm, v: 10 cm d-1, D_h: 20 cm2 d-1}, expect: 8.48 d2, kind: exact}
 
 - id: chloride_mass_balance
@@ -736,7 +736,7 @@
     Allison and Hughes (1978). Suited to dry climates with small recharge, where other methods fail. If dry deposition is not known, some studies
     double the wet chloride.
   tests:
-    - {given: {P_r: 14.27 inch, c_clp: 0.29 mg L-1, c_cls: 45.5 mg L-1}, expect: 0.09 inch, rtol: 0.011, kind: published, why: Anderholm (1994) Santa Fe, recharge rate per year}
+    - {given: {P_r: 14.27 inch, c_clp: 0.29 mg L-1, c_cls: 45.5 mg L-1}, expect: 0.09 inch, rtol: 0.011, kind: published, why: "Anderholm (1994) Santa Fe, recharge rate per year"}
     - {given: {P_r: 600 mm, c_clp: 0.5 mg L-1, c_cls: 30 mg L-1}, expect: 10 mm, kind: exact}
 
 - id: leached_fraction

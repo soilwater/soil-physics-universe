@@ -98,7 +98,7 @@ class Solution:
     steps: int
 
 
-def _boundary(spec, soil, side):
+def _boundary(spec, side):
     if spec == "free_drainage" and side == "bottom":
         return "free", 0.0
     if isinstance(spec, (tuple, list)) and len(spec) == 2 and spec[0] in ("head", "flux"):
@@ -129,8 +129,8 @@ def solve(soil, depth, nodes, initial, duration, top, bottom="free_drainage", ti
     A flux boundary is imposed as given: the solver does not switch to a fixed head when the
     soil can no longer accept or deliver it.
     """
-    top_kind, top_value = _boundary(top, soil, "top")
-    low_kind, low_value = _boundary(bottom, soil, "bottom")
+    top_kind, top_value = _boundary(top, "top")
+    low_kind, low_value = _boundary(bottom, "bottom")
     if mean not in ("arithmetic", "geometric"):
         raise UniverseError("BAD_OPTION", f"mean={mean!r}.", "Use 'arithmetic' or 'geometric'.")
     n, dz = int(nodes), depth / (int(nodes) - 1)

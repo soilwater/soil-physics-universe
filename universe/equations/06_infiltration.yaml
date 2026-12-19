@@ -35,9 +35,9 @@
     with M = 1/lambda_bc and p = 3 + 2M. Parameters of the wetting curve suit infiltration best. Some texts print half of this value, which is a
     different definition (Rawls et al., 1983).
   tests:
-    - {given: {h_b: 1 cm, lambda_bc: 2}, expect: 1.143 cm, rtol: 0.001, kind: published, why: Morel-Seytoux et al. (1996), p = 4}
-    - {given: {h_b: 25.4 cm, lambda_bc: 0.25}, expect: 40 cm, rtol: 0.005, kind: published, why: Morel-Seytoux et al. (1996) Table 1, soil 2}
-    - {given: {h_b: 23 cm, lambda_bc: 0.117647059}, expect: 40 cm, rtol: 0.005, kind: published, why: Table 1, soil 3}
+    - {given: {h_b: 1 cm, lambda_bc: 2}, expect: 1.143 cm, rtol: 0.001, kind: published, why: "Morel-Seytoux et al. (1996), p = 4"}
+    - {given: {h_b: 25.4 cm, lambda_bc: 0.25}, expect: 40 cm, rtol: 0.005, kind: published, why: "Morel-Seytoux et al. (1996) Table 1, soil 2"}
+    - {given: {h_b: 23 cm, lambda_bc: 0.117647059}, expect: 40 cm, rtol: 0.005, kind: published, why: "Table 1, soil 3"}
 
 - id: vg_wetting_front_suction
   name: Suction at the wetting front from van Genuchten parameters
@@ -56,9 +56,9 @@
     A fit to the integral of the van Genuchten-Mualem relative conductivity (m = 1 - 1/n) over suction from zero to a dry soil. Morel-Seytoux
     et al. (1996) Eq. 15. Parameters of the wetting curve suit infiltration best.
   tests:
-    - {given: {alpha_vg: 0.014925373 cm-1, m_vg: 0.667}, expect: 40 cm, rtol: 0.005, kind: published, why: Morel-Seytoux et al. (1996) Table 1, soil 1}
-    - {given: {alpha_vg: 0.002403846 cm-1, m_vg: 0.2}, expect: 40 cm, rtol: 0.005, kind: published, why: Table 1, soil 2}
-    - {given: {alpha_vg: 0.000755858 cm-1, m_vg: 0.105}, expect: 40 cm, rtol: 0.006, kind: published, why: Table 1, soil 3; the fit gives 39.8 cm}
+    - {given: {alpha_vg: 0.014925373 cm-1, m_vg: 0.667}, expect: 40 cm, rtol: 0.005, kind: published, why: "Morel-Seytoux et al. (1996) Table 1, soil 1"}
+    - {given: {alpha_vg: 0.002403846 cm-1, m_vg: 0.2}, expect: 40 cm, rtol: 0.005, kind: published, why: "Table 1, soil 2"}
+    - {given: {alpha_vg: 0.000755858 cm-1, m_vg: 0.105}, expect: 40 cm, rtol: 0.006, kind: published, why: "Table 1, soil 3; the fit gives 39.8 cm"}
 
 - id: green_ampt_time
   name: Green-Ampt cumulative infiltration

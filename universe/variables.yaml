@@ -273,9 +273,9 @@ API_0:   {name: Antecedent precipitation index one step before, latex: 'A_{p,0}'
 k_A:    {name: Loss coefficient of the antecedent precipitation index, latex: 'k_{A}', unit: '1', kind: parameter, range: [0, 1]}
 tau_d:  {name: Time scale of a soil moisture drydown, latex: '\tau_{d}', unit: s, kind: parameter, range: [0, null], show: d}
 E_I:    {name: Integral energy of the available water, latex: 'E_{I}', unit: J kg-1, kind: state}
-k1_gg:  {name: Groenevelt-Grant scale parameter, latex: 'k_{1}', unit: '1', kind: parameter, range: [0, null]}
-k0_gg:  {name: Groenevelt-Grant parameter k0 (for suction in cm), latex: 'k_{0}', unit: '1', kind: parameter, range: [0, null]}
-n_gg:   {name: Groenevelt-Grant exponent, latex: 'n', unit: '1', kind: parameter, range: [0, null]}
+k1_gg:  {name: Groenevelt-Grant scale parameter, latex: 'k_{1}', unit: '1', kind: parameter, model: groenevelt_grant, range: [0, null]}
+k0_gg:  {name: Groenevelt-Grant parameter k0 (for suction in cm), latex: 'k_{0}', unit: '1', kind: parameter, model: groenevelt_grant, range: [0, null]}
+n_gg:   {name: Groenevelt-Grant exponent, latex: 'n', unit: '1', kind: parameter, model: groenevelt_grant, range: [0, null]}
 h_ov:   {name: Suction head at oven dryness, latex: 'h_{od}', unit: m, kind: parameter, range: [0, null], default: 79432.82347}
 L_d:    {name: Drain spacing, latex: 'L_{d}', unit: m, kind: parameter, range: [0, null]}
 q_dr:   {name: Design drainage rate, latex: 'q_{d}', unit: m s-1, kind: parameter, range: [0, null], show: mm d-1}

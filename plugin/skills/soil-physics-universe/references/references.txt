@@ -73,7 +73,7 @@ The sources of the equations, soil data, and datasets in llms.txt, by the key gi
 - tuller1999: Tuller, M., Or, D., Dudley, L.M. 1999. Adsorption and capillary condensation in porous media: Liquid retention and interfacial configurations in angular pores. Water Resour. Res. 35:1949-1964. doi:10.1029/1999wr900098
 - twarakavi2009: Twarakavi, N.K.C., Sakai, M., Šimůnek, J. 2009. An objective analysis of the dynamic nature of field capacity. Water Resour. Res. 45:W10410. doi:10.1029/2009wr007944
 - toride1996: Toride, N., Leij, F.J. 1996. Convective-dispersive stream tube model for field-scale solute transport: I. Moment analysis. Soil Sci. Soc. Am. J. 60:342-352. doi:10.2136/sssaj1996.03615995006000020004x
-- leij1995: Leij, F.J., Toride, N. 1995. Discrete time- and length-averaged solutions of the advection-dispersion equation. Water Resour. Res. 31:1713-1724. doi:10.1029/95WR00502
+- leij1995: Leij, F.J., Toride, N. 1995. Discrete time- and length-averaged solutions of the advection-dispersion equation. Water Resour. Res. 31:1713-1724. doi:10.1029/95WR00588
 - iaea2002: International Atomic Energy Agency 2002. Neutron and gamma probes: their use in agronomy. Training Course Series 16, IAEA, Vienna.
 - cooper1980: Cooper, J.D. 1980. Measurement of moisture fluxes in unsaturated soil in Thetford Forest. Report 66, Institute of Hydrology, Wallingford.
 - morelseytoux1996: Morel-Seytoux, H.J., et al. 1996. Parameter equivalence for the Brooks-Corey and van Genuchten soil characteristics: Preserving the effective capillary drive. Water Resour. Res. 32:1251-1258. doi:10.1029/96WR00069

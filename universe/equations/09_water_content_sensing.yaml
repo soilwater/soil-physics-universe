@@ -80,8 +80,8 @@
     degree, so a sensor reads drier as the soil warms unless bound water is released.
   tests:
     - {given: {T: 25 degC}, expect: 78.54, kind: exact}
-    - {given: {T: 0 degC}, expect: 88, rtol: 0.002, kind: published, why: About 88 at 0 C (Hasted, 1973, in Campbell, 1990)}
-    - {given: {T: 85 degC}, expect: 60, rtol: 0.003, kind: published, why: About 60 at 85 C (Hasted, 1973, in Campbell, 1990)}
+    - {given: {T: 0 degC}, expect: 88, rtol: 0.002, kind: published, why: "About 88 at 0 C (Hasted, 1973, in Campbell, 1990)"}
+    - {given: {T: 85 degC}, expect: 60, rtol: 0.003, kind: published, why: "About 60 at 85 C (Hasted, 1973, in Campbell, 1990)"}
 
 - id: debye_water_permittivity
   name: Permittivity of free water at a frequency
@@ -118,7 +118,7 @@
   tests:
     - {given: {phi: 0.5, eps_s: 4.7, theta: 0.3, eps_w: 80, alpha_mx: 0.5}, expect: 15.7391, rtol: 1.0e-5, kind: hand, why: The same as dielectric_mixing}
     - {given: {phi: 0.45, eps_s: 4.7, theta: 0.25, eps_w: 80, alpha_mx: 0.65}, expect: 15.8206, rtol: 1.0e-5, kind: hand}
-    - {given: {phi: 0.31, eps_s: 7, theta: 0.31, eps_w: 80, alpha_mx: 0.333333333}, expect: 18.7294, rtol: 1.0e-5, kind: hand, why: The saturated silt of Campbell (1990), who printed 19.8}
+    - {given: {phi: 0.31, eps_s: 7, theta: 0.31, eps_w: 80, alpha_mx: 0.333333333}, expect: 18.7294, rtol: 1.0e-5, kind: hand, why: "The saturated silt of Campbell (1990), who printed 19.8"}
 
 - id: birchak_mixing_bound
   name: Dielectric mixing model with bound water
@@ -171,8 +171,8 @@
     A layer of uniform thickness d_bw on all particle surfaces (Dobson et al., 1985, Eqs. 3-4; Or and Wraith, 1999, Eq. 7). Until it is
     filled all the water is bound.
   tests:
-    - {given: {theta: 0.3, d_bw: 0.3 nm, a_m: 252 m2 g-1, rho_b: 1000 kg m-3}, expect: 0.0756, rtol: 1.0e-6, kind: published, why: Dobson et al. (1985) Table I, silty clay, per mass of soil}
-    - {given: {theta: 0.3, d_bw: 0.3 nm, a_m: 52 m2 g-1, rho_b: 1000 kg m-3}, expect: 0.0156, rtol: 1.0e-6, kind: published, why: Table I, sandy loam}
+    - {given: {theta: 0.3, d_bw: 0.3 nm, a_m: 252 m2 g-1, rho_b: 1000 kg m-3}, expect: 0.0756, rtol: 1.0e-6, kind: published, why: "Dobson et al. (1985) Table I, silty clay, per mass of soil"}
+    - {given: {theta: 0.3, d_bw: 0.3 nm, a_m: 52 m2 g-1, rho_b: 1000 kg m-3}, expect: 0.0156, rtol: 1.0e-6, kind: published, why: "Table I, sandy loam"}
     - {given: {theta: 0.05, d_bw: 0.3 nm, a_m: 252 m2 g-1, rho_b: 1200 kg m-3}, expect: 0.05, kind: exact, why: All the water is bound}
 
 - id: bound_water_thickness

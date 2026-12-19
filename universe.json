@@ -3035,7 +3035,8 @@
     null
    ],
    "unless": [],
-   "difference": false
+   "difference": false,
+   "model": "groenevelt_grant"
   },
   "k0_gg": {
    "name": "Groenevelt-Grant parameter k0 (for suction in cm)",
@@ -3047,7 +3048,8 @@
     null
    ],
    "unless": [],
-   "difference": false
+   "difference": false,
+   "model": "groenevelt_grant"
   },
   "n_gg": {
    "name": "Groenevelt-Grant exponent",
@@ -3059,7 +3061,8 @@
     null
    ],
    "unless": [],
-   "difference": false
+   "difference": false,
+   "model": "groenevelt_grant"
   },
   "h_ov": {
    "name": "Suction head at oven dryness",
@@ -12427,7 +12430,6 @@
      "conductivity_temperature",
      "head_temperature",
      "freezing_solute_concentration",
-     "breakthrough_mean_flux",
      "chloride_mass_balance",
      "capillary_number"
     ]
@@ -14503,7 +14505,7 @@
    "requires": [],
    "valid": [
     "dT_ref >= 1.38",
-    "dT_ref <= 3.98"
+    "dT_ref <= 3.96"
    ],
    "assumptions": [],
    "conditions": "",
@@ -14585,7 +14587,7 @@
    "requires": [],
    "valid": [
     "dT_ref >= 1.38",
-    "dT_ref <= 3.98"
+    "dT_ref <= 3.96"
    ],
    "assumptions": [],
    "conditions": "Reproducing results that used the calibration of 2008, such as those of Scott et al. (2013).",
@@ -15428,8 +15430,7 @@
      "expect": 0.382842712,
      "rtol": 1e-05,
      "kind": "exact",
-     "why": "alpha times the suction head is one",
-     "so S_e = 2^-m": null
+     "why": "alpha times the suction head is one, so S_e = 2^-m"
     }
    ],
    "reviewed_by": [],
@@ -15538,8 +15539,7 @@
      "expect": 0.382842712,
      "rtol": 1e-05,
      "kind": "exact",
-     "why": "alpha times the suction head is one",
-     "so S_e = 2^-m": null
+     "why": "alpha times the suction head is one, so S_e = 2^-m"
     }
    ],
    "reviewed_by": [],
@@ -15638,8 +15638,7 @@
      "expect": 0.2,
      "rtol": 0.0001,
      "kind": "exact",
-     "why": "The suction is four times the air entry",
-     "so the water content is half": null
+     "why": "The suction is four times the air entry, so the water content is half"
     }
    ],
    "reviewed_by": [],
@@ -15735,8 +15734,7 @@
      "expect": 0.2,
      "rtol": 0.0001,
      "kind": "exact",
-     "why": "The suction is four times the air entry",
-     "so the water content is half": null
+     "why": "The suction is four times the air entry, so the water content is half"
     }
    ],
    "reviewed_by": [],
@@ -15834,8 +15832,7 @@
      },
      "expect": 0.3,
      "kind": "exact",
-     "why": "The suction is four times the air entry",
-     "so the water content is half": null
+     "why": "The suction is four times the air entry, so the water content is half"
     }
    ],
    "reviewed_by": [],
@@ -16915,8 +16912,7 @@
      },
      "expect": "0.084 cm-1",
      "kind": "published",
-     "why": "The sand of example 10 of the HYDRUS-1D manual (Lenhard et al.",
-     "1991)": null
+     "why": "The sand of example 10 of the HYDRUS-1D manual (Lenhard et al., 1991)"
     }
    ],
    "reviewed_by": [],
@@ -17395,8 +17391,7 @@
      "expect": 0.280435392,
      "rtol": 1e-07,
      "kind": "hand",
-     "why": "The sand of HYDRUS-1D example 10",
-     "reversal at -30 cm": null
+     "why": "The sand of HYDRUS-1D example 10, reversal at -30 cm"
     },
     {
      "given": {
@@ -19662,8 +19657,7 @@
    "python": "def vg_air_entry_mualem(m_vg, n_vg, alpha_vg, h_s, K_s, Se, l_p=0.5):\n    \"\"\"van Genuchten-Mualem conductivity with air entry.\n    Gives K: Hydraulic conductivity [m s-1]\n      m_vg: van Genuchten m [1]\n      n_vg: van Genuchten n [1]\n      alpha_vg: van Genuchten α [m-1]\n      h_s: Ippisch-Vogel-Bastian air-entry suction [m]\n      K_s: Saturated hydraulic conductivity [m s-1]\n      Se: Effective saturation [m3 m-3]\n      l_p: Pore-connectivity parameter [1]\n    Source: ippisch2006\n    \"\"\"\n    S_c = ((1.0 + ((alpha_vg * h_s) ** n_vg)) ** (-m_vg))\n    return ((K_s * (Se ** l_p)) * ((one_minus_pow(((Se * S_c) ** (1.0 / m_vg)), m_vg) / one_minus_pow((S_c ** (1.0 / m_vg)), m_vg)) ** 2.0))",
    "fixed_units": {},
    "requires": [
-    "m_vg < 1",
-    "h_s > 0"
+    "m_vg < 1"
    ],
    "valid": [],
    "assumptions": [
@@ -21469,8 +21463,7 @@
      },
      "expect": "-25.0 mm d-1",
      "kind": "published",
-     "why": "IAEA (2002) internal drainage example",
-     "storage above 60 cm from day 0 to 1": null
+     "why": "IAEA (2002) internal drainage example, storage above 60 cm from day 0 to 1"
     },
     {
      "given": {
@@ -21597,8 +21590,7 @@
      },
      "expect": "-4 mm d-1",
      "kind": "exact",
-     "why": "The hydraulic gradient is 2",
-     "downward": null
+     "why": "The hydraulic gradient is 2, downward"
     },
     {
      "given": {
@@ -23400,8 +23392,7 @@
      "expect": "0.7 mm d-1",
      "rtol": 0.04,
      "kind": "published",
-     "why": "FAO-56 example 31",
-     "bare soil": null
+     "why": "FAO-56 example 31, bare soil"
     },
     {
      "given": {
@@ -23485,8 +23476,7 @@
      "expect": "4.73 mm d-1",
      "rtol": 0.002,
      "kind": "published",
-     "why": "FAO-56 example 31",
-     "day 1": null
+     "why": "FAO-56 example 31, day 1"
     },
     {
      "given": {
@@ -23496,8 +23486,7 @@
      "expect": "4.1 mm d-1",
      "rtol": 0.002,
      "kind": "published",
-     "why": "FAO-56 example 35",
-     "day 1": null
+     "why": "FAO-56 example 35, day 1"
     }
    ],
    "reviewed_by": [],
@@ -26329,8 +26318,7 @@
     "isothermal",
     "homogeneous",
     "no_hysteresis",
-    "no_preferential_flow",
-    "unit_gradient"
+    "no_preferential_flow"
    ],
    "conditions": "",
    "note": "D_w and k_th are constants taken at the mean water content. The same mathematics as heat conduction with water flow and as solute transport, so their solutions carry over.",
@@ -26406,8 +26394,7 @@
     "vertical_1d",
     "homogeneous",
     "semi_infinite",
-    "no_hysteresis",
-    "unit_gradient"
+    "no_hysteresis"
    ],
    "conditions": "One sinusoidal wave that has lasted many periods, small enough for D_w and k_th to be constant, around steady drainage.",
    "note": "",
@@ -26491,8 +26478,7 @@
     "vertical_1d",
     "homogeneous",
     "semi_infinite",
-    "no_hysteresis",
-    "unit_gradient"
+    "no_hysteresis"
    ],
    "conditions": "One sinusoidal wave that has lasted many periods, small enough for D_w and k_th to be constant, around steady drainage.",
    "note": "",
@@ -26585,8 +26571,7 @@
     "vertical_1d",
     "homogeneous",
     "semi_infinite",
-    "no_hysteresis",
-    "unit_gradient"
+    "no_hysteresis"
    ],
    "conditions": "Water content measured at two depths below the roots during regular wetting and drying (irrigation, rain) around steady drainage.",
    "note": "The conductivity follows without a flux measurement: K = D_w*C_h (record diffusivity), with C_h from the retention curve. This inversion was derived for this collection by analogy with tracer_diffusivity; we did not find it in a publication and claim no priority. In simulations with the nonlinear equation (loam, sandy loam, silt loam, flux waves of 10 to 50%) K was within 5%. It was within 10% in sand, and only if the lag was about one period or less; longer lags are ambiguous. Random errors of 0.001 and 0.01 m3 m-3 in hourly readings (ten cycles of five days, loam) gave errors in K of about 2% and 22%. It has not been tested in the field.",
@@ -26682,8 +26667,7 @@
     "vertical_1d",
     "homogeneous",
     "semi_infinite",
-    "no_hysteresis",
-    "unit_gradient"
+    "no_hysteresis"
    ],
    "conditions": "Water content measured at two depths below the roots during regular wetting and drying (irrigation, rain) around steady drainage.",
    "note": "Needs only water content sensors. See moisture_wave_diffusivity for its origin and its limits. A negative value means that the assumptions fail.",
@@ -26973,8 +26957,7 @@
      "expect": "1.143 cm",
      "rtol": 0.001,
      "kind": "published",
-     "why": "Morel-Seytoux et al. (1996)",
-     "p = 4": null
+     "why": "Morel-Seytoux et al. (1996), p = 4"
     },
     {
      "given": {
@@ -26984,8 +26967,7 @@
      "expect": "40 cm",
      "rtol": 0.005,
      "kind": "published",
-     "why": "Morel-Seytoux et al. (1996) Table 1",
-     "soil 2": null
+     "why": "Morel-Seytoux et al. (1996) Table 1, soil 2"
     },
     {
      "given": {
@@ -26995,8 +26977,7 @@
      "expect": "40 cm",
      "rtol": 0.005,
      "kind": "published",
-     "why": "Table 1",
-     "soil 3": null
+     "why": "Table 1, soil 3"
     }
    ],
    "reviewed_by": [],
@@ -27074,8 +27055,7 @@
      "expect": "40 cm",
      "rtol": 0.005,
      "kind": "published",
-     "why": "Morel-Seytoux et al. (1996) Table 1",
-     "soil 1": null
+     "why": "Morel-Seytoux et al. (1996) Table 1, soil 1"
     },
     {
      "given": {
@@ -27085,8 +27065,7 @@
      "expect": "40 cm",
      "rtol": 0.005,
      "kind": "published",
-     "why": "Table 1",
-     "soil 2": null
+     "why": "Table 1, soil 2"
     },
     {
      "given": {
@@ -27096,8 +27075,7 @@
      "expect": "40 cm",
      "rtol": 0.006,
      "kind": "published",
-     "why": "Table 1",
-     "soil 3; the fit gives 39.8 cm": null
+     "why": "Table 1, soil 3; the fit gives 39.8 cm"
     }
    ],
    "reviewed_by": [],
@@ -30178,7 +30156,7 @@
     "K_s"
    ],
    "inverse": {},
-   "python": "def field_capacity_flux(theta_r, theta_s, n_vg, K_s, q_fc=1.1574074e-09):\n    \"\"\"Flux-based field capacity.\n    Gives theta_fc: Water content at field capacity [m3 m-3]\n      theta_r: Residual water content [m3 m-3]\n      theta_s: Saturated water content [m3 m-3]\n      n_vg: van Genuchten n [1]\n      K_s: Saturated hydraulic conductivity [m s-1]\n      q_fc: Drainage rate that defines field capacity [m s-1]\n    Fitted to simulated drainage. The default drainage rate considered negligible is 0.01 cm/d. With the Rosetta\n    class parameters this gives less water than the retention curve at 33 kPa in most classes, while field records\n    place field capacity near -7.4 kPa (Krueger and Ochsner, 2024). To define field capacity by a matric potential\n    instead, give psi_fc (vg_field_capacity_matric).\n    Source: twarakavi2009\n    \"\"\"\n    return (theta_r + ((theta_s - theta_r) * (n_vg ** (0.6 * log10((q_fc / K_s))))))",
+   "python": "def field_capacity_flux(theta_r, theta_s, n_vg, K_s, q_fc=1.1574074e-09):\n    \"\"\"Flux-based field capacity.\n    Gives theta_fc: Water content at field capacity [m3 m-3]\n      theta_r: Residual water content [m3 m-3]\n      theta_s: Saturated water content [m3 m-3]\n      n_vg: van Genuchten n [1]\n      K_s: Saturated hydraulic conductivity [m s-1]\n      q_fc: Drainage rate that defines field capacity [m s-1]\n    Fitted to simulated drainage. The default drainage rate considered negligible is 0.01 cm/d. With the Rosetta\n    class parameters this gives less water than the retention curve at 10 kPa in every class, and less than at 33\n    kPa in the loam and silt classes, while field records place field capacity near -7.4 kPa (Krueger and Ochsner,\n    2024). To define field capacity by a matric potential instead, give psi_fc (vg_field_capacity_matric).\n    Source: twarakavi2009\n    \"\"\"\n    return (theta_r + ((theta_s - theta_r) * (n_vg ** (0.6 * log10((q_fc / K_s))))))",
    "fixed_units": {},
    "requires": [
     "n_vg > 1",
@@ -30188,7 +30166,7 @@
    "valid": [],
    "assumptions": [],
    "conditions": "",
-   "note": "Fitted to simulated drainage. The default drainage rate considered negligible is 0.01 cm/d. With the Rosetta class parameters this gives less water than the retention curve at 33 kPa in most classes, while field records place field capacity near -7.4 kPa (Krueger and Ochsner, 2024). To define field capacity by a matric potential instead, give psi_fc (vg_field_capacity_matric).",
+   "note": "Fitted to simulated drainage. The default drainage rate considered negligible is 0.01 cm/d. With the Rosetta class parameters this gives less water than the retention curve at 10 kPa in every class, and less than at 33 kPa in the loam and silt classes, while field records place field capacity near -7.4 kPa (Krueger and Ochsner, 2024). To define field capacity by a matric potential instead, give psi_fc (vg_field_capacity_matric).",
    "fitted_to": null,
    "solver": null,
    "solutions": [],
@@ -30328,8 +30306,7 @@
      "expect": 0.382842712,
      "rtol": 1e-07,
      "kind": "exact",
-     "why": "alpha times the suction head is one",
-     "so S_e = 2^-m": null
+     "why": "alpha times the suction head is one, so S_e = 2^-m"
     }
    ],
    "reviewed_by": [],
@@ -30435,8 +30412,7 @@
      "expect": 0.2,
      "rtol": 1e-07,
      "kind": "exact",
-     "why": "The suction is four times the air entry",
-     "so the water content is half": null
+     "why": "The suction is four times the air entry, so the water content is half"
     }
    ],
    "reviewed_by": [],
@@ -30535,8 +30511,7 @@
      },
      "expect": "250 mm d-1",
      "kind": "published",
-     "why": "Figure 2 of van den Honert",
-     "arbitrary units": null
+     "why": "Figure 2 of van den Honert, arbitrary units"
     },
     {
      "given": {
@@ -31889,8 +31864,7 @@
      "expect": "0.33 MJ m-2 d-1",
      "rtol": 0.01,
      "kind": "published",
-     "why": "FAO-56 example 13",
-     "Algiers in April": null
+     "why": "FAO-56 example 13, Algiers in April"
     },
     {
      "given": {
@@ -31976,8 +31950,7 @@
      },
      "expect": "0.14 MJ m-2 d-1",
      "kind": "published",
-     "why": "FAO-56 example 17",
-     "Bangkok in April": null
+     "why": "FAO-56 example 17, Bangkok in April"
     }
    ],
    "reviewed_by": [],
@@ -32049,8 +32022,7 @@
      "expect": "0.175 MJ m-2 h-1",
      "rtol": 0.001,
      "kind": "published",
-     "why": "FAO-56 example 19",
-     "14-15 h": null
+     "why": "FAO-56 example 19, 14-15 h"
     }
    ],
    "reviewed_by": [],
@@ -32119,8 +32091,7 @@
      },
      "expect": "-0.05 MJ m-2 h-1",
      "kind": "published",
-     "why": "FAO-56 example 19",
-     "2-3 h": null
+     "why": "FAO-56 example 19, 2-3 h"
     }
    ],
    "reviewed_by": [],
@@ -32503,13 +32474,13 @@
     "pi"
    ],
    "inverse": {},
-   "python": "def solar_declination(J_d, pi=3.141592653589793):\n    \"\"\"Solar declination.\n    Gives delta_s: Solar declination [1]\n      J_d: Day of the year [1]\n      pi: Ratio of circumference to diameter [1]\n    In radians. A simple approximation of the Earth's orbit, within 1.3 degrees of the series of Spencer (1971).\n    Source: allen1998\n    \"\"\"\n    return (0.409 * sin(((((2.0 * pi) * J_d) / 365.0) - 1.39)))",
+   "python": "def solar_declination(J_d, pi=3.141592653589793):\n    \"\"\"Solar declination.\n    Gives delta_s: Solar declination [1]\n      J_d: Day of the year [1]\n      pi: Ratio of circumference to diameter [1]\n    In radians. A simple approximation of the Earth's orbit, within 1.5 degrees of the series of Spencer (1971).\n    Source: allen1998\n    \"\"\"\n    return (0.409 * sin(((((2.0 * pi) * J_d) / 365.0) - 1.39)))",
    "fixed_units": {},
    "requires": [],
    "valid": [],
    "assumptions": [],
    "conditions": "",
-   "note": "In radians. A simple approximation of the Earth's orbit, within 1.3 degrees of the series of Spencer (1971).",
+   "note": "In radians. A simple approximation of the Earth's orbit, within 1.5 degrees of the series of Spencer (1971).",
    "fitted_to": null,
    "solver": null,
    "solutions": [],
@@ -34294,7 +34265,6 @@
      "conductivity_temperature",
      "head_temperature",
      "freezing_solute_concentration",
-     "breakthrough_mean_flux",
      "chloride_mass_balance",
      "capillary_number"
     ]
@@ -34334,7 +34304,7 @@
    "inverse": {
     "K_sref": "K_s*mu_w/mu_ref"
    },
-   "python": "def conductivity_temperature(mu_w, K_sref, mu_ref):\n    \"\"\"Temperature correction of conductivity.\n    Gives K_s: Saturated hydraulic conductivity [m s-1]\n      mu_w: Dynamic viscosity of water [Pa s]\n      K_sref: Saturated conductivity at the reference temperature [m s-1]\n      mu_ref: Viscosity of water at the reference temperature [Pa s]\n    Neglects the small change in density. Conductivity rises about 2% per °C.\n    Source: saito2006\n    \"\"\"\n    return ((K_sref * mu_ref) / mu_w)",
+   "python": "def conductivity_temperature(mu_w, K_sref, mu_ref):\n    \"\"\"Temperature correction of conductivity.\n    Gives K_s: Saturated hydraulic conductivity [m s-1]\n      mu_w: Dynamic viscosity of water [Pa s]\n      K_sref: Saturated conductivity at the reference temperature [m s-1]\n      mu_ref: Viscosity of water at the reference temperature [Pa s]\n    Neglects the small change in density. Conductivity rises 2 to 3% per °C (2.5% at 20 °C).\n    Source: saito2006\n    \"\"\"\n    return ((K_sref * mu_ref) / mu_w)",
    "fixed_units": {},
    "requires": [],
    "valid": [],
@@ -34342,7 +34312,7 @@
     "rigid_matrix"
    ],
    "conditions": "",
-   "note": "Neglects the small change in density. Conductivity rises about 2% per °C.",
+   "note": "Neglects the small change in density. Conductivity rises 2 to 3% per °C (2.5% at 20 °C).",
    "fitted_to": null,
    "solver": null,
    "solutions": [],
@@ -34411,7 +34381,6 @@
      "vapor_water_content",
      "head_temperature",
      "freezing_solute_concentration",
-     "breakthrough_mean_flux",
      "chloride_mass_balance",
      "capillary_number"
     ]
@@ -34543,7 +34512,6 @@
      "vapor_water_content",
      "conductivity_temperature",
      "freezing_solute_concentration",
-     "breakthrough_mean_flux",
      "chloride_mass_balance",
      "capillary_number"
     ]
@@ -35667,7 +35635,6 @@
      "vapor_water_content",
      "conductivity_temperature",
      "head_temperature",
-     "breakthrough_mean_flux",
      "chloride_mass_balance",
      "capillary_number"
     ]
@@ -36507,10 +36474,7 @@
      "expect": 88,
      "rtol": 0.002,
      "kind": "published",
-     "why": "About 88 at 0 C (Hasted",
-     "1973": null,
-     "in Campbell": null,
-     "1990)": null
+     "why": "About 88 at 0 C (Hasted, 1973, in Campbell, 1990)"
     },
     {
      "given": {
@@ -36519,10 +36483,7 @@
      "expect": 60,
      "rtol": 0.003,
      "kind": "published",
-     "why": "About 60 at 85 C (Hasted",
-     "1973": null,
-     "in Campbell": null,
-     "1990)": null
+     "why": "About 60 at 85 C (Hasted, 1973, in Campbell, 1990)"
     }
    ],
    "reviewed_by": [],
@@ -36715,8 +36676,7 @@
      "expect": 18.7294,
      "rtol": 1e-05,
      "kind": "hand",
-     "why": "The saturated silt of Campbell (1990)",
-     "who printed 19.8": null
+     "why": "The saturated silt of Campbell (1990), who printed 19.8"
     }
    ],
    "reviewed_by": [],
@@ -37030,9 +36990,7 @@
      "expect": 0.0756,
      "rtol": 1e-06,
      "kind": "published",
-     "why": "Dobson et al. (1985) Table I",
-     "silty clay": null,
-     "per mass of soil": null
+     "why": "Dobson et al. (1985) Table I, silty clay, per mass of soil"
     },
     {
      "given": {
@@ -37044,8 +37002,7 @@
      "expect": 0.0156,
      "rtol": 1e-06,
      "kind": "published",
-     "why": "Table I",
-     "sandy loam": null
+     "why": "Table I, sandy loam"
     },
     {
      "given": {
@@ -46188,7 +46145,7 @@
     "L_h"
    ],
    "inverse": {},
-   "python": "def heat_pulse_finite_heater(Q_l, t, lambda_T, r, D_T, z_h, L_h, pi=3.141592653589793):\n    \"\"\"Temperature rise after a heat pulse from a heater of finite length.\n    Gives dT_h: Temperature rise after a heat pulse [K]\n      Q_l: Heat released per length of heater [J m-1]\n      t: Time [s]\n      lambda_T: Thermal conductivity of soil [W m-1 K-1]\n      r: Radial coordinate [m]\n      D_T: Thermal diffusivity [m2 s-1]\n      z_h: Position of the sensor along the heater [m]\n      L_h: Length of the heater [m]\n      pi: Ratio of circumference to diameter [1]\n    Only for: Instantaneous pulse from a line source of finite length in uniform soil that continues beyond both\n    ends of the heater.\n    Abbreviated FLS in papers. For constant heating during t_h, take the average of this solution over the times t\n    - t_h to t (from 0 while heating), with Q_l = P_l*t_h. Short heaters and long records need it.\n    Source: kluitenberg1993\n    \"\"\"\n    return (((Q_l / (((4.0 * pi) * lambda_T) * t)) * exp(((-(r ** 2.0)) / ((4.0 * D_T) * t)))) * (1.0 - ((erfc((z_h / sqrt(((4.0 * D_T) * t)))) + erfc(((L_h - z_h) / sqrt(((4.0 * D_T) * t))))) / 2.0)))",
+   "python": "def heat_pulse_finite_heater(Q_l, t, lambda_T, r, D_T, z_h, L_h, pi=3.141592653589793):\n    \"\"\"Temperature rise after a heat pulse from a heater of finite length.\n    Gives dT_h: Temperature rise after a heat pulse [K]\n      Q_l: Heat released per length of heater [J m-1]\n      t: Time [s]\n      lambda_T: Thermal conductivity of soil [W m-1 K-1]\n      r: Radial coordinate [m]\n      D_T: Thermal diffusivity [m2 s-1]\n      z_h: Position of the sensor along the heater [m]\n      L_h: Length of the heater [m]\n      pi: Ratio of circumference to diameter [1]\n    Only for: Instantaneous pulse from a line source of finite length in uniform soil that continues beyond both\n    ends of the heater.\n    Abbreviated FLS in papers. For constant heating during t_h, write P_l for Q_l and integrate this solution over\n    the times t - t_h to t (from 0 while heating). Short heaters and long records need it.\n    Source: kluitenberg1993\n    \"\"\"\n    return (((Q_l / (((4.0 * pi) * lambda_T) * t)) * exp(((-(r ** 2.0)) / ((4.0 * D_T) * t)))) * (1.0 - ((erfc((z_h / sqrt(((4.0 * D_T) * t)))) + erfc(((L_h - z_h) / sqrt(((4.0 * D_T) * t))))) / 2.0)))",
    "fixed_units": {},
    "requires": [
     "t > 0",
@@ -46201,7 +46158,7 @@
     "isotropic"
    ],
    "conditions": "Instantaneous pulse from a line source of finite length in uniform soil that continues beyond both ends of the heater.",
-   "note": "Abbreviated FLS in papers. For constant heating during t_h, take the average of this solution over the times t - t_h to t (from 0 while heating), with Q_l = P_l*t_h. Short heaters and long records need it.",
+   "note": "Abbreviated FLS in papers. For constant heating during t_h, write P_l for Q_l and integrate this solution over the times t - t_h to t (from 0 while heating). Short heaters and long records need it.",
    "fitted_to": null,
    "solver": null,
    "solutions": [],
@@ -47806,7 +47763,7 @@
    "inverse": {
     "x_g": "p_j/P_a"
    },
-   "python": "def partial_pressure(x_g, P_a=101325.0):\n    \"\"\"Partial pressure of a gas.\n    Gives p_j: Partial pressure of a gas [Pa]\n      x_g: Mole fraction of a gas in air [1]\n      P_a: Atmospheric pressure [Pa]\n    1 ppm is x_g = 1e-6. Analyzers often report the fraction in dry air; soil air is nearly saturated with vapor,\n    so multiply by (1 - e/P_a).\n    Source: hillel1998\n    \"\"\"\n    return (x_g * P_a)",
+   "python": "def partial_pressure(x_g, P_a=101325.0):\n    \"\"\"Partial pressure of a gas.\n    Gives p_j: Partial pressure of a gas [Pa]\n      x_g: Mole fraction of a gas in air [1]\n      P_a: Atmospheric pressure [Pa]\n    1 ppm is x_g = 1e-6. Analyzers often report the fraction in dry air; soil air is nearly saturated with vapor,\n    so multiply by (1 - e_a/P_a).\n    Source: hillel1998\n    \"\"\"\n    return (x_g * P_a)",
    "fixed_units": {},
    "requires": [],
    "valid": [],
@@ -47814,7 +47771,7 @@
     "ideal_gas"
    ],
    "conditions": "",
-   "note": "1 ppm is x_g = 1e-6. Analyzers often report the fraction in dry air; soil air is nearly saturated with vapor, so multiply by (1 - e/P_a).",
+   "note": "1 ppm is x_g = 1e-6. Analyzers often report the fraction in dry air; soil air is nearly saturated with vapor, so multiply by (1 - e_a/P_a).",
    "fitted_to": null,
    "solver": null,
    "solutions": [],
@@ -51329,13 +51286,13 @@
    "inverse": {
     "xdot_c": "J_g0*R_gas*T/(H_c*P_a)"
    },
-   "python": "def chamber_flux_fraction(T, H_c, xdot_c, P_a=101325.0, R_gas=8.314462618):\n    \"\"\"Gas flux from a closed chamber with a gas analyzer.\n    Gives J_g0: Flux of a gas at the surface (positive upward) [mol m-2 s-1]\n      T: Temperature [K]\n      H_c: Chamber volume per area [m]\n      xdot_c: Rate of change of the mole fraction of a gas in a chamber [s-1]\n      P_a: Atmospheric pressure [Pa]\n      R_gas: Molar gas constant [J mol-1 K-1]\n    Only for: Closed chamber with mixed air and a short deployment; T is the air temperature in the chamber.\n    xdot_c is the slope of the mole fraction with time, after the first seconds; 1 ppm per second is 1.0e-6 s-1.\n    H_c is the volume of the chamber and tubing over the area of soil. Use the mole fraction in dry air, since\n    evaporation dilutes the gas.\n    Source: widanagamage2025, hutchinson1981\n    \"\"\"\n    return (((H_c * xdot_c) * P_a) / (R_gas * T))",
+   "python": "def chamber_flux_fraction(T, H_c, xdot_c, P_a=101325.0, R_gas=8.314462618):\n    \"\"\"Gas flux from a closed chamber with a gas analyzer.\n    Gives J_g0: Flux of a gas at the surface (positive upward) [mol m-2 s-1]\n      T: Temperature [K]\n      H_c: Chamber volume per area [m]\n      xdot_c: Rate of change of the mole fraction of a gas in a chamber [s-1]\n      P_a: Atmospheric pressure [Pa]\n      R_gas: Molar gas constant [J mol-1 K-1]\n    Only for: Closed chamber with mixed air and a short deployment; T is the air temperature in the chamber.\n    xdot_c is the slope of the mole fraction with time, after the first seconds; 1 ppm per second is 1.0e-6 s-1.\n    H_c is the volume of the chamber and tubing over the area of soil. Use the mole fraction in dry air, since\n    evaporation dilutes the gas, and then the pressure of the dry air, P_a - e_a, for P_a: 1 to 5% less.\n    Source: widanagamage2025, hutchinson1981\n    \"\"\"\n    return (((H_c * xdot_c) * P_a) / (R_gas * T))",
    "fixed_units": {},
    "requires": [],
    "valid": [],
    "assumptions": [],
    "conditions": "Closed chamber with mixed air and a short deployment; T is the air temperature in the chamber.",
-   "note": "xdot_c is the slope of the mole fraction with time, after the first seconds; 1 ppm per second is 1.0e-6 s-1. H_c is the volume of the chamber and tubing over the area of soil. Use the mole fraction in dry air, since evaporation dilutes the gas.",
+   "note": "xdot_c is the slope of the mole fraction with time, after the first seconds; 1 ppm per second is 1.0e-6 s-1. H_c is the volume of the chamber and tubing over the area of soil. Use the mole fraction in dry air, since evaporation dilutes the gas, and then the pressure of the dry air, P_a - e_a, for P_a: 1 to 5% less.",
    "fitted_to": null,
    "solver": null,
    "solutions": [],
@@ -52605,7 +52562,7 @@
    "inverse": {
     "K_d": "(R_f - 1)*theta/rho_b"
    },
-   "python": "def retardation(theta, rho_b, K_d):\n    \"\"\"Retardation factor, linear sorption.\n    Gives R_f: Retardation factor [1]\n      theta: Volumetric water content [m3 m-3]\n      rho_b: Bulk density (oven-dry) [kg m-3]\n      K_d: Distribution coefficient [m3 kg-1]\n    The solute moves at v/R_f. It can be below one for anions that are excluded from part of the water.\n    Source: jury2004, simunek2013\n    \"\"\"\n    return (1.0 + ((rho_b * K_d) / theta))",
+   "python": "def retardation(theta, rho_b, K_d):\n    \"\"\"Retardation factor, linear sorption.\n    Gives R_f: Retardation factor [1]\n      theta: Volumetric water content [m3 m-3]\n      rho_b: Bulk density (oven-dry) [kg m-3]\n      K_d: Distribution coefficient [m3 kg-1]\n    The solute moves at v/R_f. Anions that are excluded from part of the water move faster than v, with R_f below\n    one; this record does not give that, so enter R_f.\n    Source: jury2004, simunek2013\n    \"\"\"\n    return (1.0 + ((rho_b * K_d) / theta))",
    "fixed_units": {},
    "requires": [
     "theta > 0"
@@ -52615,7 +52572,7 @@
     "local_equilibrium"
    ],
    "conditions": "",
-   "note": "The solute moves at v/R_f. It can be below one for anions that are excluded from part of the water.",
+   "note": "The solute moves at v/R_f. Anions that are excluded from part of the water move faster than v, with R_f below one; this record does not give that, so enter R_f.",
    "fitted_to": null,
    "solver": null,
    "solutions": [],
@@ -53171,8 +53128,7 @@
      "expect": "6.5 d",
      "rtol": 0.001,
      "kind": "published",
-     "why": "FOCUS (2014) p. 371",
-     "6.5 d at 25 C is 9.6 d at 20 C with Q10 = 2.2": null
+     "why": "FOCUS (2014) p. 371, 6.5 d at 25 C is 9.6 d at 20 C with Q10 = 2.2"
     },
     {
      "given": {
@@ -53183,8 +53139,7 @@
      "expect": "100 d",
      "rtol": 0.001,
      "kind": "published",
-     "why": "FOCUS ground water guidance v2.4 worked example",
-     "first soil": null
+     "why": "FOCUS ground water guidance v2.4 worked example, first soil"
     },
     {
      "given": {
@@ -55642,14 +55597,14 @@
    ],
    "model": null,
    "evaluable": true,
-   "expression": "t_mf = R_f*L_c/v",
+   "expression": "t_mf = R_f*L_c/abs(v)",
    "where": {},
-   "latex": "\\bar{t}_{f} = \\frac{R \\, L_{c}}{v}",
+   "latex": "\\bar{t}_{f} = \\frac{R \\, L_{c}}{\\left| v \\right|}",
    "variables": [
     "t_mf",
-    "v",
     "R_f",
-    "L_c"
+    "L_c",
+    "v"
    ],
    "gives": [
     "t_mf",
@@ -55657,18 +55612,18 @@
     "v"
    ],
    "inputs": [
-    "v",
     "R_f",
-    "L_c"
+    "L_c",
+    "v"
    ],
    "inverse": {
-    "R_f": "t_mf*v/L_c",
+    "R_f": "t_mf*abs(v)/L_c",
     "v": "R_f*L_c/t_mf"
    },
-   "python": "def breakthrough_mean_flux(v, R_f, L_c):\n    \"\"\"Mean arrival time of a solute pulse in the effluent.\n    Gives t_mf: Mean arrival time of a solute pulse in the effluent [s]\n      v: Average pore water velocity [m s-1]\n      R_f: Retardation factor [1]\n      L_c: Length of a soil column [m]\n    Only for: A pulse applied at once to a long column; flux concentration (effluent) observed at distance L_c.\n    The first time moment of the breakthrough curve, int(t*c dt)/int(c dt). Dispersion and slow sorption do not\n    shift it. Fit R_f or v to a measured curve with it. Toride and Leij (1996) Table 1, flux concentration.\n    Source: toride1996, leij1995\n    \"\"\"\n    return ((R_f * L_c) / v)",
+   "python": "def breakthrough_mean_flux(R_f, L_c, v):\n    \"\"\"Mean arrival time of a solute pulse in the effluent.\n    Gives t_mf: Mean arrival time of a solute pulse in the effluent [s]\n      R_f: Retardation factor [1]\n      L_c: Length of a soil column [m]\n      v: Average pore water velocity [m s-1]\n    Only for: A pulse applied at once to a long column; flux concentration (effluent) observed at distance L_c.\n    The first time moment of the breakthrough curve, int(t*c dt)/int(c dt). Dispersion and slow sorption do not\n    shift it. Fit R_f or v to a measured curve with it; v may have either sign, and the v it gives is the speed,\n    without a sign. Toride and Leij (1996) Table 1, flux concentration.\n    Source: toride1996, leij1995\n    \"\"\"\n    return ((R_f * L_c) / abs(v))",
    "fixed_units": {},
    "requires": [
-    "v > 0"
+    "abs(v) > 0"
    ],
    "valid": [],
    "assumptions": [
@@ -55678,7 +55633,7 @@
     "no_preferential_flow"
    ],
    "conditions": "A pulse applied at once to a long column; flux concentration (effluent) observed at distance L_c.",
-   "note": "The first time moment of the breakthrough curve, int(t*c dt)/int(c dt). Dispersion and slow sorption do not shift it. Fit R_f or v to a measured curve with it. Toride and Leij (1996) Table 1, flux concentration.",
+   "note": "The first time moment of the breakthrough curve, int(t*c dt)/int(c dt). Dispersion and slow sorption do not shift it. Fit R_f or v to a measured curve with it; v may have either sign, and the v it gives is the speed, without a sign. Toride and Leij (1996) Table 1, flux concentration.",
    "fitted_to": null,
    "solver": null,
    "solutions": [],
@@ -55695,8 +55650,7 @@
      },
      "expect": "1 d",
      "kind": "published",
-     "why": "Leij and Toride (1995) Table 1",
-     "case 4": null
+     "why": "Leij and Toride (1995) Table 1, case 4"
     },
     {
      "given": {
@@ -55716,15 +55670,7 @@
     "leads_to": [],
     "alternatives": [],
     "output_used_by": [],
-    "same_form": [
-     "water_content_conversion",
-     "vapor_water_content",
-     "conductivity_temperature",
-     "head_temperature",
-     "freezing_solute_concentration",
-     "chloride_mass_balance",
-     "capillary_number"
-    ]
+    "same_form": []
    }
   },
   {
@@ -55740,9 +55686,9 @@
    ],
    "model": null,
    "evaluable": true,
-   "expression": "s2_tf = 2*D_h*R_f**2*L_c/v**3",
+   "expression": "s2_tf = 2*D_h*R_f**2*L_c/abs(v)**3",
    "where": {},
-   "latex": "\\sigma_{f}^{2} = \\frac{2 \\, D \\, {R}^{2} \\, L_{c}}{{v}^{3}}",
+   "latex": "\\sigma_{f}^{2} = \\frac{2 \\, D \\, {R}^{2} \\, L_{c}}{{\\left| v \\right|}^{3}}",
    "variables": [
     "s2_tf",
     "L_c",
@@ -55761,12 +55707,12 @@
     "R_f"
    ],
    "inverse": {
-    "D_h": "s2_tf*v**3/(2*R_f**2*L_c)"
+    "D_h": "s2_tf*abs(v)**3/(2*R_f**2*L_c)"
    },
-   "python": "def breakthrough_variance_flux(L_c, v, D_h, R_f):\n    \"\"\"Variance of the arrival time of a solute pulse in the effluent.\n    Gives s2_tf: Variance of the arrival time of a solute pulse in the effluent [s2]\n      L_c: Length of a soil column [m]\n      v: Average pore water velocity [m s-1]\n      D_h: Dispersion coefficient along the flow (per area of water) [m2 s-1]\n      R_f: Retardation factor [1]\n    Only for: A pulse applied at once to a long column; flux concentration (effluent) observed at distance L_c.\n    The second central time moment, from Toride and Leij (1996) Table 1 as M2 - M1^2. With the mean arrival time\n    it gives D_h from a measured breakthrough curve, as in Moltyaner and Champ (1987).\n    Source: toride1996, leij1995\n    \"\"\"\n    return ((((2.0 * D_h) * (R_f ** 2.0)) * L_c) / (v ** 3.0))",
+   "python": "def breakthrough_variance_flux(L_c, v, D_h, R_f):\n    \"\"\"Variance of the arrival time of a solute pulse in the effluent.\n    Gives s2_tf: Variance of the arrival time of a solute pulse in the effluent [s2]\n      L_c: Length of a soil column [m]\n      v: Average pore water velocity [m s-1]\n      D_h: Dispersion coefficient along the flow (per area of water) [m2 s-1]\n      R_f: Retardation factor [1]\n    Only for: A pulse applied at once to a long column; flux concentration (effluent) observed at distance L_c.\n    The second central time moment, from Toride and Leij (1996) Table 1 as M2 - M1^2. With the mean arrival time\n    it gives D_h from a measured breakthrough curve, as in Moltyaner and Champ (1987).\n    Source: toride1996, leij1995\n    \"\"\"\n    return ((((2.0 * D_h) * (R_f ** 2.0)) * L_c) / (abs(v) ** 3.0))",
    "fixed_units": {},
    "requires": [
-    "v > 0"
+    "abs(v) > 0"
    ],
    "valid": [],
    "assumptions": [
@@ -55795,8 +55741,7 @@
      },
      "expect": "0.02 d2",
      "kind": "published",
-     "why": "Leij and Toride (1995) Table 1",
-     "case 4": null
+     "why": "Leij and Toride (1995) Table 1, case 4"
     },
     {
      "given": {
@@ -55845,14 +55790,14 @@
    ],
    "model": null,
    "evaluable": true,
-   "expression": "s2_tf = 2*D_h*R_f**2*L_c/v**3 + 2*(R_f - 1)*L_c/(k_kin*v)",
+   "expression": "s2_tf = 2*D_h*R_f**2*L_c/abs(v)**3 + 2*(R_f - 1)*L_c/(k_kin*abs(v))",
    "where": {},
-   "latex": "\\sigma_{f}^{2} = \\frac{2 \\, D \\, {R}^{2} \\, L_{c}}{{v}^{3}} + \\frac{2 \\, \\left( R - 1 \\right) \\, L_{c}}{k_{k} \\, v}",
+   "latex": "\\sigma_{f}^{2} = \\frac{2 \\, D \\, {R}^{2} \\, L_{c}}{{\\left| v \\right|}^{3}} + \\frac{2 \\, \\left( R - 1 \\right) \\, L_{c}}{k_{k} \\, \\left| v \\right|}",
    "variables": [
     "s2_tf",
     "L_c",
-    "v",
     "k_kin",
+    "v",
     "D_h",
     "R_f"
    ],
@@ -55861,16 +55806,16 @@
    ],
    "inputs": [
     "L_c",
-    "v",
     "k_kin",
+    "v",
     "D_h",
     "R_f"
    ],
    "inverse": {},
-   "python": "def breakthrough_variance_kinetic(L_c, v, k_kin, D_h, R_f):\n    \"\"\"Variance of the arrival time of a solute pulse in the effluent with slow sorption.\n    Gives s2_tf: Variance of the arrival time of a solute pulse in the effluent [s2]\n      L_c: Length of a soil column [m]\n      v: Average pore water velocity [m s-1]\n      k_kin: Rate coefficient of slow sorption [s-1]\n      D_h: Dispersion coefficient along the flow (per area of water) [m2 s-1]\n      R_f: Retardation factor [1]\n    Only for: All sorption is slow and first order (kinetic_sorption with no sites in equilibrium); flux\n    concentration observed at L_c after a pulse.\n    Slow sorption adds the second term, which spreads the curve without moving its mean; as k_kin grows the\n    equilibrium variance returns. Toride and Leij (1996) Table 1, flux concentration, with the rate coefficient\n    alpha written k_kin. The same result is printed by Moltyaner and Champ (1987) with K_1/K_2 = R_f - 1 and K_2 =\n    k_kin.\n    Source: toride1996\n    \"\"\"\n    return (((((2.0 * D_h) * (R_f ** 2.0)) * L_c) / (v ** 3.0)) + (((2.0 * (R_f - 1.0)) * L_c) / (k_kin * v)))",
+   "python": "def breakthrough_variance_kinetic(L_c, k_kin, v, D_h, R_f):\n    \"\"\"Variance of the arrival time of a solute pulse in the effluent with slow sorption.\n    Gives s2_tf: Variance of the arrival time of a solute pulse in the effluent [s2]\n      L_c: Length of a soil column [m]\n      k_kin: Rate coefficient of slow sorption [s-1]\n      v: Average pore water velocity [m s-1]\n      D_h: Dispersion coefficient along the flow (per area of water) [m2 s-1]\n      R_f: Retardation factor [1]\n    Only for: All sorption is slow and first order (kinetic_sorption with no sites in equilibrium); flux\n    concentration observed at L_c after a pulse.\n    Slow sorption adds the second term, which spreads the curve without moving its mean; as k_kin grows the\n    equilibrium variance returns. Toride and Leij (1996) Table 1, flux concentration, with the rate coefficient\n    alpha written k_kin. The same result is printed by Moltyaner and Champ (1987) with K_1/K_2 = R_f - 1 and K_2 =\n    k_kin.\n    Source: toride1996\n    \"\"\"\n    return (((((2.0 * D_h) * (R_f ** 2.0)) * L_c) / (abs(v) ** 3.0)) + (((2.0 * (R_f - 1.0)) * L_c) / (k_kin * abs(v))))",
    "fixed_units": {},
    "requires": [
-    "v > 0",
+    "abs(v) > 0",
     "k_kin > 0"
    ],
    "valid": [],
@@ -55939,30 +55884,30 @@
    ],
    "model": null,
    "evaluable": true,
-   "expression": "t_mr = R_f*L_c/v + D_h*R_f/v**2",
+   "expression": "t_mr = R_f*L_c/abs(v) + D_h*R_f/v**2",
    "where": {},
-   "latex": "\\bar{t}_{r} = \\frac{R \\, L_{c}}{v} + \\frac{D \\, R}{{v}^{2}}",
+   "latex": "\\bar{t}_{r} = \\frac{R \\, L_{c}}{\\left| v \\right|} + \\frac{D \\, R}{{v}^{2}}",
    "variables": [
     "t_mr",
-    "v",
     "R_f",
     "L_c",
+    "v",
     "D_h"
    ],
    "gives": [
     "t_mr"
    ],
    "inputs": [
-    "v",
     "R_f",
     "L_c",
+    "v",
     "D_h"
    ],
    "inverse": {},
-   "python": "def breakthrough_mean_resident(v, R_f, L_c, D_h):\n    \"\"\"Mean arrival time of a solute pulse in the soil water.\n    Gives t_mr: Mean arrival time of a solute pulse in the soil water [s]\n      v: Average pore water velocity [m s-1]\n      R_f: Retardation factor [1]\n      L_c: Length of a soil column [m]\n      D_h: Dispersion coefficient along the flow (per area of water) [m2 s-1]\n    Only for: A pulse applied at once to the inflow of a long column; resident concentration (in the soil water,\n    e.g., by TDR or suction cups) at depth L_c.\n    Later than in the effluent by D_h*R_f/v^2. Toride and Leij (1996) Table 1, resident concentration.\n    Source: toride1996, leij1995\n    \"\"\"\n    return (((R_f * L_c) / v) + ((D_h * R_f) / (v ** 2.0)))",
+   "python": "def breakthrough_mean_resident(R_f, L_c, v, D_h):\n    \"\"\"Mean arrival time of a solute pulse in the soil water.\n    Gives t_mr: Mean arrival time of a solute pulse in the soil water [s]\n      R_f: Retardation factor [1]\n      L_c: Length of a soil column [m]\n      v: Average pore water velocity [m s-1]\n      D_h: Dispersion coefficient along the flow (per area of water) [m2 s-1]\n    Only for: A pulse applied at once to the inflow of a long column; resident concentration (in the soil water,\n    e.g., by TDR or in soil cores) at depth L_c.\n    Later than in the effluent by D_h*R_f/v^2. Toride and Leij (1996) Table 1, resident concentration.\n    Source: toride1996, leij1995\n    \"\"\"\n    return (((R_f * L_c) / abs(v)) + ((D_h * R_f) / (v ** 2.0)))",
    "fixed_units": {},
    "requires": [
-    "v > 0"
+    "abs(v) > 0"
    ],
    "valid": [],
    "assumptions": [
@@ -55971,7 +55916,7 @@
     "steady_water_flow",
     "no_preferential_flow"
    ],
-   "conditions": "A pulse applied at once to the inflow of a long column; resident concentration (in the soil water, e.g., by TDR or suction cups) at depth L_c.",
+   "conditions": "A pulse applied at once to the inflow of a long column; resident concentration (in the soil water, e.g., by TDR or in soil cores) at depth L_c.",
    "note": "Later than in the effluent by D_h*R_f/v^2. Toride and Leij (1996) Table 1, resident concentration.",
    "fitted_to": null,
    "solver": null,
@@ -55990,8 +55935,7 @@
      },
      "expect": "1.01 d",
      "kind": "published",
-     "why": "Leij and Toride (1995) Table 1",
-     "case 3": null
+     "why": "Leij and Toride (1995) Table 1, case 3"
     },
     {
      "given": {
@@ -56028,9 +55972,9 @@
    ],
    "model": null,
    "evaluable": true,
-   "expression": "s2_tr = 2*D_h*R_f**2*L_c/v**3 + 3*D_h**2*R_f**2/v**4",
+   "expression": "s2_tr = 2*D_h*R_f**2*L_c/abs(v)**3 + 3*D_h**2*R_f**2/v**4",
    "where": {},
-   "latex": "\\sigma_{r}^{2} = \\frac{2 \\, D \\, {R}^{2} \\, L_{c}}{{v}^{3}} + \\frac{3 \\, {D}^{2} \\, {R}^{2}}{{v}^{4}}",
+   "latex": "\\sigma_{r}^{2} = \\frac{2 \\, D \\, {R}^{2} \\, L_{c}}{{\\left| v \\right|}^{3}} + \\frac{3 \\, {D}^{2} \\, {R}^{2}}{{v}^{4}}",
    "variables": [
     "s2_tr",
     "L_c",
@@ -56048,10 +55992,10 @@
     "D_h"
    ],
    "inverse": {},
-   "python": "def breakthrough_variance_resident(L_c, v, R_f, D_h):\n    \"\"\"Variance of the arrival time of a solute pulse in the soil water.\n    Gives s2_tr: Variance of the arrival time of a solute pulse in the soil water [s2]\n      L_c: Length of a soil column [m]\n      v: Average pore water velocity [m s-1]\n      R_f: Retardation factor [1]\n      D_h: Dispersion coefficient along the flow (per area of water) [m2 s-1]\n    Only for: A pulse applied at once to the inflow of a long column; resident concentration at depth L_c.\n    From Toride and Leij (1996) Table 1 as M2 - M1^2, resident concentration.\n    Source: toride1996, leij1995\n    \"\"\"\n    return (((((2.0 * D_h) * (R_f ** 2.0)) * L_c) / (v ** 3.0)) + (((3.0 * (D_h ** 2.0)) * (R_f ** 2.0)) / (v ** 4.0)))",
+   "python": "def breakthrough_variance_resident(L_c, v, R_f, D_h):\n    \"\"\"Variance of the arrival time of a solute pulse in the soil water.\n    Gives s2_tr: Variance of the arrival time of a solute pulse in the soil water [s2]\n      L_c: Length of a soil column [m]\n      v: Average pore water velocity [m s-1]\n      R_f: Retardation factor [1]\n      D_h: Dispersion coefficient along the flow (per area of water) [m2 s-1]\n    Only for: A pulse applied at once to the inflow of a long column; resident concentration at depth L_c.\n    From Toride and Leij (1996) Table 1 as M2 - M1^2, resident concentration.\n    Source: toride1996, leij1995\n    \"\"\"\n    return (((((2.0 * D_h) * (R_f ** 2.0)) * L_c) / (abs(v) ** 3.0)) + (((3.0 * (D_h ** 2.0)) * (R_f ** 2.0)) / (v ** 4.0)))",
    "fixed_units": {},
    "requires": [
-    "v > 0"
+    "abs(v) > 0"
    ],
    "valid": [],
    "assumptions": [
@@ -56081,8 +56025,7 @@
      "expect": "0.0203 d2",
      "rtol": 1e-09,
      "kind": "published",
-     "why": "Leij and Toride (1995) Table 1",
-     "case 3": null
+     "why": "Leij and Toride (1995) Table 1, case 3"
     },
     {
      "given": {
@@ -56170,8 +56113,7 @@
      "expect": "0.09 inch",
      "rtol": 0.011,
      "kind": "published",
-     "why": "Anderholm (1994) Santa Fe",
-     "recharge rate per year": null
+     "why": "Anderholm (1994) Santa Fe, recharge rate per year"
     },
     {
      "given": {
@@ -56198,7 +56140,6 @@
      "conductivity_temperature",
      "head_temperature",
      "freezing_solute_concentration",
-     "breakthrough_mean_flux",
      "capillary_number"
     ]
    }
@@ -57574,8 +57515,8 @@
     "P_rec > 0"
    ],
    "valid": [
-    "P_tr >= 70000",
-    "P_tr <= 250000"
+    "P_tr >= 70",
+    "P_tr <= 250"
    ],
    "assumptions": [],
    "conditions": "",
@@ -57739,8 +57680,8 @@
     "P_rec > 0"
    ],
    "valid": [
-    "P_tr >= 70000",
-    "P_tr <= 250000"
+    "P_tr >= 70",
+    "P_tr <= 250"
    ],
    "assumptions": [],
    "conditions": "",
@@ -58434,12 +58375,12 @@
     "theta > 0"
    ],
    "valid": [
-    "f_clay >= 0.058",
-    "f_clay <= 0.374",
-    "f_oc >= 0.009",
-    "f_oc <= 0.039",
-    "rho_b >= 960",
-    "rho_b <= 1710"
+    "f_clay >= 5.8",
+    "f_clay <= 37.4",
+    "f_oc >= 0.9",
+    "f_oc <= 3.9",
+    "rho_b >= 0.96",
+    "rho_b <= 1.71"
    ],
    "assumptions": [],
    "conditions": "",
@@ -58520,12 +58461,12 @@
     "f_oc > 0"
    ],
    "valid": [
-    "f_clay >= 0.058",
-    "f_clay <= 0.374",
-    "f_oc >= 0.009",
-    "f_oc <= 0.039",
-    "rho_b >= 960",
-    "rho_b <= 1710"
+    "f_clay >= 5.8",
+    "f_clay <= 37.4",
+    "f_oc >= 0.9",
+    "f_oc <= 3.9",
+    "rho_b >= 0.96",
+    "rho_b <= 1.71"
    ],
    "assumptions": [],
    "conditions": "",
@@ -60956,7 +60897,6 @@
      "conductivity_temperature",
      "head_temperature",
      "freezing_solute_concentration",
-     "breakthrough_mean_flux",
      "chloride_mass_balance"
     ]
    }
@@ -65566,12 +65506,10 @@
     "K_01b": "mm d-1"
    },
    "requires": [],
-   "valid": {
-    "K_01b": [
-     "0.5 mm d-1",
-     "1.5 mm d-1"
-    ]
-   },
+   "valid": [
+    "K_01b >= 0.5",
+    "K_01b <= 1.5"
+   ],
    "assumptions": [],
    "conditions": "",
    "note": "Only four soils. A manual that reprints the line gives the same coefficients for a conductivity in cm/d, but they reproduce the data only with mm/d.",
@@ -65832,12 +65770,10 @@
     "theta_fc": "m3 m-3"
    },
    "requires": [],
-   "valid": {
-    "theta_fc": [
-     0.05,
-     0.43
-    ]
-   },
+   "valid": [
+    "theta_fc >= 0.05",
+    "theta_fc <= 0.43"
+   ],
    "assumptions": [],
    "conditions": "",
    "note": "For soil that starts at field capacity (the drained upper limit), without a water table. Eight soils in the laboratory gave 11.9 instead of 13.9, with much more scatter. In columns that were still saturated below a depth of 45 to 75 cm, the coefficient was about four times larger.",
@@ -66195,12 +66131,10 @@
     "b_sc": "1"
    },
    "requires": [],
-   "valid": {
-    "z_lm": [
-     "1 cm",
-     "100 cm"
-    ]
-   },
+   "valid": [
+    "z_lm >= 1",
+    "z_lm <= 100"
+   ],
    "assumptions": [],
    "conditions": "",
    "note": "Not for depths of less than 1 cm, where the power function goes above 1.",
@@ -66262,12 +66196,10 @@
    "python": "def stage2_layer_factor(theta_fc):\n    \"\"\"Daily loss at 1 cm during stage 2 from field capacity.\n    Gives a_sc: Fraction lost at a depth of 1 cm in one day of stage 2 [1]\n      theta_fc: Water content at field capacity [m3 m-3]\n    Use it with stage2_layer_exponent and stage2_coefficient_field_capacity. For the eight soils in the laboratory\n    it is 0.5 + 0.24*theta_fc.\n    Source: suleiman2003\n    \"\"\"\n    return (0.56 + (0.3 * theta_fc))",
    "fixed_units": {},
    "requires": [],
-   "valid": {
-    "theta_fc": [
-     0.05,
-     0.43
-    ]
-   },
+   "valid": [
+    "theta_fc >= 0.05",
+    "theta_fc <= 0.43"
+   ],
    "assumptions": [],
    "conditions": "",
    "note": "Use it with stage2_layer_exponent and stage2_coefficient_field_capacity. For the eight soils in the laboratory it is 0.5 + 0.24*theta_fc.",
@@ -66329,12 +66261,10 @@
    "python": "def stage2_layer_exponent(theta_fc):\n    \"\"\"Exponent of depth during stage 2 from field capacity.\n    Gives b_sc: Exponent of depth in the water loss during stage 2 [1]\n      theta_fc: Water content at field capacity [m3 m-3]\n    For the eight soils in the laboratory it is -2.04 + 0.2*theta_fc.\n    Source: suleiman2003\n    \"\"\"\n    return ((-1.99) + (0.22 * theta_fc))",
    "fixed_units": {},
    "requires": [],
-   "valid": {
-    "theta_fc": [
-     0.05,
-     0.43
-    ]
-   },
+   "valid": [
+    "theta_fc >= 0.05",
+    "theta_fc <= 0.43"
+   ],
    "assumptions": [],
    "conditions": "",
    "note": "For the eight soils in the laboratory it is -2.04 + 0.2*theta_fc.",
@@ -66523,12 +66453,9 @@
    "python": "def crop_albedo_maturity(LAI):\n    \"\"\"Albedo of a maturing crop.\n    Gives a_sf: Albedo of the surface [1]\n      LAI: Leaf area index [m2 m-2]\n    Only for: After flowering, as the green leaf area decreases.\n    The chapter prints (LAI - 4) x 2/160, with the exponent turned into a factor. That would lower the albedo of a\n    maturing crop, against its own text; other models print the square.\n    Source: ritchie1998\n    \"\"\"\n    return (0.23 + (((LAI - 4.0) ** 2.0) / 160.0))",
    "fixed_units": {},
    "requires": [],
-   "valid": {
-    "LAI": [
-     0,
-     4
-    ]
-   },
+   "valid": [
+    "LAI <= 4"
+   ],
    "assumptions": [],
    "conditions": "After flowering, as the green leaf area decreases.",
    "note": "The chapter prints (LAI - 4) x 2/160, with the exponent turned into a factor. That would lower the albedo of a maturing crop, against its own text; other models print the square.",
@@ -67258,12 +67185,10 @@
     "theta >= theta_1500",
     "L_rv > 0"
    ],
-   "valid": {
-    "L_rv": [
-     "0.01 cm cm-3",
-     "10 cm cm-3"
-    ]
-   },
+   "valid": [
+    "L_rv >= 0.01",
+    "L_rv <= 10"
+   ],
    "assumptions": [],
    "conditions": "",
    "note": "theta_1500 stands for the lower limit of uptake, best measured in the field. From radial flow to a root, with the same conductivity for all soils at the same water content above the lower limit, and a constant difference of potential between soil and root. The limit of 0.03 cm3 per cm of root and day was found by trial and error. Later versions of the model have other constants, with an exponent that depends on the soil.",
@@ -69093,7 +69018,7 @@
    "year": 1995,
    "title": "Discrete time- and length-averaged solutions of the advection-dispersion equation",
    "where": "Water Resources Research 31:1713-1724",
-   "doi": "10.1029/95WR00502"
+   "doi": "10.1029/95WR00588"
   },
   "iaea2002": {
    "authors": "International Atomic Energy Agency",

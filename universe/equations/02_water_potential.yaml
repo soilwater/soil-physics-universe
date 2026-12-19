@@ -212,7 +212,7 @@
   expr: 'psi_p = -2083/(1 + exp(-3.35*(dT_ref - 3.17)))'
   units: {psi_p: kPa, dT_ref: K}
   inverse: {dT_ref: '3.17 - log(-2083/psi_p - 1)/3.35'}
-  valid: ['dT_ref >= 1.38', 'dT_ref <= 3.98']
+  valid: ['dT_ref >= 1.38', 'dT_ref <= 3.96']
   source: [zhang2019]
   note: >-
     For the model 229 sensor of Campbell Scientific. The sensor heats a porous ceramic that is in equilibrium with the soil. Dry ceramic conducts heat poorly, so its temperature rises more. dT_ref is the
@@ -232,7 +232,7 @@
   expr: 'psi_p = -0.717*exp(1.788*dT_ref)'
   units: {psi_p: kPa, dT_ref: K}
   inverse: {dT_ref: 'log(-psi_p/0.717)/1.788'}
-  valid: ['dT_ref >= 1.38', 'dT_ref <= 3.98']
+  valid: ['dT_ref >= 1.38', 'dT_ref <= 3.96']
   conditions: Reproducing results that used the calibration of 2008, such as those of Scott et al. (2013).
   source: [illston2008, scott2013]
   note: For the model 229 sensor of Campbell Scientific, with the same normalized temperature rise as heat_dissipation_matric, which replaces this calibration.

@@ -263,7 +263,7 @@
   model: van_genuchten_air_entry
   expr: 'K = K_s*Se**l_p*(one_minus_pow((Se*S_c)**(1/m_vg), m_vg)/one_minus_pow(S_c**(1/m_vg), m_vg))**2'
   where: {S_c: '(1 + (alpha_vg*h_s)**n_vg)**(-m_vg)'}
-  requires: ['m_vg < 1', 'h_s > 0']
+  requires: ['m_vg < 1']
   assumptions: [mualem_pores, capillary_bundle, no_hysteresis]
   derived_from: [mualem_model, vg_air_entry_retention, vg_mualem_constraint]
   source: [ippisch2006]

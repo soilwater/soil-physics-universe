@@ -48,7 +48,9 @@ def test_errors_say_what_to_do(universe):
 
 
 def test_warnings(universe):
-    assert universe.evaluate("topp", eps_b=20).warnings == ["topp is a fit to a limited set of soils"]
+    assert universe.evaluate("topp", eps_b=20).warnings == ["topp is an empirical estimate; check it against local measurements"]
+    assert universe.evaluate("saxton_rawls_33", f_sand=0.4, f_clay=0.2, f_om=0.025).warnings == ["saxton_rawls_33 is a fit to a limited set of soils"]
+    assert universe.evaluate("tensiometer", **universe["tensiometer"].tests[0]["given"]).warnings == []          # theory: nothing was fitted
     assert "recommended" in universe.evaluate("topp", eps_b=45).warnings[0]
     assert "default" in universe.evaluate("porosity", rho_b=1300.0).warnings[0]
 

@@ -136,7 +136,7 @@
   expr: 'l_wh = 0.47 + 0.11*d_tr**2 - 0.16*log(P_tr/P_rec)'
   units: {l_wh: m, d_tr: m, P_tr: kPa, P_rec: kPa}
   requires: ['P_tr > 0', 'P_rec > 0']
-  valid: ['P_tr >= 70000', 'P_tr <= 250000']
+  valid: ['P_tr >= 70', 'P_tr <= 250']
   source: [keller2005]
   fitted_to: 29 combinations of tire and load, moist loamy soils
   note: The wheel load enters through the recommended pressure, which is in the catalog of the tire for each load and speed.
@@ -168,7 +168,7 @@
   expr: 'sigma_mx = 34.4 + 1.13*P_tr + 0.72*F_wh - 33.4*log(P_tr/P_rec)'
   units: {sigma_mx: kPa, P_tr: kPa, F_wh: kN, P_rec: kPa}
   requires: ['P_tr > 0', 'P_rec > 0']
-  valid: ['P_tr >= 70000', 'P_tr <= 250000']
+  valid: ['P_tr >= 70', 'P_tr <= 250']
   source: [keller2005]
   fitted_to: 29 combinations of tire and load, moist loamy soils
   note: Measured at a depth of 10 cm. Usually well above the inflation pressure and the mean stress, so it decides the compaction of the topsoil.
@@ -300,7 +300,7 @@
   inverse: {theta: '(Q_pr/(exp(-3.6733 - 0.1447*f_clay + 0.7653*f_oc)*rho_b**(3.8521 + 0.0963*f_clay)))**(1/(-0.4805 - 0.1239*f_clay + 0.2080*f_oc))'}
   requires: ['theta > 0']
   source: [dasilva1997]
-  valid: ['f_clay >= 0.058', 'f_clay <= 0.374', 'f_oc >= 0.009', 'f_oc <= 0.039', 'rho_b >= 960', 'rho_b <= 1710']
+  valid: ['f_clay >= 5.8', 'f_clay <= 37.4', 'f_oc >= 0.9', 'f_oc <= 3.9', 'rho_b >= 0.96', 'rho_b <= 1.71']
   fitted_to: one farm in Ontario, Canada
   note: The parameters of penetration_resistance, from soil properties (R2 of 0.86 for the logarithm, 256 cores of 5 to 7.5 cm depth). Tillage had no effect of its own. Calibrate elsewhere.
   tests:
@@ -317,7 +317,7 @@
   units: {theta: '1', f_clay: '%', f_oc: '%', rho_b: g cm-3, psi_p: MPa}
   requires: ['psi_p < 0', 'f_clay > 0', 'f_oc > 0']
   source: [dasilva1997]
-  valid: ['f_clay >= 0.058', 'f_clay <= 0.374', 'f_oc >= 0.009', 'f_oc <= 0.039', 'rho_b >= 960', 'rho_b <= 1710']
+  valid: ['f_clay >= 5.8', 'f_clay <= 37.4', 'f_oc >= 0.9', 'f_oc <= 3.9', 'rho_b >= 0.96', 'rho_b <= 1.71']
   fitted_to: one farm in Ontario, Canada
   note: Gives both water limits of least_limiting_water_range, at field capacity (-0.01 MPa in that study) and at wilting (-1.5 MPa). Not for suctions below 4 kPa. R2 of 0.94 for the logarithm.
   tests:

@@ -74,6 +74,7 @@ def test_no_orphans():
 def test_vocabulary(eq):
     assert eq.layer in LAYERS and eq.basis in BASES
     assert eq.domains and set(eq.domains) <= set(DOMAINS)
+    assert eq.model is None or eq.model in MODELS, f"add {eq.model} to universe/models.yaml"
     assert set(eq.assumptions) <= set(U.assumptions)
     assert eq.source and set(eq.source) <= set(U.references)
     for link in (*eq.derived_from, *eq.record.get("solutions", [])):
@@ -122,6 +123,7 @@ def test_has_tests_and_conditions(eq):
     assert eq.is_field or eq.tests, "evaluable records need a numeric test"
     for t in eq.tests:
         assert t["kind"] in ("exact", "published", "hand")
+        assert set(t) <= {"given", "expect", "kind", "why", "rtol", "atol"}, "a comma in `why` splits it: put the text in quotes"
     if eq.is_field and not eq.record.get("solver") and not eq.record.get("solutions"):
         assert eq.id in {"continuity", "bruce_klute", "drainage_characteristic", "actual_transpiration", "vapor_flux",
                          "liquid_flux_nonisothermal", "philip_de_vries", "total_heat_flux", "coupled_heat", "continuity_3d", "gas_continuity", "air_flux", "kinetic_sorption", "solute_flux", "solute_transport", "flux_concentration",
@@ -213,10 +215,8 @@ def test_every_input_is_tested(eq):
     if eq.id == "aggregate_geometric_mean_diameter":
         unseen.discard("w_ag")          # 3% more in every class cancels; test_sum_over_classes changes the classes
     for test in eq.tests:
-        want = test.get("want", eq.output)
-        unseen.discard(want)
-        si = {v: value(v, test["given"]) for v in eq.variables if v != want}
+        si = {v: value(v, test["given"]) for v in eq.inputs}
         with np.errstate(all="ignore"):
-            base = eq._run(want, si)
-            unseen -= {v for v in unseen & set(si) if abs(eq._run(want, {**si, v: si[v] * 1.03}) - base) > 1e-6 * abs(base)}
+            base = eq._run(eq.output, si)
+            unseen -= {v for v in unseen if abs(eq._run(eq.output, {**si, v: si[v] * 1.03}) - base) > 1e-6 * abs(base)}
     assert not unseen, f"no test notices a change of {sorted(unseen)}"

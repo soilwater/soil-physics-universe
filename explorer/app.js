@@ -42,7 +42,7 @@ function renderList(current) {
   const hits = UNIVERSE.equations.filter(e => (!domain || e.domains.includes(domain)) && (!layer || e.layer === layer)
     && (!basis || e.basis === basis) && words.every(w => haystack[e.id].includes(w)));
   $("count").textContent = `${hits.length} of ${UNIVERSE.equations.length} equations`;
-  const topics = Map.groupBy ? Map.groupBy(hits, e => e.topic) : hits.reduce((m, e) => m.set(e.topic, [...(m.get(e.topic) || []), e]), new Map());
+  const topics = groupBy(hits, e => e.topic);
   $("list").replaceChildren(...[...topics].map(([topic, members]) => element("section", {}, element("h2", {}, topic),
     element("ul", {}, ...members.map(e => element("li", {}, element("a", { href: `#/eq/${e.id}`, ...(e.id === current ? { "aria-current": "page" } : {}) }, nameOf(e))))))));
   if (!hits.length) $("list").append(element("p", { class: "quiet" }, "No equation matches. Clear a filter or use fewer words."));

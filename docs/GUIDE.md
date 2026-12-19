@@ -153,7 +153,8 @@ Run the tests with `pip install -e ".[test]"` and `python -m pytest`.
   the default time step; see `help(solve)`.
 - There is no numerical solver for heat, gases, or solutes, only their equations and exact solutions. Freezing and coupled heat and water flow need one. The surface energy balance has no stability correction.
 - No open dataset of measured thermal conductivity with a licence that allows reuse was found. Thermal properties of the soils in the
-  datasets are therefore estimates from texture and bulk density; only nine soils have measured curves (`sepaskhah_2024`).
+  datasets are therefore estimates from texture and bulk density. Measured values are in two parameter tables only: the curves of nine soils
+  (`sepaskhah_2024`) and 38 undisturbed samples from Kansas (`kansas_mesonet_thermal`).
 - Known gaps in gases and solutes: diffusion of several gases at high concentration (Stefan-Maxwell), ion exchange and chemical
   equilibrium, carbon and nitrogen turnover, colloids, and density-driven flow. There are no measured datasets of gas diffusivity or sorption.
 - Averages by texture class hide most of the variation: within a class, K_s commonly varies by a factor of 4 to 8 (one standard deviation).

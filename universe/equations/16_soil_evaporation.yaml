@@ -668,7 +668,7 @@
   domains: [water, soil]
   expr: 'C_E = 2.44 + 1.72*K_01b'
   units: {C_E: mm d-0.5, K_01b: mm d-1}
-  valid: {K_01b: [0.5 mm d-1, 1.5 mm d-1]}
+  valid: ['K_01b >= 0.5', 'K_01b <= 1.5']
   source: [ritchie1972]
   fitted_to: Four soils from sand to clay
   note: >-
@@ -718,7 +718,7 @@
   domains: [water, soil]
   expr: 'C_E = 13.9*theta_fc'
   units: {C_E: mm d-0.5, theta_fc: m3 m-3}
-  valid: {theta_fc: [0.05, 0.43]}
+  valid: ['theta_fc >= 0.05', 'theta_fc <= 0.43']
   source: [suleiman2003]
   fitted_to: Simulated drying of 12 texture classes
   note: >-
@@ -791,7 +791,7 @@
   domains: [water]
   expr: 'C_sc = a_sc*z_lm**b_sc'
   units: {C_sc: '1', a_sc: '1', z_lm: cm, b_sc: '1'}
-  valid: {z_lm: [1 cm, 100 cm]}
+  valid: ['z_lm >= 1', 'z_lm <= 100']
   source: [suleiman2003]
   note: Not for depths of less than 1 cm, where the power function goes above 1.
   tests:
@@ -805,7 +805,7 @@
   topic: Evaporation in two stages
   domains: [water, soil]
   expr: 'a_sc = 0.56 + 0.3*theta_fc'
-  valid: {theta_fc: [0.05, 0.43]}
+  valid: ['theta_fc >= 0.05', 'theta_fc <= 0.43']
   source: [suleiman2003]
   fitted_to: Simulated drying of 12 texture classes
   note: Use it with stage2_layer_exponent and stage2_coefficient_field_capacity. For the eight soils in the laboratory it is 0.5 + 0.24*theta_fc.
@@ -820,7 +820,7 @@
   topic: Evaporation in two stages
   domains: [water, soil]
   expr: 'b_sc = -1.99 + 0.22*theta_fc'
-  valid: {theta_fc: [0.05, 0.43]}
+  valid: ['theta_fc >= 0.05', 'theta_fc <= 0.43']
   source: [suleiman2003]
   fitted_to: Simulated drying of 12 texture classes
   note: For the eight soils in the laboratory it is -2.04 + 0.2*theta_fc.
@@ -860,7 +860,7 @@
   topic: Crop evapotranspiration
   domains: [heat]
   expr: 'a_sf = 0.23 + (LAI - 4)**2/160'
-  valid: {LAI: [0, 4]}
+  valid: ['LAI <= 4']
   conditions: After flowering, as the green leaf area decreases.
   source: [ritchie1998]
   note: >-
@@ -999,7 +999,7 @@
   domains: [water, soil]
   expr: 'u_rl = min(0.03, 0.00267*exp(62*(theta - theta_1500))/(6.68 - log(L_rv)))'
   units: {u_rl: cm2 d-1, theta: m3 m-3, theta_1500: m3 m-3, L_rv: cm cm-3}
-  valid: {L_rv: [0.01 cm cm-3, 10 cm cm-3]}
+  valid: ['L_rv >= 0.01', 'L_rv <= 10']
   requires: ['theta >= theta_1500', 'L_rv > 0']
   derived_from: [root_flux_potential_profile]
   source: [ritchie1998]

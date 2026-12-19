@@ -48,7 +48,7 @@
     1972); pass using="flux_from_storage_change". Below a zero-flux plane it gives drainage, and the loss above the plane is evaporation; if
     the plane moves, Cooper (1980) Eq. 2.6 corrects for the layer it crossed.
   tests:
-    - {given: {dW: -25.0 mm, t: 1 d}, expect: -25.0 mm d-1, kind: published, why: IAEA (2002) internal drainage example, storage above 60 cm from day 0 to 1}
+    - {given: {dW: -25.0 mm, t: 1 d}, expect: -25.0 mm d-1, kind: published, why: "IAEA (2002) internal drainage example, storage above 60 cm from day 0 to 1"}
     - {given: {dW: -16.4 mm, t: 4 d}, expect: -4.1 mm d-1, kind: exact}
 
 - id: buckingham_darcy_two_depths
@@ -67,7 +67,7 @@
     two, often at their mean; a wide spacing or a steep gradient makes that choice matter. q is positive upward. A gradient term of zero marks
     the plane of zero flux.
   tests:
-    - {given: {K: 2 mm d-1, h_up: -50 cm, h_lo: -100 cm, dz_T: 50 cm}, expect: -4 mm d-1, kind: exact, why: The hydraulic gradient is 2, downward}
+    - {given: {K: 2 mm d-1, h_up: -50 cm, h_lo: -100 cm, dz_T: 50 cm}, expect: -4 mm d-1, kind: exact, why: "The hydraulic gradient is 2, downward"}
     - {given: {K: 1 mm d-1, h_up: -100 cm, h_lo: -60 cm, dz_T: 20 cm}, expect: 1 mm d-1, kind: exact, why: Suction rises toward the surface faster than gravity pulls}
 
 - id: buckingham_darcy
@@ -372,7 +372,7 @@
   note: >-
     The transpiration part of dual_crop_evapotranspiration (FAO-56 Eq. 80); it also holds a little diffusive evaporation from the dry surface.
   tests:
-    - {given: {K_st: 1, K_cb: 0.15, ET_0: 4.5 mm d-1}, expect: 0.7 mm d-1, rtol: 0.04, kind: published, why: FAO-56 example 31, bare soil}
+    - {given: {K_st: 1, K_cb: 0.15, ET_0: 4.5 mm d-1}, expect: 0.7 mm d-1, rtol: 0.04, kind: published, why: "FAO-56 example 31, bare soil"}
     - {given: {K_st: 0.62, K_cb: 1.1, ET_0: 5 mm d-1}, expect: 3.41 mm d-1, kind: exact}
 
 - id: dual_evaporation
@@ -388,8 +388,8 @@
   source: [allen1998]
   note: The evaporation part of dual_crop_evapotranspiration (FAO-56 Eq. 77, E = Ke*ET0).
   tests:
-    - {given: {K_ev: 1.05, ET_0: 4.5 mm d-1}, expect: 4.73 mm d-1, rtol: 0.002, kind: published, why: FAO-56 example 31, day 1}
-    - {given: {K_ev: 0.91, ET_0: 4.5 mm d-1}, expect: 4.1 mm d-1, rtol: 0.002, kind: published, why: FAO-56 example 35, day 1}
+    - {given: {K_ev: 1.05, ET_0: 4.5 mm d-1}, expect: 4.73 mm d-1, rtol: 0.002, kind: published, why: "FAO-56 example 31, day 1"}
+    - {given: {K_ev: 0.91, ET_0: 4.5 mm d-1}, expect: 4.1 mm d-1, rtol: 0.002, kind: published, why: "FAO-56 example 35, day 1"}
 
 - id: initial_crop_coefficient
   name: Crop coefficient of the initial period, mostly bare soil
@@ -880,7 +880,7 @@
   domains: [water]
   expr: 'D(theta, t) = D_w*D(D(theta, z), z) + k_th*D(theta, z)'
   solutions: [moisture_wave_amplitude, moisture_wave_lag, moisture_wave_diffusivity, moisture_wave_velocity]
-  assumptions: [vertical_1d, isothermal, homogeneous, no_hysteresis, no_preferential_flow, unit_gradient]
+  assumptions: [vertical_1d, isothermal, homogeneous, no_hysteresis, no_preferential_flow]
   derived_from: [richards_theta]
   source: [bakker2009]
   note: >-
@@ -896,7 +896,7 @@
   expr: 'A_w2 = A_w1*exp(-(sqrt((sqrt(u_h**4 + (omega_m/D_w)**2) + u_h**2)/2) - u_h)*dz_T)'
   where: {u_h: 'k_th/(2*D_w)'}
   requires: ['D_w > 0']
-  assumptions: [vertical_1d, homogeneous, semi_infinite, no_hysteresis, unit_gradient]
+  assumptions: [vertical_1d, homogeneous, semi_infinite, no_hysteresis]
   conditions: One sinusoidal wave that has lasted many periods, small enough for D_w and k_th to be constant, around steady drainage.
   derived_from: [richards_linearized]
   source: [bakker2009]
@@ -912,7 +912,7 @@
   expr: 't_lag = sqrt((sqrt(u_h**4 + (omega_m/D_w)**2) - u_h**2)/2)*dz_T/omega_m'
   where: {u_h: 'k_th/(2*D_w)'}
   requires: ['D_w > 0']
-  assumptions: [vertical_1d, homogeneous, semi_infinite, no_hysteresis, unit_gradient]
+  assumptions: [vertical_1d, homogeneous, semi_infinite, no_hysteresis]
   conditions: One sinusoidal wave that has lasted many periods, small enough for D_w and k_th to be constant, around steady drainage.
   derived_from: [richards_linearized]
   source: [bakker2009]
@@ -929,7 +929,7 @@
   where: {k_a: 'log(A_w1/A_w2)/dz_T', k_l: 'omega_m*t_lag/dz_T'}
   requires: ['A_w1 > A_w2', 'A_w2 > 0', 't_lag > 0']
   valid: ['omega_m*t_lag <= 2*pi']
-  assumptions: [vertical_1d, homogeneous, semi_infinite, no_hysteresis, unit_gradient]
+  assumptions: [vertical_1d, homogeneous, semi_infinite, no_hysteresis]
   conditions: Water content measured at two depths below the roots during regular wetting and drying (irrigation, rain) around steady drainage.
   derived_from: [moisture_wave_amplitude, moisture_wave_lag]
   source: [bakker2009, communar2014]
@@ -952,7 +952,7 @@
   where: {k_a: 'log(A_w1/A_w2)/dz_T', k_l: 'omega_m*t_lag/dz_T'}
   requires: ['A_w1 > A_w2', 'A_w2 > 0', 't_lag > 0']
   valid: ['omega_m*t_lag <= 2*pi']
-  assumptions: [vertical_1d, homogeneous, semi_infinite, no_hysteresis, unit_gradient]
+  assumptions: [vertical_1d, homogeneous, semi_infinite, no_hysteresis]
   conditions: Water content measured at two depths below the roots during regular wetting and drying (irrigation, rain) around steady drainage.
   derived_from: [moisture_wave_amplitude, moisture_wave_lag]
   source: [bakker2009, communar2014]

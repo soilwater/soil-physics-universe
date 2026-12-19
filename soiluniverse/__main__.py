@@ -15,7 +15,7 @@ def main():
         write(load())
     else:
         print("Usage: python -m soiluniverse explore   open the explorer in the browser\n"
-              "       python -m soiluniverse export    rewrite universe.json, llms.txt, and explorer/data.js")
+              "       python -m soiluniverse export    rewrite universe.json, llms.txt, explorer/data.js, and the skill for Claude")
         raise SystemExit(0 if not command else 2)
 
 

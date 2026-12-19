@@ -1029,8 +1029,8 @@
   derived_from: [heat_pulse_temperature]
   source: [kluitenberg1993]
   note: >-
-    Abbreviated FLS in papers. For constant heating during t_h, take the average of this solution over the times t - t_h to t (from 0 while heating), with Q_l =
-    P_l*t_h. Short heaters and long records need it.
+    Abbreviated FLS in papers. For constant heating during t_h, write P_l for Q_l and integrate this solution over the times t - t_h to t (from 0 while
+    heating). Short heaters and long records need it.
   tests:
     - {given: {Q_l: 600 J m-1, lambda_T: 1.2 W m-1 K-1, D_T: 5.0e-7 m2 s-1, r: 6 mm, t: 60 s, L_h: 34 mm, z_h: 19 mm}, expect: 0.474817967 K, kind: hand}
 

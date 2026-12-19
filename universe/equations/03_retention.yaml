@@ -119,7 +119,7 @@
     the water content at field capacity, by 16 to 22 % in Oklahoma (Krueger and Ochsner, 2024). For field capacity by any definition, ask for theta_fc.
   tests:
     - {given: {theta_r: 0.061, theta_s: 0.399, alpha_vg: 1.112 m-1, n_vg: 1.472, m_vg: 0.320652174}, expect: 0.234683697, kind: hand, why: Rosetta loam}
-    - {given: {theta_r: 0.1, theta_s: 0.5, alpha_vg: 0.297172 m-1, n_vg: 2, m_vg: 0.5}, expect: 0.382842712, rtol: 1.0e-5, kind: exact, why: alpha times the suction head is one, so S_e = 2^-m}
+    - {given: {theta_r: 0.1, theta_s: 0.5, alpha_vg: 0.297172 m-1, n_vg: 2, m_vg: 0.5}, expect: 0.382842712, rtol: 1.0e-5, kind: exact, why: "alpha times the suction head is one, so S_e = 2^-m"}
 
 - id: vg_theta_1500
   name: Water content at 1500 kPa suction
@@ -137,7 +137,7 @@
   note: The retention curve at a suction of 1500 kPa (h = -153 m), the usual estimate of the permanent wilting point. Curves fitted without data this dry extrapolate here.
   tests:
     - {given: {theta_r: 0.061, theta_s: 0.399, alpha_vg: 1.112 m-1, n_vg: 1.472, m_vg: 0.320652174}, expect: 0.0909202664, kind: hand, why: Rosetta loam}
-    - {given: {theta_r: 0.1, theta_s: 0.5, alpha_vg: 0.00653782 m-1, n_vg: 2, m_vg: 0.5}, expect: 0.382842712, rtol: 1.0e-5, kind: exact, why: alpha times the suction head is one, so S_e = 2^-m}
+    - {given: {theta_r: 0.1, theta_s: 0.5, alpha_vg: 0.00653782 m-1, n_vg: 2, m_vg: 0.5}, expect: 0.382842712, rtol: 1.0e-5, kind: exact, why: "alpha times the suction head is one, so S_e = 2^-m"}
 
 - id: campbell_theta_33
   name: Water content at 33 kPa suction
@@ -156,7 +156,7 @@
     the water content at field capacity, by 16 to 22 % in Oklahoma (Krueger and Ochsner, 2024). For field capacity by any definition, ask for theta_fc.
   tests:
     - {given: {theta_s: 0.451, h_e: 47.8 cm, b_c: 5.39}, expect: 0.313999382, kind: hand, why: Clapp and Hornberger loam}
-    - {given: {theta_s: 0.4, h_e: 0.84130 m, b_c: 2}, expect: 0.2, rtol: 1.0e-4, kind: exact, why: The suction is four times the air entry, so the water content is half}
+    - {given: {theta_s: 0.4, h_e: 0.84130 m, b_c: 2}, expect: 0.2, rtol: 1.0e-4, kind: exact, why: "The suction is four times the air entry, so the water content is half"}
 
 - id: campbell_theta_1500
   name: Water content at 1500 kPa suction
@@ -173,7 +173,7 @@
   note: The retention curve at a suction of 1500 kPa (h = -153 m), the usual estimate of the permanent wilting point.
   tests:
     - {given: {theta_s: 0.451, h_e: 47.8 cm, b_c: 5.39}, expect: 0.154668023, kind: hand, why: Clapp and Hornberger loam}
-    - {given: {theta_s: 0.4, h_e: 38.2393 m, b_c: 2}, expect: 0.2, rtol: 1.0e-4, kind: exact, why: The suction is four times the air entry, so the water content is half}
+    - {given: {theta_s: 0.4, h_e: 38.2393 m, b_c: 2}, expect: 0.2, rtol: 1.0e-4, kind: exact, why: "The suction is four times the air entry, so the water content is half"}
 
 - id: campbell_air_porosity_100
   name: Air-filled porosity at a pressure head of -100 cm
@@ -191,7 +191,7 @@
   note: The input of moldrup_campbell_gas. Clapp and Hornberger (1978) list their theta_s as the porosity; use it as phi too when the bulk density is not known.
   tests:
     - {given: {phi: 0.5, theta_s: 0.451, h_e: 47.8 cm, b_c: 5.39}, expect: 0.1067206006, kind: hand}
-    - {given: {phi: 0.5, theta_s: 0.4, h_e: 25 cm, b_c: 2}, expect: 0.3, kind: exact, why: The suction is four times the air entry, so the water content is half}
+    - {given: {phi: 0.5, theta_s: 0.4, h_e: 25 cm, b_c: 2}, expect: 0.3, kind: exact, why: "The suction is four times the air entry, so the water content is half"}
 
 - id: haverkamp_retention
   name: Haverkamp retention
@@ -349,7 +349,7 @@
     The main wetting curve has the same n and theta_r as the main drying curve and a larger α, here twice as large (Kool and Parker, 1987;
     Nielsen and Luckner, 1992, as given in the HYDRUS-1D manual). alpha_vg is the α of the main drying curve.
   tests:
-    - {given: {alpha_vg: 0.042 cm-1}, expect: 0.084 cm-1, kind: published, why: The sand of example 10 of the HYDRUS-1D manual (Lenhard et al., 1991)}
+    - {given: {alpha_vg: 0.042 cm-1}, expect: 0.084 cm-1, kind: published, why: "The sand of example 10 of the HYDRUS-1D manual (Lenhard et al., 1991)"}
 
 - id: vg_drying_scanning
   name: Water content on a drying scanning curve
@@ -420,7 +420,7 @@
     theta_s and theta_sw are the saturated water contents of the main drying and wetting curves. A wetting curve that starts from theta_r ends at
     theta_sw; one that starts at theta_s stays there. HYDRUS-1D manual Eq. 2.63, after Aziz and Settari (1979).
   tests:
-    - {given: {theta_s: 0.36, theta_sw: 0.27, theta_r: 0.0612, theta_rv: 0.151840624}, expect: 0.280435392, rtol: 1.0e-7, kind: hand, why: The sand of HYDRUS-1D example 10, reversal at -30 cm}
+    - {given: {theta_s: 0.36, theta_sw: 0.27, theta_r: 0.0612, theta_rv: 0.151840624}, expect: 0.280435392, rtol: 1.0e-7, kind: hand, why: "The sand of HYDRUS-1D example 10, reversal at -30 cm"}
     - {given: {theta_s: 0.45, theta_sw: 0.40, theta_r: 0.05, theta_rv: 0.05}, expect: 0.40, rtol: 1.0e-9, kind: exact, why: From the dry end the main wetting curve is followed}
 
 - id: water_capacity

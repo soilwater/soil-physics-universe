@@ -166,6 +166,8 @@ class Condition(Expression):
         else:
             super().__init__(text)
         self.text = text
+        if not isinstance(self.node, ast.Compare):
+            raise ExpressionError(f"'{text}' is not a comparison, such as 'h < 0'")
 
     def dimensions(self, dims):
         if self.unit is None:
@@ -192,6 +194,9 @@ class Equation:
         self.id = record.get("id", "?")
         if unknown or missing:
             raise ExpressionError(f"{self.id}: unknown fields {sorted(unknown)}, missing fields {missing}")
+        for key in ("requires", "valid"):                       # a mapping would be read as its keys, and the limits ignored
+            if not isinstance(record.get(key, []), list):
+                raise ExpressionError(f"{self.id}: `{key}` is a list of conditions, such as ['h < 0', 'theta <= 0.5']")
         for name in (self.id, *record.get("where", {})):        # these names become part of generated code
             if not (isinstance(name, str) and name.isascii() and name.isidentifier()) or keyword.iskeyword(name):
                 raise ExpressionError(f"{name!r} is not a valid name.")
@@ -223,17 +228,18 @@ class Equation:
         return f"<Equation {self.id}: {self.record['expr']}>"
 
     # ---- typesetting ---------------------------------------------------------------------
-    def _typeset(self, how):
+    def _symbols(self):
+        """The printed symbol of every name in the record."""
         symbols = {v: self.universe.variables[v].latex for v in self.variables}
         symbols.update({w: local_symbol(w) for w in self.where})
         for e in (self.lhs, self.rhs, *self.where.values(), *self.requires, *self.valid):
             for n in (*e.names, *e.closures):
                 if n not in symbols:
                     symbols[n] = self.universe.variables[n].latex
-        return symbols, how
+        return symbols
 
     def latex(self) -> str:
-        s, _ = self._typeset("latex")
+        s = self._symbols()
         lines = [f"{self.lhs.latex(s)} = {self.rhs.latex(s)}"]
         lines += [f"{s[k]} = {e.latex(s)}" for k, e in self.where.items()]
         return lines[0] if len(lines) == 1 else r"\begin{gathered} " + r" \\ ".join(lines) + r" \end{gathered}"
@@ -241,7 +247,7 @@ class Equation:
     def mathml(self) -> list[str]:
         """One MathML row per line: the equation, then its `where` terms."""
         from .expression import symbol_mathml
-        s, _ = self._typeset("mathml")
+        s = self._symbols()
         pairs = [(self.lhs.mathml(s), self.rhs)] + [(symbol_mathml(s[k]), e) for k, e in self.where.items()]
         return [f"<mrow>{left}<mo>=</mo>{e.mathml(s)}</mrow>" for left, e in pairs]
 
@@ -368,13 +374,13 @@ class Equation:
         for name, d in defaults.items():
             unit = uni.variables[name].unit
             warnings.append(f"{name} was not given; used the default {d:g}" + (f" {unit}" if unit != "1" else ""))
-        if self.layer == "estimation" and self.topic in ("Weather data", "Water balance"):
-            if self.basis != "theory":
+        if self.layer == "estimation" and self.basis in ("semi_empirical", "regression"):
+            if self.topic == "Heat dissipation sensing":
+                warnings.append(f"{self.id} is the calibration of one type of sensor")
+            elif self.topic == "Pedotransfer functions":
+                warnings.append(f"{self.id} is a fit to a limited set of soils")
+            else:
                 warnings.append(f"{self.id} is an empirical estimate; check it against local measurements")
-        elif self.topic == "Heat dissipation sensing":
-            warnings.append(f"{self.id} is the calibration of one type of sensor")
-        elif self.layer == "estimation":
-            warnings.append(f"{self.id} is a fit to a limited set of soils")
         step = {"equation": self.id, "gives": want, "value": value, "unit": uni.variables[want].unit,
                 "from": {k: v for k, v in si.items()}}
         return Result(want, value, uni.variables[want].unit, warnings, defaults,

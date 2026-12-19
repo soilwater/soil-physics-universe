@@ -13,7 +13,7 @@
   inverse: {x_g: 'p_j/P_a'}
   assumptions: [ideal_gas]
   source: [hillel1998]
-  note: 1 ppm is x_g = 1e-6. Analyzers often report the fraction in dry air; soil air is nearly saturated with vapor, so multiply by (1 - e/P_a).
+  note: 1 ppm is x_g = 1e-6. Analyzers often report the fraction in dry air; soil air is nearly saturated with vapor, so multiply by (1 - e_a/P_a).
   tests:
     - {given: {x_g: 4.0e-4, P_a: 100 kPa}, expect: 40 Pa, kind: exact}
 
@@ -683,7 +683,7 @@
   derived_from: [chamber_flux_linear, gas_concentration]
   source: [widanagamage2025, hutchinson1981]
   note: >-
-    xdot_c is the slope of the mole fraction with time, after the first seconds; 1 ppm per second is 1.0e-6 s-1. H_c is the volume of the chamber and tubing over the area of soil. Use the mole fraction in dry air, since evaporation dilutes the gas.
+    xdot_c is the slope of the mole fraction with time, after the first seconds; 1 ppm per second is 1.0e-6 s-1. H_c is the volume of the chamber and tubing over the area of soil. Use the mole fraction in dry air, since evaporation dilutes the gas, and then the pressure of the dry air, P_a - e_a, for P_a: 1 to 5% less.
   tests:
     - {given: {H_c: 0.1 m, xdot_c: 0.5e-6, P_a: 101.3 kPa, T: 22 degC}, expect: 2.063965707e-06 mol m-2 s-1, kind: hand}
 

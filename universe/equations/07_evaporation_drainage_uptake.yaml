@@ -153,7 +153,7 @@
   source: [twarakavi2009]
   note: >-
     Fitted to simulated drainage. The default drainage rate considered negligible is 0.01 cm/d. With the Rosetta class parameters this gives less water than
-    the retention curve at 33 kPa in most classes, while field records place field capacity near -7.4 kPa (Krueger and Ochsner, 2024). To define field
+    the retention curve at 10 kPa in every class, and less than at 33 kPa in the loam and silt classes, while field records place field capacity near -7.4 kPa (Krueger and Ochsner, 2024). To define field
     capacity by a matric potential instead, give psi_fc (vg_field_capacity_matric).
   tests:
     - {given: {theta_r: 0.05, theta_s: 0.45, n_vg: 2, q_fc: 0.01 cm d-1, K_s: 0.1 cm d-1}, expect: 0.3139016, kind: hand}
@@ -176,7 +176,7 @@
     at field capacity, by 16 to 22 % and by 3 to 4 %, and about -7.4 kPa fitted best (Krueger and Ochsner, 2024). No single threshold suits all soils.
   tests:
     - {given: {theta_r: 0.061, theta_s: 0.399, alpha_vg: 1.112 m-1, n_vg: 1.472, m_vg: 0.320652174, psi_fc: -10 kPa}, expect: 0.32336987, kind: hand, why: Rosetta loam}
-    - {given: {theta_r: 0.1, theta_s: 0.5, alpha_vg: 0.980665 m-1, n_vg: 2, m_vg: 0.5, psi_fc: -10 kPa}, expect: 0.382842712, rtol: 1.0e-7, kind: exact, why: alpha times the suction head is one, so S_e = 2^-m}
+    - {given: {theta_r: 0.1, theta_s: 0.5, alpha_vg: 0.980665 m-1, n_vg: 2, m_vg: 0.5, psi_fc: -10 kPa}, expect: 0.382842712, rtol: 1.0e-7, kind: exact, why: "alpha times the suction head is one, so S_e = 2^-m"}
 
 - id: campbell_field_capacity_matric
   name: Field capacity at a chosen matric potential
@@ -194,7 +194,7 @@
     The retention curve at the matric potential chosen to define field capacity. In Oklahoma about -7.4 kPa fitted best (Krueger and Ochsner, 2024).
   tests:
     - {given: {theta_s: 0.451, h_e: 47.8 cm, b_c: 5.39, psi_fc: -10 kPa}, expect: 0.391857388, kind: hand, why: Clapp and Hornberger loam}
-    - {given: {theta_s: 0.4, h_e: 0.254929053 m, b_c: 2, psi_fc: -10 kPa}, expect: 0.2, rtol: 1.0e-7, kind: exact, why: The suction is four times the air entry, so the water content is half}
+    - {given: {theta_s: 0.4, h_e: 0.254929053 m, b_c: 2, psi_fc: -10 kPa}, expect: 0.2, rtol: 1.0e-7, kind: exact, why: "The suction is four times the air entry, so the water content is half"}
 
 - id: soil_plant_atmosphere_flow
   name: Transpiration through resistances in series from soil to air
@@ -213,7 +213,7 @@
     potential across it, as in Ohm's law. The largest resistance, nearly always that of the gaseous part, controls the flow; a larger resistance in
     the roots mostly lowers the potential in the plant. Isothermal, with water plentiful at the roots.
   tests:
-    - {given: {psi_sr: 0, psi_ar: -1000 kPa, R_rc: 1 kPa d mm-1, R_xy: 1 kPa d mm-1, R_lc: 1 kPa d mm-1, R_gp: 1 kPa d mm-1}, expect: 250 mm d-1, kind: published, why: Figure 2 of van den Honert, arbitrary units}
+    - {given: {psi_sr: 0, psi_ar: -1000 kPa, R_rc: 1 kPa d mm-1, R_xy: 1 kPa d mm-1, R_lc: 1 kPa d mm-1, R_gp: 1 kPa d mm-1}, expect: 250 mm d-1, kind: published, why: "Figure 2 of van den Honert, arbitrary units"}
     - {given: {psi_sr: 0, psi_ar: -1000 kPa, R_rc: 1 kPa d mm-1, R_xy: 1 kPa d mm-1, R_lc: 1 kPa d mm-1, R_gp: 20 kPa d mm-1}, expect: 43.5 mm d-1, rtol: 0.001, kind: published, why: Figure 2}
     - {given: {psi_sr: 0, psi_ar: -1000 kPa, R_rc: 2 kPa d mm-1, R_xy: 1 kPa d mm-1, R_lc: 1 kPa d mm-1, R_gp: 20 kPa d mm-1}, expect: 41.7 mm d-1, rtol: 0.001, kind: published, why: Figure 2; doubling the root resistance lowers the flow by 4 %}
     - {given: {psi_sr: -0.5 MPa, psi_ar: -60.5 MPa, R_rc: 0.5 MPa d mm-1, R_xy: 0.5 MPa d mm-1, R_lc: 1 MPa d mm-1, R_gp: 10 MPa d mm-1}, expect: 5 mm d-1, kind: exact}
@@ -459,7 +459,7 @@
     For monthly evapotranspiration; positive while the soil warms. FAO-56 Eq. 43, from the heat stored in the soil with a heat capacity of
     2.1 MJ m-3 C-1. If the next month is not known, use monthly_soil_heat_flux_previous. Over a day or ten days G is near zero (Eq. 42).
   tests:
-    - {given: {T_amn: 18.8 degC, T_amp: 14.1 degC}, expect: 0.33 MJ m-2 d-1, rtol: 0.01, kind: published, why: FAO-56 example 13, Algiers in April}
+    - {given: {T_amn: 18.8 degC, T_amp: 14.1 degC}, expect: 0.33 MJ m-2 d-1, rtol: 0.01, kind: published, why: "FAO-56 example 13, Algiers in April"}
     - {given: {T_amn: 5 degC, T_amp: 15 degC}, expect: -0.7 MJ m-2 d-1, kind: exact}
 
 - id: monthly_soil_heat_flux_previous
@@ -476,7 +476,7 @@
   source: [allen1998]
   note: FAO-56 Eq. 44; positive while the soil warms.
   tests:
-    - {given: {T_amo: 30.2 degC, T_amp: 29.2 degC}, expect: 0.14 MJ m-2 d-1, kind: published, why: FAO-56 example 17, Bangkok in April}
+    - {given: {T_amo: 30.2 degC, T_amp: 29.2 degC}, expect: 0.14 MJ m-2 d-1, kind: published, why: "FAO-56 example 17, Bangkok in April"}
 
 - id: daytime_soil_heat_flux
   name: Soil heat flux in daylight as a fraction of net radiation
@@ -490,7 +490,7 @@
   source: [allen1998]
   note: FAO-56 Eq. 45, for the hourly reference evapotranspiration.
   tests:
-    - {given: {R_n: 1.749 MJ m-2 h-1}, expect: 0.175 MJ m-2 h-1, rtol: 0.001, kind: published, why: FAO-56 example 19, 14-15 h}
+    - {given: {R_n: 1.749 MJ m-2 h-1}, expect: 0.175 MJ m-2 h-1, rtol: 0.001, kind: published, why: "FAO-56 example 19, 14-15 h"}
 
 - id: nighttime_soil_heat_flux
   name: Soil heat flux at night as a fraction of net radiation
@@ -504,7 +504,7 @@
   source: [allen1998]
   note: FAO-56 Eq. 46; net radiation is negative at night, so heat flows up out of the soil.
   tests:
-    - {given: {R_n: -0.100 MJ m-2 h-1}, expect: -0.05 MJ m-2 h-1, kind: published, why: FAO-56 example 19, 2-3 h}
+    - {given: {R_n: -0.100 MJ m-2 h-1}, expect: -0.05 MJ m-2 h-1, kind: published, why: "FAO-56 example 19, 2-3 h"}
 
 - id: air_pressure_elevation
   name: Air pressure at an elevation
@@ -573,7 +573,7 @@
   domains: [heat]
   expr: 'delta_s = 0.409*sin(2*pi*J_d/365 - 1.39)'
   source: [allen1998]
-  note: In radians. A simple approximation of the Earth's orbit, within 1.3 degrees of the series of Spencer (1971).
+  note: In radians. A simple approximation of the Earth's orbit, within 1.5 degrees of the series of Spencer (1971).
   tests:
     - {given: {J_d: 246}, expect: 0.120, rtol: 0.005, kind: published, why: "FAO-56, example 8"}
 
