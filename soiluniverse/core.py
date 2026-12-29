@@ -484,6 +484,7 @@ class Universe:
         for file in sorted((self.path / "equations").glob("*.yaml")):
             for record in load(f"equations/{file.name}"):
                 eq = Equation(record, self)
+                eq.file = file.stem                             # the subject area is the file the record is in
                 if eq.id in self.equations:
                     raise ExpressionError(f"Duplicate equation id {eq.id} in {file.name}")
                 self.equations[eq.id] = eq

@@ -12,6 +12,16 @@ from .core import ROOT
 from .expression import symbol_mathml
 
 
+AREAS = {      # the subject area of each file of equations, as the website names it
+    "01_basic_properties": "Basic properties", "02_water_potential": "Water potential", "03_retention": "Water retention",
+    "04_conductivity": "Hydraulic conductivity", "05_flow": "Water flow", "06_infiltration": "Infiltration",
+    "07_evaporation_drainage_uptake": "Evaporation, drainage, uptake", "08_temperature_vapor_ice": "Temperature, vapor, ice",
+    "09_water_content_sensing": "Water content sensing", "10_pedotransfer": "Pedotransfer functions", "11_heat": "Heat",
+    "12_gas": "Gases", "13_solutes": "Solutes", "14_mechanics": "Soil mechanics", "15_interception": "Interception",
+    "16_soil_evaporation": "Soil evaporation",
+}
+
+
 def universe_json(universe) -> dict:
     """Everything a reader needs, with no code to run."""
     from . import __version__
@@ -19,8 +29,8 @@ def universe_json(universe) -> dict:
     for eq in universe.equations.values():
         r = eq.record
         equations.append({
-            "id": eq.id, "name": eq.name, "known_as": eq.known_as, "layer": eq.layer, "basis": eq.basis, "topic": eq.topic,
-            "domains": eq.domains, "model": eq.model, "evaluable": not eq.is_field,
+            "id": eq.id, "name": eq.name, "known_as": eq.known_as, "layer": eq.layer, "basis": eq.basis,
+            "area": AREAS.get(eq.file) or eq.file.split("_", 1)[-1].replace("_", " ").capitalize(), "topic": eq.topic, "domains": eq.domains, "model": eq.model, "evaluable": not eq.is_field,
             "expression": r["expr"], "where": r.get("where", {}), "latex": eq.latex(),
             "variables": list(eq.variables), "gives": eq.directions(), "inputs": eq.inputs, "inverse": r.get("inverse", {}),
             "python": None if eq.is_field else eq.python(),

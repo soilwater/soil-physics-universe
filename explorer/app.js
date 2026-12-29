@@ -95,7 +95,7 @@ function renderEquation(id) {
     : "Passed the automated tests. Not yet confirmed against the source by a person.")));
 
   host.append(element("section", {}, element("h2", {}, "Use it elsewhere"),
-    element("p", { class: "buttons" }, copyButton("Copy LaTeX", e.latex), e.python ? copyButton("Copy Python", e.python) : null, copyButton("Copy ID", e.id)), element("p", {}, element("a", { href: `#/web/${e.id}` }, "Show its variables and related equations as a web"))));
+    element("p", { class: "buttons" }, copyButton("Copy LaTeX", e.latex), e.python ? copyButton("Copy Python", e.python) : null, copyButton("Copy ID", e.id))));
 }
 
 function citation(id) {
@@ -169,7 +169,7 @@ function renderVariables(current) {
     body.replaceChildren(...Object.entries(V).filter(([id, v]) => `${id} ${v.name}`.toLowerCase().includes(word)).map(([id, v]) =>
       element("tr", { id: `var-${id}`, ...(id === current ? { class: "current" } : {}) }, element("td", {}, symbol(id)), element("td", {}, v.name, v.note ? element("div", { class: "quiet" }, v.note) : null),
         element("td", {}, plainUnit(v.unit) || "1"), element("td", {}, v.kind), element("td", {}, element("code", {}, id)),
-        element("td", {}, element("details", {}, element("summary", {}, `${users[id]?.length || 0}`), element("a", { href: `#/web/${id}` }, "Show as a web"), element("ul", {}, ...(users[id] || []).map(e => element("li", {}, link(e)))))))));
+        element("td", {}, element("details", {}, element("summary", {}, `${users[id]?.length || 0}`), users[id] ? element("a", { href: `#/wheel/${id}` }, "Show on the wheel") : null, element("ul", {}, ...(users[id] || []).map(e => element("li", {}, link(e)))))))));
   };
   search.addEventListener("input", fill);
   host.replaceChildren(element("h1", {}, "Variables"), element("p", { class: "lead" }, "Every symbol has one ID and one meaning. Printed symbols may repeat; IDs do not."),
@@ -182,54 +182,24 @@ function renderVariables(current) {
   }
 }
 
-// ---- web: one variable or equation in the middle, everything that touches it around it ----------------------
-
 const result = e => e.expression.split(" = ")[0];            // the left side; a variable unless it is a derivative or a sum
 const groupBy = (items, key) => items.reduce((m, x) => m.set(key(x), [...(m.get(key(x)) || []), x]), new Map());
 
-function webOfVariable(id) {
-  const equations = UNIVERSE.equations.filter(e => e.variables.includes(id));
-  const together = {};
-  for (const e of equations) for (const v of e.variables) if (v !== id && V[v].kind !== "constant") together[v] = (together[v] || 0) + 1;
-  const partners = Object.entries(together).sort((a, b) => b[1] - a[1]).slice(0, 12);
-  return {
-    title: V[id].name, center: symbol(id),
-    lead: `${equations.length} ${equations.length === 1 ? "equation contains" : "equations contain"} this variable. In bold: equations written to give it. Select an equation to move there.`,
-    groups: [...groupBy(equations, e => e.topic)].map(([name, members]) => ({ name, items: members.map(e => ({ id: e.id, strong: result(e) === id, content: nameOf(e) })) })),
-    after: partners.length ? [element("h2", {}, "Most often in the same equation"), element("p", {}, ...partners.flatMap(([v, n], i) =>
-      [i ? ", " : "", element("a", { href: `#/web/${v}` }, V[v].name), ` (${n})`]))] : [],
-  };
-}
-
-function webOfEquation(id) {
-  const e = EQUATIONS[id], names = { derived_from: "Derived from", leads_to: "Leads to", alternatives: "Alternatives", same_form: "Same mathematical form" };
-  return {
-    title: e.name, center: e.name, formula: math(e.mathml, true),
-    lead: "Its variables and the equations related to it. Select one to move there.",
-    groups: [
-      { name: "Variables", side: 0, items: e.variables.map(v => ({ id: v, strong: result(e) === v, content: [symbol(v), " ", V[v].name] })) },
-      ...Object.entries(names).map(([k, name]) => ({ name, side: 1, items: e.connections[k].filter(c => !e.solutions.includes(c)).map(c => ({ id: c, content: nameOf(EQUATIONS[c]) })) })),
-      { name: "Solutions", side: 1, items: e.solutions.map(c => ({ id: c, content: nameOf(EQUATIONS[c]) })) },
-    ].filter(g => g.items.length),
-    after: [element("p", {}, element("a", { href: `#/eq/${id}` }, "Open the full record"))],
-  };
-}
-
-/** A search box that moves the Web or the Map to a variable or an equation, with the matches listed as you type. */
+/** A search box that moves the Wheel or the Map to what is chosen, with the matches listed as you type. The Wheel lists variables only. */
 const PLACES = [...Object.entries(V).map(([k, v]) => [v.name, k, "variable"]), ...UNIVERSE.equations.map(e => [e.name, e.id, "equation"])];
-function goTo(view) {
-  const search = element("input", { type: "search", placeholder: "Find a variable or an equation", "aria-label": "Find a variable or an equation", autocomplete: "off",
+function goTo(view, places = PLACES, hint = "Find a variable or an equation") {
+  const search = element("input", { type: "search", placeholder: hint, "aria-label": hint, autocomplete: "off",
     role: "combobox", "aria-expanded": "false", "aria-controls": `places-${view}` });
   const list = element("ul", { class: "places", id: `places-${view}`, role: "listbox", hidden: "" });
   let found = [], at = 0;
   const go = i => { if (!found[i]) return; location.hash = `#/${view}/${found[i][1]}`; search.value = ""; show(); search.blur(); };
   function show() {
     const words = search.value.toLowerCase().split(/\s+/).filter(Boolean), start = words.join(" ");
-    found = !words.length ? [] : PLACES.filter(([name, id]) => words.every(w => `${name} ${id}`.toLowerCase().includes(w)))     // every word, in any order
+    found = !words.length ? [] : places.filter(([name, id]) => words.every(w => `${name} ${id}`.toLowerCase().includes(w)))     // every word, in any order
       .sort((x, y) => y[0].toLowerCase().startsWith(start) - x[0].toLowerCase().startsWith(start) || x[0].length - y[0].length).slice(0, 8);     // names that begin with it first, then the shortest
     at = 0;
     list.replaceChildren(...(found.length ? found.map(([name, id, kind], i) => {
-      const item = element("li", { role: "option", "aria-selected": String(i === at) }, name, element("small", {}, `${kind} · ${id}`));
+      const item = element("li", { role: "option", "aria-selected": String(i === at) }, ...(places === PLACES ? [name, element("small", {}, `${kind} · ${id}`)] : [symbol(id), " ", name]));
       item.addEventListener("mousedown", e => { e.preventDefault(); go(i); });
       return item;
     }) : words.length ? [element("li", { class: "none" }, "Nothing matches")] : []));
@@ -249,61 +219,22 @@ function goTo(view) {
   return element("div", { class: "find" }, search, list);
 }
 
-function renderWeb(id) {
-  if (!V[id] && !EQUATIONS[id]) id = "rho_b";
-  const web = V[id] ? webOfVariable(id) : webOfEquation(id);
-  document.title = `${web.title} | Web | Soil Physics Universe`;
-
-  const size = g => g.items.length + 1.5, load = [0, 0], sides = [[], []];
-  for (const g of [...web.groups].sort((a, b) => size(b) - size(a))) {                // the two sides get about the same length
-    const side = g.side ?? (load[0] <= load[1] ? 0 : 1);
-    sides[side].push(g); load[side] += size(g);
-  }
-  const column = side => element("div", { class: `web-side ${side ? "right" : "left"}` }, ...sides[side].map(g => element("section", {}, element("h2", {}, g.name),
-    element("ul", {}, ...g.items.map(x => element("li", {}, element("a", { href: `#/web/${x.id}`, ...(x.strong ? { class: "strong" } : {}) }, ...x.content)))))));
-  const lines = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  lines.setAttribute("aria-hidden", "true");
-  const center = element("div", { class: "web-center" }, web.center);
-  const field = element("div", { class: "web" }, lines, column(0), center, column(1));
-  $("web").replaceChildren(element("h1", {}, web.title), element("p", { class: "lead" }, web.lead), ...(web.formula ? [element("div", { class: "formula" }, web.formula)] : []),
-    goTo("web"), field, element("p", {}, element("a", { href: `#/map/${id}` }, "Find it on the map")), ...web.after);
-  drawWeb();
-}
-
-function drawWeb() {
-  const field = document.querySelector(".web");
-  if (!field) return;
-  const middle = field.querySelector(".web-center");               // in a long web the middle stays near the top, in view
-  middle.style.marginTop = `${Math.max(0, Math.min(field.clientHeight / 2, 260) - middle.offsetHeight / 2)}px`;
-  const box = field.getBoundingClientRect(), lines = field.querySelector("svg"), c = middle.getBoundingClientRect();
-  lines.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
-  lines.replaceChildren(...[...field.querySelectorAll(".web-side a")].map(a => {
-    const r = a.getBoundingClientRect(), left = r.left < c.left, path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    const [x1, y1, x2, y2] = [(left ? c.left : c.right) - box.left, c.top + c.height / 2 - box.top, (left ? r.right + 5 : r.left - 5) - box.left, r.top + r.height / 2 - box.top];
-    path.setAttribute("d", `M${x1} ${y1} C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}`);
-    if (a.classList.contains("strong")) path.classList.add("strong");
-    const light = on => () => path.classList.toggle("on", on);
-    a.onmouseenter = a.onfocus = light(true); a.onmouseleave = a.onblur = light(false);
-    return path;
-  }));
-}
-window.addEventListener("resize", drawWeb);
-
 const FIRST = UNIVERSE.equations[0].id;                       // shown when the address names no equation
 
 // ---- routing ------------------------------------------------------------------------------------------
 
 function route() {
   const [, view, id] = location.hash.split("/");
-  const name = ["soils", "variables", "web", "map", "about"].includes(view) ? view : "equations";
-  for (const v of ["equations", "soils", "variables", "web", "map", "about"]) $(v).hidden = v !== name;
+  if (view === "web") { location.replace(EQUATIONS[id] ? `#/eq/${id}` : `#/wheel/${id || ""}`); return; }      // the Wheel took the place of the Web page, and its old addresses still lead somewhere
+  const name = ["soils", "variables", "wheel", "map", "about"].includes(view) ? view : "equations";
+  for (const v of ["equations", "soils", "variables", "wheel", "map", "about"]) $(v).hidden = v !== name;
   document.body.classList.toggle("space", name === "map");               // the map is dark, like the opening page
   window.scrollTo(0, 0);
   $("detail").scrollTop = 0;
   document.querySelectorAll("nav a").forEach(a => a.dataset.view === name ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   if (name === "soils") renderSoils();
   else if (name === "variables") renderVariables(id);
-  else if (name === "web") { $("web").scrollTop = 0; renderWeb(id); }
+  else if (name === "wheel") { $("wheel").scrollTop = 0; renderWheel(id); }
   else if (name === "map") renderMap(id);
   else if (name === "about") document.title = "About | Soil Physics Universe";
   else {

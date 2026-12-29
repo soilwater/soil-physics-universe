@@ -78,7 +78,7 @@ function buildMap() {
   pairs.forEach(([i, j], k) => { near[i].push([j, k]); near[j].push([i, k]); });
   const middle = ["x", "y", "z"].map(k => { const v = nodes.map(n => n[k]); return (Math.min(...v) + Math.max(...v)) / 2; });
   const spread = nodes.map(n => Math.hypot(n.x - middle[0], n.y - middle[1], n.z - middle[2])).sort((a, b) => a - b), radius = spread[Math.floor(spread.length * 0.99)];     // a few points far out do not shrink the rest
-  const canvas = element("canvas", { tabindex: "0", role: "img", "aria-label": "Map of the equations in three dimensions. Drag to turn it, scroll to zoom, select a point to read it. The Equations and Web pages hold the same information as text." });
+  const canvas = element("canvas", { tabindex: "0", role: "img", "aria-label": "Map of the equations in three dimensions. Drag to turn it, scroll to zoom, select a point to read it. The Equations and Wheel pages hold the same information as text." });
   const pen = canvas.getContext("2d"), tip = element("div", { class: "map-tip", "aria-hidden": "true" }), panel = element("aside", { class: "map-panel", "aria-label": "The selected point", hidden: "" });
   const lights = Object.fromEntries(Object.entries(GLOW).map(([f, c]) => [f, glowSprite(c)]));
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -279,9 +279,9 @@ function buildMap() {
     const e = EQUATIONS[id], close = element("a", { class: "map-close", href: "#/map", "aria-label": "Close" }, "×");
     panel.replaceChildren(close, element("h2", {}, e ? nameOf(e) : [symbol(id), " ", V[id].name]), ...(e
       ? [element("p", { class: "quiet" }, `${e.domains.map(capital).join(", ")} · ${nodes[place[id]].links}`), element("div", { class: "formula" }, math(e.mathml, true)),
-        element("p", {}, element("a", { href: `#/eq/${id}` }, "Full record"), " · ", element("a", { href: `#/web/${id}` }, "Web")),
+        element("p", {}, element("a", { href: `#/eq/${id}` }, "Full record")),
         element("h3", {}, "Variables"), element("ul", {}, ...e.variables.map(v => element("li", {}, element("a", { href: `#/map/${v}` }, V[v].name))))]
-      : [element("p", { class: "quiet" }, place[id] === undefined ? `in ${UNIVERSE.equations.filter(q => q.variables.includes(id)).length} equations` : nodes[place[id]].links), element("p", {}, element("a", { href: `#/web/${id}` }, "Web")), element("h3", {}, "Equations that contain it"),
+      : [element("p", { class: "quiet" }, place[id] === undefined ? `in ${UNIVERSE.equations.filter(q => q.variables.includes(id)).length} equations` : nodes[place[id]].links), element("p", {}, element("a", { href: `#/wheel/${id}` }, "Wheel")), element("h3", {}, "Equations that contain it"),
         element("ul", {}, ...UNIVERSE.equations.filter(q => q.variables.includes(id)).map(q => element("li", {}, element("a", { href: `#/map/${q.id}` }, nameOf(q)))))]));
     panel.scrollTop = 0;
   }

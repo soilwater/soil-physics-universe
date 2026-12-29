@@ -54,11 +54,11 @@ aside input { width: 100%; }
 .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin: 0.5rem 0; }
 .filters select { min-width: 0; font-size: 0.88rem; }
 .filters select:first-child { grid-column: 1 / -1; }
-#list h2 { font-size: 0.82rem; color: var(--ink-2); margin: 1rem 0 0.2rem; font-weight: 600; }
-#list ul { list-style: none; margin: 0; padding: 0; }
-#list a { display: block; padding: 0.22rem 0.5rem; margin-inline: -0.5rem; border-radius: 4px; color: var(--ink); text-decoration: none; font-size: 0.93rem; line-height: 1.35; }
-#list a:hover { background: var(--accent-soft); }
-#list a[aria-current] { background: var(--accent-soft); font-weight: 600; }
+#list h2, .wheel-list h3 { font-size: 0.82rem; color: var(--ink-2); margin: 1rem 0 0.2rem; font-weight: 600; }
+#list ul, .wheel-list ul { list-style: none; margin: 0; padding: 0; }
+#list a, .wheel-list a { display: block; padding: 0.22rem 0.5rem; margin-inline: -0.5rem; border-radius: 4px; color: var(--ink); text-decoration: none; font-size: 0.93rem; line-height: 1.35; }
+#list a:hover, .wheel-list a:hover { background: var(--accent-soft); }
+#list a[aria-current], .wheel-list a[aria-current] { background: var(--accent-soft); font-weight: 600; }
 
 article { padding: 1.5rem 2rem 4rem; overflow-y: auto; outline: none; }
 article > section { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); max-width: 72rem; }
@@ -87,19 +87,55 @@ dd { margin: 0; }
 .page > input { width: min(24rem, 100%); margin-bottom: 1rem; }
 .page > section { margin-bottom: 2.5rem; }
 
-.web { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(5rem, 11rem) minmax(0, 1fr); column-gap: 5rem; align-items: center; margin: 1rem 0 2rem; max-width: 76rem; }
-.web svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.web path { fill: none; stroke: var(--ink-2); stroke-opacity: 0.4; stroke-width: 1; }
-.web path.strong { stroke: var(--accent); stroke-opacity: 1; stroke-width: 2.5; }
-.web path.on { stroke: var(--accent); stroke-opacity: 1; stroke-width: 2; }
-.web-center { position: relative; align-self: start; padding: 0.7rem 0.8rem; border: 2px solid var(--accent); border-radius: 8px; background: var(--paper); text-align: center; font-weight: 600; line-height: 1.3; justify-self: center; overflow-wrap: anywhere; }
-.web-center .math { font-size: 1.8rem; }
-.web-side ul { list-style: none; margin: 0 0 0.9rem; padding: 0; }
-.web-side h2 { font-size: 0.82rem; color: var(--ink-2); margin: 0 0 0.15rem; }
-.web-side a { display: inline-block; padding-block: 0.12rem; color: var(--ink); text-decoration: none; font-size: 0.93rem; line-height: 1.3; }
-.web-side a:hover { color: var(--accent); text-decoration: underline; }
-.web-side a.strong { font-weight: 650; }
-.web-side.left { text-align: right; }
+/* The wheel: one variable at the center, every equation a mark on the ring, grouped by subject area. */
+#wheel { padding-bottom: 1.5rem; }
+.wheel { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 0 2.5rem; align-items: start; }
+.wheel-main { min-width: 0; }
+.wheel-main .find { position: relative; max-width: 22rem; }
+.wheel-main .places { position: absolute; left: 0; right: 0; top: 100%; z-index: 6; max-height: 20rem; overflow-y: auto; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16); }
+.wheel-main .places .math { display: inline-block; min-width: 2rem; }
+.wheel-main .lead { max-width: none; margin: 0.75rem 0 0.25rem; }
+.lead strong { color: var(--ink); font-weight: 650; }
+.wheel-stage { position: relative; }
+.wheel-ring { display: block; width: 100%; height: auto; max-height: calc(100vh - 13.5rem); min-height: 22rem; touch-action: manipulation; }
+.wheel-ring .tick { stroke: var(--rule); stroke-width: 1.3; }
+.wheel-ring .tick.has { stroke: var(--ink); stroke-width: 1.6; }
+.wheel-ring .spoke { stroke: var(--accent); stroke-width: 0.9; opacity: 0.75; }
+.wheel-ring.few .spoke { stroke-width: 2; opacity: 1; }
+.wheel-ring .tick.hot, .wheel-ring .spoke.hot { stroke: var(--accent); stroke-width: 2.5; opacity: 1; }
+.wheel-ring .tick.pinned, .wheel-ring .spoke.pinned { stroke: var(--ink); stroke-width: 2.5; opacity: 1; }
+.wheel-ring .leader { stroke: var(--rule); stroke-width: 1; fill: none; }
+.wheel-ring .label { font: 600 22px var(--text); fill: var(--ink); }
+.wheel-ring .label.empty { font-weight: 400; fill: var(--ink-2); }
+.wheel-ring .label .count { font-size: 18px; font-weight: 400; fill: var(--ink-2); }
+.wheel-ring .hub { fill: var(--paper); stroke: var(--accent); stroke-width: 2; }
+.wheel-ring .center { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--ink); font: 600 21px/1.2 var(--text); overflow: hidden; }
+.wheel-ring .center.long { font-size: 16px; }
+.wheel-ring .center math { font-size: 30px; font-weight: 400; margin-top: 6px; }
+.wheel-tip { position: absolute; pointer-events: none; max-width: 18rem; margin: 0; padding: 0.4rem 0.6rem; border-radius: 6px; background: var(--paper); border: 1px solid var(--rule);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16); font-size: 0.88rem; line-height: 1.3; z-index: 5; }
+.wheel-tip small { display: block; white-space: normal; }
+.wheel-side { display: flex; flex-direction: column; max-height: calc(100vh - 7rem); min-height: 22rem; }      /* the equation stays in view, and the list scrolls under it */
+.wheel-card { flex: none; max-height: 62%; overflow-y: auto; padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--rule); scrollbar-width: thin; }
+.wheel-card h2 { margin-bottom: 0.15rem; }
+.wheel-card h3 { font-size: 0.82rem; color: var(--ink-2); margin: 0.2rem 0; }
+.wheel-card .formula { padding: 0.5rem 0 0.9rem; font-size: 1.1rem; scrollbar-width: thin; }
+.wheel-card ul { list-style: none; margin: 0; padding: 0; }
+.wheel-card li { display: flex; gap: 0.5rem; align-items: baseline; padding-block: 0.15rem; font-size: 0.93rem; line-height: 1.35; }
+.wheel-card li .math { flex: none; min-width: 2.2rem; }
+.wheel-card li a { color: var(--ink); text-decoration: none; }
+.wheel-card li a:hover { color: var(--accent); text-decoration: underline; }
+.wheel-card li strong { font-weight: 650; }
+.wheel-card p:last-child { margin: 0.8rem 0 0; }
+.wheel-listing { flex: 1; min-height: 9rem; overflow-y: auto; padding: 0 0.5rem; margin-inline: -0.5rem; scrollbar-width: thin; }
+.wheel-list small { white-space: normal; }
+@media (max-width: 1150px) {
+  .wheel { grid-template-columns: 1fr; }
+  .wheel-ring { max-height: none; }
+  .wheel-side { display: block; max-height: none; padding-top: 1rem; }
+  .wheel-card { max-height: none; }
+  .wheel-listing { overflow: visible; }
+}
 
 small { font-size: 0.78em; font-weight: 400; color: var(--ink-2); white-space: nowrap; }
 h1 small { font-size: 0.5em; }
@@ -185,9 +221,7 @@ body.space .key.solute { color: var(--solute); } body.space .key.soil { color: v
   .map-field { position: relative; height: 70vh; flex: none; }
   .map-side, .map-panel { position: static; width: auto; max-height: none; margin: 0.75rem; }
   .map-fold { display: none; }
-  .web { display: block; }
-  .web svg, .web-center { display: none; }
-  .web-side.left { text-align: left; }
+  .wheel-ring .label, .wheel-ring .leader { display: none; }        /* on a small screen the list carries the names */
   html, body { height: auto; }
   .top { padding-inline: 1rem; }
   .split { display: block; }
