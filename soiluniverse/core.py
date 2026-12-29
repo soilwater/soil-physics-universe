@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import ast
-import csv
 import difflib
 import functools
 import inspect
@@ -29,7 +28,7 @@ BASES = ("definition", "law", "theory", "semi_empirical", "regression")
 DOMAINS = ("soil", "water", "heat", "gas", "solute")
 REQUIRED = ("id", "name", "layer", "basis", "topic", "domains", "expr", "source")
 OPTIONAL = ("known_as", "model", "where", "inverse", "solve_for", "units", "requires", "valid", "assumptions",
-            "conditions", "derived_from", "solver", "solutions", "fitted_to", "note", "tests", "reviewed_by")
+            "conditions", "derived_from", "solutions", "fitted_to", "note", "tests", "reviewed_by")
 
 
 class UniverseError(Exception):
@@ -313,8 +312,6 @@ class Equation:
     def _refuse_field(self):
         if self.is_field:
             fix = []
-            if self.record.get("solver"):
-                fix.append(f"Solve it numerically with {self.record['solver']}.")
             if self.record.get("solutions"):
                 fix.append("Solutions for particular conditions: " + ", ".join(self.record["solutions"]) + ".")
             raise UniverseError("NOT_EVALUABLE", f"{self.id} is a field equation (it has derivatives, "
@@ -483,8 +480,6 @@ class Universe:
         for table in self.soils.values():
             table["source"] = [table["source"]] if isinstance(table["source"], str) else table["source"]
         self.texture_classes = load("texture_classes.yaml")
-        self.datasets = load("datasets.yaml")
-        self.benchmarks = load("benchmarks.yaml")
         self.equations: dict[str, Equation] = {}
         for file in sorted((self.path / "equations").glob("*.yaml")):
             for record in load(f"equations/{file.name}"):
@@ -551,38 +546,6 @@ class Universe:
         known = {"sand": sand, "clay": clay, "silt": round(100 - sand - clay, 9)}
         return next(name for name, ways in self.texture_classes.items()
                     if any(all(eval(limit, {"__builtins__": {}}, known) for limit in way) for way in ways))
-
-    def dataset(self, name, need=(), **match) -> dict:
-        """Measured soils as arrays in SI, one per column, ready to pass to evaluate and compute.
-
-        dataset("gshp", need=["K_s", "f_clay"], texture="loam") keeps the rows that have those values and that texture.
-        Numbers that were not measured are NaN, so list the columns you will use in `need`.
-        """
-        if name not in self.datasets:
-            raise UniverseError("UNKNOWN_DATASET", f"No dataset '{name}'.", f"Available: {', '.join(self.datasets)}.")
-        about = self.datasets[name]
-        with open(self.path / "data" / about["file"], encoding="utf-8", newline="") as f:
-            rows = list(csv.DictReader(f))
-        need = [need] if isinstance(need, str) else need
-        for column in (*need, *match):
-            if column not in rows[0]:
-                raise UniverseError("UNKNOWN_COLUMN", f"{name} has no column '{column}'.", f"It has: {', '.join(rows[0])}.")
-        rows = [r for r in rows if all(r[c] for c in need) and all(r[c] == str(v) for c, v in match.items())]
-        if not rows:
-            with open(self.path / "data" / about["file"], encoding="utf-8", newline="") as f:
-                values = {c: sorted({r[c] for r in csv.DictReader(f)} - {""}) for c in match}
-            listed = "".join(f" {c} is one of: {', '.join(v)}." for c, v in values.items() if len(v) <= 40)
-            raise UniverseError("NO_ROWS", f"No row of {name} has all of this.", "Ask for fewer columns, or check the spelling." + listed)
-        table = {}
-        for column in rows[0]:
-            values = [r[column] for r in rows]
-            if column in about["columns"]:
-                table[column] = un.to_si(np.array([float(v or "nan") for v in values]), about["columns"][column])
-            elif column in ("latitude", "longitude", "top_cm", "bottom_cm"):
-                table[column] = np.array([float(v or "nan") for v in values])
-            else:
-                table[column] = np.array(values)
-        return table
 
     # ---- connections ---------------------------------------------------------------------
     def connections(self, equation_id) -> dict:

@@ -598,7 +598,6 @@
   source: [simunek2013, carslaw1959]
   note: >-
     For a vertical plane drop the terms in y. In isotropic soil lambda_x = lambda_y = lambda_z = lambda_T. Take the fluxes from richards_3d.
-    Test your solver with the problems in u.benchmarks.
 
 - id: heat_equation_axisymmetric
   name: Heat conduction with radial symmetry
@@ -1051,8 +1050,8 @@
   conditions: Continuous heating of one of two identical, perfectly conducting cylindrical needles in uniform soil without water flow.
   source: [knight2012, parajuli2027]
   note: >-
-    Abbreviated ICPC in papers (identical cylindrical perfect conductors). For the temperature use soiluniverse.laplace.invert, f = lambda t:
-    invert(lambda p: model(p_L=p, ...), t) with model = u["heat_pulse_icpc"].function(), and for a pulse take f(t) - f(t - t_h). It becomes
+    Abbreviated ICPC in papers (identical cylindrical perfect conductors). The temperature f(t) follows from a numerical inversion of the Laplace
+    transform, and for a pulse take f(t) - f(t - t_h). It becomes
     heat_pulse_rise when r_n is close to zero. heat_pulse_rise fitted to thick needles gives a biased conductivity: too high by a few percent in moist soil, too low in dry soil, where the heat capacity comes out too high as well.
   tests:
     - {given: {P_l: 40 W m-1, lambda_T: 1.2 W m-1 K-1, C_T: 2.4e6 J m-3 K-1, r: 6 mm, r_n: 1.05 mm, C_n: 2.8e6 J m-3 K-1, p_L: 0.02 s-1}, expect: 85.2453564 K s, kind: hand}

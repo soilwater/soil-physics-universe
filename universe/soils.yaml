@@ -198,7 +198,7 @@ gases:
   source: sander2023
   note: >-
     D_gr is at 0 °C and 101.325 kPa, after Massman (1998); use it in gas_diffusivity_air. H_cp25 and B_H are the evaluated
-    values in Sander (2023); use them in henry_temperature. Choose the gas with the second argument: u.soil("gases", "CO2").
+    values in Sander (2023); use them in henry_temperature.
   columns: {D_gr: cm2 s-1, H_cp25: mol m-3 Pa-1, B_H: K, M_j: g mol-1}
   soils:
     CO2: [0.1381, 3.4e-4, 2300, 44.01]

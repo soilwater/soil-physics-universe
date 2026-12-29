@@ -45,7 +45,7 @@
   note: >-
     q is the mean flux over the time t, negative when the layer loses water by drainage. With the gradient of hydraulic head at that depth,
     buckingham_darcy (or buckingham_darcy_two_depths) then gives K, which is the instantaneous profile method (Watson, 1966; Hillel et al.,
-    1972); pass using="flux_from_storage_change". Below a zero-flux plane it gives drainage, and the loss above the plane is evaporation; if
+    1972). Below a zero-flux plane it gives drainage, and the loss above the plane is evaporation; if
     the plane moves, Cooper (1980) Eq. 2.6 corrects for the layer it crossed.
   tests:
     - {given: {dW: -25.0 mm, t: 1 d}, expect: -25.0 mm d-1, kind: published, why: "IAEA (2002) internal drainage example, storage above 60 cm from day 0 to 1"}
@@ -620,7 +620,6 @@
   topic: Richards' equation
   domains: [water]
   expr: 'D(theta, t) = D(K(h)*(D(h, z) + 1), z) - S_r'
-  solver: soiluniverse.richards.solve
   solutions: [hydrostatic_profile, gardner_steady_profile, linear_infiltration, green_ampt_time, philip_infiltration]
   assumptions: [vertical_1d, isothermal, local_equilibrium, atmospheric_air, incompressible_water, rigid_matrix, no_preferential_flow]
   derived_from: [continuity, buckingham_darcy]
@@ -634,7 +633,6 @@
   topic: Richards' equation
   domains: [water]
   expr: 'C_h(h)*D(h, t) = D(K(h)*(D(h, z) + 1), z) - S_r'
-  solver: soiluniverse.richards.solve
   assumptions: [vertical_1d, isothermal, local_equilibrium, atmospheric_air, incompressible_water, rigid_matrix, no_preferential_flow, no_hysteresis]
   derived_from: [richards_mixed, water_capacity]
   source: [richards1931]
@@ -647,7 +645,6 @@
   topic: Richards' equation
   domains: [water]
   expr: 'D(theta, t) = D(D_w(theta)*D(theta, z) + K(theta), z) - S_r'
-  solver: soiluniverse.richards.solve
   solutions: [philip_infiltration, talsma_parlange, haverkamp_infiltration]
   assumptions: [vertical_1d, isothermal, local_equilibrium, atmospheric_air, incompressible_water, rigid_matrix, no_preferential_flow, no_hysteresis, homogeneous]
   derived_from: [richards_mixed, diffusivity]
@@ -661,7 +658,6 @@
   topic: Richards' equation
   domains: [water]
   expr: 'D(theta, t) + S*S_s*D(h, t) = D(K(h)*(D(h, z) + 1), z) - S_r'
-  solver: soiluniverse.richards.solve
   assumptions: [vertical_1d, isothermal, local_equilibrium, atmospheric_air, no_preferential_flow]
   derived_from: [continuity, buckingham_darcy]
   source: [bear1972]
@@ -803,7 +799,7 @@
   note: >-
     For a vertical plane drop the term in y; with radial symmetry use richards_axisymmetric. A_x, A_y, and A_z multiply K along the
     axes, which must be the principal directions. They are taken as constant, although anisotropy can change with water content.
-    Retention and conductivity are the same records as in one dimension. Test your solver with the problems in u.benchmarks.
+    Retention and conductivity are the same records as in one dimension.
 
 - id: buried_line_source
   name: Steady flow from a buried line source in two dimensions

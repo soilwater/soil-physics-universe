@@ -1,4 +1,4 @@
-"""Soil Physics Universe: governing equations of soil physics that people and AI can read, run, and connect."""
+"""Soil Physics Universe: tested equations of soil physics and the links between them."""
 from .core import Equation, Result, Universe, UniverseError, Variable, load
 from .units import convert
 

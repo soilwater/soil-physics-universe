@@ -1,7 +1,6 @@
-# Problems with an exact solution, to test a solver before using it on a problem without one.
+# Problems with an exact solution. The tests check that each solution satisfies its field equation.
 # solves: the field equation. exact: the record with the solution; evaluate it with `given` and your x, y, z, t.
-# box: a domain (m, s) where the solution holds and varies. It excludes the source, so the solver needs no point source and
-#      no infinite domain: set the initial and the boundary values from the exact solution and compare the interior.
+# box: a domain (m, s) where the solution holds and varies. It excludes the source.
 
 water_1d_transient:
   solves: richards_mixed

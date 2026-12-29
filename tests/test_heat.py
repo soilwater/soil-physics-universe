@@ -1,4 +1,4 @@
-"""Heat: solutions satisfy their equations, models agree with measurements, and datasets feed the equations."""
+"""Heat: solutions satisfy their equations, and models agree with measurements."""
 import numpy as np
 import pytest
 import sympy as sp
@@ -199,7 +199,7 @@ def test_finite_heater(universe):
 
 
 def test_icpc(universe):
-    from soiluniverse.laplace import invert
+    from laplace import invert
     model, t = universe["heat_pulse_icpc"].function(), np.array([-3.0, 5.0, 20.0, 40.0, 100.0])
 
     def pulse(radius):
@@ -213,7 +213,7 @@ def test_icpc(universe):
 
 
 def test_laplace_inversion():
-    from soiluniverse.laplace import invert
+    from laplace import invert
     t = np.array([0.5, 1.0, 3.0])
     assert np.allclose(invert(lambda p: 1 / (p + 1), t), np.exp(-t), rtol=1e-4)
     assert np.allclose(invert(lambda p: 1 / p**2, t), t, rtol=1e-6)
@@ -238,69 +238,6 @@ def test_heat_pulse_water_flux(universe):
     v, D, t = q * 1000 * 4182 / C, lam / C, 25.0
     up, low = (np.exp(-((x - v * t) ** 2) / (4 * D * t)) for x in (r, -r))
     assert universe.evaluate("heat_pulse_water_flux", lambda_T=lam, r=r, rho_w=1000, dT_up=up, dT_lo=low).value == pytest.approx(q, rel=1e-9)
-
-
-# ---- datasets -----------------------------------------------------------------------------------------------
-
-def test_every_dataset_value_is_possible(universe):
-    for name, about in universe.datasets.items():
-        table = universe.dataset(name)
-        assert {*about["columns"], *about["info"]} == set(table)
-        assert len({len(v) for v in table.values()}) == 1
-        assert about["source"] in universe.references
-        for column in about["columns"]:
-            values = table[column][~np.isnan(table[column])]
-            assert len(values) and np.isfinite(values).all()
-            universe.check_range(column, values)
-
-
-def test_dataset_rows_and_units(universe):
-    assert len(universe.dataset("gshp")["id"]) == 11705
-    assert len(universe.dataset("unsoda")["id"]) == 790
-    first = universe.dataset("unsoda", id="1010")
-    assert first["location"][0] == "Union Springs, AL, USA"
-    assert first["K_s"][0] == pytest.approx(171.1 / 100 / 86400) and first["rho_b"][0] == pytest.approx(1640)
-    points = universe.dataset("unsoda_points", need=["h", "theta"], id="1010", place="lab")
-    assert points["theta"][0] == 0.38 and points["h"].min() < 0
-    sand = universe.dataset("gshp", need="K_s", texture="sand", database="Florida_database")
-    assert 2 < np.median(sand["K_s"]) * 86400 < 12, "m per day; the original unit was cm/h"
-
-
-def test_dataset_refuses(universe):
-    for call, code in ((lambda: universe.dataset("gsph"), "UNKNOWN_DATASET"),
-                       (lambda: universe.dataset("gshp", need="K"), "UNKNOWN_COLUMN"),
-                       (lambda: universe.dataset("gshp", texture="Loam"), "NO_ROWS")):
-        with pytest.raises(UniverseError) as err:
-            call()
-        assert err.value.code == code
-
-
-def test_chain_over_thousands_of_soils(universe):
-    """From a pressure head to the damping depth of thousands of measured soils in one call per step."""
-    s = universe.dataset("gshp", need=["f_sand", "f_clay", "rho_b"])
-    hydraulic = {k: s[k] for k in ("theta_r", "theta_s", "alpha_vg", "n_vg")}
-    theta = universe.compute("theta", h="-3.3 m", **hydraulic).value
-    ok = s["rho_b"] > 1100
-    theta, sand, clay, rho_b = theta[ok], s["f_sand"][ok], s["f_clay"][ok], s["rho_b"][ok]
-    conductivity = universe.compute("lambda_T", route=[("porosity", "phi"), ("lu2014_conductivity", "lambda_T")],
-                                    theta=theta, f_sand=sand, f_clay=clay, rho_b=rho_b).value
-    capacity = universe.evaluate("heat_capacity", rho_b=rho_b, theta=theta, rho_w=1000).value
-    depth = universe.compute("d_T", lambda_T=conductivity, C_T=capacity, P_d="24 h").value
-    assert len(depth) > 8000 and 0.05 < np.quantile(depth, 0.01) and np.quantile(depth, 0.99) < 0.25
-
-
-def test_gshp_fits_reproduce_unsoda_measurements(universe):
-    """The soils in both datasets: fitted curves of one against the measured points of the other."""
-    soils = universe.dataset("gshp", database="UNSODA")
-    points = universe.dataset("unsoda_points", need=["h", "theta"], place="lab", branch="drying")
-    errors = []
-    for i, name in enumerate(soils["id"]):
-        mine = (points["id"] == name.removeprefix("UNSODA")) & (points["h"] < 0)
-        if mine.sum() >= 5:
-            fit = {k: soils[k][i] for k in ("theta_r", "theta_s", "alpha_vg", "n_vg")}
-            theta = universe.compute("theta", h=points["h"][mine], **fit).value
-            errors.append(np.sqrt(np.mean((theta - points["theta"][mine]) ** 2)))
-    assert len(errors) > 100 and np.median(errors) < 0.02
 
 
 def test_percolation_conductivity(universe):

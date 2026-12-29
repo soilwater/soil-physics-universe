@@ -206,7 +206,6 @@
   topic: Infiltration
   domains: [water]
   expr: 'S_p = sqrt(Integral((theta + theta_0 - 2*theta_i)*D_w(theta), theta, theta_i, theta_0))'
-  solver: soiluniverse.richards.sorptivity
   assumptions: [horizontal_1d, uniform_initial, constant_surface_head, homogeneous]
   conditions: Constant water content at x = 0; uniform initial water content.
   derived_from: [horizontal_absorption]

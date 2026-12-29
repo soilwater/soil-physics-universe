@@ -201,4 +201,3 @@ body.space .key.solute { color: var(--solute); } body.space .key.soil { color: v
   dd { margin-bottom: 0.6rem; }
 }
 @media print { aside, .top, .buttons { display: none; } .split { display: block; } article { overflow: visible; } }
-#use pre { margin-bottom: 0.5rem; } #use button { margin-bottom: 0.8rem; }

@@ -15,7 +15,6 @@
     <a href="#/web" data-view="web">Web</a>
     <a href="#/map" data-view="map">Map</a>
     <a href="#/soils" data-view="soils">Soil data</a>
-    <a href="#/use" data-view="use">Use with AI</a>
     <a href="#/about" data-view="about">About</a>
   </nav>
 </header>
@@ -38,50 +37,10 @@
 <main id="web" class="page" hidden></main>
 <main id="map" hidden></main>
 <main id="soils" class="page" hidden></main>
-<main id="use" class="page" hidden>
-  <h1>Use with AI</h1>
-  <p class="lead">Give your AI model the collection once, then ask your research questions. There is nothing to sign up for or connect here.</p>
-  <section>
-    <h2>Claude</h2>
-    <p>Add the skill once. Then ask your soil physics questions as usual: Claude reads the collection by itself when a question needs it.</p>
-    <ol>
-      <li><a href="../soil-physics-universe-skill.zip" download>Download the skill</a>.</li>
-      <li>In Claude on the web or in the desktop app, open Customize, then Skills, and upload the file. Code execution must be on, in Settings under Capabilities.</li>
-    </ol>
-    <p>In Claude Code, type these two lines instead:</p>
-    <pre>/plugin marketplace add soilwater/soil-physics-universe
-/plugin install soil-physics-universe@soilwater</pre>
-  </section>
-  <section>
-    <h2>ChatGPT or another chat</h2>
-    <p>Nothing to install.</p>
-    <ol>
-      <li><a href="../llms.txt" download="soil-physics-universe.txt">Download the file for AI models</a>. It holds the instructions, every equation, and the soil parameter tables.</li>
-      <li>Attach it to a new chat. To use it often, add it to a project instead.</li>
-      <li>Ask your question, for example:</li>
-    </ol>
-    <pre>Use the attached Soil Physics Universe file. How long does a saturated loam profile, 1 m deep and without evaporation, take to drain to a mean pressure head of -1 m under a unit gradient? Name the equations you use.</pre>
-    <p class="quiet">Attach the file rather than pasting its address. Some chats read only the first part of a long page and do not tell you.</p>
-  </section>
-  <section>
-    <h2>Claude Code, Codex, or another AI tool on your computer</h2>
-    <p>The tool does the setup. It needs Python 3.10 or later. Paste this, then ask your question:</p>
-    <pre>Install the Python package with "pip install git+https://github.com/soilwater/soil-physics-universe.git". Then download https://soilwater.github.io/soil-physics-universe/llms.txt and read the whole file. Use this package for the soil physics in my project.</pre>
-    <p>The model can then compute with the tested equations, check units and limits, and load measured soils.</p>
-  </section>
-  <section>
-    <h2>Your own code</h2>
-    <p>Use the <a href="https://github.com/soilwater/soil-physics-universe#use-it-in-python" rel="noopener">Python package</a>, or read <a href="../universe.json">universe.json</a> from any language.</p>
-  </section>
-  <section>
-    <h2>Check the answer</h2>
-    <p>Ask for the ID of every equation, and look each one up here to see its assumptions, limits, and source. AI models can still choose the wrong equation or make mistakes in the calculation.</p>
-  </section>
-</main>
 <main id="about" class="page" hidden>
   <h1>About</h1>
-  <p class="lead">Soil Physics Universe is a tested, connected collection of soil physics equations and soil data for the storage, transport, and fate of water, heat, gases, and solutes, built so that researchers and AI models can combine them.</p>
-  <p>Each equation is a record with its units, assumptions, limits, source, and tests, and is linked to the others through the variables they share. The records are building blocks that can be combined to solve problems in soil physics and vadose zone hydrology.</p>
+  <p class="lead">Soil Physics Universe is an open collection of tested soil physics equations for water, heat, gases, and solutes that shows how equations, variables, and constants are connected. It is free for students, teachers, and anyone else to use as they please.</p>
+  <p>Each equation is a record with its units, assumptions, limits, source, and tests, and is linked to the others through the variables they share.</p>
   <section>
     <h2>Author</h2>
     <p>Andres Patrignani<br>Soil Water Processes, Department of Agronomy, Kansas State University<br>ORCID <a href="https://orcid.org/0000-0001-5955-5877" rel="noopener">0000-0001-5955-5877</a></p>
@@ -93,11 +52,11 @@
   <section>
     <h2>Cite and reuse</h2>
     <p class="reference">Patrignani, A. 2026. Soil Physics Universe, version <span id="cite-version"></span>. https://github.com/soilwater/soil-physics-universe</p>
-    <p>Please also cite the original publication of each equation and soil table you use. This work is dedicated to the public domain (CC0 1.0). The GSHP soil data are CC BY 4.0 (Gupta et al., 2022) and require attribution.</p>
+    <p>Please also cite the original publication of each equation and soil table you use. This work is dedicated to the public domain (CC0 1.0).</p>
   </section>
 </main>
 
-<noscript>This explorer needs JavaScript. The same records are in <a href="../universe.json">universe.json</a>, and <a href="../llms.txt">llms.txt</a> is the file for AI models.</noscript>
+<noscript>This website needs JavaScript. The same records are in the <a href="https://github.com/soilwater/soil-physics-universe/tree/main/universe">project folder on GitHub</a>.</noscript>
 <script src="data.js"></script>
 <script src="map.js"></script>
 <script src="app.js"></script>

@@ -64,7 +64,7 @@ function renderEquation(id) {
   if (e.note) host.append(element("p", { class: "note" }, e.note));
   if (!e.evaluable) host.append(element("section", {}, element("h2", {}, "How to solve it"), element("p", {},
     "This equation has derivatives, integrals, or unspecified functions, so it is not evaluated directly.",
-    e.solver ? [" Numerical solver in the Python package: ", element("code", {}, e.solver), "."] : e.solutions.length ? "" : " No solver is included yet."),
+    e.solutions.length ? "" : " Solve it numerically."),
     e.solutions.length ? [element("p", {}, "Solutions and special cases:"), element("ul", {}, ...e.solutions.map(s => element("li", {}, link(s))))] : null));
 
   host.append(element("section", {}, element("h2", {}, "Variables"), element("div", { class: "scroll" }, element("table", {},
@@ -75,7 +75,8 @@ function renderEquation(id) {
       element("td", {}, element("a", { href: `#/variables/${v}` }, element("code", {}, v))))))))));
 
   if (e.example) host.append(element("section", {}, element("h2", {}, "Example"),
-    element("pre", {}, element("code", {}, `${e.example.code}\n# ${e.example.result}`)), element("p", { class: "quiet" }, capital(e.example.origin))));
+    element("p", {}, "With ", ...Object.entries(e.example.given).flatMap(([v, x], i) => [i ? ", " : "", ...amount(v, x)]), ":"),
+    element("p", {}, ...amount(e.example.gives, `${e.example.value} ${e.example.unit}`.trim())), element("p", { class: "quiet" }, capital(e.example.origin))));
 
   const limits = [];
   if (e.conditions) limits.push(element("p", {}, e.conditions));
@@ -101,6 +102,16 @@ function citation(id) {
   const r = UNIVERSE.references[id];
   return [`${r.authors} ${r.year}. ${r.title}. ${r.where}. `,
     r.doi ? element("a", { href: `https://doi.org/${encodeURI(r.doi)}`, rel: "noopener" }, `doi:${r.doi}`) : ""];
+}
+
+/** A variable with its value: "K = 0.36 cm d⁻¹". A bare number is in the SI unit of the variable. */
+function amount(v, x) {
+  const one = y => {
+    const [, number, unit] = String(y).match(/^(\S+)\s*(.*)$/);
+    return `${number.replace(/^-/, "−").replace(/e([-+]?)0*(\d+)$/i, (_, sign, n) => ` × 10${plainUnit(sign + n).replace("+", "")}`)} ${plainUnit(unit || V[v].unit)}`.trim();
+  };
+  const values = Array.isArray(x) && Array.isArray(x[0]) ? x[0].map(y => `${y} ${x[1]}`) : [x].flat();        // a list and its unit, or one value or more
+  return [symbol(v), " = ", values.map(one).join("; ")];
 }
 
 const codes = list => list.flatMap((c, i) => [i ? ", " : "", element("code", {}, c)]);
@@ -142,12 +153,7 @@ function renderSoils() {
     element("section", {}, element("h2", {}, "USDA texture classes"), element("p", {}, "Limits in percent by mass, to find the row of a soil in the tables above."),
       element("div", { class: "scroll" }, element("table", {}, element("tbody", {}, ...Object.entries(UNIVERSE.texture_classes).map(([name, ways]) => element("tr", {}, element("td", {}, capital(name)),
         element("td", {}, ways.map(way => way.join(" and ").replace(/(\d)\*/g, "$1 × ").replaceAll(">=", "≥").replaceAll("<=", "≤")).join("; or "))))))),
-      element("p", { class: "reference" }, ...citation("benham2009"))),
-    element("h1", {}, "Measured soils"),
-    element("p", { class: "lead" }, "Tables with one row per sample or measurement, in universe/data. Load them in Python with universe.dataset(name)."),
-    ...Object.entries(UNIVERSE.datasets).map(([id, set]) => element("section", {}, element("h2", {}, ...nameOf(set)), element("p", {}, element("code", {}, id)),
-      element("p", {}, `Variables: ${Object.keys(set.columns).join(", ")}. Other columns: ${Object.keys(set.info).join(", ")}.`),
-      element("p", { class: "quiet" }, set.note), element("p", { class: "quiet" }, set.license), element("p", { class: "reference" }, ...citation(set.source)))));
+      element("p", { class: "reference" }, ...citation("benham2009"))));
 }
 
 // ---- variables -------------------------------------------------------------------------------------
@@ -289,8 +295,8 @@ const FIRST = UNIVERSE.equations[0].id;                       // shown when the 
 
 function route() {
   const [, view, id] = location.hash.split("/");
-  const name = ["soils", "variables", "web", "map", "use", "about"].includes(view) ? view : "equations";
-  for (const v of ["equations", "soils", "variables", "web", "map", "use", "about"]) $(v).hidden = v !== name;
+  const name = ["soils", "variables", "web", "map", "about"].includes(view) ? view : "equations";
+  for (const v of ["equations", "soils", "variables", "web", "map", "about"]) $(v).hidden = v !== name;
   document.body.classList.toggle("space", name === "map");               // the map is dark, like the opening page
   window.scrollTo(0, 0);
   $("detail").scrollTop = 0;
@@ -299,7 +305,6 @@ function route() {
   else if (name === "variables") renderVariables(id);
   else if (name === "web") { $("web").scrollTop = 0; renderWeb(id); }
   else if (name === "map") renderMap(id);
-  else if (name === "use") document.title = "Use with AI | Soil Physics Universe";
   else if (name === "about") document.title = "About | Soil Physics Universe";
   else {
     const chosen = EQUATIONS[id] ? id : FIRST;
@@ -315,11 +320,6 @@ options($("filter-layer"), "All layers", Object.entries(LAYERS));
 options($("filter-basis"), "All kinds of claim", Object.entries(BASES));
 for (const id of ["search", "filter-domain", "filter-layer", "filter-basis"]) {
   $(id).addEventListener("input", () => renderList(location.hash.split("/")[2] || FIRST));
-}
-for (const pre of document.querySelectorAll("#use pre")) {           // the prompts, ready to paste
-  const copy = element("button", { type: "button" }, "Copy");
-  copy.addEventListener("click", () => navigator.clipboard.writeText(pre.textContent).then(() => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy"; }, 2000); }));
-  pre.after(copy);
 }
 window.addEventListener("hashchange", route);
 route();

@@ -74,9 +74,6 @@ def test_messages_of_the_gas_trial(universe):
     with pytest.raises(UniverseError) as err:
         universe.compute("K_aw", T="20 degC", H_cp25=1.0)
     assert "B_H" in err.value.fix
-    with pytest.raises(UniverseError) as err:
-        universe.dataset("gshp", texture="Loam")
-    assert "loam" in err.value.fix
     r = universe.compute("S_g", T="25 degC", T_rr="20 degC", S_gr=2e-6, f_w=1.0, using="lloyd_taylor_factor")
     assert any(w.startswith("T_rr was given") for w in r.warnings)
 

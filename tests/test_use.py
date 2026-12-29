@@ -3,7 +3,6 @@ import numpy as np
 import pytest
 
 from soiluniverse import UniverseError, convert
-from soiluniverse.export import ROOT
 from soiluniverse.expression import Expression, ExpressionError
 
 LOAM = {"theta_r": 0.078, "theta_s": 0.43, "alpha_vg": "0.036 cm-1", "n_vg": 1.56, "K_s": "24.96 cm d-1"}
@@ -43,8 +42,6 @@ def test_errors_say_what_to_do(universe):
     assert code(lambda: universe["topp"].evaluate("eps_b", theta=0.2)) == "NOT_INVERTIBLE"
     assert code(lambda: universe["richards_mixed"].evaluate()) == "NOT_EVALUABLE"
     assert code(lambda: universe.get("van_genuchten")) == "UNKNOWN_EQUATION"
-    with pytest.raises(UniverseError, match="soiluniverse.richards.solve"):
-        universe["richards_mixed"].evaluate()
 
 
 def test_warnings(universe):
@@ -254,7 +251,6 @@ def test_functions_take_and_give_si(universe):
                         "lu2014_conductivity": {"theta": 0.2, "phi": 0.5, "rho_b": 1300.0, "f_sand": 0.4, "f_clay": 0.2}}.items():
         given = {k: v for k, v in given.items() if k in universe[name].inputs}
         assert universe[name].function()(**given) == pytest.approx(universe.evaluate(name, **given).value, rel=1e-12)
-    assert "Fixed units: e_s Pa, T degC" in (ROOT / "llms.txt").read_text(encoding="utf-8")
 
 
 def test_names_cannot_carry_code(universe):
@@ -325,19 +321,6 @@ def test_from_weather_and_soil_to_the_water_balance(universe):
     infiltrated = universe.evaluate("infiltration_from_rain", P_r="60 mm", I_r=0.0, R_o=runoff.value)
     assert 0 < runoff.value < 0.06 and crop.to("mm").value == pytest.approx(16.5)
     assert change.value == pytest.approx(infiltrated.value - crop.value - drainage.value, rel=1e-12)
-
-
-def test_the_file_for_ai_models_is_enough_without_python(universe):
-    """A chat that has only llms.txt finds every equation with its conditions, every table value, and the mark that shows that the file is whole."""
-    text = (ROOT / "llms.txt").read_text(encoding="utf-8")
-    assert text.endswith("\nEnd of file\n") and len(text.encode()) < 500_000
-    for equation in universe.equations.values():
-        assert f"- {equation.id}: " in text and equation.record["expr"] in text
-    for key in universe.references:
-        assert f"- {key}: " in text
-    for table in universe.soils.values():
-        for soil, row in [*table["soils"].items(), *table.get("sd", {}).items()]:
-            assert f"{soil}: {', '.join('-' if x is None else str(x) for x in row)}" in text
 
 
 def test_texture_classes_cover_the_triangle_once(universe):

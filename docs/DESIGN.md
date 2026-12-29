@@ -6,27 +6,28 @@ This is the revised plan. [Section 7](#7-what-the-review-changed) lists what cha
 
 ## 1. Goal
 
-An open, citable, machine-readable collection of the equations that govern the storage and
-transport of water, heat, gases, and solutes in soil. Researchers and AI models should be able to
+An open collection of the equations that govern the storage and transport of water, heat, gases, and solutes in soil, and a website that
+shows how equations, variables, and constants are connected. It is for students, teachers, and anyone else to use as they please. They
+should be able to
 
 1. **find** an equation and know exactly what its symbols, units, assumptions, and limits are;
-2. **run** it without rewriting it;
-3. **connect** it to others: what it derives from, what it feeds, what competes with it;
-4. **trust** it: every record is dimensionally checked, tested, and traceable to a publication.
+2. **connect** it to others: what it derives from, what it feeds, what competes with it;
+3. **trust** it: every record is dimensionally checked, tested, and traceable to a publication.
 
-It is machines-first: an AI model should be able to find the pieces of a hard problem and put them together
-without guessing. Researchers already know what bulk density is; simple definitions are here because
-longer chains need them.
+Until December 2026 the project was also meant to help AI models solve soil physics problems. In a test with 13 exam problems in three
+versions each and 10 harder questions, Claude Opus 5.6 gave the same correct answers with and without the collection, so the parts made for AI
+models (`llms.txt`, `universe.json`, and the skill for Claude), the measured soils, and the Richards solver were removed. The git tag
+`full-version-2026-12-29` has them.
 
 ### What stays out
 
 The project has to stay small enough for one person to maintain. These are out of scope:
 
-- calculators, plots, tutorials, and other teaching material;
+- calculators, plots, and lessons;
 - a second implementation of the equations in any language other than Python;
-- hosted services, and servers or plugins for particular AI apps;
-- models with their own communities, such as 2D and 3D simulators. The universe supplies their equations,
-  closures, and benchmarks with exact solutions (`universe/benchmarks.yaml`).
+- hosted services, and files or plugins for AI apps;
+- numerical solvers and simulators. The collection holds their equations and exact solutions;
+- tables of measured soils.
 
 Before adding code, ask whether a new record would do instead. Records are data: they cost little to keep, and
 the tests check them without a person.
@@ -49,7 +50,7 @@ the tests check them without a person.
   tests inside that domain. When a model fails in some condition, such as frozen soil, first limit the
   record to the conditions where it works (`requires`, `valid`, `conditions`), and extend the equation only
   if the source does. An equation that tries to cover every case is harder to check, and it fails in ways
-  that a person or an AI using it will not notice.
+  that the person using it will not notice.
 
 ## 3. Conventions
 
@@ -115,20 +116,20 @@ Fields used only where needed:
 
 | Field | Use |
 |---|---|
-| `known_as` | The name the field uses for the method, such as Green-Ampt or Millington-Quirk 1961, shown in small type beside the name and searched by people and AI models. Not for a crop model or manual that only uses the equation |
+| `known_as` | The name the field uses for the method, such as Green-Ampt or Millington-Quirk 1961, shown in small type beside the name and included in the search. Not for a crop model or manual that only uses the equation |
 | `valid` | Recommended range; outside it the result carries a warning |
 | `where` | Named intermediate terms |
 | `units` | Regressions whose coefficients hold only in fixed units |
 | `solve_for` | Variables that may be found numerically, with search limits |
 | `conditions` | Initial and boundary conditions of a solution |
-| `solver`, `solutions` | For a field equation: how to solve it |
+| `solutions` | For a field equation: the records with its solutions |
 | `derived_from` | Parent records |
 | `fitted_to` | The dataset behind a regression, shown in small type beside the name. Keep such names, and abbreviations, out of `name` |
 | `reviewed_by` | People who confirmed the record against its source |
 
 **Field equations** (with derivatives or integrals) use the same grammar: `D(theta, t)`,
 `Integral(...)`. They are typeset, dimension-checked, and connected like any other record.
-Evaluating one gives an error that names its solver and its known solutions.
+Evaluating one gives an error that names its known solutions.
 
 **Connections.** `derived_from` is written by hand. The rest are computed: shared variables,
 alternatives (same output, competing model), and equations of the same mathematical form.
@@ -140,10 +141,8 @@ alternatives (same output, competing model), and equations of the same mathemati
 | `soiluniverse/expression.py` | Parse the grammar; generate LaTeX, MathML, Python, SymPy, dimensions |
 | `soiluniverse/units.py` | Units and conversion |
 | `soiluniverse/core.py` | Load, validate, search, evaluate, invert |
-| `soiluniverse/routes.py` | Find and run chains of equations |
-| `soiluniverse/laplace.py` | Numerical inversion of solutions in the Laplace domain |
-| `soiluniverse/richards.py` | Mass-conservative 1D Richards solver that takes its closures from the universe |
-| `soiluniverse/export.py` | Write `llms.txt`, `universe.json`, and the data of the explorer |
+| `soiluniverse/routes.py` | Find and run chains of equations; the tests use it to check that the records work together |
+| `soiluniverse/export.py` | Write the data of the website |
 | `explorer/` | Static page to look up records; open `index.html`. It does no calculations |
 
 Expressions are parsed against a whitelist before any code is generated, so a contributed record
@@ -166,7 +165,7 @@ with `using` allows it in both places.
 For every record, the tests require: a valid schema; registered symbols; homogeneous dimensions;
 resolvable references; at least one numeric test with an independent expected value (published, exact
 limit, or hand calculation, never a copy of our own output); inverses that round-trip. Derived closed forms are compared with numerical integration of their parents.
-The Richards solver is compared with exact solutions, not only with its own mass balance.
+Exact solutions are checked against the field equations that they solve (`tests/benchmarks.yaml`).
 
 Passing the tests makes a record *checked*. It becomes *reviewed* when a named person confirms it
 against the source (`reviewed_by`).
@@ -189,33 +188,12 @@ against the source (`reviewed_by`).
 | A graph drawing was extra weight | Connections are shown as lists |
 | Curve number and Holtan are hydrology | Left out |
 
-Measured soils are tables in `universe/data`, described in `universe/datasets.yaml`. Their columns are registry variables with units, so a
-column goes into an equation without renaming. A dataset is added only if its licence allows redistribution. `tools/build_datasets.py` rebuilds
-them from the original downloads and records every change that was made.
-
 Two more AI reviewers then checked the finished records: one compared coefficients and tables with published sources, the other
 audited the physics. They found no wrong coefficient, sign, or exponent. They did find wrong or unstated limits in several records (for example,
 the temperature range of the viscosity equation), which were corrected. What they could not confirm is listed in
 [CONTRIBUTING.md](../CONTRIBUTING.md#review-a-record).
 
-Kept against advice: the Richards solver, because the closures should be tested in use.
-
-Calculators and plots were added to the explorer after the review and removed again. They served teaching more than
-research, and they needed every equation a second time in JavaScript.
-
-An MCP server (the same calls as tools for AI apps) was also removed. AI agents that can run Python do not need it, hard
-problems need loops and root finders around the calls, and it depended on a library that changes quickly.
-
-### Test it with an AI
-
-Before each release, give a hard problem to an AI model that has not seen the project, with only `llms.txt` to start
-from, and fix what stops it. The first trial (liquid water, conductivity, and snowmelt infiltration in a saline frozen silt
-loam) found what the automated tests had missed: the Richards solver stalled on soils with n < 2, a solute input was
-ignored without a warning, and the collection had no equation for ice content or ice impedance.
-
-The trial on gases and solutes (CO2, O2, and a pesticide in several hundred measured loams) found no wrong sign or unit, but there was no
-solution for a pulse applied at the surface, the note on the unbounded pulse was too generous, and dispersion, left out of the leached fraction,
-changed it by a factor of 40,000.
+Calculators and plots were added to the explorer after the review and removed again. They needed every equation a second time in JavaScript.
 
 ### Search for solutions that were overlooked
 
@@ -241,10 +219,9 @@ inference. They found no wrong sign, exponent, or coefficient in an equation. On
 - 21 planted errors passed all tests, because tests used zeros and reference values. Every input must now change the result of some test.
 - Parameters that were given but not used (such as an air-entry value) were dropped in silence. Now there is a warning if a rival equation could have used them. A dispersivity given without
   all inputs of `leached_fraction_dispersion` is still dropped in silence.
-- `SoilModel` used the Mualem constraint for Burdine's model, and the help of `solve` did not say how large the error of a coarse grid is.
 - The gradient method gave a false gas flux between depths of different temperature; `flux_gradient_fraction` was added.
 
 ## 8. Roadmap
 
-Release 0.1: basic properties, water, heat, gases, and solutes, with the coupled records between them. Next: review by people, then the gaps listed in
-[GUIDE.md](GUIDE.md).
+Release 0.1: basic properties, water, heat, gases, and solutes, with the coupled records between them. Next: review by people, then the gaps listed in the
+[README](../README.md#known-gaps).

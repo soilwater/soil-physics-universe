@@ -64,7 +64,7 @@ def test_equation_names():
 def test_no_orphans():
     used = {v for e in EQUATIONS for v in e.variables} | {c for s in U.soils.values() for c in s["columns"]}
     assert not set(U.variables) - used, "variables that no equation or soil table uses"
-    cited = {r for e in EQUATIONS for r in e.source} | {r for s in U.soils.values() for r in s["source"]} | {s["source"] for s in U.datasets.values()} | {"benham2009"}     # the texture classes
+    cited = {r for e in EQUATIONS for r in e.source} | {r for s in U.soils.values() for r in s["source"]} | {"benham2009"}     # the texture classes
     assert not set(U.references) - cited, "references that nothing cites"
     assumed = {a for e in EQUATIONS for a in e.assumptions}
     assert not set(U.assumptions) - assumed, "assumptions that no equation uses"
@@ -124,10 +124,11 @@ def test_has_tests_and_conditions(eq):
     for t in eq.tests:
         assert t["kind"] in ("exact", "published", "hand")
         assert set(t) <= {"given", "expect", "kind", "why", "rtol", "atol"}, "a comma in `why` splits it: put the text in quotes"
-    if eq.is_field and not eq.record.get("solver") and not eq.record.get("solutions"):
+    if eq.is_field and not eq.record.get("solutions"):
         assert eq.id in {"continuity", "bruce_klute", "drainage_characteristic", "actual_transpiration", "vapor_flux",
                          "liquid_flux_nonisothermal", "philip_de_vries", "total_heat_flux", "coupled_heat", "continuity_3d", "gas_continuity", "air_flux", "kinetic_sorption", "solute_flux", "solute_transport", "flux_concentration",
-                         "mobile_immobile", "mobile_immobile_exchange", "integral_energy", "desorption_mean_diffusivity"}, "say how to solve it"
+                         "mobile_immobile", "mobile_immobile_exchange", "integral_energy", "desorption_mean_diffusivity",
+                         "richards_head", "richards_storage", "sorptivity_parlange"}, "say how to solve it"
 
 
 @pytest.mark.parametrize("eq, case", CASES)
@@ -194,7 +195,7 @@ def test_soil_sets(name):
             U.check_range(k, v)
 
 
-@pytest.mark.parametrize("name", ["variables.yaml", "references.yaml", "soils.yaml", "datasets.yaml", "benchmarks.yaml"])
+@pytest.mark.parametrize("name", ["variables.yaml", "references.yaml", "soils.yaml"])
 def test_no_duplicate_keys(name):
     """YAML keeps the last of two equal keys without a word."""
     import re

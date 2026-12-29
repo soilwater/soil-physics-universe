@@ -1,10 +1,14 @@
 """Benchmarks: the exact solutions satisfy the field equations they are meant to test, in one, two, and three dimensions."""
+from pathlib import Path
+
 import numpy as np
 import pytest
+import yaml
 
 import soiluniverse
 
 U = soiluniverse.load()
+BENCHMARKS = yaml.safe_load((Path(__file__).parent / "benchmarks.yaml").read_text(encoding="utf-8"))
 
 
 def points(box, n=40, seed=1):
@@ -22,9 +26,9 @@ def size(*terms):
     return np.max(np.abs(terms), axis=0)
 
 
-@pytest.mark.parametrize("name", U.benchmarks)
+@pytest.mark.parametrize("name", BENCHMARKS)
 def test_benchmark_is_complete(name):
-    b = U.benchmarks[name]
+    b = BENCHMARKS[name]
     assert b["exact"] in U[b["solves"]].record["solutions"]
     assert U[b["solves"]].is_field and all(c in U.equations for c in b.get("closures", []))
     assert np.isfinite(U.evaluate(b["exact"], **b["given"], **points(b["box"])).value).all()
@@ -32,7 +36,7 @@ def test_benchmark_is_complete(name):
 
 @pytest.mark.parametrize("name", ["water_1d_transient", "water_2d_steady", "water_3d_transient"])
 def test_water_solutions_satisfy_richards(name):
-    b = U.benchmarks[name]
+    b = BENCHMARKS[name]
     given = {k: U.quantity(k, v) for k, v in b["given"].items()}
     exact = U[b["exact"]].function()
     soil = {k: given[k] for k in ("K_s", "alpha_G")}
@@ -60,7 +64,7 @@ def test_water_solutions_satisfy_richards(name):
 
 @pytest.mark.parametrize("name", ["heat_1d_periodic", "heat_2d_transient", "heat_3d_transient"])
 def test_heat_solutions_satisfy_the_heat_equation(name):
-    b = U.benchmarks[name]
+    b = BENCHMARKS[name]
     given = {k: U.quantity(k, v) for k, v in b["given"].items()}
 
     def T(**at):
@@ -74,9 +78,9 @@ def test_heat_solutions_satisfy_the_heat_equation(name):
     assert np.max(np.abs(sum(terms)) / size(*terms)) < 1e-2
 
 
-@pytest.mark.parametrize("name", [n for n in U.benchmarks if n.startswith(("gas", "solute"))])
+@pytest.mark.parametrize("name", [n for n in BENCHMARKS if n.startswith(("gas", "solute"))])
 def test_gas_and_solute_solutions_satisfy_their_equations(name):
-    b = U.benchmarks[name]
+    b = BENCHMARKS[name]
     given = {k: U.quantity(k, v) for k, v in b["given"].items()}
     p = {"v": 0.0, "mu_s": 0.0, "k_g1": 0.0, **given}
     gas = name.startswith("gas")
@@ -97,7 +101,7 @@ def test_gas_and_solute_solutions_satisfy_their_equations(name):
 
 
 def test_transient_source_becomes_steady():
-    b = U.benchmarks["water_3d_transient"]
+    b = BENCHMARKS["water_3d_transient"]
     place = dict(x=0.2, y=0.1, z=-0.2)
     late = U.evaluate(b["exact"], t="1000 d", **place, **b["given"]).value
     steady = {k: v for k, v in b["given"].items() if not k.startswith("theta")}
@@ -106,7 +110,7 @@ def test_transient_source_becomes_steady():
 
 def test_point_source_discharge():
     """The water that crosses a closed surface around the source is what the source delivers."""
-    b = U.benchmarks["water_3d_transient"]
+    b = BENCHMARKS["water_3d_transient"]
     given = {k: U.quantity(k, v) for k, v in b["given"].items() if not k.startswith("theta")}
     h = U["buried_point_source"].function()
     c, w = np.polynomial.legendre.leggauss(80)
