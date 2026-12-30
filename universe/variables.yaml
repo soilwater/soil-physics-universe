@@ -43,8 +43,7 @@ rho_min: {name: Density of the mineral fraction, latex: '\rho_{min}', unit: kg m
 rho_om: {name: Particle density of organic matter, latex: '\rho_{om}', unit: kg m-3, kind: parameter, range: [0, 3000], show: g cm-3}
 rho_b_min: {name: Bulk density of the mineral fraction, latex: '\rho_{b,min}', unit: kg m-3, kind: parameter, range: [0, 3500], show: g cm-3}
 rho_b_om: {name: Bulk density of organic matter, latex: '\rho_{b,om}', unit: kg m-3, kind: parameter, range: [0, 2000], show: g cm-3}
-rho_b_dry: {name: Bulk density when dry, latex: '\rho_{b,dry}', unit: kg m-3, kind: state, state_of: rho_b, range: [0, 3500], show: g cm-3}
-rho_b_moist: {name: Bulk density when moist (33 kPa suction), latex: '\rho_{b,moist}', unit: kg m-3, kind: state, state_of: rho_b, range: [0, 3500], show: g cm-3}
+rho_b_dry: {name: Bulk density after shrinkage, latex: '\rho_{b,dry}', unit: kg m-3, kind: state, state_of: rho_b, range: [0, 3500], show: g cm-3, note: 'The oven-dry mass of the soil divided by its volume after it has dried and shrunk. It equals the bulk density in a soil that does not shrink.'}
 rho_f:  {name: Bulk density of the fine earth, latex: '\rho_{f}', unit: kg m-3, kind: state, range: [0, 3500], show: g cm-3}
 rho_r:  {name: Density of rock fragments, latex: '\rho_{r}', unit: kg m-3, kind: parameter, range: [0, 6000], show: g cm-3}
 R_v:    {name: Volume fraction of rock fragments, latex: 'R_{v}', unit: m3 m-3, kind: parameter, range: [0, 1]}

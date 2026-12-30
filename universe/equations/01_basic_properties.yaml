@@ -106,10 +106,11 @@
   basis: definition
   topic: Basic properties
   domains: [soil]
-  expr: 'COLE = (rho_b_dry/rho_b_moist)**(1/3) - 1'
+  expr: 'COLE = (rho_b_dry/rho_b)**(1/3) - 1'
   source: [grossman1968]
+  note: The equation compares the bulk density of the same natural clod while moist and after drying. Grossman et al. (1968) measured the moist clod at a suction of 33 kPa and the dry clod after oven-drying. Both values use the oven-dry mass of the clod, so their ratio is the ratio of the two volumes, and the coefficient is 0 in a soil that does not shrink.
   tests:
-    - {given: {rho_b_dry: 1.6 g cm-3, rho_b_moist: 1.4 g cm-3}, expect: 0.045516, kind: hand}
+    - {given: {rho_b_dry: 1.6 g cm-3, rho_b: 1.4 g cm-3}, expect: 0.045516, kind: hand}
 
 - id: fine_earth_bulk_density
   name: Bulk density of the fine earth in stony soil
