@@ -21,7 +21,7 @@ const STOPS = [
     topics: ["Impact of drops", "Energy of rain and drip"] },
   { name: "Runoff", text: "Water that arrives faster than the soil can take it runs off along the surface.", color: "water",
     at: [48.9, 24.8], see: [50, 28], reach: [6, 8], width: 1, arrows: [[[46.6, 28.6], [49, 27.9], [51, 28.8], [53.6, 28.6]]],
-    equations: ["curve_number_runoff", "curve_number_dry", "curve_number_wet", "antecedent_precipitation_index"] },
+    topics: ["Surface flow"], equations: ["curve_number_runoff", "curve_number_dry", "curve_number_wet", "antecedent_precipitation_index"] },
   { name: "Infiltration", text: "The rest enters along the whole surface, fast at first and then more slowly as the soil wets.", color: "water",
     at: [27.6, 35.4], see: [32, 36], reach: [21, 11], width: 1, tail: 0.4, arrows: [[[13.4, 30.5], [13.4, 40]], [[26, 30.5], [26, 41]], [[34.6, 30.5], [34.6, 41]], [[46.4, 30.5], [46.4, 41]], [[51, 30.5], [51, 40]]],
     areas: ["Infiltration"], equations: ["infiltration_from_rain", "infiltration_from_rate", "flux_from_infiltration_rate"] },

@@ -267,6 +267,10 @@ CN_dry: {name: Runoff curve number for dry antecedent conditions (I), latex: '\m
 CN_wet: {name: Runoff curve number for wet antecedent conditions (III), latex: '\mathrm{CN}_{III}', unit: '1', kind: state, range: [0, 100]}
 CN:     {name: Runoff curve number, latex: '\mathrm{CN}', unit: '1', kind: parameter, range: [0, 100]}
 f_ia:   {name: Initial abstraction as a fraction of the retention (0.2 for the usual CN tables), latex: '\lambda', unit: '1', kind: parameter, range: [0, 1], default: 0.2}
+v_sf:   {name: Mean velocity of water that flows over the surface or in a channel, latex: 'V', unit: m s-1, kind: state, range: [0, null]}
+r_hy:   {name: Hydraulic radius of flowing water, latex: 'R_{h}', unit: m, kind: state, range: [0, null], show: cm}
+S_f:    {name: Slope of the water surface, latex: 'S', unit: '1', kind: parameter, range: [0, null]}
+n_mn:   {name: Manning roughness coefficient, latex: 'n', unit: '1', kind: parameter, model: manning, range: [0, null]}
 API:    {name: Antecedent precipitation index, latex: 'A_{p}', unit: m, kind: state, range: [0, null], show: mm}
 API_0:   {name: Antecedent precipitation index one step before, latex: 'A_{p,0}', unit: m, kind: state, range: [0, null], show: mm}
 k_A:    {name: Loss coefficient of the antecedent precipitation index, latex: 'k_{A}', unit: '1', kind: parameter, range: [0, 1]}

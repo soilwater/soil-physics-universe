@@ -970,3 +970,31 @@
   note: Follows from D_w = K*Dt(h, theta). Equals alpha_G in a soil with exponential conductivity.
   tests:
     - {given: {k_th: 1.0e-6 m s-1, D_w: 1.0e-7 m2 s-1}, expect: 10 m-1, kind: exact}
+
+- id: manning
+  name: Manning's equation
+  layer: flux
+  basis: semi_empirical
+  topic: Surface flow
+  domains: [water]
+  model: manning
+  expr: 'v_sf = r_hy**(2/3)*S_f**(1/2)/n_mn'
+  units: {v_sf: m s-1, r_hy: m, S_f: '1', n_mn: '1'}
+  inverse:
+    n_mn: 'r_hy**(2/3)*S_f**(1/2)/v_sf'
+    r_hy: '(n_mn*v_sf/S_f**(1/2))**(3/2)'
+    S_f: '(n_mn*v_sf)**2/r_hy**(4/3)'
+  requires: ['n_mn > 0', 'r_hy > 0', 'S_f > 0']
+  assumptions: [steady_state]
+  source: [scs1986, nrcs2016]
+  note: >-
+    For steady and uniform flow in a channel or over the soil surface. The hydraulic radius is the cross section of the water divided by its wetted
+    perimeter; for a thin sheet of water it is close to the depth. In feet and seconds the same roughness coefficient is used, and the right side is
+    multiplied by 1.49. It is used to design terraces. For a channel of bare soil the terrace standard of the USDA takes a coefficient of 0.035 or more to
+    find how much water the channel can carry, and 0.035 or less to check that the water is not fast enough to erode it. For a sheet of water about
+    3 cm deep on a field, Technical Release 55 gives 0.011 for smooth bare soil, 0.05 for fallow without residue, 0.06 for cultivated soil with up to
+    20% residue cover and 0.17 with more, and 0.15 for short grass prairie.
+  tests:
+    - {given: {r_hy: 0.2916936 m, S_f: 0.005, n_mn: 0.05}, expect: 0.62484 m s-1, rtol: 0.008, kind: published, why: "Example 3-1 of Technical Release 55, 0.957 ft and 2.05 ft/s"}
+    - {given: {r_hy: 1 m, S_f: 0.01, n_mn: 0.05}, expect: 2 m s-1, kind: exact}
+    - {given: {r_hy: 8 mm, S_f: 0.04, n_mn: 0.05}, expect: 0.16 m s-1, kind: exact, why: "0.008^(2/3) = 0.04"}

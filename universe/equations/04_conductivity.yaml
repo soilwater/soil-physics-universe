@@ -17,7 +17,7 @@
     - {given: {k: 1 um2, rho_w: 998.2 kg m-3, mu_w: 1.002e-3 Pa s}, expect: 9.76946e-6 m s-1, kind: hand}
 
 - id: poiseuille
-  name: Flow in a cylindrical tube
+  name: Poiseuille's law
   known_as: Hagen-Poiseuille
   layer: flux
   basis: theory
@@ -27,7 +27,7 @@
   valid: ['rho_w**2*g*r_p**3*dH/(4*mu_w**2*L_c) <= 2000']
   assumptions: [laminar_flow]
   source: [bear1972]
-  note: The recommended limit is a Reynolds number of 2000. Flow scales with the fourth power of the radius, which is why a few large pores dominate saturated flow.
+  note: Laminar flow through a cylindrical tube. The recommended limit is a Reynolds number of 2000. Flow scales with the fourth power of the radius, which is why a few large pores dominate saturated flow.
   tests:
     - {given: {r_p: 0.1 mm, rho_w: 998.2 kg m-3, dH: 1 m, mu_w: 1.002e-3 Pa s, L_c: 1 m}, expect: 3.836456e-4 cm3 s-1, kind: hand}
 
