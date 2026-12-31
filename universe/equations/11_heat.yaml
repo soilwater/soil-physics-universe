@@ -441,6 +441,37 @@
   tests:
     - {given: {lambda_T: 1.5 W m-1 K-1, beta_T: 0.05 m, rho_w: 1000 kg m-3, c_w: 4182 J kg-1 K-1, q: 1.0e-6 m s-1}, expect: 1.7091 W m-1 K-1, kind: hand}
 
+- id: solids_conductivity_clay
+  name: Thermal conductivity of soil solids from clay content
+  known_as: Gemant
+  layer: estimation
+  basis: regression
+  topic: Thermal conductivity
+  domains: [heat, soil]
+  expr: 'lambda_so = (504.58 - 285*f_clay)/86.4'
+  units: {lambda_so: W m-1 K-1, f_clay: '1'}
+  inverse: {f_clay: '(504.58 - 86.4*lambda_so)/285'}
+  source: [wu1999]
+  note: Published in kJ per m, day, and K. It is for mineral soil and assumes that soil without clay has as much quartz as a typical sand. If the quartz content is known, prefer solids_thermal_conductivity.
+  tests:
+    - {given: {f_clay: 0.2}, expect: 5.180324074 W m-1 K-1, kind: hand}
+
+- id: air_shape_factor
+  name: Shape factor of soil air from water content
+  known_as: de Vries
+  layer: estimation
+  basis: semi_empirical
+  topic: Thermal conductivity
+  domains: [heat, water]
+  expr: 'g_ai = 0.333 - 0.298*(1 - theta/phi)'
+  inverse: {theta: 'phi*(1 - (0.333 - g_ai)/0.298)'}
+  requires: ['theta <= phi']
+  source: [wu1999, devries1963]
+  note: Supplies the shape factor of devries_conductivity. It is 1/3, for spheres, at saturation and 0.035 in dry soil. De Vries used this line for moist soil only.
+  tests:
+    - {given: {theta: 0.2, phi: 0.45}, expect: 0.1674444444, kind: hand}
+    - {given: {theta: 0.45, phi: 0.45}, expect: 0.333, kind: exact}
+
 - id: thermal_diffusivity
   name: Thermal diffusivity
   layer: definition
@@ -739,6 +770,137 @@
   tests:
     - {given: {lambda_T: 1.5 W m-1 K-1, T_sf: 20 degC, T_i: 10 degC, D_T: 5.0e-7 m2 s-1, t: 1 h}, expect: 199.47114 W m-2, kind: hand}
 
+- id: annual_daily_temperature
+  name: Soil temperature from an annual and a daily wave
+  known_as: van Wijk
+  layer: solution
+  basis: theory
+  topic: Soil temperature
+  domains: [heat]
+  expr: 'T = T_m + A_yr*exp(-s_yr)*sin(omega_yr*t - s_yr + phi_yr) + A_T*exp(-s_dy)*sin(omega_T*t - s_dy + phi_T)'
+  where: {s_yr: '-z*sqrt(omega_yr/(2*D_T))', s_dy: '-z*sqrt(omega_T/(2*D_T))'}
+  requires: ['z <= 0', 'D_T > 0']
+  assumptions: [vertical_1d, homogeneous, semi_infinite]
+  conditions: Sinusoidal waves that have lasted many periods; no freezing; the daily amplitude is the same all year.
+  derived_from: [sinusoidal_temperature, damping_depth]
+  source: [hu2016]
+  note: >-
+    A_T, omega_T, and phi_T are those of the daily wave. The heat equation is linear, so waves add up. The daily wave is damped 19 times faster with depth than the annual one, so below about half a meter only the annual wave is left.
+  tests:
+    - {given: {T_m: -1.03 degC, A_yr: 12.41 K, omega_yr: 1.991021278e-07 s-1, phi_yr: 4.34, A_T: 2.77 K, omega_T: 7.272205217e-05 s-1, phi_T: 3.54, D_T: 2.55e-7 m2 s-1, z: -0.1 m, t: 200.3 d}, expect: 9.7849271 degC, rtol: 1.0e-6, kind: hand, why: "Parameters of Hu et al. (2016) at Tanggula, whose waves were measured at 5 cm, so z starts there"}
+
+- id: heat_flux_temperature_record
+  name: Soil heat flux from a record of soil temperature
+  known_as: Wang and Bras
+  layer: solution
+  basis: theory
+  topic: Soil temperature
+  domains: [heat]
+  expr: 'q_H = -sqrt(lambda_T*C_T/pi)*Integral(D(T(t_in), t_in)/sqrt(t - t_in), t_in, 0, t)'
+  assumptions: [vertical_1d, homogeneous, semi_infinite]
+  conditions: The flux at the depth of the record. Uniform temperature at the start, and no heat source below that depth.
+  derived_from: [heat_equation, fourier]
+  solutions: [step_heat_flux, sinusoidal_heat_flux]
+  source: [wangbras1999, holmes2008]
+  note: >-
+    One temperature sensor is enough if the thermal properties are known. It fails in the upper centimeters of drying soil, where evaporation takes up heat. The start is forgotten slowly: for a daily wave
+    the error can be 22% of the amplitude after one day and 10% after five.
+
+- id: temperature_any_surface
+  name: Soil temperature below any surface temperature
+  known_as: Duhamel
+  layer: solution
+  basis: theory
+  topic: Soil temperature
+  domains: [heat]
+  expr: 'T = T_i + Integral((T_sf(t_in) - T_i)*(-z)/(2*sqrt(pi*D_T*(t - t_in)**3))*exp(-z**2/(4*D_T*(t - t_in))), t_in, 0, t)'
+  requires: ['z < 0', 't > 0']
+  assumptions: [vertical_1d, homogeneous, semi_infinite]
+  conditions: Uniform initial temperature T_i.
+  derived_from: [heat_diffusion]
+  solutions: [step_temperature]
+  source: [carslaw1959]
+  note: Adds up the effect of the whole history of the surface temperature. With a constant surface temperature it gives step_temperature.
+
+- id: soil_temperature_canopy
+  name: Daily soil temperature below a canopy from air temperature
+  known_as: Zheng
+  layer: estimation
+  basis: semi_empirical
+  topic: Soil temperature
+  domains: [heat]
+  expr: 'T_s10 = T_s10p + 0.25*(T_dl - T_s10p)*Piecewise((exp(-k_cn*LAI), T_dl > T_s10p), (1, True))'
+  conditions: Steps of one day; no snow; a depth of 10 cm.
+  source: [zheng1993]
+  note: >-
+    The soil follows the air with a rate of 0.25 per day. The canopy slows down warming but not cooling. The authors propose the effect of the canopy without a test against data. They use an extinction
+    coefficient of 0.5. The result drifts below the air temperature, by several degrees under a dense canopy. For bare soil the authors use regressions of each region instead.
+  tests:
+    - {given: {T_s10p: 10 degC, T_dl: 20 degC, k_cn: 0.5, LAI: 5}, expect: 10.2052125 degC, rtol: 1.0e-7, kind: hand}
+    - {given: {T_s10p: 10 degC, T_dl: 2 degC, k_cn: 0.5, LAI: 5}, expect: 8 degC, rtol: 1.0e-7, kind: exact}
+
+- id: temperature_below_snow
+  name: Soil surface temperature below snow
+  layer: estimation
+  basis: semi_empirical
+  topic: Soil temperature
+  domains: [heat]
+  expr: 'T_sf = T_0 + (T_air - T_0)*exp(-h_sn/d_sn)'
+  requires: ['d_sn > 0']
+  valid: ['T_air <= T_0']
+  source: [cheng2010]
+  note: >-
+    Published in °C, so the snow damps the cold of the air toward 0 °C, where wet soil freezes. The damping depth depends on the density of the snow and on how long the cold lasts. The authors use 67 cm
+    for the annual wave in snow of 300 kg m-3; pure conduction would give 1.5 to 2 m.
+  tests:
+    - {given: {T_air: -15 degC, h_sn: 50 cm, d_sn: 67 cm}, expect: -7.111986104 degC, rtol: 1.0e-7, kind: hand}
+
+- id: thermistor_temperature
+  name: Temperature from the resistance of a thermistor
+  known_as: Steinhart-Hart
+  layer: estimation
+  basis: regression
+  topic: Soil temperature
+  domains: [heat]
+  model: steinhart_hart
+  expr: 'T = 1/(A_sh + B_sh*log(R_th) + C_sh*log(R_th)**3)'
+  units: {T: K, R_th: ohm, A_sh: K-1, B_sh: K-1, C_sh: K-1}
+  requires: ['R_th > 0']
+  source: [steinhart1968, ochsner2008]
+  note: The three coefficients belong to one type of thermistor and to resistances in ohm. Get them from the maker or from three known temperatures. A common 10 kohm thermistor has 1.129148e-3, 2.34125e-4, and 8.76741e-8.
+  tests:
+    - {given: {A_sh: 1.129148e-3 K-1, B_sh: 2.34125e-4 K-1, C_sh: 8.76741e-8 K-1, R_th: 10000 ohm}, expect: 25 degC, rtol: 1.0e-5, kind: published, why: "The nominal resistance of this thermistor is 10 kohm at 25 °C"}
+    - {given: {A_sh: 1.129148e-3 K-1, B_sh: 2.34125e-4 K-1, C_sh: 8.76741e-8 K-1, R_th: 8000 ohm}, expect: 30.16362616 degC, rtol: 1.0e-7, kind: hand}
+
+- id: thermistor_lead_error
+  name: Temperature error from the lead wires of a thermistor
+  layer: estimation
+  basis: theory
+  topic: Soil temperature
+  domains: [heat]
+  expr: 'dT_ld = R_lw/(a_th*R_th)'
+  inverse: {R_th: 'R_lw/(a_th*dT_ld)', R_lw: 'dT_ld*a_th*R_th'}
+  requires: ['R_th > 0']
+  conditions: Two wires and a small error.
+  source: [ochsner2008]
+  note: R_lw is the resistance of both wires together. Use the lowest resistance of the thermistor in the range of temperatures. The error makes the soil look colder.
+  tests:
+    - {given: {R_lw: 1.05 ohm, a_th: 0.04 K-1, R_th: 2625 ohm}, expect: 0.01 K, kind: published, why: "Ochsner (2008): 5 m of 24 AWG wire"}
+
+- id: thermistor_self_heating
+  name: Self-heating of a thermistor
+  layer: estimation
+  basis: theory
+  topic: Soil temperature
+  domains: [heat]
+  expr: 'dT_sh = I_th**2*R_th/D_th'
+  inverse: {I_th: 'sqrt(dT_sh*D_th/R_th)'}
+  requires: ['D_th > 0']
+  source: [ochsner2008]
+  note: Steady current. The dissipation constant is lower in dry soil than in wet soil. Excite the sensor only briefly to avoid the error.
+  tests:
+    - {given: {I_th: 75 uA, R_th: 2625 ohm, D_th: 1.5 mW K-1}, expect: 0.00984375 K, kind: hand, why: "Ochsner (2008) gives 0.01 K"}
+
 - id: stallman
   name: Periodic soil temperature with steady water flow
   known_as: Stallman
@@ -877,6 +1039,206 @@
     lambda_fr of the frozen layer for freezing, and lambda_T of the thawed layer for thawing.
   tests:
     - {given: {lambda_T: 1.5 W m-1 K-1, dT_f: 5 K, t: 10 d, rho_w: 1000 kg m-3, theta_fr: 0.3}, expect: 0.359802163 m, kind: hand}
+
+- id: air_freezing_index
+  name: Air freezing index
+  layer: definition
+  basis: definition
+  topic: Freezing
+  domains: [heat]
+  expr: 'F_ia = sum(max(-T_dl, 0))'
+  units: {F_ia: K d, T_dl: degC}
+  source: [carlson1953, bilotta2015]
+  note: >-
+    Give the mean air temperature of every day of the cold season as a list. Days above freezing count as zero here. Bilotta et al. (2015) instead add up all days with their sign and take the difference between
+    the highest and the lowest point of the running total, which gives a smaller index in climates with thaws in winter. Values in °F day divide by 1.8.
+  tests:
+    - {given: {T_dl: [[2.0, -3.0, -8.0], degC]}, expect: 11 K d, kind: exact}
+
+- id: air_thawing_index
+  name: Air thawing index
+  layer: definition
+  basis: definition
+  topic: Freezing
+  domains: [heat]
+  expr: 'F_it = sum(max(T_dl, 0))'
+  units: {F_it: K d, T_dl: degC}
+  source: [carlson1953]
+  note: Give the mean air temperature of every day as a list. It is the sum of the degrees above freezing.
+  tests:
+    - {given: {T_dl: [[2.0, -3.0, 8.0], degC]}, expect: 10 K d, kind: exact}
+
+- id: surface_freezing_index
+  name: Surface freezing index from the air freezing index
+  layer: definition
+  basis: semi_empirical
+  topic: Freezing
+  domains: [heat]
+  expr: 'F_is = n_sfi*F_ia'
+  inverse: {n_sfi: 'F_is/F_ia', F_ia: 'F_is/n_sfi'}
+  source: [carlson1953]
+  note: >-
+    The factor depends on the surface, its cover, and the climate, so measure it where possible. The 0.6 for pavements in Alaska was used with the Stefan equation. In the discussion of the same paper,
+    Aldrich and Paynter argue for a value closer to 1 with modified_berggren. The same relation holds for the thawing index, with a factor of about 1.4 for those pavements.
+  tests:
+    - {given: {n_sfi: 0.6, F_ia: 2761.1 K d}, expect: 1656.7 K d, rtol: 1.0e-4, kind: published, why: "Carlson and Kersten (1953), Table 4: 4970 °F day in air and 2982 at the surface"}
+
+- id: modified_berggren
+  name: Depth of freezing with the heat capacity of the soil
+  known_as: Modified Berggren
+  layer: solution
+  basis: theory
+  topic: Freezing
+  domains: [heat, water]
+  expr: 'z_f = lambda_B*sqrt(2*lambda_fr*F_is/(rho_w*L_f*theta_fr))'
+  inverse: {lambda_B: 'z_f/sqrt(2*lambda_fr*F_is/(rho_w*L_f*theta_fr))', F_is: '(z_f/lambda_B)**2*rho_w*L_f*theta_fr/(2*lambda_fr)'}
+  requires: ['theta_fr > 0']
+  assumptions: [vertical_1d, homogeneous]
+  conditions: Soil that is initially at a uniform temperature above freezing; constant mean surface temperature during the cold season; no water flow to the front.
+  derived_from: [stefan, berggren_coefficient]
+  source: [carlson1953, mccormick1990]
+  note: >-
+    Equal to the Stefan equation with lambda_B = 1, because the freezing index is the temperature difference times the time. The correction is about 0.9 in Alaska and 0.55 in Kansas, where the soil is
+    warm in fall, so the Stefan depth is far too large there.
+  tests:
+    - {given: {lambda_B: 0.89, lambda_fr: 2 W m-1 K-1, F_is: 1000 K d, rho_w: 1000 kg m-3, theta_fr: 0.3}, expect: 1.653629239 m, kind: hand}
+
+- id: fusion_parameter
+  name: Fusion parameter of freezing soil
+  layer: definition
+  basis: definition
+  topic: Freezing
+  domains: [heat, water]
+  expr: 'mu_B = C_T*F_is/(rho_w*L_f*theta_fr*t)'
+  requires: ['theta_fr > 0', 't > 0']
+  source: [carlson1953]
+  note: >-
+    Heat that cools the frozen soil over the latent heat of its water. t is the duration of the cold season. Use the mean heat capacity of the frozen and the thawed soil; the error of the depth is then
+    usually below 5%.
+  tests:
+    - {given: {C_T: 2.0 MJ m-3 K-1, F_is: 500 K d, rho_w: 1000 kg m-3, theta_fr: 0.3, t: 120 d}, expect: 0.08324176739, kind: hand}
+
+- id: thermal_ratio_freezing
+  name: Thermal ratio of freezing soil
+  layer: definition
+  basis: definition
+  topic: Freezing
+  domains: [heat]
+  expr: 'alpha_B = (T_m - T_0)*t/F_is'
+  requires: ['T_m >= T_0', 'F_is > 0']
+  source: [carlson1953]
+  note: Degrees of the unfrozen soil above freezing over the mean degrees of the surface below freezing. T_m is the mean annual temperature of the soil, and t the duration of the cold season.
+  tests:
+    - {given: {T_m: 8 degC, t: 120 d, F_is: 500 K d}, expect: 1.92, kind: hand}
+
+- id: berggren_coefficient
+  name: Correction of the Stefan depth for the heat capacity of the soil
+  known_as: Neumann
+  layer: solution
+  basis: theory
+  topic: Freezing
+  domains: [heat]
+  expr: 'alpha_B = erfc(g_B)*(1/(1 - erfc(g_B)) - sqrt(pi)*g_B*exp(g_B**2)/mu_B)'
+  where: {g_B: 'lambda_B*sqrt(mu_B/2)'}
+  solve_for: {lambda_B: [0.001, 1.0]}
+  requires: ['mu_B > 0', 'lambda_B > 0']
+  assumptions: [vertical_1d, homogeneous, semi_infinite]
+  conditions: Uniform initial temperature, constant surface temperature, and the same heat capacity and conductivity in frozen and unfrozen soil.
+  derived_from: [heat_equation_freezing]
+  source: [carlson1953, brown1964, carslaw1959]
+  note: >-
+    Solve for lambda_B with the fusion parameter and the thermal ratio, and use it in modified_berggren. This is the solution of Neumann for equal properties, written with the two ratios. It gives the values of the published chart:
+    0.65 at (0.494, 1), 0.52 at (0.431, 2), and 0.43 at (0.168, 5).
+  tests:
+    - {given: {lambda_B: 0.6, mu_B: 0.3}, expect: 1.806610994, kind: hand}
+
+- id: stefan_layered
+  name: Freezing index that freezes one layer of a layered soil
+  known_as: Stefan
+  layer: solution
+  basis: theory
+  topic: Freezing
+  domains: [heat, water]
+  expr: 'F_ly = rho_w*L_f*theta_fr*L_z*(sum(L_ab/lambda_ab) + L_z/(2*lambda_fr))'
+  assumptions: [vertical_1d]
+  conditions: Heat capacity neglected, so the depth is the largest possible. The layers above are frozen.
+  derived_from: [stefan]
+  source: [carlson1953]
+  note: >-
+    Give the thickness and the frozen conductivity of the layers above as lists. Freezing reaches the layers whose indices add up to the surface freezing index. For thawing use the thawing index and the
+    conductivity of thawed soil. For the top layer give a layer above of zero thickness.
+  tests:
+    - {given: {rho_w: 1000 kg m-3, theta_fr: 0.5571535497, L_z: 0.9144 m, L_ab: [[0.1524, 0.762, 0.3048], m], lambda_ab: [[1.43649, 2.09416, 1.33265], W m-1 K-1], lambda_fr: 1.03842 W m-1 K-1}, expect: 2241.073676 K d, rtol: 2.0e-4, kind: hand, why: "Fourth layer of the thaw calculation in Table 3 of Carlson and Kersten (1953), with thawed conductivities, calculated in feet and Btu; they print 4030 °F day, or 2239 K d"}
+
+- id: frost_depth_bare_soil
+  name: Greatest depth of frost in bare soil from the air freezing index
+  known_as: Brown
+  layer: estimation
+  basis: regression
+  topic: Freezing
+  domains: [heat]
+  expr: 'z_f = 0.0174*F_ia**0.67'
+  units: {z_f: m, F_ia: K d}
+  inverse: {F_ia: '(z_f/0.0174)**(1/0.67)'}
+  valid: ['F_ia >= 56', 'F_ia <= 1667']
+  source: [bilotta2015, brown1964]
+  fitted_to: Runways and streets cleared of snow in the northern United States and Ottawa
+  note: >-
+    Formula of Bilotta et al. (2015) for the curve drawn by Brown (1964), which ends near 1667 K d. The curve runs through the middle of the data, and the depth varies about 2 to 1 between soils at the
+    same index. Snow and plants keep the frost much shallower. For a design depth use the air freezing index of a cold winter, for example the one with a return period of 100 years.
+  tests:
+    - {given: {F_ia: 2511.6667 K d}, expect: 3.30 m, rtol: 0.002, kind: published, why: "Bilotta et al. (2015): 4521 °F day and 330 cm"}
+    - {given: {F_ia: 1112.7778 K d}, expect: 1.91 m, rtol: 0.003, kind: published, why: "Bilotta et al. (2015): 2003 °F day and 191 cm"}
+
+- id: frost_index
+  name: Frost index for permafrost
+  known_as: Nelson and Outcalt
+  layer: definition
+  basis: semi_empirical
+  topic: Freezing
+  domains: [heat]
+  expr: 'F_nf = sqrt(F_ia)/(sqrt(F_ia) + sqrt(F_it))'
+  requires: ['F_ia + F_it > 0']
+  source: [nelson1987, beer2007]
+  note: >-
+    The share of the Stefan depth of freezing in the sum of the depths of freezing and thawing, if the frozen and the thawed soil conduct heat equally well. Permafrost is continuous above 0.67, discontinuous above 0.6, and sporadic above 0.5. Snow keeps the
+    soil warmer, so the index below snow needs temperatures of the soil surface.
+  tests:
+    - {given: {F_ia: 1000 K d, F_it: 1000 K d}, expect: 0.5, kind: exact}
+    - {given: {F_ia: 3000 K d, F_it: 1500 K d}, expect: 0.5857864376, kind: hand}
+
+- id: freezing_index_depth
+  name: Freezing index at a depth
+  known_as: Stefan
+  layer: solution
+  basis: theory
+  topic: Freezing
+  domains: [heat]
+  expr: 'F_iz = F_is*(1 + z/z_f)**2'
+  requires: ['z <= 0', 'z >= -z_f', 'z_f > 0']
+  assumptions: [vertical_1d, homogeneous]
+  conditions: Surface below 0 °C during the whole period; heat capacity neglected. z_f is the greatest depth of frost.
+  derived_from: [stefan]
+  source: [mccormick1990]
+  note: It is zero at the greatest depth of the frost. For uniform soil the temperature changes in a straight line from the surface to the front.
+  tests:
+    - {given: {F_is: 1000 K d, z: -0.42 m, z_f: 1 m}, expect: 336.4 K d, kind: hand}
+
+- id: freezing_index_depth_sanger
+  name: Freezing index at a depth
+  known_as: Sanger
+  layer: estimation
+  basis: regression
+  topic: Freezing
+  domains: [heat]
+  expr: 'F_iz = F_is*(1 - log10(-100*z/z_f)/2)'
+  requires: ['z <= -0.01*z_f', 'z >= -z_f', 'z_f > 0']
+  source: [mccormick1990]
+  note: >-
+    Published with the depth in percent of the greatest depth of frost. It gives a smaller index than freezing_index_depth down to about three quarters of that depth, and a slightly larger one below.
+  tests:
+    - {given: {F_is: 1000 K d, z: -0.2 m, z_f: 1 m}, expect: 349.4850022 K d, kind: hand}
+    - {given: {F_is: 1000 K d, z: -1.5 m, z_f: 1.5 m}, expect: 0 K d, atol: 1.0e-6, kind: exact}
 
 # ---- measurement ------------------------------------------------------------------------------------------
 
@@ -1153,6 +1515,19 @@
   tests:
     - {given: {P_l: 20 W m-1, t_a: 10 s, t_b: 100 s, dT_a: 1 K, dT_b: 3.5 K}, expect: 1.4658712 W m-1 K-1, kind: hand}
 
+- id: heater_power
+  name: Heating power per length of a heater
+  layer: definition
+  basis: law
+  topic: Measuring thermal properties
+  domains: [heat]
+  expr: 'P_l = V_ht*I_ht/L_h'
+  requires: ['L_h > 0']
+  source: [ochsner2008]
+  note: Measure the voltage at the heater, not at the logger, because the cable takes a part of it. Times the heating time it gives the heat per length of a pulse.
+  tests:
+    - {given: {V_ht: 5 V, I_ht: 0.3 A, L_h: 30 mm}, expect: 50 W m-1, kind: exact}
+
 - id: surface_heat_flux_storage
   name: Soil heat flux at the surface from a buried flux plate
   layer: balance
@@ -1329,3 +1704,101 @@
   tests:
     - {given: {theta_top: 0.06}, expect: 246.9745001 s m-1, kind: hand}
     - {given: {theta_top: 0.25}, expect: 10 s m-1, kind: exact}
+
+- id: emitted_longwave
+  name: Longwave radiation emitted by the soil surface
+  known_as: Stefan-Boltzmann
+  layer: flux
+  basis: law
+  topic: Surface energy balance
+  domains: [heat]
+  expr: 'R_lu = eps_sf*sigma_SB*T_sf**4'
+  inverse: {T_sf: '(R_lu/(eps_sf*sigma_SB))**(1/4)'}
+  source: [ochsner2026]
+  note: The law holds for every surface, with its own emissivity and absolute temperature. An infrared thermometer inverts it. It also receives the radiation that the surface reflects, which is not included here.
+  tests:
+    - {given: {eps_sf: 0.96, T_sf: 293.15 K}, expect: 402.0152832 W m-2, kind: hand}
+
+- id: bowen_ratio
+  name: Bowen ratio
+  layer: definition
+  basis: definition
+  topic: Surface energy balance
+  domains: [heat, water, gas]
+  expr: 'beta_bw = H_s/LE'
+  inverse: {H_s: 'beta_bw*LE'}
+  requires: ['abs(LE) > 0']
+  source: [twine2000, french2020]
+  note: >-
+    About 0.1 over wet soil and crops, 0.5 over moist grass, and above 2 over dry land.
+  tests:
+    - {given: {H_s: 100 W m-2, LE: 250 W m-2}, expect: 0.4, kind: exact}
+
+- id: latent_heat_bowen_ratio
+  name: Latent heat flux from the Bowen ratio
+  known_as: Bowen ratio method
+  layer: balance
+  basis: law
+  topic: Surface energy balance
+  domains: [heat, water, gas]
+  expr: 'LE = (R_n - G_0)/(1 + beta_bw)'
+  inverse: {beta_bw: '(R_n - G_0)/LE - 1'}
+  requires: ['abs(1 + beta_bw) > 0']
+  derived_from: [surface_energy_balance, bowen_ratio]
+  source: [twine2000, french2020]
+  note: >-
+    Shares the available energy between evaporation and warming of the air. It also closes the balance of an eddy covariance tower, whose fluxes are often too low, on the assumption that both are too low
+    by the same fraction. Useless near a ratio of -1, at dawn and dusk.
+  tests:
+    - {given: {R_n: 500 W m-2, G_0: 60 W m-2, beta_bw: 0.4}, expect: 314.2857143 W m-2, kind: hand}
+
+- id: stability_number
+  name: Stability of the air above warm or cold soil
+  known_as: Richardson number
+  layer: definition
+  basis: semi_empirical
+  topic: Surface energy balance
+  domains: [heat, gas]
+  expr: 'Ri_s = 5*g*z_a*(T_sf - T_air)/(T_air*u_a**2)'
+  requires: ['u_a > 0']
+  source: [choudhury1986, merlin2016]
+  note: With the factor 5 and the sign of Choudhury et al. (1986), so it is positive when the surface is warmer than the air. The usual Richardson number has the opposite sign and no factor. Air temperature is absolute.
+  tests:
+    - {given: {z_a: 2 m, T_sf: 300 K, T_air: 290 K, u_a: 3 m s-1}, expect: 0.3757337165, kind: hand}
+
+- id: aerodynamic_resistance_stability
+  name: Aerodynamic resistance above warm or cold soil
+  known_as: Choudhury
+  layer: constitutive
+  basis: semi_empirical
+  topic: Surface energy balance
+  domains: [heat, gas]
+  expr: 'r_ac = r_a/(1 + Ri_s)**Piecewise((0.75, Ri_s > 0), (2, True))'
+  requires: ['Ri_s > -1']
+  valid: ['Ri_s >= -0.8', 'Ri_s <= 2']
+  derived_from: [aerodynamic_resistance, stability_number]
+  source: [choudhury1986, merlin2016]
+  note: >-
+    Air rises from a warm surface and carries heat and vapor away more easily, so the resistance falls. Cold, heavy air over a cold surface has the opposite effect. r_a is the resistance without this
+    effect. Above a stability number of 2, over hot soil in light wind, the equation wrongly makes the resistance fall as the wind drops, and near -1 the resistance goes to infinity.
+  tests:
+    - {given: {r_a: 50 s m-1, Ri_s: 0.376}, expect: 39.35556747 s m-1, kind: hand}
+    - {given: {r_a: 50 s m-1, Ri_s: -0.2}, expect: 78.125 s m-1, kind: hand}
+
+- id: degree_day_snowmelt
+  name: Snowmelt from air temperature and rain
+  known_as: Degree-day method
+  layer: estimation
+  basis: regression
+  topic: Snow
+  domains: [water, heat]
+  expr: 'M_sn = (1.5 + 0.007*r_r)*max(T_air, 0)'
+  units: {M_sn: mm d-1, r_r: mm d-1, T_air: degC}
+  conditions: Daily means, while there is snow on the ground.
+  source: [choudhury1998, beer2007]
+  note: >-
+    As given by Beer et al. (2007) for all precipitation, which is rain when the air is above 0 °C. The factor differs between sites, so measure it where possible. The melt cannot exceed the water in the
+    snow.
+  tests:
+    - {given: {r_r: 10 mm d-1, T_air: 5 degC}, expect: 7.85 mm d-1, kind: hand}
+    - {given: {r_r: 10 mm d-1, T_air: -5 degC}, expect: 0 mm d-1, kind: exact}

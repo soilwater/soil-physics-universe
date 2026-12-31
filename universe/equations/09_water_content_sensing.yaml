@@ -444,6 +444,49 @@
     - {given: {a_0: -0.6956, a_1: 3.879e-4, X_se: 2500}, expect: 0.27415, kind: hand, why: "TEROS 12, linear"}
     - {given: {a_0: -8.19e-3, a_1: 2.27e-2, a_2: -4.14e-4, a_3: 3.03e-6, X_se: 20}, expect: 0.30445, kind: hand, why: "CS655, cubic"}
 
+- id: water_permittivity_loss
+  name: Permittivity loss of free water at a frequency
+  known_as: Debye
+  layer: constitutive
+  basis: theory
+  topic: Electromagnetic sensing
+  domains: [water]
+  expr: 'eps_lw = (eps_w - eps_winf)*(f_em/f_rw)/(1 + (f_em/f_rw)**2)'
+  requires: ['f_rw > 0']
+  source: [dobson1985, or1999]
+  note: The partner of debye_water_permittivity. The loss is largest at the relaxation frequency, near 17 GHz, and small in the range of soil sensors. Salts add the loss of permittivity_loss_conduction.
+  tests:
+    - {given: {eps_w: 79.32, eps_winf: 4.25, f_em: 1 GHz, f_rw: 17.11 GHz}, expect: 4.372556656, kind: hand}
+    - {given: {eps_w: 79.32, eps_winf: 4.25, f_em: 17.11 GHz, f_rw: 17.11 GHz}, expect: 37.535, kind: exact, why: "The highest loss, half of the difference"}
+
+- id: permittivity_loss_conduction
+  name: Permittivity loss from electrical conductivity
+  layer: constitutive
+  basis: theory
+  topic: Electromagnetic sensing
+  domains: [water, solute]
+  expr: 'eps_ec = EC_b/(2*pi*f_em*eps_0)'
+  inverse: {EC_b: 'eps_ec*2*pi*f_em*eps_0'}
+  requires: ['f_em > 0']
+  source: [campbell1990]
+  note: At low frequency a slightly salty soil has a loss larger than its permittivity, which is why cheap sensors that work below 50 MHz need a calibration for each soil. For water, use the conductivity of the solution.
+  tests:
+    - {given: {EC_b: 6.11e-3 S m-1, f_em: 1 MHz}, expect: 110, rtol: 0.003, kind: published, why: "Campbell (1990), water filtered from a silt slurry"}
+
+- id: loss_tangent
+  name: Loss tangent of soil
+  layer: definition
+  basis: definition
+  topic: Electromagnetic sensing
+  domains: [water, solute]
+  expr: 'tan_l = (eps_l + eps_ec)/eps_r'
+  requires: ['eps_r > 0']
+  derived_from: [permittivity_loss_conduction]
+  source: [campbell1990, or1999]
+  note: Below about 0.1 the loss hardly changes the reading of a sensor. It is the term that is squared in apparent_permittivity_lossy.
+  tests:
+    - {given: {eps_l: 1.5, eps_ec: 6, eps_r: 20}, expect: 0.375, kind: exact}
+
 - id: sensor_response_distance
   name: Response of a sensor to the thickness of the medium around it
   layer: constitutive

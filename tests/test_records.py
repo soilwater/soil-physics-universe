@@ -128,7 +128,7 @@ def test_has_tests_and_conditions(eq):
         assert eq.id in {"continuity", "bruce_klute", "drainage_characteristic", "actual_transpiration", "vapor_flux",
                          "liquid_flux_nonisothermal", "philip_de_vries", "total_heat_flux", "coupled_heat", "continuity_3d", "gas_continuity", "air_flux", "kinetic_sorption", "solute_flux", "solute_transport", "flux_concentration",
                          "mobile_immobile", "mobile_immobile_exchange", "integral_energy", "desorption_mean_diffusivity",
-                         "richards_head", "richards_storage", "sorptivity_parlange"}, "say how to solve it"
+                         "richards_head", "richards_storage", "sorptivity_parlange", "microbial_growth"}, "say how to solve it"
 
 
 @pytest.mark.parametrize("eq, case", CASES)
@@ -215,6 +215,8 @@ def test_every_input_is_tested(eq):
         unseen.discard("f_clay")        # only chooses between two formulas; each has a test
     if eq.id == "aggregate_geometric_mean_diameter":
         unseen.discard("w_ag")          # 3% more in every class cancels; test_sum_over_classes changes the classes
+    if eq.id == "curve_number_average":
+        unseen.discard("A_ar")        # 3% more of every area cancels; the tests change the areas
     for test in eq.tests:
         si = {v: value(v, test["given"]) for v in eq.inputs}
         with np.errstate(all="ignore"):

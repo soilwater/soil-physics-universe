@@ -333,6 +333,207 @@
     - {given: {h: 0 m, h_od: 63095.7344 m, alpha_pdi: 1 m-1, n_pdi: 2, theta_s: 0.4, theta_ad: 0.1}, expect: 0.4, kind: exact}
     - {given: {h: -3 m, alpha_pdi: 2 m-1, n_pdi: 1.8, h_od: 63095.7344480193 m, theta_s: 0.42, theta_ad: 0.08}, expect: 0.1474692466, kind: hand}
 
+- id: hutson_cass_retention
+  name: Brooks-Corey retention with a smooth wet end
+  known_as: Hutson-Cass
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water]
+  model: brooks_corey
+  expr: 'Se = Piecewise((1, h >= 0), (1 - (-h/h_b)**2*S_j**(2/lambda_bc)*(1 - S_j), -h <= h_b*S_j**(-1/lambda_bc)), ((-h/h_b)**(-lambda_bc), True))'
+  where: {S_j: '2/(2 + lambda_bc)'}
+  assumptions: [local_equilibrium, no_hysteresis, rigid_matrix]
+  conditions: Used in place of bc_retention where a sharp air entry causes trouble.
+  derived_from: [bc_retention]
+  source: [hutson1987, leij1997]
+  note: A parabola replaces the sharp corner at the air entry. It needs no new parameter, and simulations become more stable. In dry soil it equals bc_retention.
+  tests:
+    - {given: {h: -20 cm, h_b: 30 cm, lambda_bc: 1.5}, expect: 0.9096787447, kind: hand}
+    - {given: {h: -60 cm, h_b: 30 cm, lambda_bc: 1.5}, expect: 0.3535533906, kind: hand}
+
+- id: gardner_russo_retention
+  name: Retention of a soil with exponential conductivity
+  known_as: Gardner-Russo
+  layer: constitutive
+  basis: theory
+  topic: Water retention
+  domains: [water]
+  model: gardner
+  expr: 'Se = Piecewise((((1 - alpha_G*h/2)*exp(alpha_G*h/2))**(2/(2 + l_p)), h < 0), (1, True))'
+  assumptions: [local_equilibrium, no_hysteresis, rigid_matrix, mualem_pores]
+  conditions: Used in place of gardner_retention, a different curve for the same parameter.
+  derived_from: [mualem_model, gardner_exponential]
+  source: [russo1988, leij1997]
+  note: >-
+    The curve that gives gardner_exponential when it is put into Mualem's model. The agreement is exact only for l = 0; with l = 0.5 the conductivity is 3 to 16% higher than the exponential at saturations from 0.98 to 0.5, and more in drier soil.
+  tests:
+    - {given: {h: -50 cm, alpha_G: 0.04 cm-1, l_p: 0.5}, expect: 0.7823271656, kind: hand}
+
+- id: haverkamp_log_retention
+  name: Haverkamp retention with the logarithm of suction
+  known_as: Vauclin
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water]
+  model: haverkamp
+  expr: 'Se = Piecewise((a_hl/(a_hl + log(-h)**b_hl), h < -1), (1, True))'
+  units: {Se: '1', a_hl: '1', b_hl: '1', h: cm}
+  assumptions: [local_equilibrium, no_hysteresis, rigid_matrix]
+  source: [leij1997]
+  note: For fine soils, whose curve is long and flat. Suction is in cm. Yolo clay, a common test of simulation models, has a factor of 739 and an exponent of 4.
+  tests:
+    - {given: {h: -1000 cm, a_hl: 739, b_hl: 4}, expect: 0.245033024, kind: hand}
+    - {given: {h: -0.5 cm, a_hl: 739, b_hl: 4}, expect: 1, kind: exact}
+
+- id: farrell_larson_retention
+  name: Logarithmic retention
+  known_as: Farrell-Larson
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water]
+  model: farrell_larson
+  expr: 'Se = Piecewise((max(0, 1 - a_fl*log(-h/h_fla)), h < -h_fla), (1, True))'
+  requires: ['h_fla > 0']
+  assumptions: [local_equilibrium, no_hysteresis, rigid_matrix]
+  source: [farrell1972, leij1997]
+  note: A straight line on a logarithmic axis of suction. Suction grows exponentially as the soil dries, which also describes the dry end of most soils. The saturation reaches zero at a suction of h_e exp(1/a).
+  tests:
+    - {given: {h: -200 cm, h_fla: 20 cm, a_fl: 0.12}, expect: 0.7236897888, kind: hand}
+    - {given: {h: -10 cm, h_fla: 20 cm, a_fl: 0.12}, expect: 1, kind: exact}
+
+- id: zhang_van_genuchten_retention
+  name: Retention with a ratio of polynomials
+  known_as: Zhang-van Genuchten
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water]
+  model: zhang_van_genuchten
+  expr: 'Se = Piecewise(((1 - gamma_zg*alpha_zg*h)/(1 - alpha_zg*h + beta_zg*(alpha_zg*h)**2), h < 0), (1, True))'
+  assumptions: [local_equilibrium, no_hysteresis, rigid_matrix]
+  source: [zhang1994, leij1997]
+  note: >-
+    Describes soils with one or two pore systems without a sum of two curves. In dry soil the saturation falls with the inverse of the suction, or with its square if gamma is zero.
+  tests:
+    - {given: {h: -200 cm, alpha_zg: 0.02 cm-1, beta_zg: 0.1, gamma_zg: 0.4}, expect: 0.3939393939, kind: hand}
+
+- id: rossi_nimmo_retention
+  name: Retention from saturation to oven dryness
+  known_as: Rossi-Nimmo
+  layer: constitutive
+  basis: semi_empirical
+  topic: Water retention
+  domains: [water]
+  model: rossi_nimmo
+  expr: 'Se = Piecewise((1, h >= 0), (1 - (lambda_rn*y_j + c_l)/2*(-h/h_rj)**2, -h <= h_rj), ((-h/h_rn)**(-lambda_rn) - y_d + c_l*log(-h_rd/h), -h < h_rd), (0, True))'
+  where:
+    y_j: '(h_rj/h_rn)**(-lambda_rn)'
+    y_d: '(h_rd/h_rn)**(-lambda_rn)'
+    c_l: '(2 - (2 + lambda_rn)*(h_rj/h_rn)**(-lambda_rn) + 2*(h_rd/h_rn)**(-lambda_rn))/(1 + 2*log(h_rd/h_rj))'
+  requires: ['h_rd > h_rj', 'h_rj > 0', 'h_rn > 0', '2 - (2 + lambda_rn)*(h_rj/h_rn)**(-lambda_rn) + (h_rd/h_rn)**(-lambda_rn)*(2 + lambda_rn*(1 + 2*log(h_rd/h_rj))) >= 0']
+  assumptions: [local_equilibrium, no_hysteresis, rigid_matrix]
+  source: [rossi1994, leij1997]
+  note: >-
+    Here the residual water content is zero, so Se is the water content relative to saturation. A power law holds the capillary water, a logarithm the adsorbed water, and a parabola rounds the wet end.
+    Leij et al. (1997) misprint the sign of an exponent in the constant that joins the branches. The water content must not rise as the soil dries, which limits the parameters: a join at 1.65 times h_rn
+    or more is always safe. The water content is zero at a suction near 1e7 cm, about that of an oven; Rossi and Nimmo (1994) used 5e7 cm for one of seven soils.
+  tests:
+    - {given: {h: -30 cm, h_rn: 20 cm, h_rj: 30 cm, h_rd: 1.0e+7 cm, lambda_rn: 0.4}, expect: 0.830514, kind: hand, why: "Both branches give this value where they join"}
+    - {given: {h: -15 cm, h_rn: 20 cm, h_rj: 30 cm, h_rd: 1.0e+7 cm, lambda_rn: 0.4}, expect: 0.9576285323, kind: hand}
+    - {given: {h: -15000 cm, h_rn: 20 cm, h_rj: 30 cm, h_rd: 1.0e+7 cm, lambda_rn: 0.4}, expect: 0.05811543195, kind: hand}
+
+- id: kosugi_air_entry_retention
+  name: Kosugi retention with an air entry
+  layer: constitutive
+  basis: theory
+  topic: Water retention
+  domains: [water]
+  model: kosugi
+  expr: 'Se = Piecewise((1/2*erfc(log((-h - h_ak)/(h_med - h_ak))/(sqrt(2)*sigma_k)), h < -h_ak), (1, True))'
+  requires: ['h_med > h_ak', 'sigma_k > 0']
+  assumptions: [local_equilibrium, no_hysteresis, rigid_matrix, capillary_bundle]
+  derived_from: [kosugi_retention]
+  source: [kosugi1994, leij1997]
+  note: The soil stays saturated up to the air-entry suction. Published with the suction at the inflection point; here h_m is the suction where half of the pores are empty, as in kosugi_retention, which is the case without air entry.
+  tests:
+    - {given: {h: -100 cm, h_med: 60 cm, h_ak: 10 cm, sigma_k: 0.8}, expect: 0.2312509584, kind: hand}
+    - {given: {h: -60 cm, h_med: 60 cm, h_ak: 10 cm, sigma_k: 0.8}, expect: 0.5, kind: exact}
+
+- id: kosugi_median_suction
+  name: Median suction of the Kosugi curve from its inflection point
+  layer: constitutive
+  basis: theory
+  topic: Water retention
+  domains: [water]
+  model: kosugi
+  expr: 'h_med = h_mod*exp(sigma_k**2)'
+  inverse: {h_mod: 'h_med*exp(-sigma_k**2)', sigma_k: 'sqrt(log(h_med/h_mod))'}
+  derived_from: [kosugi_retention]
+  source: [kosugi1996]
+  note: >-
+    On a linear axis of suction the steepest point of the curve lies on the wet side of the median, far from it in fine soils. On a logarithmic axis the steepest point is the median.
+  tests:
+    - {given: {h_mod: 52.3 cm, sigma_k: 0.966}, expect: 133 cm, rtol: 0.002, kind: published, why: "Kosugi (1996), Table 1, Guelph loam"}
+    - {given: {h_mod: 192 cm, sigma_k: 0.253}, expect: 205 cm, rtol: 0.002, kind: published, why: "Kosugi (1996), Table 1, Touchet silt loam"}
+    - {given: {h_mod: 52.3 cm, sigma_k: 0.966}, expect: 132.9738339 cm, kind: hand}
+
+- id: kosugi_sigma_van_genuchten
+  name: Kosugi standard deviation from van Genuchten m
+  layer: estimation
+  basis: theory
+  topic: Water retention
+  domains: [water]
+  model: kosugi
+  expr: 'sigma_k = sqrt((1 - m_vg)*log((2**(1/m_vg) - 1)/m_vg))'
+  requires: ['m_vg > 0', 'm_vg < 1']
+  valid: ['m_vg >= 0.3']
+  conditions: To turn published van Genuchten parameters into those of Kosugi.
+  derived_from: [kosugi_retention, vg_retention]
+  source: [kosugi1996]
+  note: >-
+    The two curves then have the same median and the same suction at the inflection point. They differ most in dry soil, by up to 0.07 in saturation for n = 2, 0.12 for n = 1.4, and 0.25 for n = 1.1, so
+    fit the data of clays directly. For m = 1 - 1/n.
+  tests:
+    - {given: {m_vg: 0.4}, expect: 1.213580875, kind: hand}
+
+- id: kosugi_median_van_genuchten
+  name: Kosugi median suction from van Genuchten parameters
+  layer: estimation
+  basis: theory
+  topic: Water retention
+  domains: [water]
+  model: kosugi
+  expr: 'h_med = (2**(1/m_vg) - 1)**(1 - m_vg)/alpha_vg'
+  inverse: {alpha_vg: '(2**(1/m_vg) - 1)**(1 - m_vg)/h_med'}
+  requires: ['m_vg > 0', 'm_vg < 1', 'alpha_vg > 0']
+  valid: ['m_vg >= 0.3']
+  conditions: To turn published van Genuchten parameters into those of Kosugi.
+  derived_from: [kosugi_retention, vg_retention]
+  source: [kosugi1996]
+  note: The suction at which half of the pores of vg_retention are empty. Use it with kosugi_sigma_van_genuchten to turn published parameters into those of Kosugi. For m = 1 - 1/n.
+  tests:
+    - {given: {m_vg: 0.4, alpha_vg: 0.02 cm-1}, expect: 125.8419941 cm, kind: hand}
+
+- id: fractal_dimension_pores
+  name: Fractal dimension of the pore space from the Brooks-Corey index
+  known_as: Tyler-Wheatcraft
+  layer: estimation
+  basis: theory
+  topic: Water retention
+  domains: [soil, water]
+  model: brooks_corey
+  expr: 'D_fr = 3 - lambda_bc'
+  inverse: {lambda_bc: '3 - D_fr'}
+  requires: ['lambda_bc > 0', 'lambda_bc < 3']
+  derived_from: [bc_retention]
+  source: [tyler1990, ghanbarian2022]
+  note: Close to 3 in clay, where small pores hold most of the water, and about 2.4 in sand. For Campbell's equation the index is 1/b.
+  tests:
+    - {given: {lambda_bc: 0.447}, expect: 2.553, kind: published, why: "Ghanbarian and Skaggs (2022)"}
+
 - id: vg_wetting_alpha
   name: van Genuchten α of the main wetting curve from the drying curve
   known_as: Kool-Parker
@@ -519,3 +720,50 @@
   note: The slope of ln(-h) against ln(theta), with the sign changed. Use it to pass a soil described by another model to an equation that needs b_c; evaluate it at the head where that equation is used.
   tests:
     - {given: {theta: 0.3, h: -1 m, C_h: 0.06 m-1}, expect: 5, kind: exact}
+
+- id: kosugi_capacity
+  name: Kosugi water capacity
+  layer: constitutive
+  basis: theory
+  topic: Water capacity
+  domains: [water]
+  model: kosugi
+  expr: 'C_h = Piecewise((-(theta_s - theta_r)/(sqrt(2*pi)*sigma_k*h)*exp(-log(-h/h_med)**2/(2*sigma_k**2)), h < 0), (0, True))'
+  requires: ['sigma_k > 0', 'theta_s > theta_r']
+  derived_from: [kosugi_retention, water_capacity]
+  source: [kosugi1996]
+  tests:
+    - {given: {h: -50 cm, h_med: 71.66647073 cm, sigma_k: 0.6, theta_s: 0.4, theta_r: 0.1}, expect: 0.0033 cm-1, rtol: 0.02, kind: hand, why: "Read from the peak of the curve in Fig. 1 of Kosugi (1996)"}
+    - {given: {h: -200 cm, h_med: 71.6 cm, sigma_k: 0.6, theta_s: 0.4, theta_r: 0.1}, expect: 0.0002303435451 cm-1, kind: hand}
+
+- id: pore_size_distribution
+  name: Pore-size distribution from the retention curve
+  layer: definition
+  basis: theory
+  topic: Water capacity
+  domains: [water, soil]
+  expr: 'g_rp = -C_h*h/r_p'
+  requires: ['r_p > 0', 'h <= 0']
+  assumptions: [capillary_bundle, rigid_matrix]
+  derived_from: [water_capacity, capillary_rise]
+  source: [nimmo2004]
+  note: The slope of water content against pore radius. r_p is the radius of the pore that empties at h, from capillary_rise. Use a drying curve.
+  tests:
+    - {given: {C_h: 0.002 cm-1, h: -100 cm, r_p: 14.9 um}, expect: 0.01342281879 um-1, kind: hand}
+
+- id: kosugi_pore_size_distribution
+  name: Lognormal pore-size distribution
+  known_as: Kosugi
+  layer: constitutive
+  basis: theory
+  topic: Water capacity
+  domains: [water, soil]
+  model: kosugi
+  expr: 'g_rp = (theta_s - theta_r)/(sqrt(2*pi)*sigma_k*r_p)*exp(-log(r_p/r_med)**2/(2*sigma_k**2))'
+  requires: ['r_p > 0', 'sigma_k > 0', 'theta_s > theta_r']
+  derived_from: [pore_size_distribution, kosugi_capacity]
+  source: [kosugi1996, kosugi1999]
+  note: The assumption behind kosugi_retention. The logarithm of the pore radius follows a normal distribution. The median radius empties at the median suction.
+  tests:
+    - {given: {r_p: 5 um, r_med: 10 um, sigma_k: 0.8, theta_s: 0.4, theta_r: 0.05}, expect: 0.02398302631 um-1, kind: hand}
+

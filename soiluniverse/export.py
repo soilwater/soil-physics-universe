@@ -18,7 +18,7 @@ AREAS = {      # the subject area of each file of equations, as the website name
     "07_evaporation_drainage_uptake": "Evaporation, drainage, uptake", "08_temperature_vapor_ice": "Temperature, vapor, ice",
     "09_water_content_sensing": "Water content sensing", "10_pedotransfer": "Pedotransfer functions", "11_heat": "Heat",
     "12_gas": "Gases", "13_solutes": "Solutes", "14_mechanics": "Soil mechanics", "15_interception": "Interception",
-    "16_soil_evaporation": "Soil evaporation",
+    "16_soil_evaporation": "Soil evaporation", "17_erosion": "Erosion",
 }
 
 

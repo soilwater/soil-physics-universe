@@ -1,0 +1,108 @@
+# Soil loss by water: the universal soil loss equation, its factors, and the erosivity of rain.
+# Units: erosivity in J m-1 s-2 (MJ mm ha-1 h-1 yr-1) and erodibility in kg s J-1 m-1 (t h MJ-1 mm-1).
+
+- id: soil_loss
+  name: Mean annual soil loss by water
+  known_as: USLE and RUSLE
+  layer: estimation
+  basis: regression
+  topic: Soil loss
+  domains: [soil, water]
+  expr: 'A_er = R_er*K_er*L_er*S_er*C_er*P_er'
+  inverse: {K_er: 'A_er/(R_er*L_er*S_er*C_er*P_er)', C_er: 'A_er/(R_er*K_er*L_er*S_er*P_er)'}
+  conditions: Long-term mean of sheet and rill erosion on a slope. It has no gullies and no deposition, and it does not predict one storm.
+  source: [renard1991, wischmeier1978]
+  note: >-
+    R and K have units; L, S, C, and P are ratios to a bare standard plot 22.1 m long with a slope of 9%, tilled up and down the slope. Take all factors from the same version
+    of the method. US customary values convert with 17.02 for R, 0.1317 for K, and 2.242 for A (short tons per acre to t per ha).
+  tests:
+    - {given: {R_er: 3063.6 MJ mm ha-1 h-1 yr-1, K_er: 0.042144 t h MJ-1 mm-1, L_er: 1.94, S_er: 1, C_er: 0.236, P_er: 1}, expect: 59.18 t ha-1 yr-1, rtol: 0.003, kind: published, why: "Renard et al. (1991), Indianapolis: 180, 0.32, 1.94, 0.236, and 1 give 26.4 tons per acre and year"}
+    - {given: {R_er: 1000 MJ mm ha-1 h-1 yr-1, K_er: 0.04 t h MJ-1 mm-1, L_er: 1.5, S_er: 2, C_er: 0.1, P_er: 0.5}, expect: 6 t ha-1 yr-1, kind: exact}
+
+- id: surface_cover_subfactor
+  name: Reduction of soil loss by surface cover
+  layer: estimation
+  basis: semi_empirical
+  topic: Soil loss
+  domains: [soil]
+  expr: 'C_gcv = exp(-b_gc*f_gc)'
+  inverse: {f_gc: '-log(C_gcv)/b_gc'}
+  source: [renard1991]
+  note: >-
+    Cover that touches the ground, such as residue or stones, not a canopy. b_gc is 2.5 in the original equation (USLE), usually 3.5 in the revised one (RUSLE), and 5 where rills
+    cause most of the loss. Published with cover in percent, so b is 0.025, 0.035, and 0.050 there. With 3.5, a cover of 30% cuts the loss by 65%.
+  tests:
+    - {given: {b_gc: 2.5, f_gc: 0.5}, expect: 0.2865047969, kind: hand}
+    - {given: {b_gc: 3.5, f_gc: 0}, expect: 1, kind: exact}
+
+- id: cover_management_factor
+  name: Cover and management factor from its subfactors
+  known_as: RUSLE
+  layer: definition
+  basis: semi_empirical
+  topic: Soil loss
+  domains: [soil]
+  expr: 'C_er = C_plu*C_cnp*C_gcv*C_rgh'
+  source: [renard1991]
+  note: One product for each period of the crop calendar. The factor of the year is the mean of the periods weighted by their share of the annual erosivity.
+  tests:
+    - {given: {C_plu: 0.9, C_cnp: 0.7, C_gcv: 0.3, C_rgh: 0.8}, expect: 0.1512, kind: hand}
+
+- id: rainfall_erosivity
+  name: Rainfall erosivity from the storms of several years
+  known_as: R factor
+  layer: definition
+  basis: definition
+  topic: Rainfall erosivity
+  domains: [water]
+  expr: 'R_er = sum(EI_30)/t_yr'
+  source: [panagos2015]
+  note: >-
+    Give the erosivity of every erosive storm as a list, and the length of the record. Usually only storms of more than 12.7 mm, or with more than 6.35 mm in 15 minutes, count.
+    Less than 1.27 mm in 6 hours separates two storms. Records with long time steps give values that are too low.
+  tests:
+    - {given: {EI_30: [[400, 250, 600], MJ mm ha-1 h-1], t_yr: 2 yr}, expect: 625.0 MJ mm ha-1 h-1 yr-1, kind: hand}
+
+- id: storm_erosivity
+  name: Erosivity of a storm
+  known_as: EI30
+  layer: definition
+  basis: definition
+  topic: Rainfall erosivity
+  domains: [water]
+  expr: 'EI_30 = sum(E_rn*P_iv)*I_30'
+  source: [brown1987, panagos2015]
+  note: Give the kinetic energy and the rain of each interval as lists of the same length. The energy of each interval comes from its own rainfall rate.
+  tests:
+    - {given: {E_rn: [[16.33563983, 27.96044601, 21.31867727], J m-2 mm-1], P_iv: [[5, 15, 10], mm], I_30: 40 mm h-1}, expect: 285.708665 MJ mm ha-1 h-1, kind: hand, why: "Rates of 10, 60, and 20 mm per hour, calculated in MJ per ha"}
+
+- id: erosivity_density
+  name: Erosivity per depth of rain
+  layer: definition
+  basis: definition
+  topic: Rainfall erosivity
+  domains: [water]
+  expr: 'ED_R = R_er/P_yr'
+  inverse: {R_er: 'ED_R*P_yr'}
+  source: [panagos2015]
+  note: High values mean that few intense storms bring much of the erosion.
+  tests:
+    - {given: {R_er: 722 MJ mm ha-1 h-1 yr-1, P_yr: 788.4 mm yr-1}, expect: 0.92 MJ ha-1 h-1, rtol: 0.006, kind: published, why: "Means of Europe in Panagos et al. (2015)"}
+
+- id: rain_kinetic_energy_brown_foster
+  name: Kinetic energy of rain from the rainfall rate
+  known_as: Brown and Foster
+  layer: estimation
+  basis: regression
+  topic: Energy of rain and drip
+  domains: [water]
+  expr: 'E_rn = 29*(1 - 0.72*exp(-0.05*r_r))'
+  units: {E_rn: J m-2 mm-1, r_r: mm h-1}
+  inverse: {r_r: '-log((1 - E_rn/29)/0.72)/0.05'}
+  source: [brown1987, panagos2015]
+  note: >-
+    The energy first used with the erosivity of RUSLE. Published as 0.29 MJ per ha and mm. Later work replaced 0.05 by 0.082, which gives 21% more energy at 10 mm/h, so check which one a map or data set
+    used. It gives less energy than rain_kinetic_energy in light rain and slightly more in heavy rain.
+  tests:
+    - {given: {r_r: 0}, expect: 8.12 J m-2 mm-1, kind: exact}
+    - {given: {r_r: 25 mm h-1}, expect: 23.01777984 J m-2 mm-1, kind: hand}

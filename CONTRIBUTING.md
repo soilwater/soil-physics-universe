@@ -50,6 +50,11 @@ paper:
 | `field_capacity_nachabe` | The units of K_s in Table 1 of Nachabe (1998). Its values for sand and loam follow with K_s of 21 and 0.68 mm/h; the tables of Rawls et al. have these numbers in cm/h. The drainage rate of 0.05 mm per day is quoted by Assouline and Or (2014) |
 | `ritchie_soil_evaporation_below_canopy` | The form printed in Ritchie (1998). The record follows subroutine PSE in the source code of DSSAT, which divides the potential evapotranspiration by 1.1 above a leaf area index of 1 |
 | `tanner_sinclair`, `transpiration_efficiency_coefficient`, `daytime_vapor_pressure_deficit` | The original derivation of Tanner and Sinclair (1983), read in Sinclair and Ghanem (2020) and Stöckle et al. (2003) |
+| `rain_kinetic_energy_brown_foster`, `fall_cone_strength`, `pressure_sinkage`, `frost_index`, `aerodynamic_resistance_stability` | The coefficients (Brown and Foster, 1987; Hansbo, 1957; Bekker, 1960; Nelson and Outcalt, 1987; Choudhury et al., 1986), read in later papers |
+| `gardner_russo_retention`, `hutson_cass_retention`, `farrell_larson_retention`, `zhang_van_genuchten_retention`, `haverkamp_log_retention`, `kosugi_air_entry_retention` | The published forms, read in Leij et al. (1997) |
+| `ring_infiltration_transient`, `ring_infiltration_steady`, `ring_transient_time` | The published forms (Haverkamp et al., 1994; Lassabatere et al., 2006), read in Fernández-Gálvez et al. (2019). They agree with `haverkamp_infiltration` |
+| `field_capacity_clay`, `residual_water_content_clay`, `soil_resistance_power` | The coefficients (Noilhan and Mahfouf, 1996; Brisson and Perrier, 1991; Sun, 1982), read in later papers |
+| `midplane_concentration`, `cation_ratio_stability`, `exchangeable_dispersive`, `soil_moisture_index`, `conductivity_ec_temperature` | The published forms (Yong and Warkentin; Rengasamy and Marchuk, 2011; Bennett et al., 2016; Hunt et al., 2009; Stogryn, 1971), read in later papers |
 
 Also unconfirmed: the conductivity of soil constituents in `soils.yaml` and the default specific heats, which are common handbook values;
 the recommended temperature ranges in `water_density`, `latent_heat_vaporization`, and

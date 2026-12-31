@@ -278,3 +278,35 @@
     unless you pass this result in as l_p. In dry soil the difference in K exceeds a factor of 10.
   tests:
     - {given: {f_clay: 0.2, f_silt: 0.4, f_om: 0.02, rho_b: 1.4 g cm-3}, expect: -2.88728385, kind: hand}
+
+- id: field_capacity_clay
+  name: Field capacity from clay content
+  known_as: Noilhan-Mahfouf
+  layer: estimation
+  basis: regression
+  topic: Pedotransfer functions
+  domains: [water, soil]
+  expr: 'theta_fc = 0.089*(100*f_clay)**0.3496'
+  requires: ['f_clay > 0']
+  conditions: No measured field capacity and no data but clay; a first guess.
+  source: [noilhan1996, merlin2016]
+  note: >-
+    Used in land surface models. It needs only clay, so it misses the effect of silt and organic matter. Prefer saxton_rawls_33 where sand and organic matter are known. Field capacity here is the water
+    content at which the conductivity is 0.1 mm per day.
+  tests:
+    - {given: {f_clay: 0.25}, expect: 0.2742267608, kind: hand}
+
+- id: residual_water_content_clay
+  name: Residual water content from clay content
+  known_as: Brisson-Perrier
+  layer: estimation
+  basis: regression
+  topic: Pedotransfer functions
+  domains: [water, soil]
+  expr: 'theta_r = 0.15*f_clay'
+  conditions: No measured value; a first guess for the surface layer.
+  source: [merlin2016]
+  note: >-
+    The lower limit of the water content in models of bare soil evaporation. Do not use it as the residual water content of a retention curve; for loams it is about half of the fitted value.
+  tests:
+    - {given: {f_clay: 0.25}, expect: 0.0375, kind: exact}

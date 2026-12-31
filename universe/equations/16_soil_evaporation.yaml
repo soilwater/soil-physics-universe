@@ -439,6 +439,38 @@
   tests:
     - {given: {RH_a: 0.5, VPD_a: 1.5 kPa, k_vpd: 1 kPa}, expect: 0.3535533906, kind: hand}
 
+- id: soil_resistance_power
+  name: Surface resistance of a drying soil from a power of saturation
+  known_as: Sun
+  layer: estimation
+  basis: regression
+  topic: Soil evaporation efficiency
+  domains: [water, gas, soil]
+  expr: 'r_s = 3.5*(theta_s/theta)**2.3 + 33.5'
+  units: {r_s: s m-1, theta_s: '1', theta: '1'}
+  requires: ['theta > 0', 'theta <= theta_s']
+  source: [sun1982, dhungel2022]
+  note: >-
+    Dhungel et al. (2022), who cite the author as Shu, use the mean water content of the upper 15 cm. The resistance is 37 s/m in saturated soil. It stays far below that of soil_resistance_saturation
+    until the soil is very dry, and then rises without limit.
+  tests:
+    - {given: {theta_s: 0.45, theta: 0.1}, expect: 144.7901752 s m-1, kind: hand}
+
+- id: evaporation_efficiency_temperature
+  name: Soil evaporation efficiency from surface temperature
+  layer: estimation
+  basis: semi_empirical
+  topic: Soil evaporation efficiency
+  domains: [heat, water]
+  expr: 'SEE = (T_dry - T_sf)/(T_dry - T_wet)'
+  requires: ['T_dry > T_wet']
+  source: [merlin2016]
+  note: >-
+    Evaporation cools the surface, so an infrared thermometer can sense it. The dry and wet temperatures come from an energy balance of the same soil and hour. The relation is close to a straight line,
+    which gives slightly too much in the middle.
+  tests:
+    - {given: {T_dry: 50 degC, T_wet: 26 degC, T_sf: 32 degC}, expect: 0.75, kind: exact}
+
 # ---- surface evaporation capacitor (Lehmann, Or, and others) -------------------------------------
 # The depth from which capillary forces can lift water to the surface, L_C, makes a leaky bucket whose size follows from the soil.
 # The lengths L_G and L_C are evaporation_gravity_length and evaporation_characteristic_length.
@@ -964,6 +996,56 @@
   tests:
     - {given: {r_lu: 6 s cm-1, r_ll: 3 s cm-1}, expect: 2 s cm-1, kind: exact}
 
+- id: ndvi
+  name: Normalized difference vegetation index
+  known_as: NDVI
+  layer: definition
+  basis: definition
+  topic: Crop evapotranspiration
+  domains: [water]
+  expr: 'NDVI = (R_nir - R_red)/(R_nir + R_red)'
+  requires: ['R_nir + R_red > 0']
+  source: [french2020]
+  note: Leaves absorb red light and reflect the near infrared. Bare soil gives about 0.1 to 0.2 and a dense canopy about 0.9.
+  tests:
+    - {given: {R_nir: 0.45, R_red: 0.08}, expect: 0.6981132075, kind: hand}
+
+- id: cover_from_ndvi
+  name: Ground cover from the vegetation index
+  known_as: Gutman-Ignatov
+  layer: estimation
+  basis: semi_empirical
+  topic: Crop evapotranspiration
+  domains: [water]
+  expr: 'f_cv = min(1, max(0, (NDVI - NDVI_s)/(NDVI_v - NDVI_s)))'
+  requires: ['NDVI_v > NDVI_s']
+  derived_from: [ndvi]
+  source: [gutman1998, dhungel2022]
+  note: Take the two limits from the same image or season. The index stops growing before the canopy does, so the straight line overestimates partial cover.
+  tests:
+    - {given: {NDVI: 0.5, NDVI_s: 0.15, NDVI_v: 0.85}, expect: 0.5, kind: exact}
+    - {given: {NDVI: 0.1, NDVI_s: 0.15, NDVI_v: 0.85}, expect: 0, kind: exact}
+
+- id: wheat_basal_coefficient_ndvi
+  name: Basal crop coefficient of wheat from the vegetation index
+  known_as: Hunsaker
+  layer: estimation
+  basis: regression
+  topic: Crop evapotranspiration
+  domains: [water]
+  expr: 'K_cb = max(0.15, 0.176 + 1.325*N_r - 1.466*N_r**2 + 1.146*N_r**3)'
+  where: {N_r: '(NDVI - NDVI_s)/(NDVI_v - NDVI_s)'}
+  requires: ['NDVI_v > NDVI_s']
+  valid: ['NDVI >= NDVI_s', 'NDVI <= NDVI_v']
+  source: [hunsaker2005, french2020]
+  fitted_to: Wheat in Arizona, two soils and several seasons
+  note: >-
+    The coefficients are from Table 1 of French et al. (2020), who fitted them again to the data of Hunsaker et al.; r2 = 0.92 and a standard error of 0.1. A radiometer over clay loam gave limits of 0.16
+    to 0.19 for bare soil and 0.92 for full cover. Other sensors need their own limits. The equation printed for daily use has a minimum where a maximum is needed.
+  tests:
+    - {given: {NDVI: 0.5, NDVI_s: 0.15, NDVI_v: 0.92}, expect: 0.5830060105, kind: hand}
+    - {given: {NDVI: 0.92, NDVI_s: 0.15, NDVI_v: 0.92}, expect: 1.181, kind: exact}
+
 # ---- soil water balance and root uptake in the DSSAT models (Ritchie) ----------------------------
 
 - id: layer_drainage
@@ -1231,3 +1313,19 @@
   note: B_ag at physiological maturity. Water and nitrogen stress around flowering and during grain filling lower the harvest index.
   tests:
     - {given: {B_ag: 18 Mg ha-1, h_ix: 0.5}, expect: 9 Mg ha-1, kind: exact}
+
+- id: jarvis_canopy_resistance
+  name: Canopy resistance from weather and soil water
+  known_as: Jarvis
+  layer: estimation
+  basis: semi_empirical
+  topic: Crop growth and transpiration
+  domains: [water, gas]
+  expr: 'r_s = r_mnc/(LAI/f_cv*F_rad*F_tmp*F_vpd*F_swc)'
+  requires: ['LAI > 0', 'f_cv > 0', 'F_rad*F_tmp*F_vpd*F_swc > 0']
+  source: [jarvis1976, dhungel2022]
+  note: >-
+    Each factor is 1 without stress and falls toward 0 in dim light, unsuitable temperature, dry air, or dry soil. LAI/f_cv is the leaf area above the covered soil. Dhungel et al. (2022) use a lowest
+    resistance of 40 s/m for lettuce and a cap of 5000 s/m. The result is for the canopy alone, per area of covered soil. For the whole field, as in penman_monteith, divide it by f_cv.
+  tests:
+    - {given: {r_mnc: 40 s m-1, LAI: 3, f_cv: 0.8, F_rad: 0.9, F_tmp: 0.85, F_vpd: 0.7, F_swc: 0.6}, expect: 33.19846457 s m-1, kind: hand}

@@ -463,3 +463,87 @@
   tests:
     - {given: {z: 0, t: 1 h, alpha_G: 0.1 cm-1, K_s: 1 cm h-1, theta_s: 0.45, theta_r: 0.05}, expect: 1, kind: exact, why: The surface is saturated}
     - {given: {z: -8 cm, t: 2 h, alpha_G: 0.1 cm-1, K_s: 1 cm h-1, theta_s: 0.45, theta_r: 0.05}, expect: 0.5975220182, kind: hand}
+
+- id: wetting_front_depth
+  name: Depth of the wetting front from cumulative infiltration
+  layer: balance
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  expr: 'z_wf = I_c/(theta_s - theta_i)'
+  inverse: {I_c: 'z_wf*(theta_s - theta_i)'}
+  requires: ['theta_s > theta_i']
+  assumptions: [vertical_1d, sharp_front, uniform_initial, homogeneous]
+  source: [ochsner2026]
+  note: The mass balance of a sharp front, as in Green-Ampt. If the soil behind the front is not saturated, use its water content instead of theta_s. For rain that has drained to field capacity, use theta_fc.
+  tests:
+    - {given: {I_c: 5 cm, theta_s: 0.45, theta_i: 0.2}, expect: 20.0 cm, kind: exact}
+
+- id: sorptivity_profile
+  name: Sorptivity from a water content profile
+  layer: definition
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  expr: 'S_p = Integral(phi_B(theta), theta, theta_i, theta_0)'
+  assumptions: [horizontal_1d, uniform_initial, homogeneous, semi_infinite]
+  derived_from: [boltzmann_transform]
+  solutions: [philip_absorption]
+  source: [philip1957, suleiman2003]
+  note: >-
+    The area below the curve of the Boltzmann variable. One measured profile is enough to get the sorptivity. For a drying soil, exchange the limits to get the desorptivity.
+
+- id: ring_infiltration_transient
+  name: Cumulative infiltration from a ring at short times
+  known_as: BEST
+  layer: solution
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  model: haverkamp
+  expr: 'I_c = S_p*sqrt(t) + (gamma_rg*S_p**2/(r_d*(theta_s - theta_i)) + ((2 - beta_i)*K_s + (1 + beta_i)*K_i)/3)*t'
+  requires: ['theta_s > theta_i', 'r_d > 0']
+  assumptions: [homogeneous, isotropic, uniform_initial, constant_surface_head]
+  conditions: Zero pressure head at the surface and times up to ring_transient_time.
+  derived_from: [haverkamp_infiltration, philip_infiltration]
+  source: [haverkamp1994, lassabatere2006, fernandezgalvez2019]
+  note: >-
+    The first term is absorption, the second the sideways flow out of the ring, and the last gravity. The term with the radius can be added to any solution for vertical infiltration, such as haverkamp_infiltration. Common values are 0.75 for the shape constant and 0.6 for beta.
+  tests:
+    - {given: {S_p: 1.2 cm h-0.5, K_s: 2 cm h-1, K_i: 0.2 cm h-1, beta_i: 0.6, gamma_rg: 0.75, r_d: 10 cm, theta_s: 0.45, theta_i: 0.2, t: 0.1 h}, expect: 0.5266733192 cm, kind: hand}
+
+- id: ring_infiltration_steady
+  name: Cumulative infiltration from a ring at long times
+  known_as: BEST
+  layer: solution
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  model: haverkamp
+  expr: 'I_c = (gamma_rg*S_p**2/(r_d*(theta_s - theta_i)) + K_s)*t + S_p**2*log(1/beta_i)/(2*(1 - beta_i)*(K_s - K_i))'
+  requires: ['theta_s > theta_i', 'r_d > 0', 'K_s > K_i', 'beta_i > 0', 'beta_i < 1']
+  assumptions: [homogeneous, isotropic, uniform_initial, constant_surface_head]
+  conditions: Zero pressure head at the surface and times beyond about twice ring_transient_time.
+  derived_from: [haverkamp_infiltration]
+  source: [haverkamp1994, lassabatere2006, fernandezgalvez2019]
+  note: A straight line against time. Its slope is the steady rate, and together with the sorptivity from short times it gives the saturated conductivity.
+  tests:
+    - {given: {S_p: 1.2 cm h-0.5, K_s: 2 cm h-1, K_i: 0.2 cm h-1, beta_i: 0.6, gamma_rg: 0.75, r_d: 10 cm, theta_s: 0.45, theta_i: 0.2, t: 3 h}, expect: 7.806825624 cm, kind: hand}
+
+- id: ring_transient_time
+  name: Longest time for the short-time equation of ring infiltration
+  known_as: BEST
+  layer: solution
+  basis: theory
+  topic: Infiltration
+  domains: [water]
+  model: haverkamp
+  expr: 't_rg = (3*S_p/(2*(1 + beta_i)*(K_s - K_i)))**2'
+  requires: ['K_s > K_i']
+  derived_from: [ring_infiltration_transient, ring_infiltration_steady]
+  source: [lassabatere2006, fernandezgalvez2019]
+  note: >-
+    The time when the two equations give the same infiltration rate. It is 0.88 times the gravity time for beta = 0.6. Fit the short-time equation only to earlier data. The radius of the ring does not
+    matter. The amounts still differ by about 13% at this time: the short-time equation is 6% too low and the long-time equation 7% too high.
+  tests:
+    - {given: {S_p: 1.2 cm h-0.5, K_s: 2 cm h-1, K_i: 0.2 cm h-1, beta_i: 0.6}, expect: 0.390625 h, kind: hand}

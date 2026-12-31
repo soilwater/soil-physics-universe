@@ -51,6 +51,8 @@ _UNITS = {
     "mbar": (1e2, _PA), "bar": (1e5, _PA), "atm": (101325.0, _PA),
     "J": (1.0, _J), "kJ": (1e3, _J), "MJ": (1e6, _J),
     "W": (1.0, _dims(kg=1, m=2, s=-3)),
+    "V": (1.0, _dims(kg=1, m=2, s=-3, A=-1)), "mV": (1e-3, _dims(kg=1, m=2, s=-3, A=-1)),
+    "ohm": (1.0, _dims(kg=1, m=2, s=-3, A=-2)), "kohm": (1e3, _dims(kg=1, m=2, s=-3, A=-2)), "mA": (1e-3, _dims(A=1)), "uA": (1e-6, _dims(A=1)), "mW": (1e-3, _dims(kg=1, m=2, s=-3)),
     "S": (1.0, _dims(kg=-1, m=-2, s=3, A=2)), "dS": (0.1, _dims(kg=-1, m=-2, s=3, A=2)),
 }
 _TOKEN = re.compile(r"^([A-Za-z%]+|1)(?:\^?(-?\d+(?:\.\d+)?))?$")

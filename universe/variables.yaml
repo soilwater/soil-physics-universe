@@ -125,7 +125,7 @@ dz_g:   {name: Height of the gauge above the porous cup, latex: '\Delta z_{g}', 
 c_s0:   {name: Solute concentration before freezing, latex: 'c_{0}', unit: mol m-3, kind: state, state_of: c_s, range: [0, null], show: mmol L-1}
 c_s:    {name: Solute concentration, latex: 'c', unit: mol m-3, kind: state, range: [0, null], show: mmol L-1}
 nu_i:   {name: Ions per formula unit times osmotic coefficient, latex: '\nu', unit: '1', kind: parameter, range: [0, null], note: 'About 1.86 for NaCl at 0.1 mol/L.'}
-EC_w:   {name: Electrical conductivity of the soil solution, latex: '\mathrm{EC}_{w}', unit: S m-1, kind: state, range: [0, null], show: dS m-1}
+EC_w:   {name: Electrical conductivity of the soil solution at 25 °C, latex: '\mathrm{EC}_{w}', unit: S m-1, kind: state, range: [0, null], show: dS m-1}
 r_p:    {name: Pore radius, latex: 'r_{p}', unit: m, kind: parameter, range: [0, null], show: um}
 r_cl:   {name: Mean radius of a pore size class, latex: 'r_{i}', unit: m, kind: parameter, range: [0, null], show: um}
 dtheta_cl: {name: Volume of the pores of a size class per volume of soil, latex: '\Delta\theta_{i}', unit: m3 m-3, kind: parameter, range: [0, 1]}
@@ -938,3 +938,219 @@ h_ix:     {name: Harvest index, latex: '\mathrm{HI}', unit: kg kg-1, kind: param
 a_Wd:     {name: Water in a draining profile after one unit of drainage time, latex: 'a', unit: m, kind: parameter, range: [0, null], show: mm}
 b_Wd:     {name: Slope of log profile water against log drainage time, latex: 'b', unit: '1', kind: parameter, range: [null, 0]}
 t_wd:     {name: Unit of drainage time for a profile drainage curve, latex: 'T_{1}', unit: s, kind: parameter, range: [0, null], default: 86400.0, show: d}
+
+# ---- soil loss by water ---------------------------------------------------------------------
+A_er:     {name: Mean annual soil loss, latex: 'A', unit: kg m-2 s-1, kind: state, range: [0, null], show: t ha-1 yr-1}
+R_er:     {name: Rainfall erosivity, latex: 'R', unit: J m-1 s-2, kind: parameter, range: [0, null], show: MJ mm ha-1 h-1 yr-1, note: 'US customary values times 17.02 give MJ mm ha-1 h-1 yr-1.'}
+K_er:     {name: Soil erodibility, latex: 'K', unit: kg s J-1 m-1, kind: parameter, range: [0, null], show: t h MJ-1 mm-1, note: 'US customary values times 0.1317 give t h MJ-1 mm-1.'}
+L_er:     {name: Slope length factor of soil loss, latex: 'L', unit: '1', kind: parameter, range: [0, null]}
+S_er:     {name: Slope steepness factor of soil loss, latex: 'S', unit: '1', kind: parameter, range: [0, null]}
+C_er:     {name: Cover and management factor of soil loss, latex: 'C', unit: '1', kind: parameter, range: [0, null]}
+P_er:     {name: Support practice factor of soil loss, latex: 'P', unit: '1', kind: parameter, range: [0, null], default: 1.0}
+C_plu:    {name: Prior land use subfactor of soil loss, latex: '\mathrm{PLU}', unit: '1', kind: parameter, range: [0, null]}
+C_cnp:    {name: Canopy subfactor of soil loss, latex: '\mathrm{CC}', unit: '1', kind: parameter, range: [0, 1]}
+C_gcv:    {name: Surface cover subfactor of soil loss, latex: '\mathrm{SC}', unit: '1', kind: state, range: [0, 1]}
+C_rgh:    {name: Surface roughness subfactor of soil loss, latex: '\mathrm{SR}', unit: '1', kind: parameter, range: [0, null]}
+f_gc:     {name: Fraction of the soil surface covered by residue or stones, latex: 'M', unit: '1', kind: parameter, range: [0, 1]}
+b_gc:     {name: Effect of surface cover on soil loss, latex: 'b', unit: '1', kind: parameter, range: [0, null], default: 3.5}
+EI_30:    {name: Erosivity of a storm, latex: '\mathrm{EI}_{30}', unit: J m-1 s-1, kind: state, range: [0, null], show: MJ mm ha-1 h-1}
+I_30:     {name: Highest rainfall rate during 30 minutes of a storm, latex: 'I_{30}', unit: m s-1, kind: parameter, range: [0, null], show: mm h-1}
+P_iv:     {name: Rain in one interval of a storm, latex: 'v', unit: m, kind: parameter, range: [0, null], show: mm}
+t_yr:     {name: Length of a record of storms, latex: 'n', unit: s, kind: parameter, range: [0, null], show: yr}
+ED_R:     {name: Erosivity density of rain, latex: '\mathrm{ED}', unit: J m-2 s-1, kind: state, range: [0, null], show: MJ ha-1 h-1}
+P_yr:     {name: Mean annual precipitation, latex: 'P', unit: m s-1, kind: parameter, range: [0, null], show: mm yr-1}
+
+# ---- runoff of small catchments -------------------------------------------------------------
+t_sf:     {name: Travel time of water along a segment of the flow path, latex: 'T_{t}', unit: s, kind: state, range: [0, null], show: h}
+t_cn:     {name: Time of concentration of a catchment, latex: 'T_{c}', unit: s, kind: state, range: [0, null], show: h}
+n_sh:     {name: Roughness coefficient of sheet flow, latex: 'n', unit: '1', kind: parameter, range: [0, null], note: 'Smooth or bare soil 0.011; fallow 0.05; cultivated 0.06 with up to 20% residue and 0.17 with more; short grass 0.15; dense grass 0.24; woods 0.4 to 0.8.'}
+L_sf:     {name: Length of a segment of the flow path, latex: 'L', unit: m, kind: parameter, range: [0, null]}
+P_2yr:    {name: Rain of 24 hours with a return period of 2 years, latex: 'P_{2}', unit: m, kind: parameter, range: [0, null], show: mm}
+CN_ar:    {name: Runoff curve number of a part of the area, latex: '\mathrm{CN}_{i}', unit: '1', kind: parameter, range: [0, 100]}
+A_ar:     {name: Size of a part of the area, latex: 'A_{i}', unit: m2, kind: parameter, range: [0, null], show: ha}
+CN_pv:    {name: Runoff curve number of the pervious part of the area, latex: '\mathrm{CN}_{p}', unit: '1', kind: parameter, range: [0, 100]}
+f_imp:    {name: Fraction of the area that is impervious, latex: 'f_{imp}', unit: '1', kind: parameter, range: [0, 1]}
+f_uc:     {name: Fraction of the impervious area that drains onto pervious soil, latex: 'R', unit: '1', kind: parameter, range: [0, 1], default: 0.0}
+q_up:     {name: Unit peak discharge, latex: 'q_{u}', unit: s-1, kind: state, range: [0, null], show: m3 s-1 km-2 mm-1}
+C_u0:     {name: Coefficient 0 of the unit peak discharge, latex: 'C_{0}', unit: '1', kind: parameter, default: 2.55323}
+C_u1:     {name: Coefficient 1 of the unit peak discharge, latex: 'C_{1}', unit: '1', kind: parameter, default: -0.61512}
+C_u2:     {name: Coefficient 2 of the unit peak discharge, latex: 'C_{2}', unit: '1', kind: parameter, default: -0.16403}
+Q_pk:     {name: Peak discharge of a catchment, latex: 'q_{p}', unit: m3 s-1, kind: state, range: [0, null]}
+A_ct:     {name: Area of a catchment, latex: 'A_{m}', unit: m2, kind: parameter, range: [0, null], show: km2}
+F_pd:     {name: Reduction of the peak discharge by ponds and swamps, latex: 'F_{p}', unit: '1', kind: parameter, range: [0, 1], default: 1.0}
+
+# ---- freezing index, frost depth, snow ------------------------------------------------------
+T_dl:     {name: Mean air temperature of one day, latex: 'T_{d}', unit: K, kind: state, range: [173.15, 373.15], show: degC}
+F_ia:     {name: Air freezing index, latex: 'F_{a}', unit: K s, kind: state, range: [0, null], show: K d}
+F_it:     {name: Air thawing index, latex: 'I_{a}', unit: K s, kind: state, range: [0, null], show: K d}
+F_is:     {name: Surface freezing index, latex: 'F_{s}', unit: K s, kind: state, range: [0, null], show: K d}
+n_sfi:    {name: Surface index per air index (n-factor), latex: 'n', unit: '1', kind: parameter, range: [0, null], note: 'About 0.6 for freezing and 1.4 for thawing of pavements and gravel in Alaska. Snow and plants lower it.'}
+lambda_B: {name: Correction of the Stefan depth for the heat capacity of the soil, latex: '\lambda', unit: '1', kind: parameter, range: [0, 1]}
+mu_B:     {name: Fusion parameter of freezing soil, latex: '\mu', unit: '1', kind: state, range: [0, null]}
+alpha_B:  {name: Thermal ratio of freezing soil, latex: '\alpha', unit: '1', kind: state, range: [0, null]}
+F_ly:     {name: Surface freezing index that freezes one layer, latex: 'F_{n}', unit: K s, kind: state, range: [0, null], show: K d}
+L_ab:     {name: Thickness of each layer above, latex: 'h_{i}', unit: m, kind: parameter, range: [0, null], show: cm}
+lambda_ab: {name: Thermal conductivity of each layer above, latex: 'k_{i}', unit: W m-1 K-1, kind: parameter, range: [0, null]}
+F_nf:     {name: Frost index, latex: 'F', unit: '1', kind: state, range: [0, 1]}
+F_iz:     {name: Freezing index at a depth, latex: 'F_{z}', unit: K s, kind: state, range: [0, null], show: K d}
+M_sn:     {name: Rate of snowmelt, latex: 'M', unit: m s-1, kind: state, range: [0, null], show: mm d-1}
+
+# ---- strength and traffic -------------------------------------------------------------------
+K_cn:     {name: Coefficient of a fall cone, latex: 'K', unit: '1', kind: parameter, range: [0, null], note: 'Depends on the angle of the cone and on the soil: about 0.8 to 1 for a cone of 30 degrees and 0.3 for 60 degrees.'}
+m_cn:     {name: Mass of a fall cone, latex: 'm', unit: kg, kind: parameter, range: [0, null], show: g}
+d_cn:     {name: Depth reached by a fall cone, latex: 'h', unit: m, kind: parameter, range: [0, null], show: mm}
+z_sk:     {name: Depth of the rut of a wheel, latex: 'z', unit: m, kind: state, range: [0, null], show: mm}
+z_rk:     {name: Reference sinkage, latex: 'z_{r}', unit: m, kind: parameter, range: [0, null], default: 1.0}
+p_bk:     {name: Pressure at the reference sinkage, latex: 'k', unit: Pa, kind: parameter, range: [0, null], show: kPa}
+n_bk:     {name: Exponent of sinkage, latex: 'n', unit: '1', kind: parameter, range: [0, null], note: 'From 0 in plastic clay to 1 in dry sand.'}
+z_cp:     {name: Depth of compaction, latex: 'Y', unit: m, kind: state, range: [0, null], show: mm}
+
+# ---- soil temperature and its sensors -------------------------------------------------------
+k_B:      {name: Boltzmann constant, latex: 'k_{B}', unit: J K-1, kind: constant, value: 1.380649e-23}
+e_ch:     {name: Elementary charge, latex: 'e', unit: A s, kind: constant, value: 1.602176634e-19}
+N_A:      {name: Avogadro constant, latex: 'N_{A}', unit: mol-1, kind: constant, value: 6.02214076e+23}
+t_in:     {name: Integration variable over time, latex: "t'", unit: s, kind: coordinate}
+A_yr:     {name: Annual amplitude of the surface temperature, latex: 'A_{y}', unit: K, kind: parameter, range: [0, null], difference: true}
+omega_yr: {name: Angular frequency of the annual wave, latex: '\omega_{y}', unit: s-1, kind: parameter, range: [0, null], note: '1.99e-7 s-1 for a period of one year.'}
+phi_yr:   {name: Phase of the annual wave, latex: '\varphi_{y}', unit: '1', kind: parameter, default: 0.0, note: 'In radians.'}
+T_s10:    {name: Mean soil temperature of one day at a depth of 10 cm, latex: 'T_{10}', unit: K, kind: state, range: [173.15, 373.15], state_of: T, show: degC}
+T_s10p:   {name: Mean soil temperature of the previous day at a depth of 10 cm, latex: 'T_{10,p}', unit: K, kind: state, range: [173.15, 373.15], state_of: T, show: degC}
+h_sn:     {name: Depth of snow on the ground, latex: 'd', unit: m, kind: parameter, range: [0, null], show: cm}
+d_sn:     {name: Damping depth of snow, latex: 'd_{s}', unit: m, kind: parameter, range: [0, null], default: 0.67, show: cm}
+R_lu:     {name: Longwave radiation emitted by the surface, latex: 'R_{l,out}', unit: W m-2, kind: state, range: [0, null]}
+R_th:     {name: Resistance of a thermistor, latex: 'R', unit: ohm, kind: state, range: [0, null], show: kohm}
+A_sh:     {name: Steinhart-Hart coefficient A, latex: 'A', unit: K-1, kind: parameter, model: steinhart_hart}
+B_sh:     {name: Steinhart-Hart coefficient B, latex: 'B', unit: K-1, kind: parameter, model: steinhart_hart}
+C_sh:     {name: Steinhart-Hart coefficient C, latex: 'C', unit: K-1, kind: parameter, model: steinhart_hart}
+dT_ld:    {name: Error of a thermistor from its lead wires, latex: '\Delta T_{l}', unit: K, kind: state, range: [0, null], difference: true}
+R_lw:     {name: Resistance of the lead wires, latex: 'R_{l}', unit: ohm, kind: parameter, range: [0, null]}
+a_th:     {name: Sensitivity of a thermistor, latex: '\alpha', unit: K-1, kind: parameter, range: [0, null], default: 0.04, note: 'Relative change of the resistance per K, 0.03 to 0.06.'}
+dT_sh:    {name: Self-heating of a thermistor, latex: '\Delta T_{h}', unit: K, kind: state, range: [0, null], difference: true}
+I_th:     {name: Current through a thermistor, latex: 'I', unit: A, kind: parameter, range: [0, null], show: uA}
+D_th:     {name: Dissipation constant of a thermistor, latex: 'D', unit: W K-1, kind: parameter, range: [0, null], show: mW K-1}
+V_ht:     {name: Voltage across a heater, latex: 'V', unit: V, kind: parameter, range: [0, null]}
+I_ht:     {name: Current through a heater, latex: 'I', unit: A, kind: parameter, range: [0, null]}
+
+# ---- organic liquids, colloids, microorganisms ----------------------------------------------
+t_dn:     {name: Time to dissolve an organic liquid, latex: 't_{d}', unit: s, kind: state, range: [0, null], show: d}
+t_vn:     {name: Time to evaporate an organic liquid, latex: 't_{v}', unit: s, kind: state, range: [0, null], show: d}
+rho_ol:   {name: Density of an organic liquid, latex: '\rho_{N}', unit: kg m-3, kind: parameter, range: [0, null]}
+eta_ol:   {name: Volume of organic liquid per volume of soil, latex: '\eta', unit: '1', kind: state, range: [0, 1]}
+c_sol:    {name: Solubility of a compound in water, latex: 'c^{*}', unit: kg m-3, kind: parameter, range: [0, null], show: mg L-1}
+r_ol:     {name: Dissolution rate of an organic liquid per volume of soil, latex: 'r_{N}', unit: kg m-3 s-1, kind: state}
+k_ol:     {name: Rate coefficient of dissolution, latex: '\alpha', unit: s-1, kind: parameter, range: [0, null], show: d-1}
+v_sv:     {name: Velocity of a volatile solute (positive upward), latex: 'v_{E}', unit: m s-1, kind: state, show: cm d-1}
+gam_ac:   {name: Activity coefficient of a compound in a mixture, latex: '\gamma', unit: '1', kind: parameter, range: [0, null], default: 1.0}
+x_lq:     {name: Mole fraction of a compound in a liquid, latex: 'x', unit: '1', kind: parameter, range: [0, 1]}
+p_vp:     {name: Vapor pressure of a pure compound, latex: 'p^{0}', unit: Pa, kind: parameter, range: [0, null], show: kPa}
+D_cl:     {name: Diffusivity of a colloid in water, latex: 'D', unit: m2 s-1, kind: state, range: [0, null]}
+R_cl:     {name: Radius of a colloid, latex: 'R_{h}', unit: m, kind: parameter, range: [0, null], show: nm}
+k_fl:     {name: Rate coefficient of flocculation, latex: 'k', unit: m3 s-1, kind: state, range: [0, null]}
+W_fl:     {name: Stability ratio of a suspension, latex: 'W', unit: '1', kind: parameter, range: [1, null], default: 1.0}
+t_fl:     {name: Half-life of single particles in a flocculating suspension, latex: 't_{1/2}', unit: s, kind: state, range: [0, null]}
+N_col:    {name: Initial number of particles per volume of water, latex: 'N_{0}', unit: m-3, kind: parameter, range: [0, null]}
+r_bd:     {name: Degradation rate per volume of water, latex: 'r', unit: mol m-3 s-1, kind: state, range: [0, null]}
+mu_mx:    {name: Largest specific growth rate of microorganisms, latex: '\mu_{max}', unit: s-1, kind: parameter, range: [0, null], show: h-1}
+B_mi:     {name: Mass of microorganisms per volume of water, latex: 'B', unit: kg m-3, kind: state, range: [0, null], show: mg L-1}
+Y_mi:     {name: Mass of microorganisms formed per amount of substrate, latex: 'Y', unit: kg mol-1, kind: parameter, range: [0, null]}
+b_mi:     {name: Death rate of microorganisms, latex: 'b', unit: s-1, kind: parameter, range: [0, null], show: h-1}
+D_xx:     {name: Dispersion coefficient along x (per area of water), latex: 'D_{xx}', unit: m2 s-1, kind: parameter, range: [0, null], show: cm2 d-1}
+D_xz:     {name: Dispersion coefficient that links x and z (per area of water), latex: 'D_{xz}', unit: m2 s-1, kind: parameter, show: cm2 d-1}
+s2_z1:    {name: Variance of the depth of a solute at the first time, latex: '\sigma_{1}^{2}', unit: m2, kind: state, range: [0, null], show: cm2}
+s2_z2:    {name: Variance of the depth of a solute at the second time, latex: '\sigma_{2}^{2}', unit: m2, kind: state, range: [0, null], show: cm2}
+dt_pl:    {name: Time between two observations of a solute, latex: '\Delta t', unit: s, kind: parameter, range: [0, null], show: d}
+
+# ---- electric double layer of clay ----------------------------------------------------------
+L_D:      {name: Thickness of the electric double layer, latex: '\lambda_{D}', unit: m, kind: state, range: [0, null], show: nm}
+z_v:      {name: Valence of an ion, latex: 'z', unit: '1', kind: parameter, range: [1, 4], default: 1.0}
+CEC:      {name: Cation exchange capacity, latex: '\mathrm{CEC}', unit: mol kg-1, kind: parameter, range: [0, null], show: mmol kg-1, note: 'In charges. 1 meq per 100 g is 10 mmol kg-1.'}
+sigma_ch: {name: Density of the surface charge, latex: '\sigma', unit: A s m-2, kind: state}
+psi_ch:   {name: Electric potential at the surface of clay, latex: '\varphi_{0}', unit: V, kind: state, show: mV}
+psi_x:    {name: Electric potential at a distance from clay, latex: '\varphi', unit: V, kind: state, show: mV}
+x_cl:     {name: Distance from the surface of clay, latex: 'x', unit: m, kind: parameter, range: [0, null], show: nm}
+c_md:     {name: Concentration of cations midway between clay plates, latex: 'c_{m}', unit: mol m-3, kind: state, range: [0, null], show: mmol L-1}
+d_cl:     {name: Half of the distance between clay plates, latex: 'd', unit: m, kind: parameter, range: [0, null], show: nm}
+x_0c:     {name: Correction of the half distance between clay plates, latex: 'x_{0}', unit: m, kind: parameter, range: [0, null], show: nm}
+P_sw:     {name: Swelling pressure of clay, latex: 'P_{s}', unit: Pa, kind: state, range: [0, null], show: kPa}
+c_xs:     {name: Concentration of salt that enters clay, latex: 'c_{x}', unit: mol m-3, kind: state, range: [0, null], show: mmol L-1}
+c_cc:     {name: Charge of clay per volume of its water, latex: 'c_{c}', unit: mol m-3, kind: parameter, range: [0, null], show: mmol L-1}
+v_mon:    {name: Amount of a gas or vapor that covers the surface with one layer, latex: 'n_{m}', unit: mol kg-1, kind: parameter, range: [0, null], show: mmol kg-1}
+A_mol:    {name: Area covered by one molecule, latex: 'a', unit: m2, kind: parameter, range: [0, null], show: nm2}
+
+# ---- salts and exchangeable cations ---------------------------------------------------------
+c_K:      {name: Concentration of potassium, latex: 'c_{K}', unit: mol m-3, kind: state, range: [0, null], show: mmol L-1}
+c_CO3:    {name: Concentration of carbonate, latex: 'c_{CO_3}', unit: mol m-3, kind: state, range: [0, null], show: mmol L-1}
+c_HCO3:   {name: Concentration of bicarbonate, latex: 'c_{HCO_3}', unit: mol m-3, kind: state, range: [0, null], show: mmol L-1}
+RSC:      {name: Residual sodium carbonate, latex: '\mathrm{RSC}', unit: mol m-3, kind: state, show: mmol L-1, note: 'In charges: mmol L-1 here equals meq L-1.'}
+CROSS:    {name: Cation ratio of structural stability, latex: '\mathrm{CROSS}', unit: '1', kind: state, range: [0, null]}
+Ex_Na:    {name: Exchangeable sodium, latex: '\mathrm{Na}_{x}', unit: mol kg-1, kind: state, range: [0, null], show: mmol kg-1, note: In charges.}
+Ex_K:     {name: Exchangeable potassium, latex: '\mathrm{K}_{x}', unit: mol kg-1, kind: state, range: [0, null], show: mmol kg-1, note: In charges.}
+Ex_Ca:    {name: Exchangeable calcium, latex: '\mathrm{Ca}_{x}', unit: mol kg-1, kind: state, range: [0, null], show: mmol kg-1, note: In charges.}
+Ex_Mg:    {name: Exchangeable magnesium, latex: '\mathrm{Mg}_{x}', unit: mol kg-1, kind: state, range: [0, null], show: mmol kg-1, note: In charges.}
+EDP:      {name: Exchangeable dispersive fraction, latex: '\mathrm{EDP}', unit: '1', kind: state, range: [0, 1], show: '%'}
+TDS:      {name: Dissolved salts per volume of water, latex: '\mathrm{TDS}', unit: kg m-3, kind: state, range: [0, null], show: mg L-1}
+EC_wT:    {name: Electrical conductivity of the soil solution at its own temperature, latex: '\mathrm{EC}_{T}', unit: S m-1, kind: state, range: [0, null], show: dS m-1}
+
+# ---- basic properties, water potential ------------------------------------------------------
+f_rk:     {name: Mass fraction of rock fragments, latex: 'f_{r}', unit: kg kg-1, kind: parameter, range: [0, 1]}
+SMI:      {name: Soil moisture index, latex: '\mathrm{SMI}', unit: '1', kind: state}
+w_fp:     {name: Water content of filter paper, latex: 'w_{f}', unit: kg kg-1, kind: state, range: [0, null]}
+P_el:     {name: Disjoining pressure of a water film by electric charge, latex: 'P_{e}', unit: Pa, kind: state, range: [0, null], show: kPa}
+
+# ---- retention and pore sizes ---------------------------------------------------------------
+h_ak:     {name: Kosugi air-entry suction, latex: 'h_{a}', unit: m, kind: parameter, model: kosugi, range: [0, null], show: cm}
+r_med:    {name: Kosugi median pore radius, latex: 'r_{m}', unit: m, kind: parameter, model: kosugi, range: [0, null], show: um}
+h_mod:    {name: Kosugi suction at the inflection point, latex: 'h_{0}', unit: m, kind: parameter, model: kosugi, range: [0, null], show: cm}
+a_hl:     {name: Haverkamp factor of the logarithmic retention, latex: '\alpha', unit: '1', kind: parameter, model: haverkamp, range: [0, null]}
+b_hl:     {name: Haverkamp exponent of the logarithmic retention, latex: '\beta', unit: '1', kind: parameter, model: haverkamp, range: [0, null]}
+h_fla:     {name: Farrell-Larson air-entry suction, latex: 'h_{e}', unit: m, kind: parameter, model: farrell_larson, range: [0, null], show: cm}
+a_fl:     {name: Farrell-Larson slope, latex: 'a', unit: '1', kind: parameter, model: farrell_larson, range: [0, null]}
+alpha_zg: {name: Zhang-van Genuchten α, latex: '\alpha', unit: m-1, kind: parameter, model: zhang_van_genuchten, range: [0, null], show: cm-1}
+beta_zg:  {name: Zhang-van Genuchten β, latex: '\beta', unit: '1', kind: parameter, model: zhang_van_genuchten, range: [0, null]}
+gamma_zg: {name: Zhang-van Genuchten γ, latex: '\gamma', unit: '1', kind: parameter, model: zhang_van_genuchten, range: [0, 1]}
+h_rn:     {name: Rossi-Nimmo scale suction, latex: 'h_{0}', unit: m, kind: parameter, model: rossi_nimmo, range: [0, null], show: cm}
+h_rj:     {name: Rossi-Nimmo suction where the two branches join, latex: 'h_{j}', unit: m, kind: parameter, model: rossi_nimmo, range: [0, null], show: cm}
+h_rd:     {name: Rossi-Nimmo suction at oven dryness, latex: 'h_{d}', unit: m, kind: parameter, model: rossi_nimmo, range: [0, null], default: 1.0e+5}
+lambda_rn: {name: Rossi-Nimmo exponent, latex: '\lambda', unit: '1', kind: parameter, model: rossi_nimmo, range: [0, null]}
+g_rp:     {name: Pore volume per volume of soil and per pore radius, latex: 'g', unit: m-1, kind: state, range: [0, null], show: um-1}
+D_fr:     {name: Fractal dimension of the pore space, latex: 'D', unit: '1', kind: parameter, range: [0, 3]}
+
+# ---- conductivity ---------------------------------------------------------------------------
+d_cr:     {name: Critical pore diameter, latex: 'd_{c}', unit: m, kind: parameter, range: [0, null], show: um}
+c_kt:     {name: Constant of the permeability from the critical pore, latex: 'c', unit: '1', kind: parameter, range: [0, null], default: 226.0}
+a_gp:     {name: Exponent of the saturation in a pore model, latex: 'a', unit: '1', kind: parameter}
+b_gp:     {name: Exponent of the pore radius in a pore model, latex: 'b', unit: '1', kind: parameter}
+c_gp:     {name: Exponent of the integral in a pore model, latex: 'c', unit: '1', kind: parameter, range: [0, null]}
+b_Kt:     {name: Slope of the logarithm of the conductivity against water content, latex: 'b', unit: '1', kind: parameter, range: [0, null]}
+theta_tp: {name: Water content at which the paths of water break up, latex: '\theta_{t}', unit: m3 m-3, kind: parameter, range: [0, 1]}
+beta_pp:  {name: Share of pores among pores and solids at each scale, latex: '\beta', unit: '1', kind: parameter, range: [0, 1]}
+x_pc:     {name: Exponent of the conductivity from critical paths, latex: 'x', unit: '1', kind: parameter, range: [2, null]}
+theta_fm: {name: Water content held in films, latex: '\theta_{film}', unit: m3 m-3, kind: state, range: [0, 1]}
+
+# ---- infiltration ---------------------------------------------------------------------------
+z_wf:     {name: Depth of the wetting front, latex: 'L_{f}', unit: m, kind: state, range: [0, null], show: cm}
+gamma_rg: {name: Shape constant of the wetting front below a ring, latex: '\gamma', unit: '1', kind: parameter, range: [0, null], default: 0.75}
+t_rg:     {name: Longest time of the transient equation of ring infiltration, latex: 't_{max}', unit: s, kind: state, range: [0, null], show: min}
+
+# ---- evaporation, crops, climate ------------------------------------------------------------
+beta_bw:  {name: Bowen ratio, latex: '\beta', unit: '1', kind: state}
+r_mnc:    {name: Lowest canopy resistance per unit of leaf area, latex: 'r_{c,min}', unit: s m-1, kind: parameter, range: [0, null]}
+F_rad:    {name: Radiation factor of the stomata, latex: 'F_{1}', unit: '1', kind: parameter, range: [0, 1], default: 1.0}
+F_tmp:    {name: Temperature factor of the stomata, latex: 'F_{2}', unit: '1', kind: parameter, range: [0, 1], default: 1.0}
+F_vpd:    {name: Vapor pressure deficit factor of the stomata, latex: 'F_{3}', unit: '1', kind: parameter, range: [0, 1], default: 1.0}
+F_swc:    {name: Soil water factor of the stomata, latex: 'F_{4}', unit: '1', kind: parameter, range: [0, 1], default: 1.0}
+Ri_s:     {name: Stability number of the air (positive when the surface is warmer than the air), latex: '\mathrm{Ri}', unit: '1', kind: state}
+r_ac:     {name: Aerodynamic resistance corrected for stability, latex: 'r_{a,c}', unit: s m-1, kind: state, range: [0, null]}
+T_dry:    {name: Surface temperature if the soil were dry, latex: 'T_{dry}', unit: K, kind: parameter, range: [173.15, 373.15], state_of: T, show: degC}
+T_wet:    {name: Surface temperature if the soil were wet, latex: 'T_{wet}', unit: K, kind: parameter, range: [173.15, 373.15], state_of: T, show: degC}
+NDVI:     {name: Normalized difference vegetation index, latex: '\mathrm{NDVI}', unit: '1', kind: state, range: [-1, 1]}
+R_nir:    {name: Reflectance in the near infrared, latex: 'R_{nir}', unit: '1', kind: parameter, range: [0, 1]}
+R_red:    {name: Reflectance of red light, latex: 'R_{red}', unit: '1', kind: parameter, range: [0, 1]}
+NDVI_s:   {name: Vegetation index of bare soil, latex: '\mathrm{NDVI}_{s}', unit: '1', kind: parameter, range: [-1, 1]}
+NDVI_v:   {name: Vegetation index at full cover, latex: '\mathrm{NDVI}_{v}', unit: '1', kind: parameter, range: [-1, 1]}
+AI:       {name: Aridity index, latex: '\mathrm{AI}', unit: '1', kind: state, range: [0, null]}
+
+# ---- permittivity loss ----------------------------------------------------------------------
+eps_lw:   {name: Permittivity loss of free water by relaxation, latex: "\\varepsilon''_{fw}", unit: '1', kind: state, range: [0, null]}
+eps_ec:   {name: Permittivity loss by conduction, latex: "\\varepsilon''_{\\sigma}", unit: '1', kind: state, range: [0, null]}
+tan_l:    {name: Loss tangent, latex: '\mathrm{tan}\delta', unit: '1', kind: state, range: [0, null]}

@@ -205,3 +205,20 @@ def test_flow_to_a_root(universe):
     assert 2 * np.pi * flow(r_rt + d) == pytest.approx(np.pi * r_c**2 * s, rel=1e-2)
     uptake = universe.evaluate("root_uptake_flux_potential", Phi_b=profile(0.53 * r_c), Phi_rt=0.0, r_c=r_c, r_rt=r_rt)
     assert uptake.value == pytest.approx(s, rel=1e-9)
+
+
+def test_rossi_nimmo_never_rises_as_the_soil_dries(universe):
+    from soiluniverse import UniverseError
+    record, refused = universe["rossi_nimmo_retention"], 0
+    for lam in (0.1, 0.4, 1.0, 2.0):
+        for ratio in (1.05, 1.25, 1.65, 2.5):
+            p = dict(h_rn=0.2, h_rj=0.2 * ratio, h_rd=1e5, lambda_rn=lam)
+            se = record.function()(h=-np.geomspace(0.01, 9.9e4, 4000), **p)
+            falls = bool(np.all(np.diff(se) <= 1e-12))
+            try:
+                universe.evaluate("rossi_nimmo_retention", h=-0.1, **p)
+                accepted = True
+            except UniverseError:
+                accepted, refused = False, refused + 1
+            assert accepted == falls
+    assert refused                                                              # the limit does refuse some parameters

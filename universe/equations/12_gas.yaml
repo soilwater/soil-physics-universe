@@ -398,6 +398,22 @@
     - {given: {x: 0, y: 0, z: -0.2 m, t: 1 h, N_g: 1.0e-3 mol, d_inj: 0.2 m, D_g: 1.0e-6 m2 s-1, eps_g: 0.3, k_g1: 1.0e-5 s-1}, expect: 0.0486856107 mol m-3, kind: hand}
     - {given: {x: 0.03 m, y: 0.04 m, z: -0.15 m, t: 1 h, N_g: 1.0e-3 mol, d_inj: 0.2 m, D_g: 1.0e-6 m2 s-1, eps_g: 0.3, k_g1: 1.0e-5 s-1}, expect: 0.04175804917 mol m-3, kind: hand}
 
+- id: buckingham_burdine_campbell_gas
+  name: Relative gas diffusivity from Campbell b
+  known_as: Buckingham-Burdine-Campbell
+  layer: constitutive
+  basis: semi_empirical
+  topic: Gas diffusion
+  domains: [gas, water]
+  model: campbell
+  expr: 'D_rel = phi**2*(eps_a/phi)**(2 + 3/b_c)'
+  requires: ['phi > 0', 'b_c > 0', 'eps_a <= phi']
+  source: [moldrup1999, modaresirad2020]
+  note: For undisturbed soil. It needs only porosity and one retention parameter. moldrup_campbell_gas is more accurate if the air content at -100 cm is known.
+  tests:
+    - {given: {eps_a: 0.2, phi: 0.5, b_c: 5}, expect: 0.02308319849, kind: hand}
+    - {given: {eps_a: 0.5, phi: 0.5, b_c: 5}, expect: 0.25, kind: exact, why: "Dry soil, the equation of Buckingham"}
+
 # ---- production and consumption -----------------------------------------------------------------
 
 - id: gas_production_rate

@@ -50,6 +50,7 @@ nav a[aria-current] { color: var(--ink); border-color: var(--accent); }
 
 .split { flex: 1; min-height: 0; display: grid; grid-template-columns: 20rem minmax(0, 1fr); }
 aside { background: var(--panel); border-right: 1px solid var(--rule); padding: 1rem; overflow-y: auto; }
+aside small { white-space: normal; }
 aside input { width: 100%; }
 .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin: 0.5rem 0; }
 .filters select { min-width: 0; font-size: 0.88rem; }

@@ -248,3 +248,36 @@ def test_bicarbonate_slows_co2(universe):
     from scipy.optimize import brentq
     excess = lambda x: (universe.evaluate("dissolved_carbon_ratio", pH=x, T="25 degC").value - 1) * c_s - 1e3 * 10**-x
     assert brentq(excess, 4, 7) == pytest.approx(5.61, abs=0.02)
+
+
+# ---- clay: records found wrong by independent solutions ---------------------------------------------
+
+def test_clay_charge_gives_a_negative_potential(universe):
+    psi = universe.compute("psi_ch", CEC="900 mmol kg-1", a_m="750 m2 g-1", c_s="10 mol m-3", T="298.15 K", z_v=1)
+    assert float(psi.value) == pytest.approx(-0.153339, rel=1e-4)
+
+
+def test_cooling_does_not_remove_salt(universe):
+    cold = universe.evaluate("conductivity_ec_temperature", EC_w="2 dS m-1", T="10 degC").value
+    salts = universe.compute("TDS", EC_wT=float(cold), T="10 degC")
+    assert float(salts.value) == pytest.approx(1.28, rel=1e-6)                  # 640 mg/L for each dS/m at 25 °C
+
+
+@pytest.mark.parametrize("z_v", [1, 2, 3])
+@pytest.mark.parametrize("d", [1e-9, 2e-9, 5e-9])
+def test_midplane_concentration_against_the_exact_solution(universe, z_v, d):
+    """Poisson-Boltzmann between two plates without added salt, for a charge of 0.11 C/m2."""
+    from scipy.optimize import brentq
+    thermal, e, avogadro = 1.380649e-23 * 298.15, 1.602176634e-19, 6.02214076e23
+    eps, charge = 78.54 * 8.8541878128e-12, 0.11
+    wall = z_v * e * charge / (2 * eps * thermal)
+    k = brentq(lambda x: x * np.tan(x * d) - wall, 1e-3 / d, (np.pi / 2 - 1e-9) / d)
+    exact = 2 * eps * thermal * (k / (z_v * e)) ** 2 / avogadro
+    c = universe.evaluate("midplane_concentration", z_v=z_v, d_cl=d, x_0c=1 / wall, eps_w=78.54, T=298.15).value
+    assert float(c) == pytest.approx(exact, rel=0.03)
+
+
+def test_swelling_pressure_counts_both_ions(universe):
+    c_md, c_s = 205.0, 100.0
+    both = 8.314462618 * 298.15 * (c_md + c_s ** 2 / c_md - 2 * c_s)            # the anions follow from Boltzmann
+    assert float(universe.evaluate("swelling_pressure", T=298.15, c_md=c_md, c_s=c_s).value) == pytest.approx(both, rel=1e-6)

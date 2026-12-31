@@ -236,6 +236,32 @@
     - {given: {f_fm: 1, k_pd: 0.2 d-1, k_dd: 0.1 d-1, m_p0: 1 mg kg-1, m_d0: 0.5 mg kg-1, t: 5 d}, expect: 0.780568 mg kg-1, rtol: 1.0e-6, kind: hand, why: Bateman's form with an initial daughter}
     - {given: {f_fm: 0.5, k_pd: 0.1 d-1, k_dd: 0.05 d-1, m_p0: 100 mg kg-1, m_d0: 0, t: 10 d}, expect: 23.8651 mg kg-1, rtol: 1.0e-5, kind: hand}
 
+- id: monod_degradation
+  name: Degradation rate by microorganisms
+  known_as: Monod
+  layer: constitutive
+  basis: semi_empirical
+  topic: Solute storage and sorption
+  domains: [solute]
+  expr: 'r_bd = mu_mx*f_S*B_mi/Y_mi'
+  derived_from: [michaelis_menten_factor]
+  source: [monod1949, kearney1995]
+  note: f_S is the Michaelis-Menten factor of the dissolved compound. At low concentration and constant biomass the rate is first order. Growth of the biomass follows microbial_growth.
+  tests:
+    - {given: {mu_mx: 0.07 h-1, f_S: 0.4, B_mi: 5 mg L-1, Y_mi: 0.05 kg mol-1}, expect: 0.0028 mol m-3 h-1, kind: hand}
+
+- id: microbial_growth
+  name: Growth of microorganisms on a dissolved compound
+  known_as: Monod
+  layer: balance
+  basis: semi_empirical
+  topic: Solute storage and sorption
+  domains: [solute]
+  expr: 'D(B_mi, t) = (mu_mx*f_S - b_mi)*B_mi'
+  derived_from: [michaelis_menten_factor]
+  source: [monod1949, kearney1995]
+  note: Solve it together with the loss of the compound, monod_degradation. The population is steady where mu_mx f_S equals the death rate. With a constant f_S the growth is exponential.
+
 # ---- transport ----------------------------------------------------------------------------------
 
 - id: liquid_tortuosity
@@ -602,6 +628,67 @@
   tests:
     - {given: {q: -2 cm d-1, t: 30 d, theta: 0.3, L_c: 100 cm}, expect: 2, kind: exact}
 
+- id: volatile_solute_velocity
+  name: Velocity of a volatile solute with moving water and air
+  layer: solution
+  basis: theory
+  topic: Solute transport
+  domains: [solute, gas, water]
+  expr: 'v_sv = (q + K_aw*q_g)/(theta*R_f)'
+  requires: ['theta > 0']
+  assumptions: [vertical_1d, homogeneous, steady_water_flow, local_equilibrium]
+  derived_from: [retardation_volatile, henry_law]
+  source: [kearney1996, jury1983]
+  note: R_f is that of a volatile solute, retardation_volatile. Without air flow it is the pore water velocity over the retardation factor.
+  tests:
+    - {given: {q: -1 cm d-1, K_aw: 0.22, q_g: -30 cm d-1, theta: 0.25, R_f: 1.8}, expect: -16.88888889 cm d-1, kind: hand}
+
+- id: dispersion_tensor_diagonal
+  name: Dispersion coefficient along an axis that is not the direction of flow
+  layer: constitutive
+  basis: theory
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'D_xx = (alpha_L*q_x**2 + alpha_T*q**2)/(theta*sqrt(q_x**2 + q**2)) + tau_w*D_0s'
+  requires: ['theta > 0', 'q_x**2 + q**2 > 0']
+  assumptions: [isotropic]
+  derived_from: [dispersion, dispersion_transverse]
+  source: [bear1972, kearney1996]
+  note: For flow in the plane of x and z. The coefficient along z has q and q_x in exchanged places. Flow along x alone gives the coefficient along the flow, and flow along z alone the one across the flow. The part that links the two axes is in dispersion_tensor_cross.
+  tests:
+    - {given: {alpha_L: 5 cm, alpha_T: 0.5 cm, q_x: 1.2 cm d-1, q: -0.9 cm d-1, theta: 0.3, tau_w: 0.3, D_0s: 1.5 cm2 d-1}, expect: 17.35 cm2 d-1, kind: hand}
+
+- id: dispersion_tensor_cross
+  name: Dispersion coefficient that links two axes
+  layer: constitutive
+  basis: theory
+  topic: Solute transport
+  domains: [solute, water]
+  expr: 'D_xz = (alpha_L - alpha_T)*q_x*q/(theta*sqrt(q_x**2 + q**2))'
+  requires: ['theta > 0', 'q_x**2 + q**2 > 0']
+  assumptions: [isotropic]
+  derived_from: [dispersion_tensor_diagonal]
+  source: [bear1972, kearney1996]
+  note: A concentration gradient along z moves solute along x when the flow is at an angle to both. It is zero when the water flows along one axis. Diffusion has no part in it.
+  tests:
+    - {given: {alpha_L: 5 cm, alpha_T: 0.5 cm, q_x: 1.2 cm d-1, q: -0.9 cm d-1, theta: 0.3}, expect: -10.8 cm2 d-1, kind: hand}
+
+- id: dispersion_from_spreading
+  name: Dispersion coefficient from the spreading of a solute pulse
+  known_as: Method of moments
+  layer: estimation
+  basis: theory
+  topic: Solute transport
+  domains: [solute]
+  expr: 'D_h = R_f*(s2_z2 - s2_z1)/(2*dt_pl)'
+  requires: ['dt_pl > 0', 's2_z2 >= s2_z1']
+  conditions: Two depth profiles of the same pulse, both far from the surface.
+  derived_from: [solute_pulse]
+  source: [kearney1996]
+  note: The variance is that of depth, weighted with the concentration. If the coefficient grows from one pair of times to the next, the dispersivity depends on the travel distance.
+  tests:
+    - {given: {R_f: 1.5, s2_z1: 150 cm2, s2_z2: 400 cm2, dt_pl: 20 d}, expect: 9.375 cm2 d-1, kind: hand}
+
 # ---- leaching -----------------------------------------------------------------------------------
 
 - id: solute_travel_time
@@ -892,3 +979,335 @@
   note: A fraction; multiply by 100 for percent. SAR is that of the saturation extract. Fitted to soils of the western United States.
   tests:
     - {given: {SAR: 13}, expect: 0.151931476, kind: hand}
+
+- id: cation_ratio_stability
+  name: Cation ratio of soil structural stability
+  known_as: CROSS
+  layer: definition
+  basis: semi_empirical
+  topic: Salinity and sodicity
+  domains: [solute]
+  expr: 'CROSS = (c_Na + 0.56*c_K)/sqrt(c_Ca + 0.6*c_Mg)'
+  units: {CROSS: '1', c_Na: mmol L-1, c_K: mmol L-1, c_Ca: mmol L-1, c_Mg: mmol L-1}
+  requires: ['c_Ca + c_Mg > 0']
+  derived_from: [sodium_adsorption_ratio]
+  source: [rengasamy2011, marchuk2018]
+  note: >-
+    The sodium adsorption ratio with the weaker effect of potassium on dispersion and the weaker effect of magnesium on flocculation. Published with charges, where the sum of Ca and Mg is divided by two; this form uses
+    mmol/L of ions. Calcium in meq/L divided by two is mmol/L.
+  tests:
+    - {given: {c_Na: 3.2 mmol L-1, c_K: 20 mmol L-1, c_Ca: 2.7 mmol L-1, c_Mg: 5 mmol L-1}, expect: 6.0, rtol: 0.008, kind: published, why: "Marchuk and Marchuk (2018), Table 2"}
+    - {given: {c_Na: 3.2 mmol L-1, c_K: 30 mmol L-1, c_Ca: 2.7 mmol L-1, c_Mg: 5 mmol L-1}, expect: 8.377078166, kind: hand}
+
+- id: exchangeable_sodium_cations
+  name: Exchangeable sodium percentage from the exchangeable cations
+  layer: definition
+  basis: definition
+  topic: Salinity and sodicity
+  domains: [solute, soil]
+  expr: 'ESP = Ex_Na/(Ex_Na + Ex_K + Ex_Ca + Ex_Mg)'
+  requires: ['Ex_Na + Ex_K + Ex_Ca + Ex_Mg > 0']
+  source: [ussl1954, marchuk2018]
+  note: >-
+    The definition, with the cations in charges per mass of soil. The sum stands for the cation exchange capacity.  exchangeable_sodium estimates it from the soil solution. Soil with more than 15% is
+    called sodic in the United States; other countries use lower limits.
+  tests:
+    - {given: {Ex_Na: 2 mmol kg-1, Ex_K: 81 mmol kg-1, Ex_Ca: 117 mmol kg-1, Ex_Mg: 60 mmol kg-1}, expect: '0.7692307692 %', kind: hand, why: "Marchuk and Marchuk (2018), Table 3, print 1%"}
+
+- id: exchangeable_dispersive
+  name: Exchangeable dispersive percentage
+  layer: definition
+  basis: semi_empirical
+  topic: Salinity and sodicity
+  domains: [solute, soil]
+  expr: 'EDP = (Ex_Na + 0.556*Ex_K + 0.037*Ex_Mg)/(Ex_Na + Ex_K + Ex_Ca + Ex_Mg)'
+  requires: ['Ex_Na + Ex_K + Ex_Ca + Ex_Mg > 0']
+  derived_from: [exchangeable_sodium_cations]
+  source: [bennett2016, marchuk2018]
+  note: Counts potassium and magnesium with their smaller power to disperse clay. Useful where potassium builds up, for example under manure or wastewater. Cations in charges per mass of soil.
+  tests:
+    - {given: {Ex_Na: 0.8 mmol kg-1, Ex_K: 23.6 mmol kg-1, Ex_Ca: 14.7 mmol kg-1, Ex_Mg: 13.5 mmol kg-1}, expect: '27.41653992 %', kind: hand, why: "Marchuk and Marchuk (2018), Table 3, print 27%"}
+    - {given: {Ex_Na: 3 mmol kg-1, Ex_K: 109 mmol kg-1, Ex_Ca: 103 mmol kg-1, Ex_Mg: 50 mmol kg-1}, expect: '25 %', rtol: 0.02, kind: published, why: "Marchuk and Marchuk (2018), Table 3"}
+
+- id: residual_sodium_carbonate
+  name: Residual sodium carbonate of irrigation water
+  layer: definition
+  basis: definition
+  topic: Salinity and sodicity
+  domains: [solute, water]
+  expr: 'RSC = 2*c_CO3 + c_HCO3 - 2*(c_Ca + c_Mg)'
+  source: [zhang2016, ussl1954]
+  note: >-
+    The factors 2 turn mmol/L of ions into charges, so the result equals meq/L. Carbonate precipitates calcium and magnesium, which raises the share of sodium. Water below 1.25 meq/L is safe, and above 2.5 it is not suitable
+    for irrigation without amendments. A negative value means that no carbonate is left.
+  tests:
+    - {given: {c_CO3: 0.5 mmol L-1, c_HCO3: 6 mmol L-1, c_Ca: 1.5 mmol L-1, c_Mg: 0.8 mmol L-1}, expect: 2.4 mmol L-1, kind: exact}
+
+- id: dissolved_salts_ec
+  name: Dissolved salts from electrical conductivity
+  layer: estimation
+  basis: regression
+  topic: Salinity and sodicity
+  domains: [solute, water]
+  expr: 'TDS = 640*EC_w'
+  units: {TDS: mg L-1, EC_w: dS m-1}
+  inverse: {EC_w: 'TDS/640'}
+  valid: ['EC_w <= 5']
+  source: [ussl1954, dobson1985]
+  note: A rule for mixed salts at 25 °C. Some laboratories use 660 to 700, and the factor grows in saltier water and with sulfates.
+  tests:
+    - {given: {EC_w: 1.070 dS m-1}, expect: 685 mg L-1, rtol: 0.001, kind: published, why: "Dobson et al. (1985), Table I"}
+
+- id: conductivity_ec_temperature
+  name: Electrical conductivity of the soil solution at another temperature
+  known_as: Stogryn
+  layer: constitutive
+  basis: regression
+  topic: Salinity and sodicity
+  domains: [solute, water, heat]
+  expr: 'EC_wT = EC_w*exp(-(25 - T)*(2.033e-2 + 1.266e-4*(25 - T) + 2.464e-6*(25 - T)**2))'
+  units: {EC_wT: S m-1, EC_w: S m-1, T: degC}
+  inverse: {EC_w: 'EC_wT*exp((25 - T)*(2.033e-2 + 1.266e-4*(25 - T) + 2.464e-6*(25 - T)**2))'}
+  valid: ['T >= 0', 'T <= 40']
+  source: [stogryn1971, or1999]
+  note: >-
+    About 2% per degree. Fitted to sea water. A small term for salinity is left out, which matters by 0.2% in water with 3 g/kg of salt and by 2.5% in sea water at 0 °C. Laboratories report values at 25
+    °C, but sensors in the field measure at the temperature of the soil, so a daily wave of salinity is often only a wave of temperature.
+  tests:
+    - {given: {EC_w: 0.075 S m-1, T: 10 degC}, expect: 0.05328938276 S m-1, kind: hand}
+    - {given: {EC_w: 0.075 S m-1, T: 40 degC}, expect: 0.09971031316 S m-1, kind: hand}
+
+- id: organic_liquid_dissolution_time
+  name: Time to dissolve an organic liquid trapped in soil
+  layer: solution
+  basis: theory
+  topic: Organic liquids
+  domains: [solute, water]
+  expr: 't_dn = rho_ol*eta_ol*L_z/(c_sol*abs(q))'
+  assumptions: [vertical_1d, steady_water_flow, local_equilibrium]
+  conditions: Water leaves the layer saturated with the compound; no losses to the air and no decay.
+  source: [kearney1996]
+  note: The shortest possible time, because some water passes without touching the liquid. Many fuels and solvents dissolve so slowly that it takes hundreds of pore volumes.
+  tests:
+    - {given: {rho_ol: 879 kg m-3, eta_ol: 0.05, L_z: 100 cm, c_sol: 1.79 kg m-3, q: -2 cm d-1}, expect: 1227.653631 d, kind: hand}
+    - {given: {rho_ol: 879 kg m-3, eta_ol: 0.05, L_z: 1 m, c_sol: 1.79 kg m-3, q: -0.5 m d-1}, expect: 49 d, rtol: 0.003, kind: published, why: "Kearney Foundation (1996), Table 2: benzene needs 49 pore volumes at a water content of 0.5, here one pore volume per day"}
+
+- id: organic_liquid_extraction_time
+  name: Time to remove an organic liquid from soil with air
+  known_as: Soil vapor extraction
+  layer: solution
+  basis: theory
+  topic: Organic liquids
+  domains: [gas, solute]
+  expr: 't_vn = rho_ol*eta_ol*L_z/(K_aw*c_sol*abs(q_g))'
+  assumptions: [vertical_1d, local_equilibrium]
+  conditions: Constant flow of air that leaves the layer saturated with vapor.
+  derived_from: [henry_law]
+  source: [kearney1996]
+  note: The shortest possible time. K_aw c_sol is the concentration of the saturated vapor. The method works for compounds with high vapor pressure in soil that is not too wet.
+  tests:
+    - {given: {rho_ol: 1460 kg m-3, eta_ol: 0.03, L_z: 50 cm, K_aw: 0.22, c_sol: 1.79 kg m-3, q_g: -300 cm d-1}, expect: 18.53732859 d, kind: hand}
+    - {given: {rho_ol: 879 kg m-3, eta_ol: 0.05, L_z: 1 m, K_aw: 0.22, c_sol: 1.79 kg m-3, q_g: -0.5 m d-1}, expect: 223 d, rtol: 0.003, kind: published, why: "Kearney Foundation (1996), Table 2: benzene needs 223 pore volumes at an air content of 0.5"}
+
+- id: organic_liquid_dissolution_rate
+  name: Dissolution rate of an organic liquid in soil water
+  layer: flux
+  basis: semi_empirical
+  topic: Organic liquids
+  domains: [solute, water]
+  expr: 'r_ol = k_ol*(c_sol - rho_c)'
+  source: [kearney1996]
+  note: First order. The rate coefficient grows with the area of the liquid and with the velocity of the water, and falls as the drops of liquid shrink.
+  tests:
+    - {given: {k_ol: 0.5 d-1, c_sol: 1.79 kg m-3, rho_c: 0.4 kg m-3}, expect: 0.695 kg m-3 d-1, kind: hand}
+
+- id: mixture_vapor_pressure
+  name: Vapor pressure of one compound of a liquid mixture
+  known_as: Raoult's law
+  layer: constitutive
+  basis: law
+  topic: Organic liquids
+  domains: [gas, solute]
+  expr: 'p_j = gam_ac*x_lq*p_vp'
+  inverse: {x_lq: 'p_j/(gam_ac*p_vp)', gam_ac: 'p_j/(x_lq*p_vp)'}
+  assumptions: [local_equilibrium]
+  source: [kearney1995]
+  note: With an activity coefficient of one the mixture is ideal. Between fuel compounds it is about 0.7 to 2. The same law gives the lower vapor pressure of water over a dilute salt solution.
+  tests:
+    - {given: {gam_ac: 1.2, x_lq: 0.5, p_vp: 12.7 kPa}, expect: 7.62 kPa, kind: hand}
+
+- id: colloid_diffusivity
+  name: Diffusivity of a colloid in water
+  known_as: Stokes-Einstein
+  layer: constitutive
+  basis: law
+  topic: Clay and colloids
+  domains: [solute, water]
+  expr: 'D_cl = k_B*T/(6*pi*mu_w*R_cl)'
+  inverse: {R_cl: 'k_B*T/(6*pi*mu_w*D_cl)'}
+  requires: ['R_cl > 0']
+  assumptions: [laminar_flow]
+  conditions: Spheres in a dilute suspension.
+  source: [kearney1995]
+  note: >-
+    Colloids spread a hundred to several thousand times slower than ions: about 90 times for a virus and 600 times for clay of 0.1 micrometers. Light scattering uses the inverse to measure the size of
+    particles.
+  tests:
+    - {given: {T: 298.15 K, mu_w: 8.9e-4 Pa s, R_cl: 172.5 nm}, expect: 1.422452809e-12 m2 s-1, kind: hand}
+
+- id: flocculation_rate
+  name: Rate coefficient of flocculation
+  known_as: Smoluchowski
+  layer: constitutive
+  basis: theory
+  topic: Clay and colloids
+  domains: [solute, water]
+  expr: 'k_fl = 8*k_B*T/(3*mu_w*W_fl)'
+  conditions: Equal spheres that meet by diffusion.
+  source: [kearney1995]
+  note: >-
+    The stability ratio is one when every collision joins two particles, at or above the critical coagulation concentration of the salt. In less salt the particles repel each other, the ratio is large,
+    and clay stays dispersed.
+  tests:
+    - {given: {T: 298 K, mu_w: 8.9e-4 Pa s, W_fl: 1}, expect: 1.233e-17 m3 s-1, rtol: 5.0e-4, kind: published, why: "Kearney Foundation (1995), p. 96"}
+    - {given: {T: 288.15 K, mu_w: 1.14e-3 Pa s, W_fl: 5}, expect: 1.86121174e-18 m3 s-1, kind: hand}
+
+- id: flocculation_half_life
+  name: Half-life of single particles in a flocculating suspension
+  layer: solution
+  basis: theory
+  topic: Clay and colloids
+  domains: [solute, water]
+  expr: 't_fl = 1/(k_fl*N_col)'
+  requires: ['k_fl > 0', 'N_col > 0']
+  conditions: Early stage, when mainly pairs form.
+  derived_from: [flocculation_rate]
+  source: [kearney1995]
+  note: >-
+    Second-order kinetics, so the half-life is shorter in a denser suspension, unlike that of a decaying solute. Collisions with larger groups make the time about 17% shorter.
+  tests:
+    - {given: {k_fl: 1.2e-17 m3 s-1, N_col: 2.2e+14 m-3}, expect: 378.7878788 s, kind: hand}
+
+- id: debye_length
+  name: Thickness of the electric double layer
+  known_as: Debye length
+  layer: definition
+  basis: theory
+  topic: Clay and colloids
+  domains: [solute, water]
+  expr: 'L_D = sqrt(eps_w*eps_0*k_B*T/(2*c_s*N_A*(z_v*e_ch)**2))'
+  requires: ['c_s > 0']
+  conditions: One salt whose ions have the same valence. For a mixture replace c_s z_v^2 with the ionic strength.
+  source: [hiemenz1972, karnland1998]
+  note: The ions that balance the charge of clay form a cloud of this thickness. Salt and ions of higher valence make it thinner, so clay flocculates and swells less.
+  tests:
+    - {given: {eps_w: 78.54, T: 298.15 K, c_s: 100 mol m-3, z_v: 1}, expect: 0.9622280631 nm, kind: hand, why: "Hiemenz (1972) gives about 1 nm for 0.1 mol per L"}
+    - {given: {eps_w: 78.54, T: 298.15 K, c_s: 1 mol m-3, z_v: 2}, expect: 4.811140316 nm, kind: hand}
+
+- id: surface_charge_density
+  name: Surface charge of clay from cation exchange capacity
+  layer: definition
+  basis: theory
+  topic: Clay and colloids
+  domains: [solute, soil]
+  expr: 'sigma_ch = -CEC*N_A*e_ch/a_m'
+  inverse: {CEC: '-sigma_ch*a_m/(N_A*e_ch)', a_m: '-CEC*N_A*e_ch/sigma_ch'}
+  requires: ['a_m > 0']
+  source: [dobson1985, karnland1998]
+  note: >-
+    Spread evenly over the surface. Negative, because the exchangeable cations balance a negative charge. The sources give its size without the sign.
+  tests:
+    - {given: {CEC: 82 mmol kg-1, a_m: 52 m2 g-1}, expect: -0.1523 A s m-2, rtol: 0.003, kind: published, why: "Dobson et al. (1985), Table I: 8.2 meq per 100 g give 4.565e4 esu per cm2"}
+    - {given: {CEC: 82 mmol kg-1, a_m: 52 m2 g-1}, expect: -0.1521499468 A s m-2, kind: hand}
+
+- id: surface_potential
+  name: Electric potential at a clay surface
+  known_as: Gouy-Chapman
+  layer: solution
+  basis: theory
+  topic: Clay and colloids
+  domains: [solute, water]
+  expr: 'psi_ch = 2*k_B*T/(z_v*e_ch)*log(s_g + sqrt(s_g**2 + 1))'
+  where: {s_g: 'sigma_ch/sqrt(8*eps_w*eps_0*k_B*T*c_s*N_A)'}
+  requires: ['c_s > 0']
+  conditions: A flat surface with a fixed charge, far from other surfaces; one salt whose ions have the same valence.
+  derived_from: [debye_length]
+  source: [karnland1998]
+  note: The potential has the sign of the charge. It falls when the solution gets saltier, although the charge stays the same.
+  tests:
+    - {given: {sigma_ch: -0.103 A s m-2, c_s: 86 mol m-3, T: 295 K, z_v: 1, eps_w: 80}, expect: -92.11801819 mV, kind: hand}
+
+- id: double_layer_potential
+  name: Electric potential at a distance from a clay surface
+  known_as: Gouy-Chapman
+  layer: solution
+  basis: theory
+  topic: Clay and colloids
+  domains: [solute, water]
+  expr: 'psi_x = 2*k_B*T/(z_v*e_ch)*log((1 + g_dl)/(1 - g_dl))'
+  where:
+    g_dl: 'exp(-x_cl/L_D)*(exp(z_v*e_ch*psi_ch/(2*k_B*T)) - 1)/(exp(z_v*e_ch*psi_ch/(2*k_B*T)) + 1)'
+  requires: ['L_D > 0']
+  conditions: A flat surface far from other surfaces; one salt whose ions have the same valence.
+  derived_from: [surface_potential, debye_length]
+  source: [karnland1998]
+  note: Below about 25 mV it falls exponentially with distance, by a factor of 2.7 per double layer thickness. A high surface potential falls faster at first.
+  tests:
+    - {given: {psi_ch: -100 mV, x_cl: 2 nm, L_D: 3 nm, T: 298.15 K, z_v: 1}, expect: -41.72615646 mV, kind: hand}
+    - {given: {psi_ch: -100 mV, x_cl: 0, L_D: 3 nm, T: 298.15 K, z_v: 1}, expect: -100 mV, kind: exact}
+
+- id: midplane_concentration
+  name: Concentration of cations midway between clay plates
+  known_as: Yong and Warkentin
+  layer: solution
+  basis: theory
+  topic: Clay and colloids
+  domains: [solute, water]
+  expr: 'c_md = eps_w*eps_0*k_B*T/(2*N_A)*(pi/(z_v*e_ch*(d_cl + x_0c)))**2'
+  requires: ['d_cl + x_0c > 0']
+  valid: ['d_cl >= 2*x_0c']
+  conditions: Plates close to each other in water with little salt; c_md is more than about three times the salt outside.
+  derived_from: [film_electrostatic_pressure, osmotic_potential]
+  source: [karnland1998]
+  note: >-
+    The length added to d corrects for the charge of the clay, which is not infinite. It is about 0.4 nm for sodium, 0.2 nm for calcium, and 0.1 nm for ions of valence three. Published with the rounded constant 1e15
+    cm/mmol, which gives 8% more at 25 °C.
+  tests:
+    - {given: {T: 298.15 K, eps_w: 78.54, z_v: 1, d_cl: 1 nm, x_0c: 0.4 nm}, expect: 466.2294598 mol m-3, kind: hand}
+    - {given: {T: 298.15 K, eps_w: 78.54, z_v: 2, d_cl: 0.8 nm, x_0c: 0.2 nm}, expect: 228.4524353 mol m-3, kind: hand}
+
+- id: swelling_pressure
+  name: Swelling pressure of clay from the cations between its plates
+  layer: solution
+  basis: theory
+  topic: Clay and colloids
+  domains: [solute, water, soil]
+  expr: 'P_sw = R_gas*T*(c_md - c_s)**2/c_md'
+  requires: ['c_md > 0', 'c_md >= c_s']
+  assumptions: [dilute_solution]
+  conditions: Plates that share their double layers; a salt of two ions with valence one, such as NaCl, and clay with the same cation.
+  derived_from: [midplane_concentration, osmotic_potential]
+  source: [karnland1998]
+  note: >-
+    The difference between the osmotic pressures midway between the plates and in the water outside, whose salt is c_s. Salt outside lowers the pressure, and so does calcium instead of sodium. When c_md
+    is much larger than c_s the equation becomes R T (c_md - 2 c_s), the form usually printed.
+  tests:
+    - {given: {T: 298.15 K, c_md: 500 mol m-3, c_s: 20 mol m-3}, expect: 1142.303399 kPa, kind: hand}
+
+- id: salt_exclusion
+  name: Concentration of salt that enters clay
+  known_as: Donnan equilibrium
+  layer: solution
+  basis: theory
+  topic: Clay and colloids
+  domains: [solute, water]
+  expr: 'c_xs = (sqrt(c_cc**2 + 4*c_s**2) - c_cc)/2'
+  inverse: {c_s: 'sqrt(c_xs*(c_xs + c_cc))'}
+  requires: ['c_cc >= 0']
+  assumptions: [local_equilibrium, dilute_solution]
+  conditions: One salt of two ions with valence one, such as NaCl, and clay whose exchangeable cation is the same.
+  source: [karnland1998]
+  note: c_cc is the cation exchange capacity divided by the water per mass of clay, and c_s the salt in the water outside. The charge of the clay keeps anions out, which is why chloride can move faster than water and why clay filters salt.
+  tests:
+    - {given: {c_cc: 800 mol m-3, c_s: 300 mol m-3}, expect: 100.0 mol m-3, kind: hand}
+    - {given: {c_cc: 0, c_s: 300 mol m-3}, expect: 300 mol m-3, kind: exact}

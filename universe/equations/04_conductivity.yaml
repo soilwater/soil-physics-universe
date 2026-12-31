@@ -135,6 +135,28 @@
   tests:
     - {given: {L_1: 50 cm, K_1: 10 cm d-1, L_2: 50 cm, K_2: 1 cm d-1}, expect: 5.5 cm d-1, kind: hand}
 
+- id: critical_pore_permeability
+  name: Permeability from the critical pore size
+  known_as: Katz-Thompson
+  layer: constitutive
+  basis: theory
+  topic: Saturated conductivity
+  domains: [water, soil]
+  expr: 'k = EC_b/EC_w*d_cr**2/c_kt'
+  inverse: {d_cr: 'sqrt(k*c_kt*EC_w/EC_b)'}
+  requires: ['EC_w > 0']
+  assumptions: [laminar_flow, rigid_matrix]
+  conditions: Saturated soil whose solids do not conduct electricity.
+  source: [katz1986, ghanbarian2022]
+  note: >-
+    Water flows mostly through the largest pores that still form a connected path. The narrowest place on that path is the critical diameter, and the inflection point of the retention curve, drawn against
+    the logarithm of suction, gives an estimate of it. The ratio of the conductivities, both at the same temperature, accounts for the porosity and the winding paths. The constant is 226 in rocks and 32
+    for straight tubes of one size, where the equation is Poiseuille's law. Ghanbarian and Skaggs (2022) print the radius with the same constants, which gives a quarter of the permeability. In soils
+    expect only the order of magnitude.
+  tests:
+    - {given: {EC_b: 0.2 S m-1, EC_w: 1 S m-1, d_cr: 20 um, c_kt: 226}, expect: 0.3539823009 um2, kind: hand}
+    - {given: {EC_b: 1 S m-1, EC_w: 1 S m-1, d_cr: 8 um, c_kt: 32}, expect: 2 um2, kind: exact, why: "One tube: the square of the radius over 8"}
+
 # ---- unsaturated: statistical models ------------------------------------------------------------
 
 - id: capillary_bundle_conductivity
@@ -438,6 +460,98 @@
     - {given: {K_s: 34 cm h-1, h: -19.08 cm, h_B: 19.08 cm, gamma_h: 4.74}, expect: 17 cm h-1, kind: exact}
     - {given: {K_s: 34 cm h-1, h: -40 cm, h_B: 19.08 cm, gamma_h: 4.74}, expect: 0.9882032529 cm h-1, kind: hand}
 
+- id: general_pore_model
+  name: General conductivity model from the retention curve
+  known_as: Mualem-Dagan
+  layer: constitutive
+  basis: theory
+  topic: Unsaturated conductivity
+  domains: [water]
+  expr: 'K = K_s*Se**a_gp*(Integral((h(Se)/h(x_S))**b_gp, x_S, 0, Se)/Integral((h(Se)/h(x_S))**b_gp, x_S, 0, 1))**c_gp'
+  assumptions: [capillary_bundle, no_hysteresis, rigid_matrix]
+  solutions: [kosugi_general_conductivity]
+  source: [mualem1978, kosugi1999]
+  note: >-
+    Contains the two common models. The suction h(Se) cancels; it only removes the units. The exponents are l, 1, and 2 in mualem_model and 2, 2, and 1 in burdine_model. With van Genuchten retention, b
+    must be smaller than n.
+
+- id: kosugi_general_conductivity
+  name: General conductivity of soils with lognormal pores
+  known_as: Kosugi
+  layer: constitutive
+  basis: theory
+  topic: Unsaturated conductivity
+  domains: [water]
+  model: kosugi
+  expr: 'K = Piecewise((K_s*(1/2*erfc(y_k/sqrt(2)))**a_gp*(1/2*erfc((y_k + b_gp*sigma_k)/sqrt(2)))**c_gp, h < 0), (K_s, True))'
+  where: {y_k: 'log(-h/h_med)/sigma_k'}
+  requires: ['sigma_k > 0']
+  valid: ['a_gp + c_gp >= 0']
+  assumptions: [capillary_bundle, no_hysteresis]
+  derived_from: [general_pore_model, kosugi_retention]
+  source: [kosugi1999]
+  note: >-
+    The exponents are l, 1, and 2 for Mualem (kosugi_mualem) and 2, 2, and 1 for Burdine. For soils without conductivity data Kosugi (1999) recommends -0.8, 2.6 sigma^(-0.59), and 1, or the constants that
+    fit 200 soils best on average, -0.3, 1.8, and 1. If a + c is below 0, as in some fits, K rises again in very dry soil, so do not extrapolate.
+  tests:
+    - {given: {K_s: 10 cm d-1, h: -1 m, h_med: 1 m, sigma_k: 1, a_gp: 0.5, b_gp: 1, c_gp: 2}, expect: 0.177989 cm d-1, kind: hand, why: "The value of kosugi_mualem"}
+    - {given: {K_s: 10 cm d-1, h: -1 m, h_med: 1 m, sigma_k: 1, a_gp: -0.8, b_gp: 2.6, c_gp: 1}, expect: 0.08115599719 cm d-1, kind: hand}
+    - {given: {K_s: 10 cm d-1, h: -100 cm, h_med: 297 cm, sigma_k: 1.72, a_gp: -2.43, b_gp: 2.97, c_gp: 1}, expect: 8.011498946e-05 cm d-1, kind: hand}
+
+- id: exponential_conductivity_water_content
+  name: Conductivity exponential in water content
+  known_as: Libardi and Davidson
+  layer: constitutive
+  basis: semi_empirical
+  topic: Unsaturated conductivity
+  domains: [water]
+  expr: 'K = K_s*exp(b_Kt*(theta - theta_s))'
+  inverse: {theta: 'theta_s + log(K/K_s)/b_Kt'}
+  requires: ['theta <= theta_s']
+  assumptions: [no_hysteresis]
+  source: [davidson1969, libardi1980, leij1997]
+  note: For drainage in the field, from saturation to about field capacity. The slope is found from the decline of the water content with the logarithm of time. It gives conductivity even at zero water content, so do not use it in dry soil.
+  tests:
+    - {given: {K_s: 10 cm d-1, b_Kt: 40, theta: 0.3, theta_s: 0.42}, expect: 0.08229747049 cm d-1, kind: hand}
+
+- id: percolation_hydraulic_conductivity
+  name: Hydraulic conductivity from percolation theory
+  layer: constitutive
+  basis: theory
+  topic: Unsaturated conductivity
+  domains: [water]
+  expr: 'K = K_s*Piecewise((((beta_pp - phi + theta - theta_tp)/(beta_pp - theta_tp))**x_pc, theta > theta_xc), (((beta_pp - phi + theta_xc - theta_tp)/(beta_pp - theta_tp))**x_pc*((theta - theta_tp)/(theta_xc - theta_tp))**2, theta > theta_tp), (0, True))'
+  where: {theta_xc: 'theta_tp + 2*(beta_pp - phi)/(x_pc - 2)'}
+  requires: ['beta_pp >= phi', 'phi > theta_tp', 'x_pc > 2', 'theta <= phi', 'theta_tp + 2*(beta_pp - phi)/(x_pc - 2) <= phi']
+  assumptions: [no_hysteresis, rigid_matrix]
+  source: [ghanbarian2012, modaresirad2020]
+  note: >-
+    In wet soil the narrowest pore of the best path sets the flow. In dry soil the loss of connected paths sets it, with the universal exponent 2. The exponent x is c/(3 - D), where D is the fractal dimension of the pores and c is 3 for smooth pores. Flow in films is not included, so it is too low in dry soil.
+  tests:
+    - {given: {K_s: 1 cm d-1, theta: 0.35, phi: 0.5, beta_pp: 0.8, theta_tp: 0.04, x_pc: 9}, expect: 0.138243966 cm d-1, kind: hand}
+    - {given: {K_s: 1 cm d-1, theta: 0.08, phi: 0.5, beta_pp: 0.8, theta_tp: 0.04, x_pc: 9}, expect: 0.0004864998926 cm d-1, kind: hand}
+    - {given: {K_s: 1 cm d-1, theta: 0.5, phi: 0.5, beta_pp: 0.8, theta_tp: 0.04, x_pc: 9}, expect: 1 cm d-1, kind: exact}
+
+- id: film_hydraulic_conductivity
+  name: Hydraulic conductivity of water films
+  known_as: Tokunaga
+  layer: constitutive
+  basis: theory
+  topic: Unsaturated conductivity
+  domains: [water]
+  expr: 'K = 2*rho_w*g*theta_fm*delta_f**2/(3*pi*mu_w)'
+  assumptions: [laminar_flow, rigid_matrix]
+  conditions: Smooth spherical grains and films with the viscosity of free water.
+  derived_from: [adsorbed_film]
+  source: [tokunaga2009, wang2019, lebeau2010]
+  note: >-
+    Films carry the last liquid water in dry soil, where the capillary models give almost no flow. At the thickness of the film, the pressures of film_electrostatic_pressure and of the van der Waals force
+    (adsorbed_film) add up to the suction. With adsorbed_film alone the film is too thin, and K is about 5 times too low at 100 kPa. On grains of diameter D the films hold 6 delta (1 - phi)/D, which gives
+    the form of Lebeau and Konrad (2010). Water in films thinner than 10 nm is more viscous, so the equation overestimates their flow. Straight films would give 1/3 in place of 2/(3 pi); the winding path
+    around the grains takes away 36%.
+  tests:
+    - {given: {rho_w: 998 kg m-3, theta_fm: 0.02, delta_f: 5 nm, mu_w: 1.005e-3 Pa s}, expect: 1.033270494e-12 m s-1, kind: hand}
+
 # ---- derived quantities -------------------------------------------------------------------------
 
 - id: diffusivity
@@ -504,3 +618,19 @@
   source: [white1987]
   tests:
     - {given: {alpha_G: 0.1 cm-1}, expect: 10 cm, kind: exact}
+
+- id: vg_diffusivity
+  name: van Genuchten-Mualem diffusivity
+  layer: constitutive
+  basis: theory
+  topic: Flow integrals
+  domains: [water]
+  model: van_genuchten
+  expr: 'D_w = (1 - m_vg)*K_s*Se**(l_p - 1/m_vg)/(alpha_vg*m_vg*(theta_s - theta_r))*one_minus_pow(Se**(1/m_vg), m_vg)**2/(1 - Se**(1/m_vg))**m_vg'
+  requires: ['Se > 0', 'Se < 1', 'm_vg < 1', 'theta_s > theta_r']
+  assumptions: [mualem_pores, capillary_bundle, no_hysteresis]
+  derived_from: [diffusivity, vg_mualem, vg_capacity, vg_mualem_constraint]
+  source: [vangenuchten1980, suleiman2003]
+  note: For m = 1 - 1/n. It grows without limit as the soil gets saturated.
+  tests:
+    - {given: {Se: 0.6, K_s: 3.074 cm d-1, l_p: -0.2223, alpha_vg: 0.0095 cm-1, m_vg: 0.344692005, theta_s: 0.401, theta_r: 0.062}, expect: 70.65926078 cm2 d-1, kind: hand, why: "The loam of Suleiman and Ritchie (2003)"}

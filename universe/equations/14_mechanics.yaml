@@ -47,6 +47,23 @@
   tests:
     - {given: {rho_b: 1.46 g cm-3, f_clay: 0.3, psi_p: -100 hPa}, expect: 117.9005072 kPa, kind: hand}
 
+- id: fall_cone_strength
+  name: Shear strength from a fall cone
+  known_as: Hansbo
+  layer: estimation
+  basis: semi_empirical
+  topic: Stress and strength
+  domains: [soil]
+  expr: 'tau_f = K_cn*m_cn*g/d_cn**2'
+  inverse: {d_cn: 'sqrt(K_cn*m_cn*g/tau_f)', K_cn: 'tau_f*d_cn**2/(m_cn*g)'}
+  requires: ['d_cn > 0']
+  conditions: Wet, cohesive soil that is sheared too fast to drain.
+  source: [hansbo1957, schultz1985]
+  note: >-
+    Often published with a coefficient that includes gravity and the units, for example 10000 mm s-2 for the mass in g and the depth in mm, which is K_cn = 1.02. This value is for a cone of 30 degrees.
+  tests:
+    - {given: {K_cn: 1.02, m_cn: 72 g, d_cn: 6.2 mm}, expect: 18.73570177 kPa, kind: hand, why: "Depth calculated back from the 18.6 kPa of Schultz et al. (1985)"}
+
 # ---- stress below wheels ------------------------------------------------------------------------
 
 - id: point_load_stress
@@ -202,6 +219,23 @@
     - {given: {sigma_mx: 338.6 kPa, x: 0.2 m, y: 0.1 m, w_tr: 0.8 m, d_tr: 1.9252 m, l_wh: 0.86 m, a_st: 1.4}, expect: 222.4911776 kPa, kind: hand}
     - {given: {sigma_mx: 300 kPa, x: 0, y: 0, w_tr: 0.2 m, d_tr: 1 m, l_wh: 0.5 m, a_st: 2}, expect: 300 kPa, kind: exact, why: Narrow tires have their peak at the center}
 
+- id: pressure_sinkage
+  name: Pressure below a wheel or plate from its sinkage
+  known_as: Bekker
+  layer: constitutive
+  basis: semi_empirical
+  topic: Stress below wheels
+  domains: [soil]
+  expr: 'sigma_0 = p_bk*(z_sk/z_rk)**n_bk'
+  inverse: {z_sk: 'z_rk*(sigma_0/p_bk)**(1/n_bk)'}
+  requires: ['z_sk > 0', 'n_bk > 0']
+  source: [bekker1960, adam1995]
+  note: >-
+    Published as p = k z^n, where the units of k depend on n. With the reference sinkage of 1 m, p_bk has the value of k in units of kPa and m. Both parameters are measured for each soil and water
+    content. p_bk also changes with the width of the plate or wheel, so measure it with a plate of similar width.
+  tests:
+    - {given: {p_bk: 500 kPa, z_sk: 50 mm, n_bk: 0.5, z_rk: 1 m}, expect: 111.8033989 kPa, kind: hand}
+
 # ---- compaction ---------------------------------------------------------------------------------
 
 - id: compression_curve
@@ -269,6 +303,25 @@
     The reference is the bulk density of the same soil after long compression of wet, loose soil at 200 kPa; crops often do best near 0.87, whatever the texture. Relative to the maximum of a Proctor test, which is denser, the same soil gives a smaller number, so report the reference.
   tests:
     - {given: {rho_b: 1.4 g cm-3, rho_ref: 1.6 g cm-3}, expect: 0.875, kind: exact}
+
+- id: compaction_depth_sinkage
+  name: Depth of compaction from the depth of a rut
+  known_as: Adam and Erbach
+  layer: estimation
+  basis: regression
+  topic: Compaction
+  domains: [soil]
+  expr: 'z_cp = 52.5*z_sk**0.3'
+  units: {z_cp: mm, z_sk: mm}
+  inverse: {z_sk: '(z_cp/52.5)**(1/0.3)'}
+  valid: ['z_sk >= 2.7', 'z_sk <= 64.6']
+  source: [adam1995]
+  fitted_to: Webster silty clay loam in containers, pressed with an oval plate of 100 by 122 mm (R2 = 0.82)
+  note: >-
+    Depth above which the bulk density increased by 0.05 g cm-3 or more. Deep ruts mean deep compaction, but the coefficients change with the soil and the load. Below a tractor on a field of Nicollet loam
+    they were 13.9 and 0.7 (R2 = 0.50, ruts of about 15 to 47 mm). That gives 20% less depth than this equation in ruts of 15 mm, the same at 28 mm, and 20% more at 47 mm.
+  tests:
+    - {given: {z_sk: 30 mm}, expect: 145.6450335 mm, kind: hand}
 
 # ---- limits for roots ---------------------------------------------------------------------------
 

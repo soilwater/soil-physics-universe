@@ -613,6 +613,57 @@
   tests:
     - {given: {theta_dd: 0.10, theta_i: 0.35, t: 12 d, tau_d: 8 d}, expect: 0.155782540037, kind: hand}
 
+- id: curve_number_average
+  name: Curve number of an area with several soils and covers
+  known_as: SCS curve number
+  layer: estimation
+  basis: regression
+  topic: Water balance
+  domains: [water]
+  expr: 'CN = sum(CN_ar*A_ar)/sum(A_ar)'
+  conditions: The TR-55 procedures need a mean curve number of at least 40.
+  source: [scs1986]
+  note: >-
+    Give the curve number and the size of each part as lists. The size can be an area or a share. In storms of less than about 200 mm the runoff of the mean curve number is less than the mean runoff of
+    the parts, so calculate the parts separately when their curve numbers differ much.
+  tests:
+    - {given: {CN_ar: [70, 80, 74], A_ar: [75, 100, 75]}, expect: 75.2, kind: published, why: "TR-55 (1986), example 2-2"}
+    - {given: {CN_ar: [61, 74], A_ar: [30, 70]}, expect: 70.1, kind: published, why: "TR-55 (1986), example 2-1"}
+
+- id: curve_number_impervious
+  name: Curve number of an area that is partly impervious
+  known_as: SCS curve number
+  layer: estimation
+  basis: regression
+  topic: Water balance
+  domains: [water]
+  expr: 'CN = CN_pv + f_imp*(98 - CN_pv)*(1 - 0.5*f_uc)'
+  valid: ['f_uc*max(f_imp - 0.3, 0) <= 0']
+  source: [scs1986]
+  note: >-
+    98 is the curve number of pavement and roofs. f_uc is the share of the impervious surfaces whose water runs over soil before it reaches a drain. It lowers the runoff only if less
+    than 30% of the area is impervious; otherwise use f_uc = 0.
+  tests:
+    - {given: {CN_pv: 61, f_imp: 0.2, f_uc: 0}, expect: 68.4, kind: hand, why: "TR-55 (1986) prints 68 for 20% of connected impervious area"}
+    - {given: {CN_pv: 61, f_imp: 0.2, f_uc: 0.75}, expect: 65.625, kind: hand, why: "TR-55 (1986) prints 66"}
+
+- id: saturation_excess_runoff
+  name: Runoff from a layer that fills up
+  known_as: Saturation excess
+  layer: balance
+  basis: law
+  topic: Water balance
+  domains: [water]
+  expr: 'R_o = max(W_0 + P_r - I_cn - theta_s*L_z, 0)'
+  requires: ['W_0 <= theta_s*L_z', 'I_cn <= P_r']
+  conditions: One day or one storm; all rain that finds room enters the soil.
+  derived_from: [water_storage_layer]
+  source: [or2019]
+  note: Water that the pores cannot hold runs off. It leaves out rain that falls faster than the soil can take it, for which there are the infiltration equations.
+  tests:
+    - {given: {W_0: 60 mm, P_r: 80 mm, I_cn: 5 mm, theta_s: 0.45, L_z: 250 mm}, expect: 22.5 mm, kind: hand}
+    - {given: {W_0: 60 mm, P_r: 10 mm, I_cn: 0, theta_s: 0.45, L_z: 250 mm}, expect: 0 mm, kind: exact}
+
 - id: richards_mixed
   name: Richards' equation, mixed form
   layer: governing
@@ -998,3 +1049,73 @@
     - {given: {r_hy: 0.2916936 m, S_f: 0.005, n_mn: 0.05}, expect: 0.62484 m s-1, rtol: 0.008, kind: published, why: "Example 3-1 of Technical Release 55, 0.957 ft and 2.05 ft/s"}
     - {given: {r_hy: 1 m, S_f: 0.01, n_mn: 0.05}, expect: 2 m s-1, kind: exact}
     - {given: {r_hy: 8 mm, S_f: 0.04, n_mn: 0.05}, expect: 0.16 m s-1, kind: exact, why: "0.008^(2/3) = 0.04"}
+
+- id: sheet_flow_time
+  name: Travel time of sheet flow
+  known_as: TR-55
+  layer: solution
+  basis: semi_empirical
+  topic: Surface flow
+  domains: [water]
+  expr: 't_sf = 0.007*(n_sh*L_sf/0.3048)**0.8/((P_2yr/25.4)**0.5*S_f**0.4)'
+  units: {t_sf: h, n_sh: '1', L_sf: m, P_2yr: mm, S_f: '1'}
+  requires: ['S_f > 0', 'P_2yr > 0']
+  valid: ['L_sf <= 91.44']
+  conditions: A thin sheet of water on a plane slope; little infiltration; 24-hour storms like the four standard ones of the United States (types I, IA, II, and III).
+  derived_from: [manning]
+  source: [scs1986]
+  fitted_to: Rainfall intensities and durations of the United States
+  note: >-
+    Published in feet and inches, hence the factors 0.3048 and 25.4. The roughness coefficient is that of sheet flow, which includes the drag of plants and is much larger than that of channels. After at
+    most 90 m the water gathers in small channels, and Manning's equation gives its velocity. The rain of 24 hours stands for the intensity of the storm, not for rain spread evenly over the day.
+  tests:
+    - {given: {n_sh: 0.24, L_sf: 30.48 m, P_2yr: 91.44 mm, S_f: 0.01}, expect: 0.2958801178 h, kind: hand, why: "Calculated in feet and inches; TR-55 (1986) prints 0.30 h in example 3-1"}
+
+- id: time_of_concentration
+  name: Time of concentration of a catchment
+  layer: definition
+  basis: definition
+  topic: Surface flow
+  domains: [water]
+  expr: 't_cn = sum(t_sf)'
+  source: [scs1986]
+  note: >-
+    The time that water needs from the point with the longest travel time to the outlet. Add up the segments of the path, which are usually sheet flow, shallow concentrated flow, and flow in a channel. If
+    the sum is less than 0.1 h, TR-55 uses 0.1 h.
+  tests:
+    - {given: {t_sf: [[0.30, 0.24, 0.99], h]}, expect: 1.53 h, kind: published, why: "TR-55 (1986), example 3-1"}
+
+- id: unit_peak_discharge
+  name: Unit peak discharge from the time of concentration
+  known_as: TR-55
+  layer: estimation
+  basis: regression
+  topic: Surface flow
+  domains: [water]
+  expr: 'q_up = 0.00043044077*10**(C_u0 + C_u1*log10(t_cn) + C_u2*log10(t_cn)**2)'
+  units: {q_up: m3 s-1 km-2 mm-1, t_cn: h, C_u0: '1', C_u1: '1', C_u2: '1'}
+  valid: ['t_cn >= 0.1', 't_cn <= 10']
+  source: [scs1986]
+  fitted_to: Simulated hydrographs of 24-hour storms in the United States
+  note: >-
+    The first factor converts cubic feet per second, square mile, and inch. The coefficients depend on the type of rainfall and on the share of the rain that is initial abstraction, f_ia*S_cn/P_r of
+    curve_number_runoff. The defaults are for type II, which covers most of the interior of the United States, and a share of 0.10 or less. For 0.30 they are 2.46532, -0.62257, and -0.11657; for 0.40,
+    2.36409, -0.59857, and -0.05621; for 0.50 or more, 2.20282, -0.51599, and -0.01259. With the defaults the peak can be twice too high in small storms. TR-55 lists the other types.
+  tests:
+    - {given: {t_cn: 1.53 h, C_u0: 2.55323, C_u1: -0.61512, C_u2: -0.16403}, expect: 0.1169339965 m3 s-1 km-2 mm-1, kind: hand, why: "Calculated in feet, miles, and inches; TR-55 (1986) reads 270 from a graph in example 4-1, and this is 272"}
+    - {given: {t_cn: 4 h, C_u0: 2.46532, C_u1: -0.62257, C_u2: -0.11657}, expect: 0.04810110549 m3 s-1 km-2 mm-1, kind: hand}
+
+- id: peak_discharge
+  name: Peak discharge of a small catchment
+  known_as: TR-55 graphical method
+  layer: estimation
+  basis: regression
+  topic: Surface flow
+  domains: [water]
+  expr: 'Q_pk = q_up*A_ct*R_o*F_pd'
+  conditions: One 24-hour storm on a uniform catchment with one main channel and a curve number above 40; ponds and swamps are not on the main flow path.
+  source: [scs1986]
+  note: The runoff of the storm comes from the curve number, and q_up from unit_peak_discharge. Ponds or swamps on 1% of the area give F_pd = 0.87, and on 5% 0.72.
+  tests:
+    - {given: {q_up: 0.11621901 m3 s-1 km-2 mm-1, A_ct: 1.0100954 km2, R_o: 83.312 mm, F_pd: 1}, expect: 9.7693 m3 s-1, rtol: 0.002, kind: published, why: "TR-55 (1986), example 4-1: 270 csm per inch, 0.39 square miles, and 3.28 inches give 345 cubic feet per second"}
+    - {given: {q_up: 0.1 m3 s-1 km-2 mm-1, A_ct: 2 km2, R_o: 30 mm, F_pd: 0.87}, expect: 5.22 m3 s-1, kind: exact}

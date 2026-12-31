@@ -38,6 +38,20 @@
   tests:
     - {given: {f_oc: 0.01, k_oc: 1.724}, expect: 0.01724, kind: exact}
 
+- id: rock_volume_from_mass
+  name: Volume fraction of rock fragments from their mass
+  layer: definition
+  basis: definition
+  topic: Density and porosity
+  domains: [soil]
+  expr: 'R_v = f_rk*rho_b/rho_r'
+  inverse: {f_rk: 'R_v*rho_r/rho_b'}
+  requires: ['rho_r > 0']
+  source: [scott2013]
+  note: Sieving gives the mass fraction of the fragments larger than 2 mm. rho_b is the bulk density of the whole soil with its rocks. Use the result in fine_earth_bulk_density.
+  tests:
+    - {given: {f_rk: 0.2, rho_b: 1.5 g cm-3, rho_r: 2.6 g cm-3}, expect: 0.1153846154, kind: hand}
+
 - id: particle_density_mixture
   name: Particle density from organic matter content
   layer: definition
@@ -196,6 +210,35 @@
   tests:
     - {given: {f_sand: 0, f_silt: 1, f_clay: 0}, expect: 1, kind: exact, why: One size class has no spread}
     - {given: {f_sand: 0.4, f_silt: 0.4, f_clay: 0.2}, expect: 13.70863409, kind: hand}
+
+- id: specific_surface_monolayer
+  name: Specific surface area from the amount of one adsorbed layer
+  layer: definition
+  basis: theory
+  topic: Solid phase
+  domains: [soil, gas]
+  expr: 'a_m = v_mon*N_A*A_mol'
+  inverse: {v_mon: 'a_m/(N_A*A_mol)'}
+  source: [hiemenz1972]
+  note: How specific surface is measured. The amount comes from an adsorption isotherm of nitrogen, water vapor, or an organic compound. A nitrogen molecule covers 0.162 nm2. Nitrogen does not enter between the layers of smectite, so it gives a much smaller surface than water.
+  tests:
+    - {given: {v_mon: 44.6 mmol kg-1, A_mol: 0.162 nm2}, expect: 4.351117142 m2 g-1, kind: hand}
+
+- id: specific_surface_dry_soil
+  name: Specific surface area from the water content of dry soil
+  layer: estimation
+  basis: theory
+  topic: Solid phase
+  domains: [soil, water]
+  expr: 'a_m = theta_g/(rho_w*delta_f)'
+  requires: ['delta_f > 0']
+  derived_from: [adsorbed_film]
+  source: [modaresirad2020, lebeau2010]
+  note: >-
+    In dry soil all the water is a film on the solids. Take the thickness from adsorbed_film at the potential of the soil, below about -10 MPa. The result depends on the Hamaker constant: -1e-20 J instead
+    of -6e-20 J gives a surface 1.8 times larger.
+  tests:
+    - {given: {theta_g: 0.03, rho_w: 1000 kg m-3, delta_f: 1 nm}, expect: 30.0 m2 g-1, kind: hand}
 
 - id: gravimetric_water_content
   name: Gravimetric water content
@@ -366,3 +409,18 @@
   derived_from: [available_water_capacity]
   source: [minasny2003]
   note: Integrate h(theta) of a retention curve numerically, for example from the inverse of vg_retention. It is the mean work per mass of water to take the available water out of the soil. Two soils with the same available water can differ widely. Osmotic potential and slow flow to the roots are not included.
+
+- id: soil_moisture_index
+  name: Drought index from the fraction of available water
+  known_as: Soil moisture index
+  layer: definition
+  basis: definition
+  topic: Water content
+  domains: [water, soil]
+  expr: 'SMI = -5 + 10*f_aw'
+  inverse: {f_aw: '(SMI + 5)/10'}
+  source: [hunt2009, ochsner2013]
+  note: It is 5 at field capacity, 0 where half of the available water is left and stress starts, and -5 at the wilting point. Values below -3 mean severe drought. A flash drought is a drop of 5 units within three weeks.
+  tests:
+    - {given: {f_aw: 0.5}, expect: 0, kind: published, atol: 1.0e-12, why: "Ochsner et al. (2013)"}
+    - {given: {f_aw: 0.2}, expect: -3, kind: exact}

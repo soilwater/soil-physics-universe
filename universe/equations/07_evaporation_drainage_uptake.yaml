@@ -665,6 +665,19 @@
   tests:
     - {given: {R_a: 41.09 MJ m-2 d-1, T_air: 16.9 degC, T_max: 21.5 degC, T_min: 12.3 degC}, expect: 4.058331592 mm d-1, kind: hand}
 
+- id: aridity_index
+  name: Aridity index
+  layer: definition
+  basis: definition
+  topic: Weather data
+  domains: [water]
+  expr: 'AI = P_yr/ET_0'
+  requires: ['ET_0 > 0']
+  source: [lehmann2019]
+  note: Annual precipitation over annual reference evapotranspiration. A climate is hyperarid below 0.03 and arid up to 0.20. Some authors use the inverse.
+  tests:
+    - {given: {P_yr: 100 mm yr-1, ET_0: 2000 mm yr-1}, expect: 0.05, kind: exact}
+
 - id: evaporation_from_latent_heat
   name: Evaporation rate from latent heat flux
   layer: definition
@@ -741,3 +754,42 @@
   tests:
     - {given: {a_Wd: 100 mm, b_Wd: -0.5, W: 50 mm}, expect: 6.25 mm d-1, kind: exact}
     - {given: {a_Wd: 598 mm, b_Wd: -0.0409699, W: 557 mm}, expect: 4.04 mm d-1, rtol: 0.01, kind: published, why: "Keith silt loam, 1.52 m: dW/dT = -24.5(W/598)^25.39 (Stone et al., 2011)"}
+
+- id: bc_drainage
+  name: Water content of a draining Brooks-Corey soil
+  known_as: Sisson
+  layer: solution
+  basis: theory
+  topic: Drainage
+  domains: [water]
+  model: brooks_corey
+  expr: 'theta = theta_r + (theta_s - theta_r)*min((-z*(theta_s - theta_r)/((3 + 2/lambda_bc)*K_s*t))**(1/(2 + 2/lambda_bc)), 1)'
+  requires: ['z < 0', 't > 0', 'theta_s > theta_r']
+  assumptions: [vertical_1d, unit_gradient, homogeneous, uniform_initial, burdine_pores]
+  conditions: Initially saturated, deep soil; no flow at the surface after t = 0.
+  derived_from: [drainage_characteristic, bc_burdine]
+  source: [sisson1980]
+  note: As campbell_drainage, with a residual water content that does not drain.
+  tests:
+    - {given: {z: -150 cm, t: 1 d, theta_s: 0.52, theta_r: 0.246, lambda_bc: 1.6, K_s: 100 cm d-1}, expect: 0.379531037, kind: hand}
+    - {given: {z: -1 cm, t: 1 d, theta_s: 0.52, theta_r: 0.246, lambda_bc: 1.6, K_s: 100 cm d-1}, expect: 0.27458, rtol: 5.0e-5, kind: published, why: "Sisson et al. (1980): 0.246 + 0.02858 (z/t)^0.3077"}
+
+- id: exponential_drainage
+  name: Water content of a draining soil with exponential conductivity
+  known_as: Davidson
+  layer: solution
+  basis: theory
+  topic: Drainage
+  domains: [water]
+  expr: 'theta = max(theta_s - max(log(-b_Kt*K_s*t/z), 0)/b_Kt, 0)'
+  requires: ['z < 0', 't > 0', 'b_Kt > 0']
+  assumptions: [vertical_1d, unit_gradient, homogeneous, uniform_initial]
+  conditions: Initially saturated, deep soil; no flow at the surface after t = 0.
+  derived_from: [drainage_characteristic, exponential_conductivity_water_content]
+  source: [davidson1969, sisson1980]
+  note: >-
+    The water content falls in a straight line with the logarithm of time. The slope of that line at one depth gives b, and its position gives the conductivity. Not for the soil near the surface after
+    long times, which the equation drains to zero.
+  tests:
+    - {given: {z: -100 cm, t: 2 d, theta_s: 0.42, b_Kt: 40, K_s: 10 cm d-1}, expect: 0.3680139615, kind: hand}
+    - {given: {z: -100 cm, t: 0.1 d, theta_s: 0.42, b_Kt: 40, K_s: 10 cm d-1}, expect: 0.42, kind: exact, why: "The drainage front has not arrived"}
