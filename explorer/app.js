@@ -91,8 +91,9 @@ function renderEquation(id) {
     element("dd", {}, ...e.connections[k].flatMap((c, i) => [i ? ", " : "", link(c)]))]);
   if (rows.length) host.append(element("section", {}, element("h2", {}, "Connections"), element("dl", {}, ...rows.flat())));
 
-  host.append(element("section", {}, element("h2", {}, "Sources"), ...e.source.map(s => element("p", { class: "reference" }, ...citation(s))), element("p", { class: "quiet" }, e.reviewed_by.length ? `Reviewed against the source by ${e.reviewed_by.join(", ")}.`
-    : "Passed the automated tests. Not yet confirmed against the source by a person.")));
+  host.append(element("section", {}, element("h2", {}, "Sources"), ...e.source.map(s => element("p", { class: "reference" }, ...citation(s))),
+    e.reviewed_by.length ? element("p", { class: "quiet" }, `Reviewed against the source by ${e.reviewed_by.join(", ")}.`) : null,
+    element("p", { class: "quiet" }, "Found an error? ", element("a", { href: `https://github.com/soilwater/soil-physics-universe/issues/new?title=${e.id}`, rel: "noopener" }, "Open an issue"), ".")));
 
   host.append(element("section", {}, element("h2", {}, "Use it elsewhere"),
     element("p", { class: "buttons" }, copyButton("Copy LaTeX", e.latex), e.python ? copyButton("Copy Python", e.python) : null, copyButton("Copy ID", e.id))));

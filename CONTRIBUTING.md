@@ -1,10 +1,15 @@
 # Contributing
 
-You can help in three ways: review a record, report an error, or add an equation.
+You can help in three ways: report or fix an error, review a record, or add an equation.
+
+## Report or fix an error
+
+Open an issue, or email [andrespatrignani@ksu.edu](mailto:andrespatrignani@ksu.edu), with the ID of the record, what is wrong, and the page or equation number of the source.
+If you know the fix, edit the record in `universe/equations/` and open a pull request.
 
 ## Review a record
 
-Reviewing is the most valuable contribution. Open the original publication, compare it with the record, and check
+Open the original publication, compare it with the record, and check
 
 1. the form, signs, exponents, and units;
 2. the assumptions, the conditions, and the recommended range;
@@ -59,10 +64,6 @@ paper:
 Also unconfirmed: the conductivity of soil constituents in `soils.yaml` and the default specific heats, which are common handbook values;
 the recommended temperature ranges in `water_density`, `latent_heat_vaporization`, and
 `saturation_vapor_pressure`, and the permittivity range in `topp`.
-
-## Report an error
-
-Open an issue with the ID of the record, what is wrong, and the page or equation number of the source.
 
 ## Add an equation
 

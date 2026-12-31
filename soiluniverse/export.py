@@ -50,7 +50,6 @@ def universe_json(universe) -> dict:
             "q": "Darcy flux, positive upward. Infiltration and drainage rates are positive downward.",
             "theta_s": "A fitted parameter, not porosity.",
         },
-        "review_status": "Records without reviewed_by passed the automated tests but were not yet confirmed by a person.",
         "variables": variables, "equations": equations, "assumptions": universe.assumptions,
         "references": universe.references, "soils": universe.soils, "texture_classes": universe.texture_classes,
     }

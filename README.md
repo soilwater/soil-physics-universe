@@ -7,8 +7,8 @@ assumptions, limits, source, and tests, and is linked to the others through shar
 
 **[Browse the equations, the soil profile, the map, and the soil data](https://soilwater.github.io/soil-physics-universe/)**
 
-> **Review status.** The records were written with AI assistance and pass automated tests, but no record has been signed off by a person yet.
-> [Help review them](CONTRIBUTING.md#review-a-record).
+**Found an error in an equation?** Please [open an issue](https://github.com/soilwater/soil-physics-universe/issues), email [andrespatrignani@ksu.edu](mailto:andrespatrignani@ksu.edu), or send a fix as a pull request.
+See [how to contribute](CONTRIBUTING.md).
 
 ## Known gaps
 
