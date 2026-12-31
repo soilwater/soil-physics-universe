@@ -25,5 +25,5 @@ def test_links(name):
     """Relative links point to files that exist."""
     path = ROOT / name
     for target in re.findall(r"\]\(([^)#]+)", path.read_text(encoding="utf-8")):
-        if not target.startswith("http"):
+        if not target.startswith(("http", "mailto:")):
             assert (path.parent / target).exists(), target
