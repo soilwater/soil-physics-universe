@@ -26,7 +26,7 @@ const STOPS = [
   { name: "Infiltration", text: "The rest enters along the whole surface, fast at first and then more slowly as the soil wets.", color: "water",
     at: [27.6, 35.4], see: [32, 36], reach: [21, 11], width: 1, tail: 0.4, arrows: [[[13.4, 30.5], [13.4, 40]], [[26, 30.5], [26, 41]], [[34.6, 30.5], [34.6, 41]], [[46.4, 30.5], [46.4, 41]], [[51, 30.5], [51, 40]]],
     areas: ["Infiltration"], equations: ["infiltration_from_rain", "infiltration_from_rate", "flux_from_infiltration_rate"] },
-  { name: "Macropore flow", text: "Part of the water runs down worm channels, old root channels, and cracks, and bypasses the soil between them. A few wide channels can carry most of the flow.", color: "water",
+  { name: "Macropore flow", text: "Worm channels, old root channels, and cracks are empty most of the time. They conduct water only when the soil around them is at or near saturation, or when free water ponds above them. Then a few wide channels can carry most of the flow and bypass the soil between them.", color: "water",
     at: [54.6, 46.5], left: true, see: [55.4, 50], reach: [7, 19], width: 0.8, tail: 0.4, arrows: [[[55.15, 38], [55.55, 43.5], [55.3, 47.6], [55.75, 54.5]]],
     topics: ["Preferential flow"], equations: ["poiseuille", "tube_velocity"] },
   { name: "Redistribution", text: "Inside the soil, water keeps moving from high to low total potential: down, sideways, and back up as the soil above dries.", color: "water",
