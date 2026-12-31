@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "soiluniverse"
-version = "0.1.0"
+version = "1.0.0"
 description = "An open collection of connected equations that describe the storage, transport, and fate of water, heat, gases, and solutes in soil."
 readme = "README.md"
 authors = [{ name = "Andres Patrignani" }]

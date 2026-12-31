@@ -3,8 +3,8 @@ message: "If you use this collection, please cite it together with the original 
 title: "Soil Physics Universe"
 type: dataset
 abstract: "An open collection of connected equations that describe the storage, transport, and fate of water, heat, gases, and solutes in soil."
-version: 0.1.0
-date-released: 2026-12-15
+version: 1.0.0
+date-released: 2026-12-31
 authors:
   - family-names: Patrignani
     given-names: Andres
