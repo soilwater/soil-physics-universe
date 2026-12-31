@@ -1,4 +1,4 @@
-"""Soil Physics Universe: tested equations of soil physics and the links between them."""
+"""Soil Physics Universe: equations of soil physics and the links between them."""
 from .core import Equation, Result, Universe, UniverseError, Variable, load
 from .units import convert
 

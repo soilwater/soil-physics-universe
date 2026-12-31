@@ -1,6 +1,6 @@
 # Soil Physics Universe
 
-An open collection of tested soil physics equations for water, heat, gases, and solutes that shows how equations, variables, and constants are connected. It is free for students, teachers, and anyone else to use as they please.
+An open collection of connected equations that describe the storage, transport, and fate of water, heat, gases, and solutes in soil. It is free for students, teachers, and anyone else to use as they please.
 
 The collection has 764 equations, 578 of which involve water and 185 heat, 140 gases, and 104 solutes. Each equation is a record with its units,
 assumptions, limits, source, and tests, and is linked to the others through shared variables. Published soil properties are included.
