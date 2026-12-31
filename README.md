@@ -5,7 +5,7 @@ An open collection of tested soil physics equations for water, heat, gases, and 
 The collection has 643 equations, 495 of which involve water and 154 heat, 129 gases, and 75 solutes. Each equation is a record with its units,
 assumptions, limits, source, and tests, and is linked to the others through shared variables. Published soil properties are included.
 
-**[Browse the equations, the map, and the soil data](https://soilwater.github.io/soil-physics-universe/)**
+**[Browse the equations, the soil profile, the map, and the soil data](https://soilwater.github.io/soil-physics-universe/)**
 
 > **Review status.** The records were written with AI assistance and pass automated tests, but no record has been signed off by a person yet.
 > [Help review them](CONTRIBUTING.md#review-a-record).

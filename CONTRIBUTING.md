@@ -71,7 +71,8 @@ Open an issue with the ID of the record, what is wrong, and the page or equation
 4. Give at least one test whose expected value does not come from this code. `kind` is `published`, `exact`
    (a limit or identity), or `hand`.
 5. Add the source to `universe/references.yaml` and run `python tools/check_references.py your_id`.
-6. Run `python -m soiluniverse export`, then `python -m pytest`.
+6. Run `python -m soiluniverse export`, then `python -m pytest`. If a test says that the equation has no place in the
+   soil profile, add its topic or its ID to `explorer/stops.js`.
 
 Rules that keep the universe consistent:
 

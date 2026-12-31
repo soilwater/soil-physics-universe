@@ -216,6 +216,107 @@ body.space .key.solute { color: var(--solute); } body.space .key.soil { color: v
 .map-tip.on { opacity: 1; }
 .map-tip small { display: block; font-size: 0.84rem; font-weight: 400; color: #9fb2b8; white-space: normal; }
 
+/* The soil profile: one picture, with processes as arrows and properties as dots. */
+#profile { flex: 1; min-height: 0; position: relative; overflow: hidden auto; background: #0b1316; }
+.stage { position: relative; width: min(100%, calc((100vh - 3.65rem) * 2)); aspect-ratio: 2; margin-inline: auto; container-type: inline-size; }
+.stage > img { display: block; width: 100%; height: 100%; }
+.shade { position: absolute; inset: 0; background: rgba(11, 19, 22, 0.5); opacity: 0; transition: opacity 240ms; pointer-events: none; }
+.chosen .shade { opacity: 1; }
+
+.places-nav a { position: absolute; padding: 0; border: 0; display: flex; align-items: center; gap: 0.55rem; min-height: 2rem; color: var(--ink); text-decoration: none; font: 600 clamp(0.8rem, 1.12cqw, 0.98rem)/1.2 var(--text); transform: translate(-0.3rem, -50%); }
+.places-nav a.left { flex-direction: row-reverse; text-align: right; transform: translate(calc(-100% + 0.3rem), -50%); }
+.places-nav i { position: relative; z-index: 1; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px rgba(234, 241, 242, 0.24), 0 0 10px 3px rgba(11, 19, 22, 0.6); transition: transform 120ms, background 120ms; }
+.places-nav span { isolation: isolate; position: relative; width: max-content; max-width: 10.5rem; text-wrap: balance; padding-bottom: 1px; border-bottom: 2px solid transparent; text-shadow: 0 0 2px #0b1316, 0 0 3px #0b1316, 0 1px 3px #0b1316, 0 0 8px rgba(11, 19, 22, 0.8); transition: color 120ms; }
+.places-nav span::before { content: ""; position: absolute; inset: -0.15rem -0.3rem; z-index: -1; border-radius: 1rem; background: rgba(11, 19, 22, 0.42); filter: blur(7px); }
+.places-nav a:hover i, .places-nav a.near i, .places-nav a:focus-visible i { transform: scale(1.35); }
+.places-nav a:hover span, .places-nav a.near span { color: #fff; }
+.places-nav a:focus-visible { outline-offset: 3px; border-radius: 4px; }
+.chosen .places-nav a:not([aria-current], :hover, .near) span { color: rgba(234, 241, 242, 0.72); }
+.places-nav a[aria-current] i { background: var(--accent); }
+.places-nav a[aria-current] span { border-color: var(--accent); }
+
+/* Processes: the arrows carry the color, and their names are the larger ones. */
+.flows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 0 0.35rem rgba(11, 19, 22, 0.75)); }
+.flows > g { opacity: 0.86; transition: opacity 200ms; pointer-events: visiblePainted; }
+.flows .ribbon { stroke: rgba(234, 246, 250, 0.35); stroke-width: 0.09; stroke-linejoin: round; }
+.flows .drops { fill: none; stroke: #fff; stroke-width: 0.36; stroke-linecap: round; stroke-dasharray: 0 2.6; opacity: 0; pointer-events: none; }
+.flows .near, .flows .chosen { opacity: 1; }
+.flows .near .drops, .flows .chosen .drops { opacity: 0.95; animation: flow 900ms linear infinite; }
+.flows .zone { fill: none; stroke: var(--ink); stroke-width: 0.2; opacity: 0.75; }
+.chosen .flows .zone, .chosen .vadose { opacity: 0; }                  /* the list of equations needs that space */
+.flows .equal { fill: none; stroke: #d5edf6; stroke-width: 0.26; stroke-dasharray: 1.6 1.1; stroke-linecap: round; opacity: 0.6; }
+.flows .near .equal { opacity: 0.85; }
+.flows .chosen .equal { stroke-width: 0.42; animation: equal 2.7s ease-in-out infinite both; }
+@keyframes equal { 0%, 55%, 100% { opacity: 0.5; } 22% { opacity: 1; } }
+@keyframes flow { from { stroke-dashoffset: 2.6; } to { stroke-dashoffset: 0; } }
+.chosen > .stage .flows > g:not(.chosen, .near) { opacity: 0.2; }
+/* The lines show the soil after rain, so only the water that moves down stays with them. */
+.chosen > .stage .flows > .field.chosen ~ .water:not(.near) { opacity: 0.6; }
+.flows > .field.chosen ~ .water:not(.near) .up { opacity: 0; }
+.places-nav .process span { font-size: 1.08em; font-weight: 650; max-width: min(10.5rem, 11cqw); }
+.places-nav .property { font-weight: 500; }
+
+.intro { position: absolute; right: 2.2%; top: 41%; width: 23%; }
+.intro h1 { font-size: clamp(1.7rem, 2.9cqw, 2.7rem); letter-spacing: -0.02em; margin: 0 0 0.6rem; }
+.intro p { color: var(--ink-2); font-size: 1.02rem; margin: 0; text-wrap: balance; }
+.start { display: inline-block; margin-top: 1.1rem; padding: 0.55rem 1.1rem; border-radius: 4px; background: var(--ink); color: #0b1316; font-weight: 600; text-decoration: none; }
+.start:hover { background: #fff; }
+.chosen .intro { visibility: hidden; }
+
+/* Names that only explain the picture. */
+.scale { position: absolute; left: 47.4%; top: 87%; transform: translateX(-50%); margin: 0; color: var(--ink); font-size: clamp(0.8rem, 1.02cqw, 0.92rem); font-weight: 500; text-shadow: 0 0 2px #0b1316, 0 0 4px #0b1316, 0 0 8px #0b1316; pointer-events: none; }
+.scale.table { left: 17%; top: 93.2%; transform: translateY(-50%); }
+.scale.vadose { left: 71.1%; top: 62.6%; writing-mode: vertical-rl; transform: translate(-100%, -50%) rotate(180deg); letter-spacing: 0.04em; }
+.scale.isolines { left: calc(6% + 0.82rem); top: calc(72.4% + 1.4rem); transform: translateY(-50%); }
+
+.areas-panel { position: absolute; right: 1rem; top: 1rem; width: clamp(20rem, 27vw, 26rem); max-height: calc(100% - 2rem); overflow-y: auto; background: rgba(11, 19, 22, 0.92); border: 1px solid var(--edge); border-radius: 10px;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); scrollbar-width: thin; scrollbar-color: var(--rule) transparent; animation: open 240ms cubic-bezier(0.2, 0, 0, 1); }
+@keyframes open { from { opacity: 0; transform: translateX(12px); } }
+/* The process stands on its own color; its equations follow on the plain dark ground. */
+.areas-panel header, .about { background: color-mix(in srgb, var(--tone) 24%, #0b1316); }
+.areas-panel header { position: sticky; top: 0; z-index: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.9rem 1.2rem 0.45rem; border-top: 3px solid var(--tone); }
+.areas-panel h2 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.01em; margin: 0; outline: none; }
+.areas-panel header a { color: var(--ink); text-decoration: none; font-size: 1.4rem; line-height: 1; padding: 0.2rem 0.4rem; margin: -0.2rem -0.4rem; }
+.areas-panel header a:hover { color: #fff; }
+.about { padding: 0 1.2rem 1.15rem; }
+.about p { color: var(--ink); font-size: 1rem; line-height: 1.5; margin: 0; }
+.steps { display: flex; justify-content: space-between; gap: 0.6rem; margin-top: 1rem; }
+.steps a { flex: 1; padding: 0.5rem 0.75rem; border-radius: 6px; background: rgba(234, 241, 242, 0.13); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 0.92rem; line-height: 1.25; }
+.steps a:hover { background: rgba(234, 241, 242, 0.24); }
+.steps a:last-child:not(:first-child) { text-align: right; }
+.steps small { display: block; font-size: 0.8rem; font-weight: 400; color: var(--ink); opacity: 0.8; }
+.equations { padding: 1.1rem 1.2rem 1.2rem; }
+.equations h3 { font-size: 1.05rem; font-weight: 650; margin: 0 0 0.35rem; }
+.equations h4 { font-size: 0.85rem; font-weight: 600; color: var(--ink-2); margin: 1rem 0 0.2rem; }
+.equations h3 + h4 { margin-top: 0; }
+.topics ul { list-style: none; margin: 0; padding: 0; }
+.topics li a { display: block; padding: 0.22rem 0; color: var(--ink); text-decoration: none; font-size: 0.93rem; font-weight: 400; line-height: 1.35; }
+.topics li a:hover { text-decoration: underline; }
+.topics li small { white-space: normal; font-size: 0.86em; }
+
+/* Without room for the names on the picture, a list of close-ups from the same picture takes their place. */
+.areas-list { display: none; }
+@media (max-width: 1099px) {
+  .stage { width: 100%; aspect-ratio: auto; overflow-x: clip; }
+  .stage > img, .flows { width: 100%; height: auto; aspect-ratio: 2; max-width: none; }
+  .flows { inset: 0 auto auto 0; }
+  .places-nav, .shade, .areas-panel, .scale, .flows .zone { display: none; }
+  .intro, .chosen .intro { position: static; width: auto; visibility: visible; padding: 1.1rem 1rem 0.4rem; }
+  .areas-list { display: block; padding: 0.4rem 1rem 3rem; }
+  .areas-list h2 { margin: 1.6rem 0 0.3rem; }
+  .areas-list details { border-bottom: 1px solid var(--edge); }
+  .areas-list summary { display: flex; align-items: center; gap: 1rem; min-height: 4.9rem; cursor: pointer; font-weight: 600; list-style: none; }
+  .areas-list summary::-webkit-details-marker { display: none; }
+  .areas-list summary::after { content: ""; flex: none; width: 0.5rem; height: 0.5rem; margin: 0 0.4rem 0 auto; border: solid var(--ink-2); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .areas-list details[open] summary::after { transform: rotate(-135deg); }
+  .areas-list summary i { flex: none; width: 3.75rem; height: 3.75rem; border-radius: 6px; background-repeat: no-repeat; }
+  .about { padding: 0.9rem 1rem 1rem; border-top: 3px solid var(--tone); border-radius: 4px; }
+  .equations { padding: 1.1rem 0 1rem; }
+  .topics li a { padding: 0.75rem 0; }
+}
+@media (max-width: 760px) { #profile { overflow: visible; } .stage > img, .flows { width: 125%; } }
+@media (prefers-reduced-motion: reduce) { #profile *, #profile *::before { animation: none !important; transition: none !important; } .places-nav a i { transform: none !important; } }
+
 @media (max-width: 760px) {
   #map { flex: none; display: flex; flex-direction: column; }
   .map-field { position: relative; height: 70vh; flex: none; }

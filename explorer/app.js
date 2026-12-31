@@ -226,16 +226,17 @@ const FIRST = UNIVERSE.equations[0].id;                       // shown when the 
 function route() {
   const [, view, id] = location.hash.split("/");
   if (view === "web") { location.replace(EQUATIONS[id] ? `#/eq/${id}` : `#/wheel/${id || ""}`); return; }      // the Wheel took the place of the Web page, and its old addresses still lead somewhere
-  const name = ["soils", "variables", "wheel", "map", "about"].includes(view) ? view : "equations";
-  for (const v of ["equations", "soils", "variables", "wheel", "map", "about"]) $(v).hidden = v !== name;
-  document.body.classList.toggle("space", name === "map");               // the map is dark, like the opening page
+  const name = ["profile", "soils", "variables", "wheel", "map", "about"].includes(view) ? view : "equations";
+  for (const v of ["equations", "profile", "soils", "variables", "wheel", "map", "about"]) $(v).hidden = v !== name;
+  document.body.classList.toggle("space", ["map", "profile"].includes(name));               // these are dark, like the opening page
   window.scrollTo(0, 0);
   $("detail").scrollTop = 0;
-  document.querySelectorAll("nav a").forEach(a => a.dataset.view === name ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  document.querySelectorAll(".top nav a").forEach(a => a.dataset.view === name ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   if (name === "soils") renderSoils();
   else if (name === "variables") renderVariables(id);
   else if (name === "wheel") { $("wheel").scrollTop = 0; renderWheel(id); }
   else if (name === "map") renderMap(id);
+  else if (name === "profile") renderProfile(id);
   else if (name === "about") document.title = "About | Soil Physics Universe";
   else {
     const chosen = EQUATIONS[id] ? id : FIRST;

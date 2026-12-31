@@ -144,6 +144,7 @@ alternatives (same output, competing model), and equations of the same mathemati
 | `soiluniverse/routes.py` | Find and run chains of equations; the tests use it to check that the records work together |
 | `soiluniverse/export.py` | Write the data of the website |
 | `explorer/` | Static page to look up records; open `index.html`. It does no calculations |
+| `explorer/stops.js` | The processes and properties of the soil profile, and the equations that belong to each |
 
 Expressions are parsed against a whitelist before any code is generated, so a contributed record
 cannot run arbitrary code.
